@@ -10,12 +10,13 @@
  * the PHP License and are unable to obtain it through the web, please
  * send a note to license@php.net so we can mail you a copy immediately.
  *
- * @copyright  2004 Andrey Demenev
+ * @copyright  2004-2006 Andrey Demenev
  * @license    http://www.php.net/license/3_0.txt  PHP License
  * @link       http://pear.php.net/package/Text_Highlighter
  * @category   Text
  * @package    Text_Highlighter
- * @author Andrey Demenev <demenev@on-line.jar.ru>
+ * @version    generated from: : xml.xml,v 1.1 2007/06/03 02:35:28 ssttoo Exp 
+ * @author Andrey Demenev <demenev@gmail.com>
  *
  */
 
@@ -23,19 +24,24 @@
  * @ignore
  */
 
+# require_once 'Text/Highlighter.php';
+
 /**
  * Auto-generated class. XML syntax highlighting
  *
- * @author Andrey Demenev <demenev@on-line.jar.ru>
+ * @author Andrey Demenev <demenev@gmail.com>
  * @category   Text
  * @package    Text_Highlighter
- * @copyright  2004 Andrey Demenev
+ * @copyright  2004-2006 Andrey Demenev
  * @license    http://www.php.net/license/3_0.txt  PHP License
- * @version    Release: @package_version@
+ * @version    Release: 0.7.1
  * @link       http://pear.php.net/package/Text_Highlighter
  */
 class  Text_Highlighter_XML extends Text_Highlighter
-{    /**
+{
+    var $_language = 'xml';
+
+    /**
      * PHP4 Compatible Constructor
      *
      * @param array  $options
@@ -46,6 +52,7 @@ class  Text_Highlighter_XML extends Text_Highlighter
         $this->__construct($options);
     }
 
+
     /**
      *  Constructor
      *
@@ -54,114 +61,203 @@ class  Text_Highlighter_XML extends Text_Highlighter
      */
     function __construct($options=array())
     {
-        $this->_syntax = array (
-            'keywords' => 
-            array (
-            ),
-            'blocks' => 
-            array (
-                'cdata' => 
-                array (
-                    'name' => 'cdata',
-                    'case' => false,
-                    'innerGroup' => 'comment',
-                    'delimGroup' => 'comment',
-                    'start' => '/\\<\\!\\[CDATA\\[/i',
-                    'end' => '/\\]\\]\\>/i',
-                    'remember' => false,
-                    'type' => 'region',
-                    'order' => 0,
-                ),
-                'comment' => 
-                array (
-                    'name' => 'comment',
-                    'case' => false,
-                    'innerGroup' => 'comment',
-                    'delimGroup' => 'comment',
-                    'start' => '/\\<!--/i',
-                    'end' => '/--\\>/i',
-                    'remember' => false,
-                    'type' => 'region',
-                    'order' => 1,
-                ),
-                'tag' => 
-                array (
-                    'name' => 'tag',
-                    'case' => false,
-                    'innerGroup' => 'code',
-                    'delimGroup' => 'brackets',
-                    'start' => '/\\<[\\?\\/]?/i',
-                    'end' => '/[\\/\\?]?\\>/i',
-                    'remember' => false,
-                    'type' => 'region',
-                    'order' => 2,
-                    'lookfor' => 
-                    array (
-                        0 => 'tagname',
-                        1 => 'paramname',
-                        2 => 'param',
-                    ),
-                ),
-                'tagname' => 
-                array (
-                    'name' => 'tagname',
-                    'case' => false,
-                    'innerGroup' => 'reserved',
-                    'match' => '/^[\\w\\-\\:]+/i',
-                    'multiline' => false,
-                    'type' => 'block',
-                    'order' => 3,
-                ),
-                'paramname' => 
-                array (
-                    'name' => 'paramname',
-                    'case' => false,
-                    'innerGroup' => 'var',
-                    'match' => '/[\\w\\-\\:]+/i',
-                    'multiline' => false,
-                    'type' => 'block',
-                    'order' => 4,
-                ),
-                'entity' => 
-                array (
-                    'name' => 'entity',
-                    'case' => false,
-                    'innerGroup' => 'special',
-                    'match' => '/(&|%)[\\w\\-\\.]+;/i',
-                    'multiline' => false,
-                    'type' => 'block',
-                    'order' => 5,
-                ),
-                'param' => 
-                array (
-                    'name' => 'param',
-                    'case' => false,
-                    'innerGroup' => 'string',
-                    'delimGroup' => 'quotes',
-                    'start' => '/"/i',
-                    'end' => '/"/i',
-                    'remember' => false,
-                    'type' => 'region',
-                    'order' => 6,
-                    'lookfor' => 
-                    array (
-                        0 => 'entity',
-                    ),
-                ),
-            ),
-            'toplevel' => 
-            array (
-                0 => 'cdata',
-                1 => 'comment',
-                2 => 'tag',
-                3 => 'entity',
-            ),
-            'case' => false,
-            'defClass' => 'code',
-        );
 
         $this->_options = $options;
+        $this->_regs = array (
+            -1 => '/((?i)\\<\\!\\[CDATA\\[)|((?i)\\<!--)|((?i)\\<[\\?\\/]?)|((?i)(&|%)[\\w\\-\\.]+;)/',
+            0 => '//',
+            1 => '//',
+            2 => '/((?i)(?<=[\\<\\/?])[\\w\\-\\:]+)|((?i)[\\w\\-\\:]+)|((?i)")/',
+            3 => '/((?i)(&|%)[\\w\\-\\.]+;)/',
+        );
+        $this->_counts = array (
+            -1 => 
+            array (
+                0 => 0,
+                1 => 0,
+                2 => 0,
+                3 => 1,
+            ),
+            0 => 
+            array (
+            ),
+            1 => 
+            array (
+            ),
+            2 => 
+            array (
+                0 => 0,
+                1 => 0,
+                2 => 0,
+            ),
+            3 => 
+            array (
+                0 => 1,
+            ),
+        );
+        $this->_delim = array (
+            -1 => 
+            array (
+                0 => 'comment',
+                1 => 'comment',
+                2 => 'brackets',
+                3 => '',
+            ),
+            0 => 
+            array (
+            ),
+            1 => 
+            array (
+            ),
+            2 => 
+            array (
+                0 => '',
+                1 => '',
+                2 => 'quotes',
+            ),
+            3 => 
+            array (
+                0 => '',
+            ),
+        );
+        $this->_inner = array (
+            -1 => 
+            array (
+                0 => 'comment',
+                1 => 'comment',
+                2 => 'code',
+                3 => 'special',
+            ),
+            0 => 
+            array (
+            ),
+            1 => 
+            array (
+            ),
+            2 => 
+            array (
+                0 => 'reserved',
+                1 => 'var',
+                2 => 'string',
+            ),
+            3 => 
+            array (
+                0 => 'special',
+            ),
+        );
+        $this->_end = array (
+            0 => '/(?i)\\]\\]\\>/',
+            1 => '/(?i)--\\>/',
+            2 => '/(?i)[\\/\\?]?\\>/',
+            3 => '/(?i)"/',
+        );
+        $this->_states = array (
+            -1 => 
+            array (
+                0 => 0,
+                1 => 1,
+                2 => 2,
+                3 => -1,
+            ),
+            0 => 
+            array (
+            ),
+            1 => 
+            array (
+            ),
+            2 => 
+            array (
+                0 => -1,
+                1 => -1,
+                2 => 3,
+            ),
+            3 => 
+            array (
+                0 => -1,
+            ),
+        );
+        $this->_keywords = array (
+            -1 => 
+            array (
+                0 => -1,
+                1 => -1,
+                2 => -1,
+                3 => 
+                array (
+                ),
+            ),
+            0 => 
+            array (
+            ),
+            1 => 
+            array (
+            ),
+            2 => 
+            array (
+                0 => 
+                array (
+                ),
+                1 => 
+                array (
+                ),
+                2 => -1,
+            ),
+            3 => 
+            array (
+                0 => 
+                array (
+                ),
+            ),
+        );
+        $this->_parts = array (
+            0 => 
+            array (
+            ),
+            1 => 
+            array (
+            ),
+            2 => 
+            array (
+                0 => NULL,
+                1 => NULL,
+                2 => NULL,
+            ),
+            3 => 
+            array (
+                0 => NULL,
+            ),
+        );
+        $this->_subst = array (
+            -1 => 
+            array (
+                0 => false,
+                1 => false,
+                2 => false,
+                3 => false,
+            ),
+            0 => 
+            array (
+            ),
+            1 => 
+            array (
+            ),
+            2 => 
+            array (
+                0 => false,
+                1 => false,
+                2 => false,
+            ),
+            3 => 
+            array (
+                0 => false,
+            ),
+        );
+        $this->_conditions = array (
+        );
+        $this->_kwmap = array (
+        );
+        $this->_defClass = 'code';
+        $this->_checkDefines();
     }
+    
 }
-
-?>
