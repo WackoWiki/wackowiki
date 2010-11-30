@@ -11,9 +11,9 @@ if ($config['language'] == $lng)
 	insert_page('MyChanges', 'My Changes', '{{MyChanges}}', $lng, 'Admins', true, false);
 }
 
-insert_page('RecentChanges', 'Recent Changes', '{{changes}}', $lng, 'Admins', false, true);
-insert_page('RecentlyCommented', 'Recently Commented', '{{RecentlyCommented}}', $lng, 'Admins', false, true);
-insert_page('PageIndex', 'Page Index', '{{PageIndex}}', $lng, 'Admins', false, true);
+insert_page('RecentChanges', 'Recent Changes', '{{changes}}', $lng, 'Admins', false, true, 'Changes');
+insert_page('RecentlyCommented', 'Recently Commented', '{{RecentlyCommented}}', $lng, 'Admins', false, true, 'Comments');
+insert_page('PageIndex', 'Page Index', '{{PageIndex}}', $lng, 'Admins', false, true, 'Index');
 
 insert_page('Users', 'Users', '{{LastUsers}}', $lng, 'Admins', false, false);
 insert_page('Registration', 'Registration', '{{Registration}}', $lng, 'Admins', false, false);
