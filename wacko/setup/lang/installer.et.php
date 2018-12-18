@@ -16,9 +16,9 @@ $lang = [
 	'site_name'			=> 'MyWikiSite',
 
 	// pages
-	'category_page'		=> 'Category',
-	'groups_page'		=> 'Groups',
-	'users_page'		=> 'Users',
+	'category_page'		=> 'Kategooria',
+	'groups_page'		=> 'Grupid',
+	'users_page'		=> 'Kasutajad',
 
 	#'help_page'			=> 'Help',
 	#'terms_page'		=> 'Terms',
@@ -35,7 +35,7 @@ $lang = [
 */
 'Title' => 'WackoWiki installeerimine',
 'Continue' => 'Jätka',
-'Back' => 'Back',
+'Back' => 'Tagasi',
 'Recommended' => 'soovitatav',
 'InvalidAction' => 'Invalid action',
 
