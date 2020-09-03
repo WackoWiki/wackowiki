@@ -931,8 +931,6 @@ $wacko_translation = [
 	'BookmarksAddPage'			=> 'Set a bookmark for the following page',
 	'BookmarkAlreadyExists'		=> 'The bookmark already exists.',
 
-	'MeasuredTime'				=> '时间',
-	'MeasuredMemory'			=> 'Memory',
 	'PoweredBy'					=> '建構於',
 
 	'MassRenaming'				=> 'Rename entire cluster',
