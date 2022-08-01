@@ -5,7 +5,7 @@
 			[ ' text ' ]
 		</div>
 	=]
-	[''' body ''']
+	[ ' body ' ]
 	<br>
 	[= c Comments =
 		<br>
