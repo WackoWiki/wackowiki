@@ -1,4 +1,3 @@
-
 [ === main === ]
 	[ ' dummy | default * // ADD_NO_DIV ' ]<article class="page">
 	[ = rev RevisionInfo =
@@ -6,7 +5,7 @@
 			[ ' text ' ]
 		</div>
 	=]
-	[''' body ''']
+	[ ' body ' ]
 	<br>
 	[= c Comments =
 		<br>
