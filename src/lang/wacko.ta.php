@@ -15,6 +15,10 @@ $wacko_translation = [
 		'locale'	=> 'ta_IN.UTF-8',
 	],
 
+	'date_formats'	=> [
+		'default'	=> 'dd-MM-yyyy',
+	],
+
 	// common
 	'AddButton'					=> 'சேர்',
 	'ArchiveButton'				=> 'காப்பகம்',
