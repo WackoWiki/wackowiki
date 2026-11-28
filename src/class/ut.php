@@ -38,6 +38,38 @@ class Ut
 	}
 
 	/*
+	 * Escape a value for the SQL of SQLite.
+	 *
+	 * The rules are the rules of SQLite3::escapeString(): only the quote
+	 * is a special character, the backslash is not.
+	 */
+	static function escape_sqlite(string $string): string
+	{
+		return strtr($string, [
+			"'"	=> "''",
+		]);
+	}
+
+	/*
+	 * Escape a value for the SQL of MySQL.
+	 *
+	 * The rules are the rules of mysqli_real_escape_string(): the null
+	 * byte is a "\0", the end of the file is a "\Z".
+	 */
+	static function escape_mysql(string $string): string
+	{
+		return strtr($string, [
+			"\x00"	=> '\0',
+			"\n"	=> '\n',
+			"\r"	=> '\r',
+			'\\'	=> '\\\\',
+			"'"		=> "\'",
+			'"'		=> '\"',
+			"\x1a"	=> '\Z'
+		]);
+	}
+
+	/*
 	 * str_replace('%1', ...) replacer:
 	 * e.g. perc_replace('one = %1, three = %3, two = %2', 11, 22, 33)
 	 */

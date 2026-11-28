@@ -227,7 +227,11 @@ abstract class Dbal // need to be extended by Settings to be usable
 		// retrieving from cache
 		if ($this->cache_sql && $docache)
 		{
-			if ($data = $this->get_cache($query))
+			// An empty result is a result too, only the absence of the
+			// file of the cache is a miss of the cache.
+			$data = $this->get_cache($query);
+
+			if ($data !== false)
 			{
 				return $data;
 			}
@@ -282,11 +286,17 @@ abstract class Dbal // need to be extended by Settings to be usable
 				if ($text = file_get_contents($this->sqlfile))
 				{
 					$data = Ut::unserialize($text);
-					// re @: if unserialize fails - it's OK and need not propagate further
-					$this->affected_rows = @$data['affected_rows'];
-					unset($data['affected_rows']);
 
-					return $data;
+					// A file of the cache that cannot be read is a
+					// miss of the cache, the query runs again.
+					if (is_array($data))
+					{
+						// re @: if unserialize fails - it's OK and need not propagate further
+						$this->affected_rows = @$data['affected_rows'];
+						unset($data['affected_rows']);
+
+						return $data;
+					}
 				}
 			}
 		}
