@@ -30,7 +30,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 	public int		$cf_regen_time			= 500;		// seconds between forced id regen
 	public int		$cf_regen_probability	= 2;		// percentile probability of forced id regen
 	public string	$cf_cookie_prefix		= '';
-	public bool		$cf_cookie_persistent	= false;
+	public int|bool	$cf_cookie_persistent	= false;	// false, or the number of days the cookie of the session lives
 	public int		$cf_cookie_lifetime		= 0;		// lifetime of the cookie in seconds which is sent to the browser. The value 0 means "until the browser is closed."
 	public string	$cf_cookie_path			= '/';		// path to set in the session cookie
 	public string	$cf_cookie_domain		= '';		// domain to set in the session cookie. '' for host name of the server which generated the cookie, according to cookies specification
@@ -47,7 +47,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 
 	public function __construct()
 	{
-		register_shutdown_function([$this, 'terminator'], getcwd());
+		$this->register_terminator();
 		parent::__construct([], parent::ARRAY_AS_PROPS);
 
 		$ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
@@ -64,6 +64,17 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 	public function toArray()
 	{
 		return $this->getArrayCopy();
+	}
+
+	/**
+	 * Register the worker that closes the session at the end of the request.
+	 *
+	 * Kept as a small seam so that the tests can build a session without
+	 * leaving a shutdown function behind.
+	 */
+	protected function register_terminator(): void
+	{
+		register_shutdown_function([$this, 'terminator'], (string) getcwd());
 	}
 
 	// effectively destroy(true) + start()
@@ -103,7 +114,14 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 
 			if (count($this->sticky__log) > 15)
 			{
-				$this->sticky__log = array_slice($this->sticky__log, 0, 1) + ['...'] + array_slice($this->sticky__log, -10, null);
+				// The first entry of the log is the start of the session,
+				// the marker stands for the entries in between and the
+				// last ten entries are the recent regenerations.
+				$this->sticky__log = array_merge(
+					array_slice($this->sticky__log, 0, 1),
+					['...'],
+					array_slice($this->sticky__log, -10)
+				);
 			}
 
 			// let old page live for some seconds to gather missing requests (ajax etc.)
@@ -112,7 +130,17 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 				$this->__expire = ($delete_old? 0 : $now + 5); // STS magic number
 			}
 
-			$this->write_session();
+			if ($delete_old)
+			{
+				// The old session must not be used any more, the data of the
+				// visitor must not stay in the store of the wiki.
+				$this->store_destroy();
+			}
+			else
+			{
+				$this->write_session();
+			}
+
 			unset($this->__expire);
 
 			// and pray so it will stop.. ;)
@@ -148,7 +176,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		if ($name || !$this->name)
 		{
 			// filter name
-			$name = preg_replace('/[^a-zA-Z\d_\-]+/', '', $name);
+			$name = preg_replace('/[^a-zA-Z\d_\-]+/', '', (string) $name);
 
 			if (!$name || ctype_digit($name))
 			{
@@ -161,7 +189,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		$id_from_cookie = (!$id && ($id = $this->get_cookie($this->name)));
 
 		if ($id && $this->cf_referer_check
-			&& !str_contains($_SERVER['HTTP_REFERER'], $this->cf_referer_check))
+			&& !str_contains((string) ($_SERVER['HTTP_REFERER'] ?? ''), $this->cf_referer_check))
 		{
 			$id = null;
 		}
@@ -408,7 +436,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 	public function verify_nonce($action, $code, $protect = 0)
 	{
 		# Ut::dbg('???', $action, $code);
-		if (!($nonces = @$this->__nonces))
+		if (!isset($this->__nonces) || !($nonces = $this->__nonces))
 		{
 			return false;
 		}
@@ -417,7 +445,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 
 		foreach ($nonces as $index => $expires)
 		{
-			if ($expires < $now)
+			if ($expires <= $now)
 			{
 				unset($nonces[$index]);
 			}
@@ -457,7 +485,9 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 
 	protected function store_validate_id($id)
 	{
-		return preg_match('/^[a-zA-Z\d]{21}$/', $id);
+		// A visitor can send a cookie with an array as its value, the id of
+		// a session is always a string.
+		return is_string($id) && preg_match('/^[a-zA-Z\d]{21}$/', $id) === 1;
 	}
 
 	// clean vars on hard reset, leave sticky_ vars in place
@@ -483,21 +513,21 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 				case 'public':
 					// NEVER 'public' for session bearing pages: the response is
 					// personalized and must not be stored by a shared cache
-					header('Cache-Control: private, no-cache, max-age=0, must-revalidate');
+					$this->ww_set_response_header('Cache-Control', 'private, no-cache, max-age=0, must-revalidate');
 					break;
 
 				case 'private':
-					header('Cache-Control: private, no-cache, max-age=0, must-revalidate');
+					$this->ww_set_response_header('Cache-Control', 'private, no-cache, max-age=0, must-revalidate');
 					break;
 
 				case 'private_no_expire':
 					// no multi hour freshness lifetime for HTML: that is what
 					// caused stale pages after login and after an edit
-					header('Cache-Control: private, no-cache, max-age=0, must-revalidate');
+					$this->ww_set_response_header('Cache-Control', 'private, no-cache, max-age=0, must-revalidate');
 					break;
 
 				case 'nocache':
-					header('Cache-Control: no-store, max-age=0, must-revalidate');
+					$this->ww_set_response_header('Cache-Control', 'no-store, max-age=0, must-revalidate');
 					return; // suppress last-modified
 
 				default:
@@ -507,7 +537,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 
 			if ($this->cf_cache_mtime > 0)
 			{
-				header('Last-Modified: ' . Ut::http_date($this->cf_cache_mtime));
+				$this->ww_set_response_header('Last-Modified', Ut::http_date($this->cf_cache_mtime));
 			}
 		}
 	}
@@ -536,16 +566,27 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		if (!$this->cf_enable_cookie_prefix)
 		{
 			// Feature disabled: only look for unprefixed
-			return $_COOKIE[$base_name] ?? null;
+			return $this->cookie_value($_COOKIE[$base_name] ?? null);
 		}
 
 		// Feature enabled: use CookiePrefix to find cookie with all fallbacks
-		return CookiePrefix::get(
+		return $this->cookie_value(CookiePrefix::get(
 			$base_name,
 			(bool) $this->cf_cookie_secure,
 			$this->cf_cookie_path,
 			$this->cf_cookie_domain
-			);
+			));
+	}
+
+	/**
+	 * The value of a cookie of the wiki.
+	 *
+	 * A visitor can send a cookie with an array as its value, the value of a
+	 * cookie of the wiki is always a string.
+	 */
+	private function cookie_value($value)
+	{
+		return is_scalar($value)? $value : null;
 	}
 
 	// persistent: false, or number of days (0 for config default's days)
@@ -672,11 +713,17 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		$httponly	&& $cookie .= '; httponly';
 		$samesite	&& $cookie .= '; SameSite=' . $samesite;
 
-		header($cookie, false); // false -- add, not replace
+		$this->ww_add_response_header($cookie, false); // false -- add, not replace
 
 		return true;
 	}
 
+	/**
+	 * Remove the header of a cookie that is set again.
+	 *
+	 * The list of the headers of the response is a list of lines, not a
+	 * list of names and values.
+	 */
 	private function remove_cookie($cookie)
 	{
 		if (headers_sent())
@@ -689,29 +736,77 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		$found	= 0;
 		$readd	= [];
 
-		foreach (headers_list() as $name => $value)
+		foreach ($this->ww_response_headers() as $line)
 		{
-			if (!strcasecmp((string) $name, $set))
+			if (stripos($line, $set . ':') !== 0)
 			{
-				if (!strncmp($value, $cookie, $clen) && substr($value, $clen, 1) == '=')
-				{
-					++$found;
-				}
-				else
-				{
-					$readd[] = $value;
-				}
+				continue;
+			}
+
+			$value = trim(substr($line, strlen($set) + 1));
+
+			if (!strncmp($value, $cookie, $clen) && substr($value, $clen, 1) == '=')
+			{
+				++$found;
+			}
+			else
+			{
+				$readd[] = $value;
 			}
 		}
 
 		if ($found)
 		{
-			header_remove($set);
+			$this->ww_remove_response_header($set);
 
 			foreach ($readd as $value)
 			{
-				header($set . ': ' . $value, false);
+				$this->ww_add_response_header($set . ': ' . $value, false);
 			}
+		}
+	}
+
+	/**
+	 * Set a response header.
+	 *
+	 * Kept as a small seam so that the tests of the session can record the
+	 * headers without relying on a web SAPI.
+	 */
+	protected function ww_set_response_header(string $name, string $value): void
+	{
+		if (!headers_sent())
+		{
+			header($name . ': ' . $value, true);
+		}
+	}
+
+	/**
+	 * Add one complete response header line.
+	 */
+	protected function ww_add_response_header(string $header, bool $replace = true): void
+	{
+		if (!headers_sent())
+		{
+			header($header, $replace);
+		}
+	}
+
+	/**
+	 * The headers of the response.
+	 */
+	protected function ww_response_headers(): array
+	{
+		return headers_list();
+	}
+
+	/**
+	 * Remove the headers of the response with the given name.
+	 */
+	protected function ww_remove_response_header(string $name): void
+	{
+		if (!headers_sent())
+		{
+			header_remove($name);
 		}
 	}
 }

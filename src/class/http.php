@@ -17,6 +17,77 @@ class Http
 	 */
 	public const DOCUMENT_END = "\n</body>\n</html>";
 
+	/**
+	 * The reason phrases of the status codes of the response.
+	 *
+	 * The table is the single source of truth of the status line of the
+	 * response. A code that is not in the table is a mistake of the caller
+	 * and ends the request.
+	 */
+	public const STATUS_TEXT = [
+		100	=> 'Continue',
+		101	=> 'Switching Protocols',
+		102	=> 'Processing',
+		103	=> 'Early Hints',
+		200	=> 'OK',
+		201	=> 'Created',
+		202	=> 'Accepted',
+		203	=> 'Non-Authoritative Information',
+		204	=> 'No Content',
+		205	=> 'Reset Content',
+		206	=> 'Partial Content',
+		207	=> 'Multi-Status',
+		208	=> 'Already Reported',
+		226	=> 'IM Used',
+		300	=> 'Multiple Choices',
+		301	=> 'Moved Permanently',
+		302	=> 'Moved Temporarily',
+		303	=> 'See Other',
+		304	=> 'Not Modified',
+		305	=> 'Use Proxy',
+		307	=> 'Temporary Redirect',
+		308	=> 'Permanent Redirect',
+		400	=> 'Bad Request',
+		401	=> 'Unauthorized',
+		402	=> 'Payment Required',
+		403	=> 'Forbidden',
+		404	=> 'Not Found',
+		405	=> 'Method Not Allowed',
+		406	=> 'Not Acceptable',
+		407	=> 'Proxy Authentication Required',
+		408	=> 'Request Timeout',
+		409	=> 'Conflict',
+		410	=> 'Gone',
+		411	=> 'Length Required',
+		412	=> 'Precondition Failed',
+		413	=> 'Content Too Large',
+		414	=> 'URI Too Long',
+		415	=> 'Unsupported Media Type',
+		416	=> 'Requested Range Not Satisfiable',
+		417	=> 'Expectation Failed',
+		421	=> 'Misdirected Request',
+		422	=> 'Unprocessable Content',
+		423	=> 'Locked',
+		424	=> 'Failed Dependency',
+		425	=> 'Too Early',
+		426	=> 'Upgrade Required',
+		428	=> 'Precondition Required',
+		429	=> 'Too Many Requests',
+		431	=> 'Request Header Fields Too Large',
+		451	=> 'Unavailable For Legal Reasons',
+		500	=> 'Internal Server Error',
+		501	=> 'Not Implemented',
+		502	=> 'Bad Gateway',
+		503	=> 'Service Unavailable',
+		504	=> 'Gateway Timeout',
+		505	=> 'HTTP Version Not Supported',
+		506	=> 'Variant Also Negotiates',
+		507	=> 'Insufficient Storage',
+		508	=> 'Loop Detected',
+		510	=> 'Not Extended',
+		511	=> 'Network Authentication Required',
+	];
+
 	public			$tls_session;
 	public			$request_uri;				// normalized REQUEST_URI - e.g. 'PageOfNoReturn/show?a=1'
 	public			$ip;
@@ -264,6 +335,30 @@ class Http
 		return [$page, hash('sha1', $page)];
 	}
 
+	/**
+	 * The value of a parameter of the query string, as a string.
+	 *
+	 * A parameter of the request can be an array ("a[]=1&a[]=2"). The cache
+	 * has to tell two requests apart, so the value is written in a form that
+	 * cannot be mistaken for the value of a scalar parameter.
+	 */
+	private static function query_value(mixed $value): string
+	{
+		if (is_array($value))
+		{
+			$items = [];
+
+			foreach ($value as $item)
+			{
+				$items[] = self::query_value($item);
+			}
+
+			return '[' . implode(',', $items) . ']';
+		}
+
+		return (string) $value;
+	}
+
 	private function construct_id($page, $method, $query, $lang)
 	{
 		return Ut::join_path(CACHE_PAGE_DIR, Ut::http64_encode(hash('sha1', ($page . '_' . $method . '_' . $query . '_' . $lang), true)));
@@ -290,7 +385,7 @@ class Http
 
 		foreach ($_query as $k => $v)
 		{
-			$query .= urlencode($k) . '=' . urlencode($v) . '&';
+			$query .= urlencode((string) $k) . '=' . urlencode(self::query_value($v)) . '&';
 		}
 
 		$this->query = $query;
@@ -318,12 +413,12 @@ class Http
 				: $this->etag_with_suffix($cached_page, $document_end);
 			$this->pending_etag = $server_etag_raw;
 
-			header('Last-Modified: ' . $server_last_modified);
+			$this->ww_set_response_header('Last-Modified', $server_last_modified);
 			// cache policy: anonymous -> private + must revalidate (see cache_policy())
 			$this->cache_policy();
 			// Diagnostics must not be part of the cached body.
-			header('X-Cache: HIT');
-			header('X-Cache-Time: ' . gmdate('Y-m-d H:i:s', $mtime) . ' GMT');
+			$this->ww_set_response_header('X-Cache', 'HIT');
+			$this->ww_set_response_header('X-Cache-Time', gmdate('Y-m-d H:i:s', $mtime) . ' GMT');
 
 			$matching_last_modified	= $client_last_modified == $server_last_modified;
 			$matching_etag			= $this->etag_matches($client_etag, $server_etag_raw);
@@ -345,7 +440,7 @@ class Http
 			// TODO: other than .html?
 			if (str_ends_with($this->method, '.xml'))
 			{
-				header('Content-Type: text/xml; charset=utf-8');
+				$this->ww_set_response_header('Content-Type', 'text/xml; charset=utf-8');
 			}
 			else if (($head = strpos($cached_page, '</head>')) !== false)
 			{
@@ -353,7 +448,7 @@ class Http
 
 				if (preg_match('#<html[^/>]*>#', $head))
 				{
-					header('Content-Type: text/html; charset=utf-8');
+					$this->ww_set_response_header('Content-Type', 'text/html; charset=utf-8');
 				}
 			}
 
@@ -545,10 +640,12 @@ class Http
 			// 1. Content-Security-Policy: https://www.w3.org/TR/CSP3/
 			if ($this->db->csp)
 			{
+				// An unknown mode falls back to the policy of the wiki, a
+				// mode that is not known must not end the request.
 				$file_name = match ((int) $this->db->csp)
 				{
-					1 => 'csp.conf',
 					2 => 'csp_custom.conf',
+					default => 'csp.conf',
 				};
 
 				$csp_header = $this->get_header_conf($file_name);
@@ -575,7 +672,7 @@ class Http
 					}
 				}
 
-				header($csp_header);
+				$this->ww_add_response_header($csp_header, true);
 			}
 
 			if ($update)
@@ -586,14 +683,15 @@ class Http
 			// 2. Permissions-Policy: https://www.w3.org/TR/permissions-policy/
 			if ($this->db->permissions_policy)
 			{
+				// An unknown mode falls back to the policy of the wiki.
 				$file_name = match ((int) $this->db->permissions_policy)
 				{
-					1 => 'permissions_policy.conf',
 					2 => 'permissions_policy_custom.conf',
+					default => 'permissions_policy.conf',
 				};
 
 				$pp_header = $this->get_header_conf($file_name);
-				header($pp_header);
+				$this->ww_add_response_header($pp_header, true);
 			}
 
 			// 3. Referrer-Policy: https://www.w3.org/TR/referrer-policy/
@@ -611,22 +709,29 @@ class Http
 					8	=> 'unsafe-url'
 				];
 
-				header('Referrer-Policy: ' . $policy[$this->db->referrer_policy]);
+				$value = $policy[$this->db->referrer_policy] ?? '';
+
+				// A mode that is not known has no policy, an empty header
+				// would only confuse the browser.
+				if ($value !== '')
+				{
+					$this->ww_set_response_header('Referrer-Policy', $value);
+				}
 			}
 
 			// 4. Strict-Transport-Security:
 			if ($this->tls_session)
 			{
 				// HSTS
-				header('Strict-Transport-Security: max-age=7776000');
+				$this->ww_set_response_header('Strict-Transport-Security', 'max-age=7776000');
 			}
 
 			// 5. X-Frame-Options: prevent clickjacking
 			// TODO configure?
-			header('X-Frame-Options: SAMEORIGIN');
+			$this->ww_set_response_header('X-Frame-Options', 'SAMEORIGIN');
 
 			// 6. X-Content-Type-Options: prevents the browser from doing MIME-type sniffing
-			header('X-Content-Type-Options: nosniff');
+			$this->ww_set_response_header('X-Content-Type-Options', 'nosniff');
 
 			$this->security_headers_sent = true;
 		}
@@ -635,9 +740,11 @@ class Http
 	// TODO: cache, validate, strip possible comments
 	function get_header_conf($file_name)
 	{
-		$csp_config		= file_get_contents(Ut::join_path(CONFIG_DIR, $file_name));
+		$csp_config		= @file_get_contents(Ut::join_path(CONFIG_DIR, $file_name));
 
-		return			str_replace(["\r", "\n", "\t"], '', $csp_config);
+		// A configuration file that is not there is a mistake of the
+		// administrator, the request goes on without the header.
+		return str_replace(["\r", "\n", "\t"], '', $csp_config === false ? '' : $csp_config);
 	}
 
 	/**
@@ -823,18 +930,18 @@ class Http
 
 		if ($this->is_authenticated() || !in_array($method, ['GET', 'HEAD']))
 		{
-			header('Cache-Control: private, no-store, max-age=0, must-revalidate');
+			$this->ww_set_response_header('Cache-Control', 'private, no-store, max-age=0, must-revalidate');
 			return;
 		}
 
 		// honour the global session cache limiter, if it asks for no-store
 		if (isset($this->sess) && $this->sess->cf_cache_limiter === 'nocache')
 		{
-			header('Cache-Control: no-store, max-age=0, must-revalidate');
+			$this->ww_set_response_header('Cache-Control', 'no-store, max-age=0, must-revalidate');
 			return;
 		}
 
-		header('Cache-Control: private, no-cache, max-age=0, must-revalidate');
+		$this->ww_set_response_header('Cache-Control', 'private, no-cache, max-age=0, must-revalidate');
 	}
 
 	/**
@@ -842,7 +949,7 @@ class Http
 	 */
 	public function has_no_store(): bool
 	{
-		foreach (headers_list() as $header)
+		foreach ($this->ww_response_headers() as $header)
 		{
 			if (stripos($header, 'Cache-Control:') === 0 && stripos($header, 'no-store') !== false)
 			{
@@ -866,7 +973,7 @@ class Http
 
 		$tokens = [];
 
-		foreach (headers_list() as $header)
+		foreach ($this->ww_response_headers() as $header)
 		{
 			if (stripos($header, 'Vary:') === 0)
 			{
@@ -883,7 +990,7 @@ class Http
 			$tokens[] = $token;
 		}
 
-		header('Vary: ' . implode(', ', $tokens));
+		$this->ww_set_response_header('Vary', implode(', ', $tokens));
 	}
 
 	/**
@@ -951,7 +1058,10 @@ class Http
 	 */
 	protected function ww_remove_response_headers(): void
 	{
-		header_remove();
+		if (!headers_sent())
+		{
+			header_remove();
+		}
 	}
 
 	/**
@@ -959,7 +1069,34 @@ class Http
 	 */
 	protected function ww_add_response_header(string $header, bool $replace = true): void
 	{
-		header($header, $replace);
+		if (!headers_sent())
+		{
+			header($header, $replace);
+		}
+	}
+
+	/**
+	 * Set the status of the response and the reason phrase of the status line.
+	 */
+	protected function ww_set_response_status(int $code, string $reason): void
+	{
+		if (!headers_sent())
+		{
+			header(($_SERVER['SERVER_PROTOCOL'] ?? 'HTTP/1.1') . ' ' . $code . ' ' . $reason, true, $code);
+		}
+	}
+
+	/**
+	 * The status code of the response.
+	 *
+	 * A request that did not set a status has the status 200, the command
+	 * line interface of PHP does not know that default.
+	 */
+	protected function ww_response_code(): int
+	{
+		$code = http_response_code();
+
+		return $code === false ? 200 : $code;
 	}
 
 	/**
@@ -1021,7 +1158,7 @@ class Http
 			@ob_end_flush();
 		}
 
-		$status = http_response_code();
+		$status = $this->ww_response_code();
 
 		if ($this->pending_etag !== null)
 		{
@@ -1192,7 +1329,8 @@ class Http
 
 			foreach (Ut::file_glob(LANG_DIR, 'wacko.[a-z][a-z]{\-[a-z][a-z],}.php') as $file)
 			{
-				$lang = substr($file, 11, -4);
+				$lang = basename($file, '.php');
+				$lang = substr($lang, strlen('wacko.'));
 				$list[$lang] = $lang;
 			}
 
@@ -1238,9 +1376,12 @@ class Http
 			{
 				$ips = preg_split('/[\s,]+/', $_SERVER[$ip], -1, PREG_SPLIT_NO_EMPTY);
 				$ips = array_diff($ips, $reverse_proxy_addresses);
-				$ips = array_filter($ips, function($ip){
+				// The keys of the addresses are not consecutive after the
+				// filter, the first address of the list is not necessarily
+				// the one with the key 0.
+				$ips = array_values(array_filter($ips, function($ip){
 					return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
-				});
+				}));
 
 				if ($ips)
 				{
@@ -1292,34 +1433,14 @@ class Http
 
 	function status($code): void
 	{
-		static $text = [
-			200 => 'OK',
-			206 => 'Partial Content',
-			301 => 'Moved Permanently',
-			302 => 'Moved Temporarily',
-			304 => 'Not Modified',
-			400 => 'Bad Request',
-			401 => 'Unauthorized',
-			403 => 'Forbidden',
-			404 => 'Not Found',
-			405 => 'Method Not Allowed',
-			409 => 'Conflict',
-			410 => 'Gone',
-			416 => 'Requested Range Not Satisfiable',
-			500 => 'Internal Server Error',
-			501 => 'Not Implemented',
-			503 => 'Service Unavailable',
-		];
+		$text = self::STATUS_TEXT;
 
 		if (!isset($text[$code]))
 		{
 			die('unknown http status code "' . Ut::html($code) . '"');
 		}
 
-		if (!headers_sent())
-		{
-			header(($_SERVER['SERVER_PROTOCOL'] ?? 'HTTP/1.1') . ' ' . $code . ' ' . $text[$code], true, $code);
-		}
+		$this->ww_set_response_status((int) $code, $text[$code]);
 	}
 
 	function mime_types()
@@ -1426,8 +1547,13 @@ class Http
 			return 404;
 		}
 
-		if (!($size = @filesize($path))
-			|| !($mtime = @filemtime($path))
+		// A file of zero bytes is a file, it is not a file that is not
+		// allowed to be read.
+		$size = @filesize($path);
+		$mtime = @filemtime($path);
+
+		if ($size === false
+			|| $mtime === false
 			|| !@is_readable($path)
 			|| !is_file($path)
 			|| is_link($path))
@@ -1438,11 +1564,11 @@ class Http
 		if ($age > 0)
 		{
 			$age = (int)($age * DAYSECS);
-			header('Cache-Control: max-age=' . $age);
+			$this->ww_set_response_header('Cache-Control', 'max-age=' . $age);
 		}
 		else
 		{
-			header('Cache-Control: private, no-cache');
+			$this->ww_set_response_header('Cache-Control', 'private, no-cache');
 		}
 
 		$from = 0;
@@ -1450,7 +1576,7 @@ class Http
 
 		if ($age >= 0)
 		{
-			header('Last-Modified: ' . Ut::http_date($mtime));
+			$this->ww_set_response_header('Last-Modified', Ut::http_date($mtime));
 
 			if (!empty($_SERVER['HTTP_IF_MODIFIED_SINCE']) && strtotime($_SERVER['HTTP_IF_MODIFIED_SINCE']) == $mtime)
 			{
@@ -1469,7 +1595,7 @@ class Http
 					|| ($m[2] !== '' && $m[2] > $size))
 				{
 					$this->status(416);
-					header("Content-Range: bytes */$size"); // Required in 416.
+					$this->ww_set_response_header('Content-Range', 'bytes */' . $size); // Required in 416.
 					return;
 				}
 
@@ -1484,35 +1610,35 @@ class Http
 				}
 			}
 
-			header('Accept-Ranges: bytes');
+			$this->ww_set_response_header('Accept-Ranges', 'bytes');
 
 			if ($from > 0 || $to < $size)
 			{
 				$this->status(206);
-				header('Content-Range: bytes ' . $from . '-' . ($to - 1) . '/' . $size);
+				$this->ww_set_response_header('Content-Range', 'bytes ' . $from . '-' . ($to - 1) . '/' . $size);
 			}
 		}
 
-		header('X-Served-By: sendfile');
-		header('Content-Length: ' . ($to - $from));
-		header('Content-Type: ' . ($type = $this->mime_type($path)));
-		header('Content-Disposition: inline; filename="' . ($filename ?: basename($path)) . '"');
-		header('Date: ' . Ut::http_date());
+		$this->ww_set_response_header('X-Served-By', 'sendfile');
+		$this->ww_set_response_header('Content-Length', (string) ($to - $from));
+		$this->ww_set_response_header('Content-Type', $type = $this->mime_type($path));
+		$this->ww_set_response_header('Content-Disposition', 'inline; filename="' . ($filename ?: basename($path)) . '"');
+		$this->ww_set_response_header('Date', Ut::http_date());
 
 		// protecting against XSS in SVG
 		if ($type == 'image/svg+xml')
 		{
-			header("Content-Security-Policy: default-src self; script-src 'none'");
+			$this->ww_set_response_header('Content-Security-Policy', "default-src self; script-src 'none'");
 		}
 		else if ($type == 'application/pdf')
 		{
-			header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox");
+			$this->ww_set_response_header('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
 		}
 
 		// nosniff only applies to "script" and "style" types.
 		if (preg_match('/^text|xml|javascript/i', $type))
 		{
-			header('X-Content-Type-Options: nosniff');
+			$this->ww_set_response_header('X-Content-Type-Options', 'nosniff');
 		}
 
 		if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'HEAD')
@@ -1599,7 +1725,9 @@ class Http
 	private function request_uri()
 	{
 		$base = parse_url($this->db->base_url);
-		$base = trim($base['path'], '/');
+		// A wiki that is installed in the root of its host has no path in
+		// the URL of the site.
+		$base = trim($base['path'] ?? '', '/');
 
 		$uri = explode('?', $_SERVER['REQUEST_URI'], 2);
 		$path = rawurldecode($uri[0]); // %xx not yet decoded in REQUEST_URI
@@ -1640,7 +1768,17 @@ class Http
 			return;
 		}
 
-		header('Content-Length: ' . ($len = ob_get_length()));
+		$len = ob_get_length();
+
+		// Without a buffer there is no body that could be measured, a
+		// length of zero would tell the browser that the response is
+		// complete.
+		if ($len === false)
+		{
+			return;
+		}
+
+		$this->ww_set_response_header('Content-Length', (string) $len);
 
 		if ($len < 860 || $len > (1 << 20))
 		{
@@ -1656,8 +1794,8 @@ class Http
 				$text = gzencode(ob_get_contents(), 4);
 				ob_end_clean();
 
-				header('Content-Encoding: ' . $x);
-				header('Content-Length: ' . strlen($text));
+				$this->ww_set_response_header('Content-Encoding', $x);
+				$this->ww_set_response_header('Content-Length', (string) strlen($text));
 
 				echo $text;
 				break;

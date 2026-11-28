@@ -63,7 +63,7 @@ class SessionFileStore extends Session
 		if ($this->fd)
 		{
 			// ensure no one to use destroyed cache immediately after unlock
-			unlink($this->fd_name);
+			@unlink($this->fd_name);
 			$this->store_close();
 		}
 	}
