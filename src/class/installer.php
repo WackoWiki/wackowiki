@@ -21,7 +21,6 @@ class Installer
 		global $config, $base_path;
 		$config		= $db->steal_config();
 		$base_path	= $db->get_base_url();
-		$logged_in	= true;
 
 		// check for missing setup folder
 		if (!file_exists('setup/header.php'))
@@ -109,7 +108,7 @@ class Installer
 		}
 		else
 		{
-			echo '<p><em>' . $lang['InvalidAction'] . '</em></p>';
+			echo '<p><em>' . _t('InvalidAction') . '</em></p>';
 		}
 
 		require_once 'setup/footer.php';

@@ -69,20 +69,43 @@ class DbMysqli implements DbInterface
 		}
 		catch (mysqli_sql_exception $e)
 		{
-			ob_end_clean();
+			$this->end_request($e->getCode(), $e->getMessage(), $query);
+		}
 
-			if ($this->config->debug > 2)
-			{
-				# $e->getTraceAsString()
-				die('Query failed: [' . $e->getCode() . '] ' . $e->getMessage() . ' -> ' . $query);
-			}
-			else
-			{
-				die('DBAL error: SQL query failed.');
-			}
+		// The silent mode of the wiki hides the error of the database
+		// from PHP, the wiki still has to know that the query was
+		// broken.
+		if ($result === false)
+		{
+			$this->end_request(mysqli_errno($this->dblink), mysqli_error($this->dblink), $query);
 		}
 
 		return $result;
+	}
+
+	/**
+	 * End the request when a query is broken.
+	 *
+	 * Every driver of the wiki ends the request when a query is broken,
+	 * the mode of the errors of the wiki decides how much of the error
+	 * is written.
+	 */
+	private function end_request(int $code, string $message, string $query): never
+	{
+		if (ob_get_level() > 0)
+		{
+			ob_end_clean();
+		}
+
+		if ($this->config->debug > 2)
+		{
+			# $e->getTraceAsString()
+			die('Query failed: [' . $code . '] ' . $message . ' -> ' . $query);
+		}
+		else
+		{
+			die('DBAL error: SQL query failed.');
+		}
 	}
 
 	/**

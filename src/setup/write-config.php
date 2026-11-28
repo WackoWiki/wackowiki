@@ -91,11 +91,17 @@ echo	'<li>' . _t('Writing') . '   ';
 $perm_changed	= true;
 $file_name		= CONFIG_FILE;
 
-if (is_writable($file_name))
+// The configuration file is written when it exists and can be written.
+// A file that does not exist yet is written when the directory of the
+// configuration can be written.
+$can_write	= is_writable($file_name)
+	|| (!file_exists($file_name) && is_writable(dirname($file_name)));
+
+if ($can_write)
 {
 	$write_file		= file_put_contents($file_name, $config_code);
 
-	if ($write_file)
+	if ($write_file !== false)
 	{
 		// Try and make it non-writable
 		@chmod($file_name, CHMOD_SAFE);
@@ -177,7 +183,7 @@ else
 		'</form>' . "\n";
 
 	// show final config only for new installation
-	if (!$config['wacko_version'])
+	if (empty($config['wacko_version']))
 	{
 		echo
 			'<div id="config_code" class="config_code"><pre>' .

@@ -58,20 +58,37 @@ class DbSqlite implements DbInterface
 		}
 		catch (Exception $e)
 		{
-			ob_end_clean();
-
-			if ($this->config->debug > 2)
-			{
-				# $e->getTraceAsString()
-				die('Query failed: [' . $e->getCode() . '] ' . $e->getMessage()  . ' -> ' . $query);
-			}
-			else
-			{
-				die('DBAL error: SQL query failed.');
-			}
+			$this->end_request($e->getCode(), $e->getMessage(), $query);
 		}
 
 		return $this->result;
+	}
+
+	/**
+	 * End the request when a query is broken.
+	 *
+	 * Every driver of the wiki ends the request when a query is broken,
+	 * the mode of the errors of the wiki decides how much of the error
+	 * is written.
+	 */
+	private function end_request(int $code, string $message, string $query): never
+	{
+		// The buffer of the response is thrown away, the error of the
+		// database replaces the response of the wiki.
+		if (ob_get_level() > 0)
+		{
+			ob_end_clean();
+		}
+
+		if ($this->config->debug > 2)
+		{
+			# $e->getTraceAsString()
+			die('Query failed: [' . $code . '] ' . $message . ' -> ' . $query);
+		}
+		else
+		{
+			die('DBAL error: SQL query failed.');
+		}
 	}
 
 	/**

@@ -11,7 +11,6 @@ class Settings extends Dbal implements ArrayAccess
 	private $changed = [];
 	private $cachefile;
 
-	#[\Override]
 	public function __construct()
 	{
 		$this->cachefile = Ut::join_path(CACHE_CONFIG_DIR, 'config.php');

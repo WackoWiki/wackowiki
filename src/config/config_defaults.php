@@ -44,7 +44,9 @@ $wacko_config_defaults = [
 											: ''
 										) . '/' ,
 	'canonical'						=> 0,
-	'rewrite_mode'					=> ($found_rewrite_extension ? 1 : 0),
+	// The caller of this file knows whether the webserver has the rewrite
+	// module, the file can also be read without that knowledge.
+	'rewrite_mode'					=> (($found_rewrite_extension ?? false) ? 1 : 0),
 	'tls'							=> 0,
 	'tls_implicit'					=> 0,
 	'cookie_prefix'					=> '',
