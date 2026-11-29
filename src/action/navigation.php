@@ -56,6 +56,7 @@ $_prev	= $this->unwrap_link($prev);
 
 // preload link data
 $pages	= [$_prev, $_main, $_next];
+$q_spages	= [];
 
 foreach ($pages as $page)
 {
@@ -74,6 +75,7 @@ $pages = $this->db->load_all(
 $__main	= null;
 $__next	= null;
 $__prev	= null;
+$page_ids	= [];
 
 foreach ($pages as $page)
 {

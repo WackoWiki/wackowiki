@@ -84,8 +84,9 @@ else
 	// Thus all configs will be same for all RSS-feeds
 	$feed = new SimplePie();
 	$feed->set_feed_url($urlset);
-	// Set where the cache files should be stored.
-	$feed->set_cache_location('./' . CACHE_FEED_DIR);
+	// Set where the cache files should be stored. The directory of the
+	// constant may be an absolute path, the helper keeps it as it is.
+	$feed->set_cache_location(Ut::join_path(CACHE_FEED_DIR));
 
 	// Make sure that we're sending the right character set headers, etc.
 	$feed->set_output_encoding('utf-8');

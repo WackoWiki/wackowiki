@@ -205,14 +205,12 @@ for ($month; $month <= $_range; $month++)
 {
 	$tpl->enter('m_month_');
 
-	// set highlight context
-	$_days = ($month == $current_month
-				? ($highlight == 'today'
-					? ($year == $current_year
-						? $days
-						: [])
-					: $days)
-				: []);
+	// set highlight context. The day "today" belongs to the month of the
+	// calendar of the visitor, a day that the visitor names belongs to
+	// the month that the calendar shows.
+	$_days = ($highlight == 'today' && ($month != $current_month || $year != $current_year))
+				? []
+				: $days;
 
 	$generate_calendar($year, $month, $_days, $daywidth, null, $firstday, []);
 

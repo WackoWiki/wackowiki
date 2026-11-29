@@ -30,7 +30,8 @@ class Settings extends Dbal implements ArrayAccess
 
 			require CONFIG_DEFAULTS;
 
-			if (filesize(CONFIG_FILE) <= 0)
+			// A wiki that is not installed yet has no configuration file.
+			if (!file_exists(CONFIG_FILE) || filesize(CONFIG_FILE) <= 0)
 			{
 				$this->config = $wacko_config_defaults;
 				return; // ready for installer
@@ -113,7 +114,11 @@ class Settings extends Dbal implements ArrayAccess
 
 				$prefix = '';
 
-				foreach (explode('.', parse_url($this->base_url, PHP_URL_HOST)) as $part)
+				// The url of the site can be empty or malformed, the host
+				// of it is then unknown.
+				$host = (string) parse_url((string) $this->base_url, PHP_URL_HOST);
+
+				foreach (explode('.', $host) as $part)
 				{
 					$prefix .= ucfirst(strtolower($part));
 				}
@@ -234,7 +239,10 @@ class Settings extends Dbal implements ArrayAccess
 		{
 			if (!isset($this->config[$name]) || $this->config[$name] != $value || isset($this->changed[$name]))
 			{
-				$values[]				= "(0, '$name', " . $this->q($value) . ")";
+				// The id of the row is given by the database. SQLite keeps
+				// the id that is written, a row of the configuration with
+				// the id 0 would break the next row with a new key.
+				$values[]				= "(" . $this->q($name) . ", " . $this->q($value) . ")";
 				$this->config[$name]	= $value;
 
 				unset($this->changed[$name]);
@@ -246,7 +254,7 @@ class Settings extends Dbal implements ArrayAccess
 		if ($values)
 		{
 			$this->sql_query(
-				"INSERT INTO {$this->table_prefix}config (config_id, config_name, config_value)
+				"INSERT INTO {$this->table_prefix}config (config_name, config_value)
 					VALUES " .
 						implode(', ', $values) . " " .
 					(!$this->is_sqlite
@@ -272,27 +280,55 @@ class Settings extends Dbal implements ArrayAccess
 		return str_starts_with(@file_get_contents($file), '1');
 	}
 
-	// lock / unlock
+	// lock the site
 	// writes value to lock file
 	//		file	= lock file in config folder
 	function lock($file = SITE_LOCK)
 	{
-		@file_put_contents($file, ($this->is_locked($file)? '0' : '1'));
+		$this->set_locked($file, true);
+	}
+
+	// unlock the site
+	// writes value to lock file
+	//		file	= lock file in config folder
+	function unlock($file = SITE_LOCK)
+	{
+		$this->set_locked($file, false);
+	}
+
+	// lock or unlock the site
+	// the state of the lock is written, it is not toggled
+	function set_locked($file = SITE_LOCK, $locked = true)
+	{
+		@file_put_contents($file, ($locked? '1' : '0'));
+	}
+
+	// lock or unlock the site, the state of the lock is toggled
+	function toggle_lock($file = SITE_LOCK)
+	{
+		$this->set_locked($file, !$this->is_locked($file));
 	}
 
 	// returns the full absolute or relative URL to the directory where WackoWiki is installed
 	function get_base_url($absolute = null)
 	{
-		$base_url = ($_SERVER['SERVER_PORT'] == 443
+		// The webserver of a wiki always has these values. The wiki runs
+		// outside a web request too (the tools of the administrator), the
+		// values are optional there.
+		$server_port	= (string) ($_SERVER['SERVER_PORT'] ?? '');
+		$server_name	= (string) ($_SERVER['SERVER_NAME'] ?? '');
+		$script_name	= (string) ($_SERVER['SCRIPT_NAME'] ?? '');
+
+		$base_url = ($server_port == 443
 				? 'https'
 				: 'http'
 			) . '://' .
-			$_SERVER['SERVER_NAME'] .
-			(!in_array($_SERVER['SERVER_PORT'], [80, 443])
-				? ':' . $_SERVER['SERVER_PORT']
+			$server_name .
+			($server_port !== '' && !in_array($server_port, [80, 443])
+				? ':' . $server_port
 				: ''
 			);
-		$base_path = (($path = str_replace('//', '/', trim(strtr(dirname($_SERVER['SCRIPT_NAME']), '\\', '/'), '/')))
+		$base_path = (($path = str_replace('//', '/', trim(strtr(dirname($script_name), '\\', '/'), '/')))
 				? '/' . $path
 				: ''
 			) . '/';

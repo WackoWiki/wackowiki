@@ -10,6 +10,13 @@ if (!defined('IN_WACKO'))
 // DO NOT EDIT HERE; instead make changes in config.php or config table.
 // These default settings are used when config.php is not present.
 
+// The webserver of a wiki always has these values. The wiki runs outside a
+// web request too (the tools of the administrator), the values are optional
+// there.
+$server_port	= (string) ($_SERVER['SERVER_PORT'] ?? '');
+$server_name	= (string) ($_SERVER['SERVER_NAME'] ?? '');
+$script_name	= (string) ($_SERVER['SCRIPT_NAME'] ?? '');
+
 $wacko_config_defaults = [
 	'db_driver'						=> '',	// mysqli, mysql_pdo, sqlite, sqlite_pdo
 	'db_host'						=> 'localhost',
@@ -30,16 +37,16 @@ $wacko_config_defaults = [
 	'root_page'						=> 'HomePage',
 	'site_name'						=> 'MyWikiSite',
 	'site_desc'						=> 'Cover what you do best. Link to the rest.',
-	'base_url'						=> ($_SERVER['SERVER_PORT'] == 443
+	'base_url'						=> ($server_port == 443
 											? 'https'
 											: 'http'
 										) . '://' .
-										$_SERVER['SERVER_NAME'] .
-										(!in_array($_SERVER['SERVER_PORT'], [80, 443])
-											? ':' . $_SERVER['SERVER_PORT']
+										$server_name .
+										($server_port !== '' && !in_array($server_port, [80, 443])
+											? ':' . $server_port
 											: ''
 										) .
-										(($path = str_replace('//', '/', trim(strtr(dirname($_SERVER['SCRIPT_NAME']), '\\', '/'), '/')))
+										(($path = str_replace('//', '/', trim(strtr(dirname($script_name), '\\', '/'), '/')))
 											? '/' . $path
 											: ''
 										) . '/' ,
@@ -69,6 +76,12 @@ $wacko_config_defaults = [
 	'email_subject_prefix'			=> '',	// uses site_name if not defined
 	'enable_email'					=> 1,
 	'enable_email_notification'		=> 1,
+
+	// the addresses of the wiki, the installer fills them in
+	'admin_name'					=> '',	// the name of the administrator of the wiki
+	'admin_email'					=> '',	// the address of the administrator of the wiki
+	'noreply_email'					=> '',	// the address that the mail of the wiki comes from
+	'abuse_email'					=> '',	// the address that the reports about abuse go to
 
 	'notify_minor_edit'				=> 1,
 	'notify_page'					=> 2,
@@ -221,7 +234,7 @@ $wacko_config_defaults = [
 	'username_chars_min'			=> 3,
 	'username_chars_max'			=> 20,
 
-	'standard_handlers'				=> 'addcomment|admin\.php|attachments|categories|claim|clone|diff|edit|export\.xml|file|latex|moderate|new|permissions|purge|print|properties|rate|referrers|referrers_sites|remove|rename|review|revisions|revisions\.xml|show|source|upload|watch|watchers|wordprocessor',
+	'standard_handlers'				=> 'addcomment|attachments|categories|claim|clone|csrf|diff|edit|export\.xml|filemeta|file|latex|moderate|new|permissions|purge|print|properties|referrers|referrers_sites|remove|rename|restore|review|revisions|revisions\.xml|show|source|upload|watch|watchers|wordprocessor',
 	'reserved_namespaces'			=> 'admin|file|image|js|robots\.txt|theme|xml',
 
 	'upload'						=> 'admins',
@@ -268,6 +281,7 @@ $wacko_config_defaults = [
 	'xml_sitemap'					=> 0,
 	'xml_sitemap_gz'				=> 0,
 	'xml_sitemap_time'				=> 1,
+	'xml_sitemap_update'			=> 0,
 
 	'cache'							=> 0,
 	'cache_ttl'						=> 600,
@@ -367,6 +381,17 @@ $wacko_config_defaults = [
 	'pages_purge_time'				=> 0,
 	'keep_deleted_time'				=> 0,
 	'enable_counters'				=> 1,
+
+	// the state of the maintenance of the wiki, the wiki keeps it in the
+	// table of the configuration
+	'maint_last_refs'				=> 1,
+	'maint_last_oldpages'			=> 1,
+	'maint_last_delpages'			=> 1,
+	'maint_last_log'					=> 1,
+	'maint_last_cache'				=> 1,
+	'maint_last_session'				=> 1,
+	'maint_last_xml_sitemap'			=> 1,
+	'maint_last_update'				=> '',	// the moment of the last update of the wiki
 
 	// enable extensions
 	'ext_bad_behaviour'				=> 0,
