@@ -965,6 +965,7 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 
 	// Log module
 	'LogFilterTip'				=> 'Gebeurtenissen filteren op criteria:',
+	'LogAdvancedFilter'			=> 'Geavanceerd filter',
 	'LogLevel'					=> 'Niveau',
 	'LogLevelFilters'	=> [
 		'1'		=> 'niet minder dan',

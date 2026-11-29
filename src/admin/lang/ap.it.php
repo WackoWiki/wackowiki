@@ -961,6 +961,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 
 	// Log module
 	'LogFilterTip'				=> 'Filtra gli eventi per criteri:',
+	'LogAdvancedFilter'			=> 'Filtro avanzato',
 	'LogLevel'					=> 'Livello',
 	'LogLevelFilters'	=> [
 		'1'		=> 'non meno di',

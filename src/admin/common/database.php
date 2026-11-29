@@ -868,7 +868,9 @@ function put_files($pack, $dir, $keep = false)
 }
 
 // draws a tick or cross next to a result
-function output_image($engine, $ok): string
+// the name of the function has the prefix of the panel: the installer of the
+// wiki has a function of the same name with another signature
+function admin_output_image($engine, $ok): string
 {
 	$text = $ok ? 'OK' : 'Problem';
 

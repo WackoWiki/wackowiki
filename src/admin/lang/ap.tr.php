@@ -947,6 +947,7 @@ $ap_translation = [
 
 	// Log module
 	'LogFilterTip'				=> 'Olayları kriterlere göre filtrele:',
+	'LogAdvancedFilter'			=> 'Gelişmiş filtre',
 	'LogLevel'					=> 'Seviye',
 	'LogLevelFilters'	=> [
 		'1'		=> 'en az',

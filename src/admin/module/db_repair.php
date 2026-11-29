@@ -13,7 +13,7 @@ $module['db_repair'] = [
 		'order'	=> 502,
 		'cat'	=> 'database',
 		'status'=> true,
-	];
+];
 
 ##########################################################
 
@@ -24,7 +24,127 @@ function admin_db_repair($engine, $module, $tables)
 	<h1><?php echo $engine->_t($module)['title']; ?></h1>
 	<br>
 <?php
-	if (!$engine->db->is_sqlite)
+	if ($engine->db->is_sqlite)
+	{
+		// The database of SQLite knows no command to repair a table: the
+		// script checks every table and rebuilds the indexes of the tables
+		// that are broken.
+		if (isset($_POST['repair']))
+		{
+			$optimize	= 2 == $_POST['action'];
+			$okay		= true;
+			$problems	= [];
+
+			// The tables that the database really holds: the list of the
+			// tables of the wiki may name a table that the database of the
+			// wiki does not have.
+			$existing	= [];
+
+			foreach ($engine->db->load_all("SELECT name FROM sqlite_master WHERE type = 'table'") as $row)
+			{
+				$existing[] = (string) $row['name'];
+			}
+
+			echo '<ol>';
+
+			// Loop over the tables, checking and repairing as needed.
+			foreach ($tables as $table)
+			{
+				$name = $table['name'];
+
+				if (!in_array($name, $existing, true))
+				{
+					continue;
+				}
+
+				$check = $engine->db->load_single('PRAGMA integrity_check("' . $name . '")');
+				$message = (string) ($check['integrity_check'] ?? '');
+
+				if ('ok' == $message)
+				{
+					echo '<li>' . Ut::perc_replace($engine->_t('TableOk'), '<code>' . $name . '</code>') . '</li>';
+				}
+				else
+				{
+					echo '<li>' . Ut::perc_replace($engine->_t('TableNotOk'), '<code>' . $name . '</code>', '<code>' . $message . '</code>') . '</li>';
+
+					// SQLite rebuilds the indexes of a table with REINDEX.
+					$engine->db->sql_query('REINDEX "' . $name . '"');
+
+					$check = $engine->db->load_single('PRAGMA integrity_check("' . $name . '")');
+					$message = (string) ($check['integrity_check'] ?? '');
+
+					if ('ok' == $message)
+					{
+						echo '<li>' . Ut::perc_replace($engine->_t('TableRepaired'), '<code>' . $name . '</code>') . '</li>';
+					}
+					else
+					{
+						echo '<li>' . Ut::perc_replace($engine->_t('TableRepairFailed'), '<code>' . $name . '</code>', '<code>' . $message . '</code>') . '</li>';
+
+						$problems[$name]	= $message;
+						$okay				= false;
+					}
+				}
+
+				if ($okay && $optimize)
+				{
+					echo '<ul>';
+
+					// SQLite rebuilds the statistics of a table with ANALYZE.
+					$engine->db->sql_query('ANALYZE "' . $name . '"');
+
+					echo '<li>' . Ut::perc_replace($engine->_t('TableOptimized'), '<code>' . $name . '</code>') . '</li>';
+
+					echo '</ul>';
+				}
+			}
+
+			echo '</ol>';
+
+			if ($problems)
+			{
+				echo '<p>' . $engine->_t('TableNotRepaired') . '</p>';
+				$problem_output = '';
+
+				foreach ($problems as $table => $problem)
+				{
+					$problem_output .= "$table: $problem\n";
+				}
+
+				echo '<p><textarea name="errors" id="errors" rows="20" cols="60">' . $problem_output . '</textarea></p>';
+			}
+			else
+			{
+				echo '<br><p>' . $engine->_t('RepairsComplete') . '</p>';
+			}
+		}
+		else
+		{
+			echo '<h2>' . $engine->_t('DbRepairSection') . '</h2>';
+
+			echo '<p>' . $engine->_t('DbRepairInfo') . '</p>';
+
+			echo $engine->form_open('repair');
+			?>
+			<br>
+			<input type="hidden" name="action" value="1">
+			<button type="submit" name="repair" id="submit"><?php echo $engine->_t('DbRepair');?></button>
+			<?php	echo $engine->form_close();?>
+			<br>
+
+			<h2><?php echo $engine->_t('DbOptimizeRepairSection');?></h2>
+			<p><?php echo $engine->_t('DbOptimizeRepairInfo'); ?></p>
+			<br>
+			<?php
+			echo $engine->form_open('optimize_repair');
+			?>
+			<input type="hidden" name="action" value="2">
+			<button type="submit" name="repair" id="submit"><?php echo $engine->_t('DbOptimizeRepair');?></button>
+			<?php	echo $engine->form_close();
+		}
+	}
+	else
 	{
 		if (isset($_POST['repair']))
 		{
@@ -57,8 +177,8 @@ function admin_db_repair($engine, $module, $tables)
 					{
 						echo '<li>' . Ut::perc_replace($engine->_t('TableRepairFailed'), '<code>' . $table['name'] . '</code>', '<code>' . $check['Msg_text'] . '</code>') . '</li>';
 
-						$problems[$table]	= $check['Msg_text'];
-						$okay				= false;
+						$problems[$table['name']]	= $check['Msg_text'];
+						$okay						= false;
 					}
 				}
 
@@ -86,7 +206,7 @@ function admin_db_repair($engine, $module, $tables)
 						}
 					}
 
-					echo '</ul></li>';
+					echo '</ul>';
 				}
 			}
 

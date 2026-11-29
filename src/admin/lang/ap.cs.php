@@ -955,6 +955,7 @@ $ap_translation = [
 
 	// Log module
 	'LogFilterTip'				=> 'Filtrovat události podle kritérií:',
+	'LogAdvancedFilter'			=> 'Pokročilý filtr',
 	'LogLevel'					=> 'Úrovně',
 	'LogLevelFilters'	=> [
 		'1'		=> 'ne méně než',

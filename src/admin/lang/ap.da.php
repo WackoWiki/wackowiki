@@ -964,6 +964,7 @@ $ap_translation = [
 
 	// Log module
 	'LogFilterTip'				=> 'Filtrer begivenheder efter kriterier:',
+	'LogAdvancedFilter'			=> 'Avanceret filter',
 	'LogLevel'					=> 'Niveau',
 	'LogLevelFilters'	=> [
 		'1'		=> 'mindst',

@@ -31,48 +31,70 @@ function admin_massemail($engine, $module)
 	$action			= $_POST['_action'] ?? null;
 	$mail_subject	= (string) ($_POST['mail_subject'] ?? '');
 	$mail_body		= (string) ($_POST['mail_body'] ?? '');
-	$error			= false;
 
 	// send massmail
 	if ($action == 'massemail')
 	{
-		$group_id		= (int) $_POST['group_id'];
+		$group_id		= (int) ($_POST['group_id'] ?? 0);
 		$user_ids		= [];
 
 		if (isset($_POST['user_id']))
 		{
-			foreach ($_POST['user_id'] as $user_id)
+			foreach ((array) $_POST['user_id'] as $user_id)
 			{
-				$user_ids[] = (int) $user_id;
+				$user_id = (int) $user_id;
+
+				// The list of the users holds a placeholder without a
+				// user: the placeholder is not a recipient.
+				if ($user_id > 0 && !in_array($user_id, $user_ids, true))
+				{
+					$user_ids[] = $user_id;
+				}
 			}
 		}
-		else
+
+		// The message goes to the users of a group and to the users that
+		// the administrator has chosen: without a recipient there is
+		// nobody to write to.
+		if (!$group_id && !$user_ids)
 		{
-			$engine->show_message($engine->_t('NoEmailRecipient'), 'error');
+			$engine->set_message($engine->_t('NoEmailRecipient'), 'error');
+			$engine->http->redirect($engine->href());
 		}
 
 		if (empty($mail_subject))
 		{
 			$engine->set_message($engine->_t('NoEmailSubject'), 'error');
-			$error = true;
+			$engine->http->redirect($engine->href());
 		}
 		else if (empty($mail_body))
 		{
 			$engine->set_message($engine->_t('NoEmailMessage'), 'error');
-			$error = true;
-		}
-
-		if ($error)
-		{
 			$engine->http->redirect($engine->href());
 		}
 
 		//  remove all markup before sending
 		$mail_body = strip_tags ($mail_body);
 
+		// The list of the recipients: the list must name only the group
+		// and the users that the administrator has chosen. A user that
+		// belongs to no group is a recipient too when the administrator
+		// has chosen him.
+		$conditions = [];
+
+		if ($group_id)
+		{
+			$conditions[] = 'gm.group_id = ' . (int) $group_id;
+		}
+
+		if ($user_ids)
+		{
+			$conditions[] = 'u.user_id IN (' . $engine->ids_string($user_ids) . ')';
+		}
+
 		$members = $engine->db->load_all(
 			'SELECT DISTINCT
-				gm.user_id,
+				u.user_id,
 				u.user_name,
 				u.email,
 				us.user_lang,
@@ -81,14 +103,16 @@ function admin_massemail($engine, $module)
 				us.allow_massemail
 			FROM
 				' . $prefix . 'user u
-					INNER JOIN ' . $prefix . 'usergroup_member gm
-						ON (u.user_id = gm.user_id)
 					INNER JOIN ' . $prefix . 'user_setting us
 						ON (u.user_id = us.user_id)
-			WHERE
+					' . ($group_id
+						? 'INNER JOIN ' . $prefix . 'usergroup_member gm
+							ON (u.user_id = gm.user_id)
+						'
+						: '') .
+			'WHERE
 				u.account_type = 0
-					AND (gm.group_id = ' . (int) $group_id . '
-					OR u.user_id IN (' . $engine->ids_string($user_ids) . '))',
+					AND (' . implode(' OR ', $conditions) . ')',
 				true);
 
 		if ($members)
@@ -115,7 +139,10 @@ function admin_massemail($engine, $module)
 		}
 		else
 		{
-			// no results / members
+			// The recipients that the administrator has chosen match no
+			// user of the wiki: the administrator has to know it.
+			$engine->set_message($engine->_t('NoMatchingUser'), 'error');
+			$engine->http->redirect($engine->href());
 		}
 	}
 

@@ -36,7 +36,9 @@ function admin_config_syndication($engine, $module)
 		$config['opensearch']					= (int) ($_POST['opensearch'] ?? 0);
 
 		// create OpenSearch description file
-		if ($engine->db->opensearch == 0 && $config['source_handler'])
+		// The file belongs to the wiki as long as the description of the
+		// search is switched on.
+		if ($config['opensearch'] && $engine->db->source_handler)
 		{
 			$xml = new Feed($engine);
 			$xml->open_search();

@@ -39,6 +39,7 @@ function admin_system_statistics($engine, $module, $tables, $directories)
 	$results	= $engine->db->load_all("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name;", true);
 	$trows		= 0;
 	$tdata		= 0;
+	$db_size	= 0;
 	$has_dbstat	= false;
 
 	foreach ($engine->db->load_all("PRAGMA compile_options") as $row)

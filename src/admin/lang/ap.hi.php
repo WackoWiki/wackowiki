@@ -1046,6 +1046,7 @@ png, ogg, mp4
 
 	// Log module
 	'LogFilterTip'				=> 'मापदंड के अनुसार घटनाओं को फ़िल्टर करें:',
+	'LogAdvancedFilter'			=> 'उन्नत फ़िल्टर',
 	'LogLevel'					=> 'स्तर',
 	'LogLevelFilters'	=> [
 		'1'		=> 'से कम नहीं',

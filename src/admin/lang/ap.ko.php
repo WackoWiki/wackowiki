@@ -947,6 +947,7 @@ $ap_translation = [
 
 	// Log module
 	'LogFilterTip'				=> '다음 기준으로 이벤트 필터링:',
+	'LogAdvancedFilter'			=> '고급 필터',
 	'LogLevel'					=> '레벨',
 	'LogLevelFilters'	=> [
 		'1'		=> '이상',
