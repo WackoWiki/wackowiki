@@ -33,23 +33,6 @@ function admin_db_backup($engine, $module, $tables, $directories)
 	if (isset($_GET['structure'])	&& $_GET['structure']	== 1)	{$scheme['structure']	= 1;}
 	if (isset($_GET['data'])		&& $_GET['data']		== 1)	{$scheme['data']		= 1;}
 	if (isset($_GET['files'])		&& $_GET['files']		== 1)	{$scheme['files']		= 1;}
-
-	$getstr = '';
-
-	if (is_array($scheme))
-	{
-		foreach ($scheme as $key => $val)
-		{
-			if ($val == 1)
-			{
-				$getstr .= '&amp;' . $key . '=1';
-			}
-			else
-			{
-				$getstr .= '&amp;' . $key . '=0';
-			}
-		}
-	}
 ?>
 	<h1><?php echo $engine->_t($module)['title']; ?></h1>
 	<br>
@@ -215,7 +198,7 @@ function admin_db_backup($engine, $module, $tables, $directories)
 	{
 		if (!is_writable(BACKUP_DIR . '/'))
 		{
-			echo output_image($engine, false) .
+			echo admin_output_image($engine, false) .
 				'<strong class="red">' .
 					Ut::perc_replace($engine->_t('DirNotWritable'), '<code>' . BACKUP_DIR . '</code>') .
 				'</strong><br>' . "\n";
@@ -241,8 +224,8 @@ function admin_db_backup($engine, $module, $tables, $directories)
 				<tr><td colspan="3"><br></td></tr>
 				<tr>
 					<th><?php echo $engine->_t('BackupTable'); ?></th>
-					<th><a href="<?php echo $engine->href('', '') . $getstr . (isset($scheme['structure']) && $scheme['structure'] == 1 ? '&amp;structure=0' : '&amp;structure=1'); ?>"><?php echo $engine->_t('BackupStructure'); ?></a></th>
-					<th><a href="<?php echo $engine->href('', '') . $getstr . (isset($scheme['data']) && $scheme['data'] == 1 ? '&amp;data=0' : '&amp;data=1'); ?>"><?php echo $engine->_t('BackupData'); ?></a></th>
+					<th><a href="<?php echo admin_backup_scheme_link($engine, $scheme, 'structure'); ?>"><?php echo $engine->_t('BackupStructure'); ?></a></th>
+					<th><a href="<?php echo admin_backup_scheme_link($engine, $scheme, 'data'); ?>"><?php echo $engine->_t('BackupData'); ?></a></th>
 				</tr>
 <?php
 			foreach ($tables as $table)
@@ -270,7 +253,7 @@ function admin_db_backup($engine, $module, $tables, $directories)
 				<tr><td colspan="3"><br></td></tr>
 				<tr>
 					<th><?php echo $engine->_t('BackupFolder'); ?></th>
-					<th colspan="2"><a href="<?php echo $engine->href('', '') . $getstr . (isset($scheme['files']) && $scheme['files'] == 1 ? '&amp;files=0' : '&amp;files=1'); ?>"><?php echo $engine->_t('BackupFiles'); ?></a></th>
+					<th colspan="2"><a href="<?php echo admin_backup_scheme_link($engine, $scheme, 'files'); ?>"><?php echo $engine->_t('BackupFiles'); ?></a></th>
 				</tr>
 <?php
 			$i = 0;
@@ -311,4 +294,42 @@ function admin_db_backup($engine, $module, $tables, $directories)
 			echo $engine->form_close();
 		}
 	}
+}
+
+/**
+ * The link that toggles one part of the scheme of the backup.
+ *
+ * Every parameter of the scheme stands once in the link: the toggled one
+ * holds the value that the administrator asks for. A link with the same
+ * parameter twice is a link that the browser and the caches of the proxies
+ * read in two ways.
+ *
+ * The helper of the wiki writes a parameter with the value "0" as an
+ * empty value, the query of the screen is written here.
+ *
+ * @param Wacko                $engine The engine of the wiki.
+ * @param array<string, mixed> $scheme The scheme of the backup.
+ * @param string               $key    The part of the scheme that the link toggles.
+ *
+ * @return string The link of the screen.
+ */
+function admin_backup_scheme_link($engine, array $scheme, string $key): string
+{
+	$args = [];
+
+	foreach ($scheme as $name => $value)
+	{
+		$args[$name] = $value == 1 ? 1 : 0;
+	}
+
+	$args[$key] = (isset($scheme[$key]) && $scheme[$key] == 1) ? 0 : 1;
+
+	$query = [];
+
+	foreach ($args as $name => $value)
+	{
+		$query[] = $name . '=' . $value;
+	}
+
+	return $engine->href('', '') . '&' . implode('&', $query);
 }

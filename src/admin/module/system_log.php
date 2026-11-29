@@ -10,206 +10,1029 @@ if (!defined('IN_WACKO'))
 ##########################################################
 
 $module['system_log'] = [
-		'order'	=> 103,
-		'cat'	=> 'basics',
-		'status'=> !RECOVERY_MODE,
-	];
+	'order'	=> 103,
+	'cat'	=> 'basics',
+	'status'=> !RECOVERY_MODE,
+];
 
 ##########################################################
 
 function admin_system_log($engine, $module)
 {
-	# $whois = 'https://www.db.ripe.net/whois?searchtext=';
-?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
-<?php
 	if (isset($_POST['reset']))
 	{
 		$engine->http->redirect($engine->href());
 	}
 
-	if (@$_POST['action'] == 'purge_log')
-	{
-		$sql = 'TRUNCATE ' . $engine->prefix . 'log';
-		$engine->db->sql_query($sql);
+	# ============================================================
+	# 1. ACTIONS
+	# ============================================================
 
-		// queries
+	$action = $_POST['action'] ?? $_GET['action'] ?? '';
+
+	// Full purge (cross-DB)
+	if ($action === 'purge_log')
+	{
+		if ($engine->db->db_engine === 'SQLite3')
+		{
+			// SQLite has no TRUNCATE; DELETE is the only way.
+			$engine->db->sql_query('DELETE FROM ' . $engine->prefix . 'log');
+
+			// Reset autoincrement counter if the table has one.
+			try
+			{
+				$engine->db->sql_query(
+					"DELETE FROM sqlite_sequence WHERE name = " . $engine->db->q($engine->prefix . 'log')
+					);
+			}
+			catch (Throwable $e) {}
+		}
+		else
+		{
+			// MySQL / MariaDB: TRUNCATE drops+recreates, resets AUTO_INCREMENT for free.
+			// Wrapped in try/catch in case TRUNCATE is blocked (e.g. by FK constraints in InnoDB).
+			try
+			{
+				$engine->db->sql_query('TRUNCATE TABLE ' . $engine->prefix . 'log');
+			}
+			catch (Throwable $e)
+			{
+				// Fallback if TRUNCATE fails (e.g. locked or FK-protected).
+				$engine->db->sql_query('DELETE FROM ' . $engine->prefix . 'log');
+				try
+				{
+					$engine->db->sql_query('ALTER TABLE ' . $engine->prefix . 'log AUTO_INCREMENT = 1');
+				}
+				catch (Throwable $e) {}
+			}
+		}
+
 		$engine->db->invalidate_sql_cache();
+		$engine->set_message($engine->_t('LogPurged'), 'success');
+		$engine->http->redirect($engine->href());
 	}
 
-	if (isset($_POST['update']) || isset($_GET['level_mod']))
+
+	// Purge by filter
+	if ($action === 'purge_filtered' && !empty($_POST['confirm_purge']))
 	{
-		$_level_mod	= (int) ($_POST['level_mod']	?? ($_GET['level_mod']	?? ''));
-		$_level		= (int) ($_POST['level']		?? ($_GET['level']		?? ''));
+		// The helper returns the clause of the query and the description
+		// of the filter: the purge needs the clause. A statement that
+		// deletes the rows cannot name the table twice, so the clause
+		// names the columns without the table.
+		[$where] = admin_log_build_where($engine, $_POST, '');
 
-		// level filtering
-		$mod = match ($_level_mod) {
-			1 => '<=',	// not_lower
-			2 => '>=',	// not_higher
-			3 => '=',	// equal
-		};
+		$count_row = $engine->db->load_single(
+			'SELECT COUNT(*) AS n FROM ' . $engine->prefix . 'log l ' . $where
+			);
+		$count = (int) ($count_row['n'] ?? 0);
 
-		$where = 'WHERE l.level ' . $mod . ' ' . (int) $_level . ' ';
+		$engine->db->sql_query('DELETE FROM ' . $engine->prefix . 'log ' . $where);
+		$engine->db->invalidate_sql_cache();
+
+		$engine->set_message(
+			Ut::perc_replace($engine->_t('LogPurgedFiltered'), $count),
+			'success'
+			);
+
+		$redirect_args = array_intersect_key($_POST, array_flip([
+			'level', 'level_mod', 'ip', 'user_id', 'type', 'q',
+			'date_from', 'date_to', 'support', 'exact_ip', 'order', 'limit'
+		]));
+		$engine->http->redirect($engine->href('', '', $redirect_args));
 	}
 
-	$_order			= (string)	($_GET['order']		?? '');
-	$_level			= (int)		($_GET['level']		?? ($_POST['level']		?? ''));
-	$_level_mod		= (int)		($_GET['level_mod']	?? ($_POST['level_mod']	?? ''));
-	$_ip			= (string)	($_GET['ip']		?? '');
-	$_user_id		= (int)		($_GET['user_id']	?? '');
-
-	// we make level sorting in reverse order because higher level is denoted
-	// by lower value (e.g. 1 = critical, 2 = highest, and so on)
-	$order = match($_order) {
-		'time_asc'		=> 'l.log_time ASC ',
-		'time_desc'		=> 'l.log_time DESC ',
-		'level_asc'		=> 'l.level DESC ',
-		'level_desc'	=> 'l.level ASC ',
-		default			=> 'l.log_id DESC ',
-	};
-
-	// set time ordering
-	$order_time = match($_order) {
-		'time_asc'		=> 'time_desc',
-		default			=> 'time_asc',
-	};
-
-	// set level ordering
-	$order_level = match($_order) {
-		'level_asc'		=> 'level_desc',
-		default			=> 'level_asc',
-	};
-
-	// filter by username or user ip
-	if ($_user_id)
+	// Single-row delete
+	if ($action === 'delete_log' && !empty($_POST['log_id']))
 	{
-		$where = 'WHERE l.user_id = ' . (int) $_user_id . ' ';
+		$engine->db->sql_query(
+			'DELETE FROM ' . $engine->prefix . 'log WHERE log_id = ' . (int) $_POST['log_id'] . ' ' .
+			$engine->db->limit()
+			);
+		$engine->db->invalidate_sql_cache();
+		$engine->set_message($engine->_t('LogDeleted'), 'success');
+		$redirect_args = array_diff_key($_GET, ['action' => 1, 'mark_all' => 1]);
+		$engine->http->redirect($engine->href('', '', $redirect_args));
 	}
-	else if ($_ip)
+
+	// Bulk delete selected
+	if ($action === 'delete_selected' && !empty($_POST['selected']))
 	{
-		$where = 'WHERE l.ip = ' . $engine->db->q($_ip) . ' ';
+		$ids = array_filter(array_map('intval', (array) $_POST['selected']));
+		if ($ids)
+		{
+			$engine->db->sql_query(
+				'DELETE FROM ' . $engine->prefix . 'log WHERE log_id IN (' . implode(',', $ids) . ')'
+				);
+			$engine->db->invalidate_sql_cache();
+		}
+		$engine->set_message(
+			Ut::perc_replace($engine->_t('LogDeletedBulk'), count($ids)),
+			'success'
+			);
+		// Strip both 'action' (we just handled it; we don't want it on the URL)
+		// and 'mark_all' (the selection state shouldn't survive a bulk action —
+		// rows the user just deleted are obviously no longer checked).
+		$redirect_args = array_diff_key($_GET, ['action' => 1, 'mark_all' => 1]);
+		$engine->http->redirect($engine->href('', '', $redirect_args));
 	}
 
-	// entries to display
-	$limit = 100;
+	// Per-row delete triggered by clicking the row's [×] button.
+	// The button encodes the log_id in its value as 'delete_row:7', so
+	// we parse it here. No hidden input is involved — only the clicked
+	// button's name=value pair is submitted, which is why we don't
+	// collide with the bulk form's selected[] or with other rows.
+	if (str_starts_with((string) $action, 'delete_row:'))
+	{
+		$row_id = (int) substr($action, strlen('delete_row:'));
+		if ($row_id > 0)
+		{
+			$engine->db->sql_query(
+				'DELETE FROM ' . $engine->prefix . 'log WHERE log_id = ' . $row_id . ' ' .
+				$engine->db->limit()
+				);
+			$engine->db->invalidate_sql_cache();
+			$engine->set_message($engine->_t('LogDeleted'), 'success');
+		}
+		$redirect_args = array_diff_key($_GET, ['action' => 1, 'mark_all' => 1]);
+		$engine->http->redirect($engine->href('', '', $redirect_args));
+	}
 
-	// set default level
-	$level	??= $engine->db->log_default_show;
-	$where	??= '';
+	// Export current view
+	// FIX [1]: discard the output buffer that admin/admin.php started via
+	// class/init.php's ob_start(). Without this, the <head>/<header>/begin
+	// comment chunks stay in the buffer until exit, and our Content-Type
+	// header arrives after admin/admin.php's text/html header (which was
+	// already accepted by PHP). ob_end_clean() must run *before*
+	// admin_log_export() so the export function can set headers cleanly.
+	if ($action === 'export' && in_array($_GET['format'] ?? '', ['csv', 'json'], true))
+	{
+		while (ob_get_level() > 0)
+		{
+			ob_end_clean();
+		}
+		admin_log_export($engine, $_GET['format']);
+		exit;
+	}
 
-	// collecting data
-	$count = $engine->db->load_single(
-		'SELECT COUNT(log_id) AS n ' .
+	# ============================================================
+	# 2. INPUT (GET > POST > defaults)
+	# ============================================================
+
+	$_order		= (string) ($_GET['order']		?? ($_POST['order']		?? ''));
+	$_level		= (int)		($_GET['level']		?? ($_POST['level']		?? 0));
+	$_level_mod	= (int)		($_GET['level_mod']	?? ($_POST['level_mod']	?? 1));
+	$_ip		= (string)	($_GET['ip']		?? ($_POST['ip']		?? ''));
+	$_user_id	= (int)		($_GET['user_id']	?? ($_POST['user_id']	?? 0));
+	$_type		= (string)	($_GET['type']		?? ($_POST['type']		?? ''));
+	$_q			= (string)	($_GET['q']			?? ($_POST['q']			?? ''));
+	$_date_from	= (string)	($_GET['date_from']	?? ($_POST['date_from']	?? ''));
+	$_date_to	= (string)	($_GET['date_to']	?? ($_POST['date_to']	?? ''));
+	$_support	= (string)	($_GET['support']	?? ($_POST['support']	?? ''));
+	$_exact_ip	= isset($_GET['exact_ip']) || isset($_POST['exact_ip']);
+	$_expand	= (int)		($_GET['expand']	?? 0);
+
+	// 'mark_all=1' is a render hint: every row checkbox on the current
+	// page is rendered checked. Clicking the header # toggles between
+	// mark_all=1 and mark_all=0/absent. It is intentionally NOT added to
+	// $pagination_args — like the BB module's reveal_* params, it is
+	// ephemeral: clicking any other link (sort, chip ×, pagination,
+	// per-row delete) drops it, so the selection resets naturally on
+	// context change.
+	$_mark_all	= ($_GET['mark_all'] ?? '') === '1';
+
+	$_advanced	= !empty($_GET['advanced']) || !empty($_POST['advanced'])
+	|| $_user_id || $_q !== '' || $_date_from !== '' || $_date_to !== '' || $_support !== '';
+
+	$default_level	= (int) $engine->db->log_default_show;
+	$_level			= $_level ?: $default_level;
+
+	# ============================================================
+	# 3. BUILD WHERE CLAUSE
+	# ============================================================
+
+	$filter_input = [
+		'level'		=> $_level,
+		'level_mod'	=> $_level_mod,
+		'ip'		=> $_ip,
+		'user_id'	=> $_user_id,
+		'type'		=> $_type,
+		'q'			=> $_q,
+		'date_from'	=> $_date_from,
+		'date_to'	=> $_date_to,
+		'support'	=> $_support,
+		'exact_ip'	=> $_exact_ip,
+	];
+
+	[$where, $filter_desc] = admin_log_build_where($engine, $filter_input);
+
+	# ============================================================
+	# 4. SORTING
+	# ============================================================
+
+	$allowed_order = ['time_desc', 'time_asc', 'level_desc', 'level_asc', 'user_asc', 'type_asc', 'id_desc'];
+	$_order = in_array($_order, $allowed_order, true) ? $_order : 'time_desc';
+
+	$sort_columns = [
+		'time_desc'	=> 'l.log_time DESC',
+		'time_asc'	=> 'l.log_time ASC',
+		'level_desc'=> 'l.level ASC',
+		'level_asc'	=> 'l.level DESC',
+		'user_asc'	=> 'u.user_name ASC, l.log_time DESC',
+		'type_asc'	=> 'l.log_type ASC, l.log_time DESC',
+		'id_desc'	=> 'l.log_id DESC',
+	];
+
+	$order_sql = $sort_columns[$_order];
+
+	// FIX [3]: clean two-state toggle matching the legacy pattern.
+	// For each column, clicking the header swaps the direction. For columns
+	// that only have one defined direction (user, type), the second click
+	// returns to the default sort (time_desc) — never bouncing between two
+	// states like the previous code did (user_asc → id_desc → user_asc → …).
+	$toggle = admin_log_sort_toggles($_order);
+
+	# ============================================================
+	# 5. SCHEMA
+	# ============================================================
+
+	$available = admin_log_detect_columns($engine);
+
+	# ============================================================
+	# 6. COUNT + STATS
+	# ============================================================
+
+	$count_row = $engine->db->load_single(
+		'SELECT COUNT(*) AS n ' .
 		'FROM ' . $engine->prefix . 'log l ' .
-		($where ?: 'WHERE level <= ' . (int) $level . ' '));
+		'LEFT JOIN ' . $engine->prefix . 'user u ON (l.user_id = u.user_id) ' .
+		$where
+		);
+	$total = (int) ($count_row['n'] ?? 0);
 
-	$order_pagination		= !empty($_order)		? ['order' => Ut::html($_order)] : [];
-	$level_pagination		= !empty($_level)		? ['level' => (int) $_level] : [];
-	$level_mod_pagination	= !empty($_level_mod)	? ['level_mod' => (int) $_level_mod] : [];
+	$stats_rows = $engine->db->load_all(
+		'SELECT l.level, COUNT(*) AS n ' .
+		'FROM ' . $engine->prefix . 'log l ' .
+		'LEFT JOIN ' . $engine->prefix . 'user u ON (l.user_id = u.user_id) ' .
+		$where .
+		' GROUP BY l.level'
+		);
+	$stats_by_level = [];
+	foreach ($stats_rows as $s)
+	{
+		$stats_by_level[(int) $s['level']] = (int) $s['n'];
+	}
 
-	$pagination				= $engine->pagination($count['n'], $limit, 'p', ['mode' => $module] + $order_pagination + $level_pagination + $level_mod_pagination, '', 'admin.php');
+	# ============================================================
+	# 7. PAGINATION
+	# ============================================================
+
+	$limit = (int) ($_GET['limit'] ?? 100);
+	if (!in_array($limit, [25, 50, 100, 250, 500], true))
+	{
+		$limit = 100;
+	}
+
+	// Note: 'mark_all' is intentionally absent from this array. It is a
+	// one-shot render hint, not a persistent filter — see Change 2 in
+	// the BB module's design notes. Pagination, sort, and chip × all
+	// build URLs from $pagination_args, so they will all naturally drop
+	// mark_all=1 and reset selection on context change.
+	$pagination_args = array_filter([
+		'mode'		=> $module,
+		'order'		=> $_order !== 'time_desc' ? $_order : null,
+		'level'		=> $_level !== $default_level ? $_level : null,
+		'level_mod'	=> $_level_mod !== 1 ? $_level_mod : null,
+		'ip'		=> $_ip ?: null,
+		'user_id'	=> $_user_id ?: null,
+		'type'		=> $_type ?: null,
+		'q'			=> $_q ?: null,
+		'date_from'	=> $_date_from ?: null,
+		'date_to'	=> $_date_to ?: null,
+		'support'	=> $_support ?: null,
+		'exact_ip'	=> $_exact_ip ?: null,
+		'limit'		=> $limit !== 100 ? $limit : null,
+		'expand'	=> $_expand ?: null,
+		'advanced'	=> $_advanced ? 1 : null,
+	], fn($v) => $v !== null && $v !== '');
+
+	$pagination = $engine->pagination(
+		$total, $limit, 'p',
+		$pagination_args,
+		'', 'admin.php'
+		);
+
+	# ============================================================
+	# 8. FETCH
+	# ============================================================
 
 	$log = $engine->db->load_all(
-		'SELECT l.log_id, l.log_time, l.level, l.user_id, l.message, u.user_name, l.ip ' .
+		admin_log_build_select($engine) .
 		'FROM ' . $engine->prefix . 'log l ' .
-			'LEFT JOIN ' . $engine->prefix . 'user u ON (l.user_id = u.user_id) ' .
-		($where ?: 'WHERE l.level <= ' . (int) $level . ' ') .
-		'ORDER BY ' . $order .
-		$pagination['limit']);
+		'LEFT JOIN ' . $engine->prefix . 'user u ON (l.user_id = u.user_id) ' .
+		$where .
+		' ORDER BY ' . $order_sql . ' ' .
+		$pagination['limit']
+		);
 
-	echo $engine->form_open('systemlog');
-?>
-		<h4><?php echo $engine->_t('LogFilterTip'); ?></h4><br>
-		<label for="level_mod"><?php echo $engine->_t('LogLevel'); ?></label>
-		<select id="level_mod" name="level_mod">
-		<?php
-			$log_filters = $engine->_t('LogLevelFilters');
+	# ============================================================
+	# 9. RENDER
+	# ============================================================
 
-			foreach ($log_filters as $mode => $log_filter)
-			{
-				$selected =
-					($mode === 1
-						? (!isset($_POST['level_mod']) || (int) @$_POST['level_mod'] == $mode)
-						: ((int) ($_POST['level_mod'] ?? $_GET['level_mod'] ?? '') == $mode)
-				);
+	echo '<h1>' . $engine->_t($module)['title'] . '</h1>' . "\n";
 
-				echo
-					'<option value="' . $mode . '" ' . ($selected ? ' selected' : '') . '>' .
-						$log_filter .
-					'</option>' . "\n";
-			}
-		?>
-		</select>
-		<select name="level">
-		<?php
-			$log_levels = $engine->_t('LogLevels');
+	admin_log_render_stats($engine, $stats_by_level, $total);
+	admin_log_render_chips($engine, $filter_desc, $pagination_args);
+	admin_log_render_filter_form($engine, $module, $filter_input, $available, $_advanced);
 
-			foreach ($log_levels as $mode => $log_level)
-			{
-				$selected =
-					(	!isset($_POST['level']) && (int) $level == $mode)
-					|| ((int) ($_POST['level'] ?? $_GET['level'] ?? '') == $mode);
-
-				echo
-					'<option value="' . $mode . '" ' . ($selected ? ' selected' : '') . '>' .
-						$mode . ': ' . $log_level .
-					'</option>' . "\n";
-			}
-		?>
-		</select>
-
-		<button type="submit" name="update" id="submit"><?php echo $engine->_t('UpdateButton');?></button>
-		<button type="submit" name="reset" id="submit"><?php echo $engine->_t('ResetButton');?></button>
-	</form>
-
-<?php
-		$engine->print_pagination($pagination);
-?>
-		<table class="syslog formation lined">
-			<tr>
-				<th>ID</th>
-				<th><a href="<?php echo $engine->href('', '', ['order' => $order_time]); ?>"><?php echo $engine->_t('LogDate'); ?></a></th>
-				<th><a href="<?php echo $engine->href('', '', ['order' => $order_level]); ?>"><?php echo $engine->_t('LogLevel'); ?></a></th>
-				<th><?php echo $engine->_t('LogEvent'); ?></th>
-				<th><?php echo $engine->_t('LogUsername'); ?></th>
-			</tr>
-<?php
-	if ($log)
+	if ($total === 0)
 	{
-		foreach ($log as $row)
+		echo '<p><em>' . $engine->_t('LogNoMatch') . '</em></p>';
+		admin_log_render_purge_section($engine, 0, $_POST);
+		return;
+	}
+
+	$engine->print_pagination($pagination);
+
+	echo $engine->form_open('systemlog', ['form_method' => 'post', 'form_more' => 'id="system-log-form"']);
+
+	admin_log_render_table(
+		$engine, $log, $available, $_order, $toggle,
+		$pagination_args, $module, $_expand, $_mark_all
+		);
+	admin_log_render_actions_bar($engine, $pagination_args);
+
+	echo $engine->form_close();
+
+	$engine->print_pagination($pagination);
+
+	admin_log_render_purge_section($engine, $total, $_POST);
+}
+
+##########################################################
+##  HELPER FUNCTIONS
+##########################################################
+
+/**
+ * Build the clause of the query of the log and the description of the filter.
+ *
+ * The name of the table is a parameter of the function: a statement that
+ * deletes the rows cannot name the table twice ("DELETE FROM log l"), so
+ * the clause of such a statement names the columns without the table.
+ *
+ * @param array<string, mixed> $f      The values of the filter.
+ * @param string                $prefix The name of the table in the clause.
+ *
+ * @return array{0: string, 1: array<int, string>} The clause and the description.
+ */
+function admin_log_build_where($engine, array $f, string $prefix = 'l'): array
+{
+	$where	= [];
+	$desc	= [];
+
+	// The name of the columns in the clause of the query.
+	$column	= $prefix === '' ? '' : $prefix . '.';
+
+	if (!empty($f['level']))
+	{
+		$level		= max(1, min(7, (int) $f['level']));
+		$level_mod	= (int) ($f['level_mod'] ?? 1);
+
+		$op = match ($level_mod) {
+			2		=> '>=',
+			3		=> '=',
+			default	=> '<=',
+		};
+
+		$where[] = $column . 'level ' . $op . ' ' . $level;
+
+		$label	= $engine->_t('LogLevels')[$level] ?? 'Level ' . $level;
+		$mod	= match ($op) {
+			'<='	=> '≤',
+			'>='	=> '≥',
+			default	=> '=',
+		};
+		$desc[] = '<strong>' . $engine->_t('LogLevel') . '</strong> ' . $mod . ' ' . Ut::html($label);
+	}
+
+	if (!empty($f['user_id']))
+	{
+		$where[] = $column . 'user_id = ' . (int) $f['user_id'];
+		$desc[] = '<strong>' . $engine->_t('LogUsername') . '</strong> #' . (int) $f['user_id'];
+	}
+
+	if (!empty($f['ip']))
+	{
+		$ip		= trim((string) $f['ip']);
+		$exact	= !empty($f['exact_ip']);
+
+		if (!$exact && str_contains($ip, '/')
+			&& preg_match('#^(\d+\.\d+\.\d+\.\d+)/(\d+)$#', $ip, $m)
+			&& $m[2] >= 16 && $m[2] <= 32)
 		{
-			// level highlighting
-			$row['level'] = match((int) $row['level']) {
-				1		=> '<strong class="red">'. 	$engine->_t('LogLevels')[1] . '</strong>',
-				2		=> '<span class="red">'. 	$engine->_t('LogLevels')[2] . '</span>',
-				3		=> '<strong>'. 				$engine->_t('LogLevels')[3] . '</strong>',
-				4		=> 							$engine->_t('LogLevels')[$row['level']],
-				5		=> '<small>' . 				$engine->_t('LogLevels')[$row['level']] . '</small>',
-				6, 7	=> '<small class="grey">' . $engine->_t('LogLevels')[$row['level']] . '</small>',
+			$octets			= explode('.', $m[1]);
+			$prefix_octets	= match (true) {
+				$m[2] >= 24	=> 3,
+				$m[2] >= 16	=> 2,
+				default		=> 1,
 			};
-
-			// tz offset
-			$time_tz = $engine->sql2precisetime($row['log_time']);
-
-			echo
-				'<tr>' . "\n" .
-					'<td>' . $row['log_id'] . '</td>' .
-					'<td><small>' . $time_tz . '</small></td>' .
-					'<td>' . $row['level'] . '</td>' .
-					'<td>' . $engine->format($row['message'], 'post_wacko') . '</td>' .
-					'<td><small>' .
-						'<a href="' . $engine->href('', '', ['user_id' => $row['user_id']]) . '">' . ($row['user_id'] == 0 ? '<em>' . $engine->_t('Guest') . '</em>' : $row['user_name'] ) . '</a>' . '<br>' .
-						'<a href="' . $engine->href('', '', ['ip' => $row['ip']]) . '">' . $row['ip'] . '</a>' .
-					'</small></td>' .
-				'</tr>';
+			$like			= implode('.', array_slice($octets, 0, $prefix_octets)) . '.%';
+			$where[]		= $column . 'ip LIKE ' . $engine->db->q($like);
 		}
+		else
+		{
+			$where[] = $column . 'ip = ' . $engine->db->q($ip);
+		}
+		$desc[] = '<strong>IP</strong> ' . Ut::html($ip);
+	}
+
+	$available = admin_log_detect_columns($engine);
+	if (!empty($f['type']) && $available['log_type'])
+	{
+		$where[] = $column . 'log_type LIKE ' . $engine->db->q('%' . $f['type'] . '%');
+		$desc[] = '<strong>' . $engine->_t('LogType') . '</strong> ' . Ut::html($f['type']);
+	}
+
+	if (!empty($f['q']))
+	{
+		$where[] = $column . 'message LIKE ' . $engine->db->q('%' . $f['q'] . '%');
+		$desc[] = '<em>' . Ut::html($f['q']) . '</em>';
+	}
+
+	if (!empty($f['support']))
+	{
+		$like = $engine->db->q('%' . $f['support'] . '%');
+		$where[] = $column . 'message LIKE ' . $like;
+		$desc[] = '<strong>' . $engine->_t('LogSupportKey') . '</strong> <code>' . Ut::html($f['support']) . '</code>';
+	}
+
+	if (!empty($f['date_from']) && preg_match('#^\d{4}-\d{2}-\d{2}$#', $f['date_from']))
+	{
+		$where[] = $column . 'log_time >= ' . $engine->db->q($f['date_from'] . ' 00:00:00');
+		$desc[] = '<strong>' . $engine->_t('LogFrom') . '</strong> ' . Ut::html($f['date_from']);
+	}
+	if (!empty($f['date_to']) && preg_match('#^\d{4}-\d{2}-\d{2}$#', $f['date_to']))
+	{
+		$where[] = $column . 'log_time <= ' . $engine->db->q($f['date_to'] . ' 23:59:59');
+		$desc[] = '<strong>' . $engine->_t('LogTo') . '</strong> ' . Ut::html($f['date_to']);
+	}
+
+	$where_sql = $where ? 'WHERE ' . implode(' AND ', $where) : '';
+	return [$where_sql, $desc];
+}
+
+/**
+ * FIX [3]: clean per-column two-state toggle. Mirrors the legacy pattern:
+ * for each column, the active order is the default; clicking the header
+ * flips to the alternative. For columns that only have one defined
+ * direction (user, type), the alternative is the default sort
+ * (time_desc), so the user always has a way to return to the default
+ * without getting stuck in a cycle.
+ */
+function admin_log_sort_toggles(string $current_order): array
+{
+	$toggle = [];
+
+	// Time: time_desc <-> time_asc
+	$toggle['time'] = ($current_order === 'time_asc') ? 'time_desc' : 'time_asc';
+
+	// Level: level_desc <-> level_asc (semantically inverted because lower
+	// numbers = higher severity, but the SQL mapping already handles that)
+	$toggle['level'] = ($current_order === 'level_asc') ? 'level_desc' : 'level_asc';
+
+	// User: only one defined direction. Clicking from any state goes to
+	// user_asc; clicking from user_asc returns to the default (time_desc).
+	$toggle['user'] = ($current_order === 'user_asc') ? 'time_desc' : 'user_asc';
+
+	// Type: same shape as user.
+	$toggle['type'] = ($current_order === 'type_asc') ? 'time_desc' : 'type_asc';
+
+	// ID: only one defined direction (desc = newest first = default).
+	$toggle['id'] = ($current_order === 'id_desc') ? 'time_desc' : 'id_desc';
+
+	return $toggle;
+}
+
+
+function admin_log_detect_columns($engine): array
+{
+	return [
+		'log_type'		=> false,
+		'context'		=> false,
+		'target_id'		=> false,
+		'user_agent'	=> false,
+		'referer'		=> false,
+	];
+}
+
+function admin_log_build_select($engine): string
+{
+	return 'SELECT '
+		. 'l.log_id, '
+		. 'l.log_time, '
+			. 'l.level, '
+				. 'l.user_id, '
+					. 'l.ip, '
+						. 'l.message, '
+							. 'u.user_name ';
+}
+
+function admin_log_render_stats($engine, array $stats_by_level, int $total): void
+{
+	$labels	= $engine->_t('LogLevels');
+	$icons	= [
+		1 => 'icon-error',
+		2 => 'icon-error',
+		3 => 'icon-warning',
+		4 => 'icon-warning',
+		5 => 'icon-info',
+		6 => 'icon-info',
+		7 => 'icon-debug',
+	];
+
+	echo '<div class="syslog-stats">' . "\n";
+
+	foreach ($labels as $lvl => $label)
+	{
+		$count	= $stats_by_level[(int) $lvl] ?? 0;
+		$icon	= $icons[(int) $lvl] ?? 'icon-info';
+		$pct	= $total > 0 ? round(($count / $total) * 100) : 0;
+
+		echo
+		'<a class="stat-card level-' . (int) $lvl . '" ' .
+		'href="' . $engine->href('', '', ['level' => $lvl, 'level_mod' => 3]) . '">' .
+		'<span class="stat-icon ' . $icon . '"></span>' .
+		'<span class="stat-count">' . $count . '</span>' .
+		'<span class="stat-label">' . Ut::html($label) . '</span>' .
+		'<span class="stat-pct">' . $pct . '%</span>' .
+		'</a>' . "\n";
+	}
+
+	echo
+	'<div class="stat-card total">' .
+	'<span class="stat-icon icon-list"></span>' .
+	'<span class="stat-count">' . $total . '</span>' .
+	'<span class="stat-label">' . $engine->_t('LogTotal') . '</span>' .
+	'</div>' . "\n";
+
+	echo '</div>' . "\n";
+}
+
+function admin_log_render_chips($engine, array $filter_desc, array $base_args): void
+{
+	if (!$filter_desc)
+	{
+		return;
+	}
+
+	$clear_args = array_intersect_key($base_args, array_flip(['mode', 'order', 'limit']));
+
+	echo '<div class="syslog-chips">' .
+		'<span class="chip-label">' . $engine->_t('LogFilteredBy') . ':</span> ';
+
+	foreach ($filter_desc as $part)
+	{
+		echo '<span class="chip">' . $part . '</span> ';
+	}
+
+	// FIX: missing closing </div> caused the chips container to swallow
+	// subsequent siblings, contributing to the cramped layout downstream.
+	echo '</div>' . "\n";
+
+	echo
+	'<a class="chip chip-clear" href="' . $engine->href('', '', $clear_args) . '">' .
+	'<span class="icon-cancel"></span> ' . $engine->_t('LogClearFilter') .
+	'</a>' . "\n";
+}
+
+function admin_log_render_filter_form($engine, $module, array $f, array $available, bool $advanced = false): void
+{
+	$log_filters	= $engine->_t('LogLevelFilters');
+	$log_levels		= $engine->_t('LogLevels');
+
+	echo '<div class="syslog-filter">' . "\n";
+	echo $engine->form_open('logfilter', [
+		'form_method'	=> 'get',
+		'form_more'		=> 'id="log-filter-form" class="syslog-filter"',
+	]);
+	echo '<input type="hidden" name="mode" value="' . Ut::html($module) . '">';
+
+	echo '<h4>' . $engine->_t('LogFilterTip') . '</h4>';
+	echo '<div class="filter-row">';
+
+	echo '<label>' . $engine->_t('LogLevel') . '</label>';
+	echo '<select name="level_mod">';
+	foreach ($log_filters as $mode => $log_filter)
+	{
+		$selected = ((int) $f['level_mod'] === (int) $mode) ? ' selected' : '';
+		echo '<option value="' . (int) $mode . '"' . $selected . '>' . Ut::html($log_filter) . '</option>';
+	}
+	echo '</select> ';
+
+	echo '<select name="level">';
+	foreach ($log_levels as $lvl => $log_level)
+	{
+		$selected = ((int) $f['level'] === (int) $lvl) ? ' selected' : '';
+		echo '<option value="' . (int) $lvl . '"' . $selected . '>' . (int) $lvl . ': ' . Ut::html($log_level) . '</option>';
+	}
+	echo '</select> ';
+
+	echo '<label>IP</label>';
+	echo '<input type="text" name="ip" value="' . Ut::html($f['ip']) . '" placeholder="192.168.0.1 or 10.0.0.0/24"> ';
+	echo '<label class="checkbox"><input type="checkbox" name="exact_ip" value="1"' . ($f['exact_ip'] ? ' checked' : '') . '> ' . $engine->_t('LogExactMatch') . '</label> ';
+
+	echo '</div>' . "\n";
+
+	echo '<details class="syslog-filter-advanced"' . ($advanced ? ' open' : '') . '>';
+	echo '<summary>' . Ut::html($engine->_t('LogAdvancedFilter')) . '</summary>';
+	echo '<div class="filter-row">';
+
+	echo '<label>' . $engine->_t('LogUserId') . '</label>';
+	echo '<input type="number" name="user_id" value="' . (int) $f['user_id'] . '" min="0"> ';
+
+	if ($available['log_type'])
+	{
+		echo '<label>' . $engine->_t('LogType') . '</label>';
+		echo '<input type="text" name="type" value="' . Ut::html($f['type']) . '" placeholder="security, edit, ..."> ';
+	}
+
+	echo '<label>' . $engine->_t('LogSearch') . '</label>';
+	echo '<input type="text" name="q" value="' . Ut::html($f['q']) . '" placeholder="' . Ut::html($engine->_t('LogSearchPlaceholder')) . '"> ';
+
+	echo '</div>' . "\n";
+
+	echo '<div class="filter-row">';
+
+	echo '<label>' . $engine->_t('LogFrom') . '</label>';
+	echo '<input type="date" name="date_from" value="' . Ut::html($f['date_from']) . '"> ';
+	echo '<label>' . $engine->_t('LogTo') . '</label>';
+	echo '<input type="date" name="date_to" value="' . Ut::html($f['date_to']) . '"> ';
+
+	echo '<label>' . $engine->_t('LogSupportKey') . '</label>';
+	echo '<input type="text" name="support" value="' . Ut::html($f['support']) . '" placeholder="e.g. 8f3a..."> ';
+
+	echo '</div>' . "\n";
+	echo '</details>';
+	echo "</div>\n";
+
+	echo '<div class="filter-actions">';
+	echo '<button type="submit" class="btn">' . $engine->_t('UpdateButton') . '</button>';
+	echo '<button type="submit" name="reset" value="1" class="btn">' . $engine->_t('ResetButton') . '</button>';
+	echo '</div>';
+
+	echo $engine->form_close();
+}
+
+function admin_log_render_table($engine, array $log, array $available, string $_order, array $toggle, array $base_args, $module, int $current_expand, bool $mark_all = false): void
+{
+	echo '<table class="syslog formation lined">' . "\n";
+	echo '<thead><tr>';
+
+	// Toggle-all link. Adds mark_all=1 to (or removes it from) the current
+	// URL, preserving mode, order, level, ip, user_id, type, q, dates,
+	// support, exact_ip, limit, expand, advanced, and p. When mark_all=1
+	// every row's checkbox below renders as checked; the link scrolls to
+	// #system-log-form so the user can immediately click the bulk action.
+	// Because mark_all is NOT in $pagination_args, clicking any other link
+	// (sort header, chip ×, pagination, per-row delete) drops it — the
+	// selection resets naturally on context change, matching the BB
+	// module's reveal_* pattern.
+	$toggle_args = $base_args;
+
+	if ($mark_all)
+	{
+		$toggle_args['mark_all'] = '0';
+		$toggle_label = '☐';
+		$toggle_title = $engine->_t('LogMarkNone');
 	}
 	else
 	{
-		echo '<tr><td colspan="5"><br><em>' . $engine->_t('LogNoMatch') . '</em></td></tr>';
+		$toggle_args['mark_all'] = '1';
+		$toggle_label = '☑';
+		$toggle_title = $engine->_t('LogMarkAll');
 	}
-?>
-		</table>
-<?php
-	$engine->print_pagination($pagination);
+
+	echo '<th class="col-check"><a href="' . $engine->href('', '', $toggle_args) . '#system-log-form" '
+		. 'title="' . Ut::html($toggle_title) . '" '
+			. 'aria-label="' . Ut::html($toggle_title) . '">'
+				. $toggle_label . '</a></th>';
+
+				$sort_link = function ($col, $label) use ($engine, $base_args, $toggle, $_order) {
+					$current = match ($col) {
+						'time'	=> in_array($_order, ['time_asc', 'time_desc'], true) ? $_order : null,
+						'level'	=> in_array($_order, ['level_asc', 'level_desc'], true) ? $_order : null,
+						'user'	=> $_order === 'user_asc' ? $_order : null,
+						'type'	=> $_order === 'type_asc' ? $_order : null,
+						'id'	=> $_order === 'id_desc' ? $_order : null,
+					};
+					$indicator = '';
+					if ($current)
+					{
+						$indicator = str_ends_with($current, '_asc') ? ' ▲' : ' ▼';
+					}
+					return '<a href="' . $engine->href('', '', $base_args + ['order' => $toggle[$col]]) . '">' . $label . $indicator . '</a>';
+				};
+
+				echo '<th class="col-id">' . $sort_link('id', 'ID') . '</th>';
+				echo '<th class="col-time">' . $sort_link('time', $engine->_t('LogDate')) . '</th>';
+				echo '<th class="col-level">' . $sort_link('level', $engine->_t('LogLevel')) . '</th>';
+
+				if ($available['log_type'])
+				{
+					echo '<th class="col-type">' . $sort_link('type', $engine->_t('LogType')) . '</th>';
+				}
+
+				echo '<th class="col-event">' . $engine->_t('LogEvent') . '</th>';
+				echo '<th class="col-user">' . $sort_link('user', $engine->_t('LogUsername')) . '</th>';
+				echo '<th class="col-actions">' . $engine->_t('LogActions') . '</th>';
+				echo '</tr></thead>' . "\n";
+				echo '<tbody>' . "\n";
+
+				if (!$log)
+				{
+					$colspan = 7 + ($available['log_type'] ? 1 : 0);
+					echo '<tr><td colspan="' . $colspan . '"><br><em>' . $engine->_t('LogNoMatch') . '</em></td></tr>';
+					echo '</tbody></table>' . "\n";
+					return;
+				}
+
+				foreach ($log as $row)
+				{
+					$lvl		= (int) $row['level'];
+					$time_tz	= $engine->sql2precisetime($row['log_time']);
+					$ts			= strtotime($row['log_time']);
+					$iso		= $ts ? date('c', $ts) : '';
+
+					$level_html = match ($lvl) {
+						1		=> '<strong class="log-level badge-critical">' . Ut::html($engine->_t('LogLevels')[1]) . '</strong>',
+						2		=> '<span class="log-level badge-high">' . Ut::html($engine->_t('LogLevels')[2]) . '</span>',
+						3		=> '<strong class="log-level badge-warning">' . Ut::html($engine->_t('LogLevels')[3]) . '</strong>',
+						4		=> '<span class="log-level badge-notice">' . Ut::html($engine->_t('LogLevels')[4]) . '</span>',
+						5		=> '<small class="log-level badge-info">' . Ut::html($engine->_t('LogLevels')[5]) . '</small>',
+						6		=> '<small class="log-level badge-debug">' . Ut::html($engine->_t('LogLevels')[6]) . '</small>',
+						7		=> '<small class="log-level badge-trace grey">' . Ut::html($engine->_t('LogLevels')[7]) . '</small>',
+						default	=> '<small>' . Ut::html($engine->_t('LogLevels')[$lvl] ?? '?') . '</small>',
+					};
+
+					$type_html = '';
+					if ($available['log_type'] && !empty($row['log_type']))
+					{
+						$type_html = '<span class="log-type-badge">' . Ut::html($row['log_type']) . '</span>';
+					}
+
+					$message = (string) $row['message'];
+					try
+					{
+						$message_short = $engine->format($message, 'post_wacko');
+					}
+					catch (Throwable $e)
+					{
+						$message_short = Ut::html($message);
+					}
+
+					$support_key = '';
+					if (preg_match('/[0-9a-f]{20,}/i', $message, $m))
+					{
+						$support_key = $m[0];
+					}
+
+					$is_expanded = $current_expand === (int) $row['log_id'];
+					$has_details	= $support_key
+					|| ($available['context'] && !empty($row['context']))
+					|| ($available['target_id'] && !empty($row['target_id']))
+					|| ($available['user_agent'] && !empty($row['user_agent']))
+					|| ($available['referer'] && !empty($row['referer']));
+
+					$details_html = '';
+					if ($has_details)
+					{
+						$expand_args = $is_expanded
+						? array_diff_key($base_args, ['expand' => 1])
+						: ($base_args + ['expand' => (int) $row['log_id']]);
+						$expand_label = $is_expanded
+						? '[' . $engine->_t('LogCollapse') . ']'
+							: '[' . $engine->_t('LogExpand') . ']';
+
+							if ($is_expanded)
+							{
+								$details_html .= '<div class="log-detail" id="log-detail-' . (int) $row['log_id'] . '">';
+							}
+
+							$details_html .= '<dl>';
+
+							if ($support_key)
+							{
+								$details_html .= '<dt>' . $engine->_t('LogSupportKey') . '</dt>';
+								$details_html .= '<dd><code>' . Ut::html($support_key) . '</code> ';
+								$details_html .= '<a href="' . $engine->href('', '', ['support' => $support_key]) . '">';
+								$details_html .= '<span class="icon-search"></span> ' . $engine->_t('LogFindRelated');
+								$details_html .= '</a></dd>';
+							}
+
+							if ($available['context'] && !empty($row['context']))
+							{
+								$details_html .= '<dt>' . $engine->_t('LogContext') . '</dt>';
+								$details_html .= '<dd><code>' . Ut::html($row['context']) . '</code></dd>';
+							}
+
+							if ($available['target_id'] && !empty($row['target_id']))
+							{
+								$details_html .= '<dt>' . $engine->_t('LogTarget') . '</dt>';
+								$details_html .= '<dd>#' . (int) $row['target_id'] . '</dd>';
+							}
+
+							if ($available['user_agent'] && !empty($row['user_agent']))
+							{
+								$details_html .= '<dt>' . $engine->_t('LogUserAgent') . '</dt>';
+								$details_html .= '<dd><small>' . Ut::html($row['user_agent']) . '</small></dd>';
+							}
+
+							if ($available['referer'] && !empty($row['referer']))
+							{
+								$details_html .= '<dt>' . $engine->_t('LogReferer') . '</dt>';
+								$details_html .= '<dd><small><a href="' . Ut::html($row['referer']) . '" rel="nofollow noreferrer noopener">' . Ut::html($row['referer']) . '</a></small></dd>';
+							}
+
+							$details_html .= '</dl>';
+
+							if ($is_expanded)
+							{
+								$details_html .= '</div>';
+							}
+					}
+
+					$expand_link = $has_details
+					? ' <a class="log-expand-link" href="' . $engine->href('', '', $expand_args) . '">' . $expand_label . '</a>'
+						: '';
+
+						$user_link = (int) $row['user_id'] == 0
+						? '<em>' . $engine->_t('Guest') . '</em>'
+							: '<a href="' . $engine->href('', '', ['user_id' => (int) $row['user_id']]) . '">' . Ut::html($row['user_name'] ?? '') . '</a>';
+
+							$ip_link = '<a href="' . $engine->href('', '', ['ip' => $row['ip'], 'exact_ip' => 1]) . '">' . Ut::html($row['ip']) . '</a>';
+
+							// Honor the mark_all=1 render hint by pre-checking every row.
+							// PHP only reads the actual checked state at submit time, so
+							// the user can still manually uncheck individual rows before
+							// clicking the bulk-action button — checked here just sets
+							// the initial DOM state.
+							$checkbox = '<input type="checkbox" name="selected[]" value="' . (int) $row['log_id'] . '"'
+								. ' aria-label="' . Ut::html($engine->_t('LogSelectRow')) . ' #' . (int) $row['log_id'] . '"'
+									. ($mark_all ? ' checked' : '')
+									. '>';
+
+									$delete_btn = '<button type="submit" name="action" value="delete_row:' . (int) $row['log_id'] . '" class="btn-inline" '
+										. 'title="' . Ut::html($engine->_t('LogDelete')) . '">'
+										. '[×]</button>';
+
+												echo '<tr class="log-row log-level-' . $lvl . '">' . "\n";
+												echo '<td class="col-check">' . $checkbox . '</td>';
+												echo '<td class="col-id"><small>' . (int) $row['log_id'] . '</small></td>';
+												echo '<td class="col-time"><small title="' . Ut::html($iso) . '">' . Ut::html($time_tz) . '</small></td>';
+												echo '<td class="col-level">' . $level_html . '</td>';
+
+												if ($available['log_type'])
+												{
+													echo '<td class="col-type">' . $type_html . '</td>';
+												}
+
+												echo '<td class="col-event">';
+												echo '<div class="log-message">' . $message_short . $expand_link . '</div>';
+												echo $details_html;
+												echo '</td>';
+
+												echo '<td class="col-user"><small>' . $user_link . '<br>' . $ip_link . '</small></td>';
+												echo '<td class="col-actions">' . $delete_btn . '</td>';
+												echo '</tr>' . "\n";
+				}
+
+				echo '</tbody></table>' . "\n";
+}
+
+function admin_log_render_actions_bar($engine, array $base_args): void
+{
+	echo '<div class="syslog-actions">' . "\n";
+
+	echo '<button type="submit" name="action" value="delete_selected" class="btn" '
+		. 'title="' . Ut::html($engine->_t('LogDeleteSelected')) . '">'
+			. '[—] ' . $engine->_t('LogDeleteSelected')
+			. '</button> ';
+
+			$export_args = array_diff_key($base_args, ['mode' => 1]) + ['action' => 'export'];
+
+			echo '<a class="btn" href="' . $engine->href('', '', $export_args + ['format' => 'csv']) . '">'
+				. '[↓] ' . $engine->_t('LogExportCSV')
+				. '</a> ';
+
+				echo '<a class="btn" href="' . $engine->href('', '', $export_args + ['format' => 'json']) . '">'
+					. '[↓] ' . $engine->_t('LogExportJSON')
+					. '</a> ';
+
+					echo '</div>' . "\n";
+}
+
+function admin_log_render_purge_section($engine, int $total, array $preserve_post): void
+{
+	$warning = Ut::perc_replace($engine->_t('LogPurgeWarning'), $total);
+
+	echo '<details class="syslog-purge"><summary>' . $engine->_t('LogPurgeSection') . '</summary>';
+	echo '<div class="syslog-purge-body">';
+	echo '<p class="warning"><span class="icon-warning"></span> ' . $warning . '</p>';
+
+	echo $engine->form_open('logpurge', ['form_method' => 'post', 'form_more' => 'id="log-purge-form"']);
+
+	foreach (['level', 'level_mod', 'ip', 'user_id', 'type', 'q', 'date_from', 'date_to'] as $key)
+	{
+		$val = $_GET[$key] ?? $preserve_post[$key] ?? '';
+		echo '<input type="hidden" name="' . $key . '" value="' . Ut::html($val) . '">';
+	}
+
+	echo '<label><input type="checkbox" name="confirm_purge" value="1" required> ';
+	echo $engine->_t('LogPurgeConfirm') . '</label> ';
+
+	echo '<button type="submit" name="action" value="purge_filtered" class="btn btn-danger">';
+	echo '[×] ' . $engine->_t('LogPurgeFiltered');
+	echo '</button> ';
+
+	echo '<button type="submit" name="action" value="purge_log" class="btn btn-danger">';
+	echo '[×] ' . $engine->_t('LogPurgeAll');
+	echo '</button>';
+
+	$engine->form_close();
+	echo '</div></details>' . "\n";
+}
+
+function admin_log_export($engine, string $format): void
+{
+	$filter_input = [
+		'level'		=> (int) ($_GET['level'] ?? 0),
+		'level_mod'	=> (int) ($_GET['level_mod'] ?? 1),
+		'ip'		=> (string) ($_GET['ip'] ?? ''),
+		'user_id'	=> (int) ($_GET['user_id'] ?? 0),
+		'type'		=> (string) ($_GET['type'] ?? ''),
+		'q'			=> (string) ($_GET['q'] ?? ''),
+		'date_from'	=> (string) ($_GET['date_from'] ?? ''),
+		'date_to'	=> (string) ($_GET['date_to'] ?? ''),
+		'support'	=> (string) ($_GET['support'] ?? ''),
+		'exact_ip'	=> isset($_GET['exact_ip']),
+	];
+
+	[$where] = admin_log_build_where($engine, $filter_input);
+
+	$rows = $engine->db->load_all(
+		admin_log_build_select($engine) .
+		'FROM ' . $engine->prefix . 'log l ' .
+		'LEFT JOIN ' . $engine->prefix . 'user u ON (l.user_id = u.user_id) ' .
+		$where .
+		' ORDER BY l.log_time DESC LIMIT 10000'
+		);
+
+	$filename = 'system-log-' . date('Ymd-His') . ($format === 'json' ? '.json' : '.csv');
+
+	// FIX [1]: these header() calls now succeed because the output buffer
+	// was cleaned at the action-dispatch site (see comment there). The
+	// text/html Content-Type set by admin/admin.php earlier never reached
+	// the client, so these are the first headers PHP sees.
+	header('Content-Type: ' . ($format === 'json' ? 'application/json' : 'text/csv') . '; charset=utf-8');
+	header('Content-Disposition: attachment; filename="' . $filename . '"');
+	header('X-Content-Type-Options: nosniff');
+	header('Cache-Control: no-store, no-cache, must-revalidate');
+
+	if ($format === 'json')
+	{
+		$out = array_map(function ($r) use ($engine) {
+			$r['level_label']	= $engine->_t('LogLevels')[(int) $r['level']] ?? '';
+			$r['message']		= strip_tags((string) $r['message']);
+			return $r;
+		}, $rows);
+
+			echo json_encode(
+				['exported_at' => date('c'), 'count' => count($out), 'rows' => $out],
+				JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE
+				);
+			return;
+	}
+
+	$out = fopen('php://output', 'w');
+	fwrite($out, "\xEF\xBB\xBF");
+
+	$headers = ['log_id', 'log_time', 'level', 'level_label', 'user_id', 'user_name', 'ip', 'message'];
+	fputcsv($out, $headers);
+
+	foreach ($rows as $r)
+	{
+		$line = [
+			$r['log_id'],
+			$r['log_time'],
+			$r['level'],
+			$engine->_t('LogLevels')[(int) $r['level']] ?? '',
+			$r['user_id'],
+			$r['user_name'] ?? '',
+			$r['ip'],
+			strip_tags((string) $r['message']),
+		];
+		fputcsv($out, $line);
+	}
+
+	fclose($out);
 }

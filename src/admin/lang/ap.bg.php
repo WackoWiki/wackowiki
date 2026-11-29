@@ -1044,6 +1044,7 @@ png, ogg, mp4
 
 	// Log module
 	'LogFilterTip'				=> 'Филтрирай събитията по критерии:',
+	'LogAdvancedFilter'			=> 'Разширен филтър',
 	'LogLevel'					=> 'Ниво',
 	'LogLevelFilters'	=> [
 		'1'		=> 'не по-ниско от',

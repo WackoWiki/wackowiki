@@ -10,29 +10,46 @@ if (!defined('IN_WACKO'))
 ##########################################################
 
 $module['user_groups'] = [
-		'order'	=> 402,
-		'cat'	=> 'users',
-		'status'=> !RECOVERY_MODE,
-	];
+	'order'	=> 402,
+	'cat'	=> 'users',
+	'status'=> !RECOVERY_MODE,
+];
 
 ##########################################################
 
 function admin_user_groups($engine, $module)
 {
-	$where		= '';
-	$order		= '';
-	$usergroup	= [];
-	$orderuser	= '';
-	$prefix		= $engine->prefix;
+	$prefix = $engine->prefix;
 
-/*
- * Pre-defined groups
- * Pre-defined groups are special groups, they cannot be deleted or directly modified. However, you can still add users and alter basic settings.
- *
- * User defined groups
- * These are groups created by you or another admin on this wiki. You can manage memberships as well as edit group properties or even delete the group.
-*/
-?>
+	$order			= '';
+	$usergroup		= [];
+
+	// The condition of the list of the groups: the list shows every group
+	// until the administrator asks for the groups of a moderator.
+	$where			= '';
+
+	$_order			= $_GET['order'] ?? null;
+	$action			= $_POST['_action'] ?? null;
+	$group_id		= (int) ($_GET['group_id'] ?? $_POST['group_id'] ?? 0);
+	// The group of the list is chosen with the radio button "change_id",
+	// the forms of the group send their group with "group_id".
+	$change_id		= (int) ($_POST['change_id'] ?? $_POST['group_id'] ?? 0);
+	$p_group_id		= (int) ($_POST['group_id'] ?? 0);
+	$p_user_id		= (int) ($_POST['member_id'] ?? 0);
+	$open			= (int) ($_POST['open']		?? 0);
+	$active			= (int) ($_POST['active']	?? 0);
+	$moderator_id	= (int) ($_POST['moderator_id'] ?? 0);
+	$new_group_name	= $_POST['new_group_name'] ?? '';
+	$description	= $_POST['description'] ?? '';
+
+	/*
+	 * Pre-defined groups
+	 * Pre-defined groups are special groups, they cannot be deleted or directly modified. However, you can still add users and alter basic settings.
+	 *
+	 * User defined groups
+	 * These are groups created by you or another admin on this wiki. You can manage memberships as well as edit group properties or even delete the group.
+	 */
+	?>
 	<h1><?php echo $engine->_t($module)['title']; ?></h1>
 	<br>
 	<p>
@@ -45,14 +62,6 @@ function admin_user_groups($engine, $module)
 	//   list change/update
 	/////////////////////////////////////////////
 
-	$_order		= $_GET['order'] ?? '';
-	$action		= $_POST['_action'] ?? null;
-
-	$group_id	= (int) ($_GET['group_id'] ?? $_POST['group_id'] ?? null);
-	$change_id	= (int) ($_POST['group_id'] ?? null);
-	$open		= (int) ($_POST['open']		?? 0);
-	$active		= (int) ($_POST['active']	?? 0);
-
 	// update groups list
 	if (isset($_POST['save']))
 	{
@@ -61,22 +70,13 @@ function admin_user_groups($engine, $module)
 	}
 	else
 	{
-		$p_group_id	= (int) ($_POST['group_id'] ?? null);
-
-		$usergroup = $engine->db->load_single(
-			'SELECT group_name ' .
-			'FROM ' . $prefix . 'usergroup ' .
-			'WHERE group_id = ' . (int) $group_id . ' ' .
-			'LIMIT 1');
-
-		/////////////////////////////////////////////
-		//   MEMBERS
-		/////////////////////////////////////////////
-
-		// get group
-		if (isset($_GET['group_id']) || isset($_POST['add_member'])|| isset($_POST['remove_member']))
+		if (isset($_GET['group_id']) || isset($_POST['add_member']) || isset($_POST['remove_member']))
 		{
-			$p_user_id	= (int) ($_POST['member_id'] ?? null);
+			$usergroup = $engine->db->load_single(
+				'SELECT group_name ' .
+				'FROM ' . $prefix . 'usergroup ' .
+				'WHERE group_id = ' . (int) $group_id . ' ' .
+				'LIMIT 1');
 
 			$member = $engine->db->load_single(
 				'SELECT user_id, user_name ' .
@@ -85,7 +85,7 @@ function admin_user_groups($engine, $module)
 				'LIMIT 1');
 
 			// add member into group
-			if ($action == 'add_group_member' && $member['user_id'] && $p_group_id)
+			if ($action == 'add_group_member' && $member && $p_group_id)
 			{
 				$engine->db->sql_query(
 					'INSERT INTO ' . $prefix . 'usergroup_member (' .
@@ -96,13 +96,13 @@ function admin_user_groups($engine, $module)
 						(int) $member['user_id'] . ')'
 					);
 
-					$engine->db->invalidate_config_cache();
-					$engine->show_message($engine->_t('MembersAdded'), 'success');
-					$engine->log(4, Ut::perc_replace($engine->_t('LogMemberAdded', SYSTEM_LANG), $member['user_name'], $usergroup['group_name']));
-					unset($_POST['add_member']);
+				$engine->db->invalidate_config_cache();
+				$engine->show_message($engine->_t('MembersAdded'), 'success');
+				$engine->log(4, Ut::perc_replace($engine->_t('LogMemberAdded', SYSTEM_LANG), $member['user_name'], $usergroup['group_name']));
+				unset($_POST['add_member']);
 			}
 			// remove member from group
-			else if ($action == 'remove_group_member' && $member['user_id'] && $p_group_id)
+			else if ($action == 'remove_group_member' && $member && $p_group_id)
 			{
 				$engine->db->sql_query(
 					'DELETE ' .
@@ -122,16 +122,16 @@ function admin_user_groups($engine, $module)
 			// add member into group
 			if (isset($_POST['add_member']))
 			{
-				$subqery_members = 'SELECT m.user_id ' .
-					'FROM ' . $prefix . 'usergroup g ' .
-						'INNER JOIN ' . $prefix . 'usergroup_member m ON (g.group_id = m.group_id) ' .
-						'INNER JOIN ' . $prefix . 'user u ON (m.user_id = u.user_id) ' .
-					'WHERE g.group_id = ' . (int) $group_id . ' ';
+				$subqery_members =
+					'SELECT m.user_id ' .
+					'FROM ' . $prefix . 'usergroup_member m ' .
+					'INNER JOIN ' . $prefix . 'user u ON (m.user_id = u.user_id) ' .
+					'WHERE m.group_id = ' . (int) $group_id . ' ';
 
 				$available_users = $engine->db->load_all(
 					'SELECT user_id, user_name ' .
 					'FROM ' . $prefix . 'user ' .
-					'WHERE user_id NOT IN (' . $subqery_members. ') ' .
+					'WHERE user_id NOT IN (' . $subqery_members . ') ' .
 						'AND account_type = 0 ' .
 						'AND enabled = 1 ' .
 					'ORDER BY user_name');
@@ -209,11 +209,10 @@ function admin_user_groups($engine, $module)
 		/////////////////////////////////////////////
 
 		// add group
-		if ($action == 'add_group'
-			&& isset($_POST['new_group_name']))
+		if ($action == 'add_group' && $new_group_name)
 		{
-			$group_name		= $engine->sanitize_username(($_POST['new_group_name'] ?? ''));
-			$description	= $engine->sanitize_text_field(($_POST['description'] ?? ''));
+			$group_name		= $engine->sanitize_username($new_group_name);
+			$description	= $engine->sanitize_text_field($description);
 
 			// checking for identical name (case-insensitive, not BINARY)
 			if ($engine->db->load_single(
@@ -239,25 +238,25 @@ function admin_user_groups($engine, $module)
 					'VALUES (' .
 						$engine->db->q($group_name) . ', ' .
 						$engine->db->q($description) . ', ' .
-						(int) $_POST['moderator_id'] . ', ' .
+						$moderator_id . ', ' .
 						$engine->db->utc_dt() . ', ' .
-						(int) $open . ', ' .
-						(int) $active . ')'
+						$open . ', ' .
+						$active . ')'
 					);
 
 				$engine->db->invalidate_config_cache();
 				$engine->show_message($engine->_t('GroupsAdded'), 'success');
-				$engine->log(4, Ut::perc_replace($engine->_t('LogGroupCreated', SYSTEM_LANG), $_POST['new_group_name']));
+				$engine->log(4, Ut::perc_replace($engine->_t('LogGroupCreated', SYSTEM_LANG), $new_group_name));
 				unset($_POST['create']);
 			}
 		}
 		// edit group
 		else if ($action == 'edit_group'
 			&&  $p_group_id
-			&& (isset($_POST['new_group_name']) || isset($_POST['moderator_id'])))
+			&& ($new_group_name || isset($_POST['moderator_id'])))
 		{
-			$group_name		= $engine->sanitize_username(($_POST['new_group_name'] ?? ''));
-			$description	= $engine->sanitize_text_field(($_POST['description'] ?? ''));
+			$group_name		= $engine->sanitize_username($new_group_name);
+			$description	= $engine->sanitize_text_field($description);
 
 			// do we have identical names?
 			if ($engine->db->load_single(
@@ -276,19 +275,18 @@ function admin_user_groups($engine, $module)
 					'UPDATE ' . $prefix . 'usergroup SET ' .
 						'group_name		= ' . $engine->db->q($group_name) . ', ' .
 						'description	= ' . $engine->db->q($description) . ', ' .
-						'moderator_id	= ' . (int) $_POST['moderator_id'] . ', ' .
-						'open			= ' . (int) $open . ', ' .
-						'active			= ' . (int) $active . ' ' .
+						'moderator_id	= ' . $moderator_id . ', ' .
+						'open			= ' . $open . ', ' .
+						'active			= ' . $active . ' ' .
 					'WHERE group_id = ' . (int) $p_group_id . ' ' .
 					$engine->db->limit());
 
 				$engine->show_message($engine->_t('GroupsRenamed'));
-				$engine->log(4, Ut::perc_replace($engine->_t('LogGroupRenamed', SYSTEM_LANG), $usergroup['group_name'], $_POST['new_group_name']));
+				$engine->log(4, Ut::perc_replace($engine->_t('LogGroupRenamed', SYSTEM_LANG), $usergroup['group_name'], $new_group_name));
 			}
 		}
 		// delete group
-		else if ($action == 'delete_group'
-			&& $p_group_id)
+		else if ($action == 'delete_group' && $p_group_id)
 		{
 			$usergroup = $engine->db->load_single(
 				'SELECT group_name, group_id
@@ -297,22 +295,30 @@ function admin_user_groups($engine, $module)
 					AND is_system <> 1
 				LIMIT 1');
 
-			$engine->db->sql_query(
-				'DELETE ' .
-				'FROM ' . $prefix . 'usergroup ' .
-				'WHERE group_id = ' . (int) $usergroup['group_id']) . ' ' .
-					'AND is_system <> 1';
-			$engine->db->sql_query(
-				'DELETE ' .
-				'FROM ' . $prefix . 'usergroup_member ' .
-				'WHERE group_id = ' . (int) $usergroup['group_id']) . ' ' .
-					'AND is_system <> 1';
+			if ($usergroup)
+			{
+				$engine->db->sql_query(
+					'DELETE ' .
+					'FROM ' . $prefix . 'usergroup ' .
+					'WHERE group_id = ' . (int) $usergroup['group_id']);
 
-			$engine->db->invalidate_config_cache();
-			$engine->show_message(Ut::perc_replace($engine->_t('GroupsDeleted'), '<code>' . $usergroup['group_name'] . '</code>'), 'success');
-			$engine->log(4, Ut::perc_replace($engine->_t('LogGroupRemoved', SYSTEM_LANG), $usergroup['group_name']));
+				$engine->db->sql_query(
+					'DELETE ' .
+					'FROM ' . $prefix . 'usergroup_member ' .
+					'WHERE group_id = ' . (int) $usergroup['group_id']);
+
+				$engine->db->invalidate_config_cache();
+				$engine->show_message(Ut::perc_replace($engine->_t('GroupsDeleted'), '<code>' . $usergroup['group_name'] . '</code>'), 'success');
+				$engine->log(4, Ut::perc_replace($engine->_t('LogGroupRemoved', SYSTEM_LANG), $usergroup['group_name']));
+			}
 
 			unset($_GET['group_id'], $_POST['group_id']);
+
+			// The group is gone: the module shows the list of the groups
+			// and not the members of the group that has been deleted.
+			$group_id	= 0;
+			$change_id	= 0;
+			$p_group_id	= 0;
 		}
 	}
 
@@ -332,7 +338,7 @@ function admin_user_groups($engine, $module)
 						<label for="new_group_name">' . $engine->_t('GroupsAdd') . '</label>
 					</th>
 					<td>
-						<input type="text" id="new_group_name" name="new_group_name" value="' . Ut::html(($_POST['new_group_name'] ?? '')) . '" pattern="' . $engine::PATTERN['USER_NAME'] . '" size="20" maxlength="100" required autofocus>
+						<input type="text" id="new_group_name" name="new_group_name" value="' . Ut::html($new_group_name) . '" pattern="' . $engine::PATTERN['USER_NAME'] . '" size="20" maxlength="100" required autofocus>
 					</td>
 				</tr>
 				<tr>
@@ -340,7 +346,7 @@ function admin_user_groups($engine, $module)
 						<label for="description">' . $engine->_t('GroupsDescription') . '</label>
 					</th>
 					<td>
-						<input type="text" id="description" name="description" value="' . Ut::html(($_POST['description'] ?? '')) . '" size="50" maxlength="100">
+						<input type="text" id="description" name="description" value="' . Ut::html($description) . '" size="50" maxlength="100">
 					</td>
 				</tr>
 				<tr>
@@ -409,7 +415,7 @@ function admin_user_groups($engine, $module)
 						<label for="new_group_name">' . Ut::perc_replace($engine->_t('GroupsRename'), ' <code>' . Ut::html($usergroup['group_name']) . '</code>') . '</label>
 					</th>
 					<td>
-						<input type="text" id="new_group_name" name="new_group_name" value="' . Ut::html(($_POST['new_group_name'] ?? $usergroup['group_name'])) . '" pattern="' . $engine::PATTERN['USER_NAME'] . '" size="20" maxlength="100">
+						<input type="text" id="new_group_name" name="new_group_name" value="' . Ut::html(($new_group_name ?: $usergroup['group_name'])) . '" pattern="' . $engine::PATTERN['USER_NAME'] . '" size="20" maxlength="100">
 					</td>
 				</tr>
 				<tr>
@@ -417,7 +423,7 @@ function admin_user_groups($engine, $module)
 						<label for="new_description">' . $engine->_t('GroupsDescription') . '</label>
 					</th>
 					<td>
-						<input type="text" id="new_description" name="new_description" value="' . Ut::html(($_POST['new_description'] ?? $usergroup['description'])) . '" size="50" maxlength="100">
+						<input type="text" id="new_description" name="new_description" value="' . Ut::html(($description ?: $usergroup['description'])) . '" size="50" maxlength="100">
 					</td>
 				</tr>
 				<tr>
@@ -509,22 +515,19 @@ function admin_user_groups($engine, $module)
 	/////////////////////////////////////////////
 
 	// get group
-	else if ($group_id)
+	else if ($group_id && ($usergroup = $engine->db->load_single(
+		'SELECT group_id, moderator_id, group_name ' .
+		'FROM ' . $prefix . 'usergroup ' .
+		'WHERE group_id = ' . (int) $group_id . ' ' .
+		'LIMIT 1')))
 	{
-		$usergroup = $engine->db->load_single(
-			'SELECT group_id, moderator_id, group_name ' .
-			'FROM ' . $prefix . 'usergroup ' .
-			'WHERE group_id = ' . (int) $group_id . ' ' .
-			'LIMIT 1');
-
 		echo '<h2>' . $engine->_t('GroupsMembersFor') . ': ' . $usergroup['group_name'] . '</h2>';
 
 		$members = $engine->db->load_all(
 			'SELECT m.user_id, u.user_name ' .
-			'FROM ' . $prefix . 'usergroup g ' .
-				'INNER JOIN ' . $prefix . 'usergroup_member m ON (g.group_id = m.group_id) ' .
+			'FROM ' . $prefix . 'usergroup_member m ' .
 				'INNER JOIN ' . $prefix . 'user u ON (m.user_id = u.user_id) ' .
-			'WHERE g.group_id = ' . (int) $group_id . ' ');
+			'WHERE m.group_id = ' . (int) $group_id);
 
 		echo $engine->form_open('get_group');
 ?>
@@ -540,7 +543,7 @@ function admin_user_groups($engine, $module)
 				<tr>
 					<th></th>
 					<th>ID</th>
-					<th><a href="<?php echo $engine->href() . $orderuser; ?>"><?php echo $engine->_t('UserName');?></a></th>
+					<th><?php echo $engine->_t('UserName');?></th>
 				</tr>
 			</thead>
 			<tbody>
@@ -570,6 +573,12 @@ function admin_user_groups($engine, $module)
 			 '<a href="' . $engine->href() . '" class="btn-link"><button type="button" class="btn btn-cancel">' . $engine->_t('CancelButton') . '</button></a>';
 
 		echo $engine->form_close();
+	}
+	else if ($group_id)
+	{
+		// There is no group with this number: the list of the groups is
+		// the answer of the module.
+		$engine->show_message($engine->_t('GroupsNoMatching'));
 	}
 	else
 	{
@@ -615,7 +624,7 @@ function admin_user_groups($engine, $module)
 			'FROM ' . $prefix . 'usergroup ' .
 			($where ?: ''));
 
-		$order_pagination	= !empty($_order) ? ['order' => Ut::html($_order)] : [];
+		$order_pagination	= $_order ? ['order' => Ut::html($_order)] : [];
 		$pagination			= $engine->pagination($count['n'], $limit, 'p', ['mode' => $module] + $order_pagination, '', 'admin.php');
 
 		$groups = $engine->db->load_all(
@@ -624,7 +633,7 @@ function admin_user_groups($engine, $module)
 				'LEFT JOIN ' . $prefix . 'user u ON (g.moderator_id = u.user_id) ' .
 				'LEFT JOIN ' . $prefix . 'usergroup_member m ON (m.group_id = g.group_id) ' .
 			($where ?: '') .
-			'GROUP BY g.group_id,g.group_name, g.description, g.moderator_id, g.open, g.active, g.created, u.user_name ' .
+			'GROUP BY g.group_id, g.group_name, g.description, g.moderator_id, g.open, g.active, g.created, u.user_name ' .
 			'ORDER BY ' . $order .
 			$pagination['limit']);
 
@@ -695,7 +704,7 @@ function admin_user_groups($engine, $module)
 		}
 		else
 		{
-			echo '<tr><td colspan="5"><br><em>' . $engine->_t('GroupsNoMatching') . '</em></td></tr>';
+			echo '<tr><td colspan="9"><br><em>' . $engine->_t('GroupsNoMatching') . '</em></td></tr>';
 		}
 ?>
 			</tbody>

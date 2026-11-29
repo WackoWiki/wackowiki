@@ -285,8 +285,11 @@ function admin_maint_resync($engine, $module)
 		}
 		else if ($action == 'xml_sitemap')
 		{
-			// update sitemap
-			$engine->write_sitemap(true, false);
+			// The administrator asks for the site map now: the wiki writes
+			// it now. The method of the engine writes the site map only
+			// when the automatic update of it is due.
+			$xml = new Feed($engine);
+			$xml->site_map();
 
 			$engine->show_message($engine->_t('SiteMapCreated'), 'success');
 		}
@@ -315,7 +318,10 @@ function admin_maint_resync($engine, $module)
 				$engine->sess->resync_limit	= (in_array($page_limit, $batches)) ? $page_limit : 30;
 			}
 
-			$limit							= $engine->sess->resync_limit;
+			// The number of the pages of a batch: the session holds it
+			// between the batches. The session of a visitor that has
+			// waited too long has no value: the wiki takes the default.
+			$limit							= (int) ($engine->sess->resync_limit ?? 30);
 			$engine->sess->resync_batch		= $engine->sess->resync_batch ?? 1;
 			$recompile						= 0;
 			$redirects						= 10;
@@ -413,7 +419,7 @@ function admin_maint_resync($engine, $module)
 				#Diag::dbg('GOLD', $i, $engine->sess->resync_counter);
 
 				// redirect limit workaround, see notice above
-				if ($i < ($redirects + ($engine->sess->resync_counter)))
+				if ($i < ($redirects + ($engine->sess->resync_counter ?? 0)))
 				{
 					$engine->http->redirect($engine->href('', '', ['start' => 1, 'action' => 'wikilinks', 'i' => (++$i)]));
 				}

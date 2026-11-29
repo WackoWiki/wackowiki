@@ -511,7 +511,7 @@ function admin_db_restore($engine, $module, $tables, $directories)
 		if (!(PHP_OS_FAMILY === 'Windows') && !is_executable($backup_dir))
 		{
 			echo substr(sprintf('%o', fileperms($backup_dir)), -4) . "<br>\n";
-			echo output_image($engine, false) .
+			echo admin_output_image($engine, false) .
 				'<strong class="red">' .
 					Ut::perc_replace($engine->_t('DirectoryNotExecutable'), ' <code>' . Ut::html($backup_dir) . '</code>') .
 				'</strong><br>' . "\n";

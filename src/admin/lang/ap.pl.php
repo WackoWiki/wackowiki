@@ -966,6 +966,7 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 
 	// Log module
 	'LogFilterTip'				=> 'Filtruj zdarzenia według kryteriów:',
+	'LogAdvancedFilter'			=> 'Zaawansowany filtr',
 	'LogLevel'					=> 'Poziom',
 	'LogLevelFilters'	=> [
 		'1'		=> 'nie mniej niż',

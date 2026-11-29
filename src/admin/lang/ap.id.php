@@ -1046,6 +1046,7 @@ fragment
 
 	// Log module
 	'LogFilterTip'				=> 'Filter peristiwa berdasarkan kriteria:',
+	'LogAdvancedFilter'			=> 'Filter lanjutan',
 	'LogLevel'					=> 'Tingkat',
 	'LogLevelFilters'	=> [
 		'1'		=> 'tidak kurang dari',

@@ -955,6 +955,7 @@ $ap_translation = [
 
 	// Log module
 	'LogFilterTip'				=> 'تصفية الأحداث حسب المعايير:',
+	'LogAdvancedFilter'			=> 'مرشّح متقدم',
 	'LogLevel'					=> 'المستوى',
 	'LogLevelFilters'	=> [
 		'1'		=> 'لا يقل عن',

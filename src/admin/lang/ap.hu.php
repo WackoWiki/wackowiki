@@ -1045,6 +1045,7 @@ töredék
 
 	// Log module
 	'LogFilterTip'				=> 'Események szűrése kritériumok szerint:',
+	'LogAdvancedFilter'			=> 'Speciális szűrő',
 	'LogLevel'					=> 'Szint',
 	'LogLevelFilters'	=> [
 		'1'		=> 'nem kisebb mint',

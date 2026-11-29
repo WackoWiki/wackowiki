@@ -966,6 +966,7 @@ $ap_translation = [
 
 	// Log module
 	'LogFilterTip'				=> 'Filter events by criteria:',
+	'LogAdvancedFilter'			=> 'Täpsem filter',
 	'LogLevel'					=> 'Tase',
 	'LogLevelFilters'	=> [
 		'1'		=> 'mitte vähem kui',

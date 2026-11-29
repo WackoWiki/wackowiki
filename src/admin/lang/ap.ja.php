@@ -955,6 +955,7 @@ $ap_translation = [
 
 	// Log module
 	'LogFilterTip'				=> '条件でイベントを絞り込みます:',
+	'LogAdvancedFilter'			=> '詳細フィルタ',
 	'LogLevel'					=> 'レベル',
 	'LogLevelFilters'	=> [
 		'1'		=> '以下より小さく',

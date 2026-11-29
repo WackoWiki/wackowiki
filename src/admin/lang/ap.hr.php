@@ -948,6 +948,7 @@ $ap_translation = [
 
 	// Log module
 	'LogFilterTip'				=> 'Filtriraj događaje prema kriterijima:',
+	'LogAdvancedFilter'			=> 'Napredni filtar',
 	'LogLevel'					=> 'Razina',
 	'LogLevelFilters'	=> [
 		'1'		=> 'ne manje od',

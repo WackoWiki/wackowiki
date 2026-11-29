@@ -955,6 +955,7 @@ $ap_translation = [
 
 	// Log module
 	'LogFilterTip'				=> 'Suodata tapahtumia kriteerien mukaan:',
+	'LogAdvancedFilter'			=> 'Edistynyt suodatin',
 	'LogLevel'					=> 'Taso',
 	'LogLevelFilters'	=> [
 		'1'		=> 'vähintään yksi kuin',

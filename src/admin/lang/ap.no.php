@@ -954,6 +954,7 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 
 	// Log module
 	'LogFilterTip'				=> 'Filtrer hendelser etter kriterier:',
+	'LogAdvancedFilter'			=> 'Avansert filter',
 	'LogLevel'					=> 'Nivå',
 	'LogLevelFilters'	=> [
 		'1'		=> 'ikke mindre enn',

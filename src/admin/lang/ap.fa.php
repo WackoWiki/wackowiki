@@ -1043,6 +1043,7 @@ png, ogg, mp4
 
 	// Log module
 	'LogFilterTip'				=> 'فیلتر کردن رویدادها بر اساس معیارها:',
+	'LogAdvancedFilter'			=> 'فیلتر پیشرفته',
 	'LogLevel'					=> 'سطح',
 	'LogLevelFilters'	=> [
 		'1'		=> 'کمتر از',

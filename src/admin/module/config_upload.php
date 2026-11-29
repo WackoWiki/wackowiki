@@ -106,10 +106,12 @@ function admin_config_upload($engine, $module)
 		$allowed_exts = $sanitize_exts($p_allowed_exts);
 
 
+		// The size of the form is a number of a unit: the number has to be
+		// a number before it is multiplied with the factor.
 		$config['upload']					= (string) $upload;
-		$config['upload_max_size']			= (int) ($_POST['upload_max_size']			* $binary_factor[(int) $_POST['upload_max_size_factor']]);
-		$config['upload_quota']				= (int) ($_POST['upload_quota']				* $binary_factor[(int) $_POST['upload_quota_factor']]);
-		$config['upload_quota_per_user']	= (int) ($_POST['upload_quota_per_user']	* $binary_factor[(int) $_POST['upload_quota_per_user_factor']]);
+		$config['upload_max_size']			= (int) ((float) $_POST['upload_max_size']			* $binary_factor[(int) $_POST['upload_max_size_factor']]);
+		$config['upload_quota']				= (int) ((float) $_POST['upload_quota']				* $binary_factor[(int) $_POST['upload_quota_factor']]);
+		$config['upload_quota_per_user']	= (int) ((float) $_POST['upload_quota_per_user']	* $binary_factor[(int) $_POST['upload_quota_per_user_factor']]);
 		$config['upload_translit']			= (int) $_POST['upload_translit'];
 		$config['upload_translit_lower']	= (int) $_POST['upload_translit_lower'];
 		$config['upload_images_only']		= (int) ($_POST['upload_images_only'] ?? 0);

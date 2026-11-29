@@ -118,7 +118,13 @@ function admin_user_approve($engine, $module)
 				'AND u.account_type = 0 ' .
 			'LIMIT 1');
 
-		if ($_GET['approve'] == 1)
+		// The account may be gone: the request of the administrator may
+		// name an account that the wiki does not know.
+		if (!$user)
+		{
+			$engine->show_message($engine->_t('NoMatchingUser'), 'error');
+		}
+		else if ($_GET['approve'] == 1)
 		{
 			// approved registration
 			$engine->approve_user($user, false);
@@ -136,9 +142,11 @@ function admin_user_approve($engine, $module)
 			$engine->log(4, Ut::perc_replace($engine->_t('LogUserBlocked', SYSTEM_LANG), $user['user_name']));
 		}
 	}
-	// approve user
-	else if (isset($_POST['approve']) && ($user_id || $set))
+	// approve or deny the selected users
+	else if (isset($_POST['approve']))
 	{
+		// The administrator has to choose the accounts: without a choice
+		// there is nothing to approve.
 		if (!array_filter($set) && empty($user_id))
 		{
 			$error = $engine->_t('ApproveNotExists');
@@ -158,14 +166,35 @@ function admin_user_approve($engine, $module)
 				if ((int) $user_id)
 				{
 					$user = $engine->db->load_single(
-						'SELECT u.user_name ' .
+						'SELECT u.user_id, u.user_name, u.real_name, u.email, s.theme, s.user_lang, u.enabled, u.account_status ' .
 						'FROM ' . $prefix . 'user u ' .
+							'LEFT JOIN ' . $prefix . 'user_setting s ON (u.user_id = s.user_id) ' .
 						'WHERE u.user_id = ' . (int) $user_id . ' ' .
 							'AND u.account_type = 0 ' .
 						'LIMIT 1');
 
-					$engine->show_message($engine->_t('UsersDeleted'));
-					$engine->log(4, Ut::perc_replace($engine->_t('LogUserDeleted', SYSTEM_LANG), $user['user_name']));
+					if (!$user)
+					{
+						continue;
+					}
+
+					if ($_POST['approve'] == 2)
+					{
+						// deny registration
+						$engine->set_account_status($user_id, 2);
+
+						$engine->show_message($engine->_t('RegistrationDenied'));
+						$engine->log(4, Ut::perc_replace($engine->_t('LogUserBlocked', SYSTEM_LANG), $user['user_name']));
+					}
+					else
+					{
+						// approved registration
+						$engine->approve_user($user, false);
+						$engine->add_user_page($user['user_name'], $user['user_lang']);
+
+						$engine->show_message($engine->_t('RegistrationApproved'));
+						$engine->log(4, Ut::perc_replace($engine->_t('LogUserApproved', SYSTEM_LANG), $user['user_name']));
+					}
 				}
 			}
 
@@ -179,8 +208,8 @@ function admin_user_approve($engine, $module)
 	$order = match($_order) {
 		'signup_asc'			=> 'u.signup_time ASC ',
 		'signup_desc'			=> 'u.signup_time DESC ',
-		'user_asc'				=> 'u.user_name DESC ',
-		'user_desc'				=> 'u.user_name ASC ',
+		'user_asc'				=> 'u.user_name ASC ',
+		'user_desc'				=> 'u.user_name DESC ',
 		default					=> 'u.user_id DESC ',
 	};
 
@@ -223,13 +252,16 @@ function admin_user_approve($engine, $module)
 	$status = $engine->_t('AccountStatusArray');
 
 	// collecting data
+	// The count has to see the same rows as the list below it: the
+	// accounts of the system are not users of the wiki.
 	$count = $engine->db->load_single(
 		'SELECT COUNT(user_name) AS n ' .
 		'FROM ' . $prefix . 'user u ' .
 			'LEFT JOIN ' . $prefix . 'user_setting s ON (u.user_id = s.user_id) ' .
 		($where ?: '') .
 		($where ? 'AND ' : 'WHERE ') .
-			'u.user_name <> ' . $engine->db->q($engine->db->admin_name) . ' '
+			'u.account_type = 0 ' .
+			'AND u.user_name <> ' . $engine->db->q($engine->db->admin_name) . ' '
 		);
 
 	$order_pagination	= !empty($_order) ? ['order' => Ut::html($_order)] : [];

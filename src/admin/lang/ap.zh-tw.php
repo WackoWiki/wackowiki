@@ -959,6 +959,7 @@ $ap_translation = [
 
 	// Log module
 	'LogFilterTip'				=> '依條件篩選事件：',
+	'LogAdvancedFilter'			=> '進階篩選',
 	'LogLevel'					=> '等級',
 	'LogLevelFilters'	=> [
 		'1'		=> '不低於',

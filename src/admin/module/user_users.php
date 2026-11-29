@@ -10,993 +10,1154 @@ if (!defined('IN_WACKO'))
 ##########################################################
 
 $module['user_users'] = [
-		'order'	=> 401,
-		'cat'	=> 'users',
-		'status'=> !RECOVERY_MODE,
-	];
+	'order'	=> 401,
+	'cat'	=> 'users',
+	'status'=> !RECOVERY_MODE,
+];
 
 ##########################################################
 
-function admin_user_users($engine, $module)
+/**
+ * Admin module: manage non-system user accounts.
+ *
+ * Responsibilities:
+ *  - list users with pagination, search and sort
+ *  - create, edit and delete users (single + bulk)
+ *  - reset user passwords
+ *  - confirm / re-confirm email addresses
+ *  - approve pending signups
+ */
+final class UserUsersAdmin
 {
-	$where		= '';
-	$order		= '';
-	$error		= '';
-	$prefix		= $engine->prefix;
-?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
-	<br>
-	<p>
-		<?php echo $engine->_t('UsersInfo');?>
-	</p>
-	<br>
-<?php
+	/* ----------------------------- constants ------------------------------ */
 
-	// IDs PROCESSING (COMMON PROCEDURES)
-	$set = [];
+	// POST "_action" identifiers
+	private const string ACTION_ADD       = 'add_user';
+	private const string ACTION_EDIT      = 'edit_user';
+	private const string ACTION_DELETE    = 'delete_user';
+	private const string ACTION_RESET_PWD = 'reset_password';
 
-	// pass previously selected items
-	if (isset($_REQUEST['ids']))
+	// submit-button names that select a form / action
+	private const string MODE_CREATE     = 'create';
+	private const string MODE_EDIT       = 'edit';
+	private const string MODE_RESET_PWD  = 'reset_password';
+	private const string MODE_REMOVE     = 'remove';
+	private const string MODE_CONFIRM    = 'confirm';
+	private const string MODE_APPROVE    = 'approve';
+
+	private const int    ACCOUNT_TYPE_USER = 0;
+	private const int    PAGE_LIMIT        = 100;
+	private const string DEFAULT_SORT      = 'u.user_id DESC';
+
+	/**
+	 * Whitelisted sort keys => SQL ORDER BY fragments.
+	 * Using a whitelist (rather than concatenating $_GET) prevents SQL injection.
+	 */
+	private const array SORT_CLAUSES = [
+		'signup_asc'           => 'u.signup_time ASC',
+		'signup_desc'          => 'u.signup_time DESC',
+		'last_visit_asc'       => 'u.last_visit ASC',
+		'last_visit_desc'      => 'u.last_visit DESC',
+		'total_pages_asc'      => 'u.total_pages ASC',
+		'total_pages_desc'     => 'u.total_pages DESC',
+		'total_comments_asc'   => 'u.total_comments ASC',
+		'total_comments_desc'  => 'u.total_comments DESC',
+		'total_revisions_asc'  => 'u.total_revisions ASC',
+		'total_revisions_desc' => 'u.total_revisions DESC',
+		'total_uploads_asc'    => 'u.total_uploads ASC',
+		'total_uploads_desc'   => 'u.total_uploads DESC',
+		'user_asc'             => 'u.user_name ASC',
+		'user_desc'            => 'u.user_name DESC',
+	];
+
+	/**
+	 * Column header -> sort key that flips its current direction.
+	 */
+	private const array SORT_TOGGLES = [
+		'signup_asc'          => 'signup_desc',
+		'last_visit_asc'      => 'last_visit_desc',
+		'total_pages_asc'     => 'total_pages_desc',
+		'total_comments_asc'  => 'total_comments_desc',
+		'total_revisions_asc' => 'total_revisions_desc',
+		'total_uploads_asc'   => 'total_uploads_desc',
+		'user_asc'            => 'user_desc',
+	];
+
+	/* ============================== entry =============================== */
+
+	public static function handle(object $engine, string $module): void
 	{
-		$ids = explode('-', $_REQUEST['ids']);
+		$selected_ids = self::collect_selected_ids();
 
-		foreach ($ids as $id)
-		{
-			if (!in_array($id, $set) && !empty($id))
-			{
-				$set[] = $id;
-			}
-		}
+		$user_id = (int) ($_REQUEST['user_id'] ?? 0);
+		$user    = $user_id > 0 ? self::load_user($engine, $user_id) : null;
 
-		unset($ids, $id);
+		// 1. process pending POST action (may redirect / repaint)
+		self::dispatch_action($engine, $user, $user_id, $selected_ids);
+
+		// 2. render header
+		echo '<h1>' . $engine->_t($module)['title'] . '</h1>' . "\n";
+		echo '<br>' . "\n";
+		echo '<p>' . $engine->_t('UsersInfo') . '</p>' . "\n";
+		echo '<br>' . "\n";
+
+		// 3. render the appropriate view
+		self::dispatch_view($engine, $module, $user, $user_id, $selected_ids);
 	}
 
-	// keep currently selected list items
-	if (isset($_POST['id']))
-	{
-		foreach ($_POST['id'] as $key => $val)
-		{
-			if (!in_array($val, $set) && !empty($val))
-			{
-				$set[] = $val;
-			}
-		}
+	/* ============================ dispatchers ============================ */
 
-		unset($key, $val);
+	private static function dispatch_action(
+		object $engine,
+		?array $user,
+		int    $user_id,
+		array  &$selected_ids
+		): void {
+			$action = (string) ($_POST['_action'] ?? '');
+
+			match (true) {
+				$action === self::ACTION_ADD       => self::process_add($engine),
+				$action === self::ACTION_EDIT      => self::process_edit($engine, $user, $user_id),
+				$action === self::ACTION_RESET_PWD => self::process_reset_password($engine, $user, $user_id),
+				$action === self::ACTION_DELETE    => self::process_delete($engine, $selected_ids),
+				isset($_POST[self::MODE_CONFIRM])  => self::process_confirm_email($engine, $user),
+				isset($_POST[self::MODE_APPROVE])  => self::process_approve($engine, $user),
+				default                            => null,
+			};
 	}
 
-	// save user ids for later operations (correct if needed)
-	if (isset($_POST['set']))
+	private static function dispatch_view(
+		object $engine,
+		string $module,
+		?array $user,
+		int    $user_id,
+		array  $selected_ids
+		): void {
+			match (true) {
+				isset($_POST[self::MODE_CREATE])             => self::render_create_form($engine),
+				isset($_POST[self::MODE_EDIT]) && $user      => self::render_edit_form($engine, $user),
+				isset($_POST[self::MODE_RESET_PWD]) && $user => self::render_reset_password_form($engine, $user),
+				isset($_POST[self::MODE_REMOVE])             => self::render_delete_form($engine, $user, $selected_ids),
+				$user_id > 0 && $user                        => self::render_user_view($engine, $user),
+				default                                      => self::render_user_list($engine, $module, $selected_ids),
+			};
+	}
+
+	/* ============================== helpers ============================= */
+
+	/**
+	 * Merge checkbox-selected IDs from POST with the persisted set in $_REQUEST['ids'].
+	 */
+	private static function collect_selected_ids(): array
 	{
 		$set = [];
 
-		foreach ($_POST['id'] as $key => $val)
+		// pass-through from previous step
+		if (!empty($_REQUEST['ids']))
 		{
-			if (!empty($val))
+			foreach (explode('-', (string) $_REQUEST['ids']) as $id)
 			{
-				$set[] = $val;
-			}
-		}
+				$id = trim($id);
 
-		unset($key, $val);
-	}
-	// reset user ids
-	else if (isset($_POST['reset']))
-	{
-		$set = [];
-	}
-
-	/////////////////////////////////////////////
-	//   list change/update processing
-	/////////////////////////////////////////////
-
-	$user_id	= (int) ($_REQUEST['user_id'] ?? '');
-	$_order		= $_GET['order'] ?? '';
-	$action		= $_POST['_action'] ?? null;
-
-	// get user
-	if ($user_id)
-	{
-		$user = $engine->db->load_single(
-			'SELECT u.user_id, u.user_name, u.real_name, u.email, s.theme, s.user_lang, u.enabled, u.account_status, u.email_confirm ' .
-			'FROM ' . $prefix . 'user u ' .
-				'LEFT JOIN ' . $prefix . 'user_setting s ON (u.user_id = s.user_id) ' .
-			'WHERE u.user_id = ' . (int) $user_id . ' ' .
-				'AND u.account_type = 0 ' .
-			'LIMIT 1');
-	}
-
-	if (isset($_POST['create']) || isset($_POST['edit']) || isset($_POST['reset_password']))
-	{
-		// passing vars from user input
-		$user_name		= $engine->sanitize_username(($_POST['user_name'] ?? ''));
-		$real_name		= (string) $engine->sanitize_text_field(($_POST['realname'] ?? ''), true);
-		$email			= Ut::strip_spaces(($_POST['email'] ?? ''));
-		$password		= (string) ($_POST['password'] ?? '');
-		$conf_password	= (string) ($_POST['conf_password'] ?? '');
-		$user_lang		= $engine->validate_language($_POST['user_lang'] ?? '');
-		$theme			= $engine->validate_theme($_POST['theme'] ?? '');
-		$complexity		= $engine->password_complexity($user_name, $password);
-		$notify_signup	= (int) ($_POST['notify_signup'] ?? 0);
-		$verify_email	= (int) ($_POST['verify_email'] ?? 0);
-		$enabled		= (int) ($_POST['enabled'] ?? 0);
-	}
-
-	// add new user processing
-	if ($action == 'add_user' && $user_name)
-	{
-		// create new account if possible
-		if ($message = $engine->validate_username($user_name))
-		{
-			$error .= $message;
-		}
-		else if ($message = $engine->validate_email($email))
-		{
-			$error .= $message;
-		}
-		// confirmed password mismatch
-		else if ($conf_password != $password)
-		{
-			$error .= $engine->_t('PasswordsDidntMatch') . ' ';
-		}
-		// password complexity validation
-		else if ($complexity)
-		{
-			$error .= $complexity;
-		}
-
-		if ($error)
-		{
-			$engine->show_message($error, 'error');
-			$_POST['create']	= 1;
-		}
-		else
-		{
-			$engine->db->sql_query(
-				'INSERT INTO ' . $prefix . 'user (' .
-					'user_name, ' .
-					'email, ' .
-					'password, ' .
-					'enabled, ' .
-					'signup_time)' .
-				'VALUES (' .
-					$engine->db->q($user_name) . ', ' .
-					$engine->db->q($email) . ', ' .
-					$engine->db->q($engine->password_hash(['user_name' => $user_name], $password)) . ', ' .
-					(int) $enabled . ', ' .
-					$engine->db->utc_dt() . ')'
-				);
-
-			// get new user_id
-			$_user_id = $engine->db->load_single(
-				'SELECT user_id ' .
-				'FROM ' . $prefix . 'user ' .
-				'WHERE user_name = ' . $engine->db->q($user_name) . ' ' .
-				'LIMIT 1');
-
-			// INSERT user settings
-			$engine->db->sql_query(
-				'INSERT INTO ' . $prefix . 'user_setting (' .
-					'user_id, ' .
-					'user_lang, ' .
-					'list_count, ' .
-					'theme, ' .
-					'diff_mode, ' .
-					'notify_minor_edit, ' .
-					'notify_page, ' .
-					'notify_comment, ' .
-					'sorting_comments, ' .
-					'comments_offset, ' .
-					'allow_intercom, ' .
-					'allow_massemail, ' .
-					'send_watchmail)' .
-				'VALUES (' .
-					(int) $_user_id['user_id'] . ', ' .
-					$engine->db->q($user_lang) . ', ' .
-					(int) $engine->db->list_count . ', ' .
-					$engine->db->q($engine->db->theme) . ', ' .
-					(int) $engine->db->default_diff_mode . ', ' .
-					(int) $engine->db->notify_minor_edit . ', ' .
-					(int) $engine->db->notify_page . ', ' .
-					(int) $engine->db->notify_comment . ', ' .
-					(int) $engine->db->sorting_comments . ', ' .
-					(int) $engine->db->comments_offset . ', ' .
-					(int) $engine->db->allow_intercom . ', ' .
-					(int) $engine->db->allow_massemail . ', ' .
-					'1' . ')'
-				);
-
-			// add user page
-			$engine->add_user_page($user_name, $user_lang);
-
-			if ($engine->db->enable_email && $notify_signup)
-			{
-				// 1. Send signup email to new user
-				$new_user = [
-					'user_id'		=> $_user_id['user_id'],
-					'user_name'		=> $user_name,
-					'email'			=> $email,
-					'user_lang'		=> $user_lang ?: $engine->db->language
-				];
-
-				// send email to user and set email_confirm  token!
-				$engine->notify_user_signup($new_user, $verify_email);
-			}
-
-			$engine->set_message($engine->_t('UsersAdded'), 'success');
-			$engine->log(4, Ut::perc_replace($engine->_t('LogUserCreated', SYSTEM_LANG), $user_name));
-			$engine->http->redirect($engine->href('', '', ['user_id' => $_user_id['user_id']]));
-		}
-	}
-	// re-confirm email address
-	else if (isset($_POST['confirm']) && $user_id)
-	{
-		$engine->notify_email_confirm($user);
-	}
-	// approve user processing
-	else if (isset($_POST['approve']) && $user_id)
-	{
-		$engine->approve_user($user, $user['account_status']);
-		$engine->add_user_page($user['user_name'], $user['user_lang']);
-	}
-	// edit user processing
-	else if ($action == 'edit_user' && $user_id && $user_name )
-	{
-		if ($message = $engine->validate_username($user_name, false))
-		{
-			$error .= $message;
-		}
-		else if ($message = $engine->validate_email($email, false))
-		{
-			$error .= $message;
-		}
-
-		if ($error)
-		{
-			$engine->show_message($error, 'error');
-			$_POST['change']	= (int) $user_id;
-			$_POST['edit']		= 1;
-		}
-		else
-		{
-			if($engine->db->enable_email && ($user['email'] != $email))
-			{
-				$user['email'] = $email;
-				$engine->notify_email_confirm($user);
-			}
-
-			$engine->db->sql_query(
-				'UPDATE ' . $prefix . 'user SET ' .
-					'user_name		= ' . $engine->db->q($user_name) . ', ' .
-					'email			= ' . $engine->db->q($email) . ', ' .
-					'real_name		= ' . $engine->db->q($real_name) . ', ' .
-					'enabled		= ' . (int) $enabled . ', ' .
-					'account_status	= ' . (int) $_POST['account_status'] . ' ' .
-				'WHERE user_id		= ' . (int) $user_id . ' ' .
-				$engine->db->limit());
-
-			$engine->db->sql_query(
-				'UPDATE ' . $prefix . 'user_setting SET ' .
-					'user_lang		= ' . $engine->db->q($user_lang) . ', ' .
-					'theme			= ' . $engine->db->q($theme) . ' ' .
-				'WHERE user_id		= ' . (int) $user_id . ' ' .
-				$engine->db->limit());
-
-			$engine->set_message($engine->_t('UsersUpdated'), 'success');
-			$engine->log(4, Ut::perc_replace($engine->_t('LogUserUpdated', SYSTEM_LANG), $user['user_name']));
-			$engine->http->redirect($engine->href('', '', ['user_id' => $user_id]));
-		}
-	}
-	// reset password processing
-	if ($action == 'reset_password' && $user_id && $user['user_name'])
-	{
-		// confirmed password mismatch
-		if ($conf_password != $password)
-		{
-			$error .= $engine->_t('PasswordsDidntMatch') . ' ';
-		}
-		// password complexity validation
-		else if ($complexity)
-		{
-			$error .= $complexity;
-		}
-
-		if ($error)
-		{
-			$engine->show_message($error, 'error');
-			$_POST['change']			= (int) $user_id;
-			$_POST['reset_password']	= 1;
-		}
-		else
-		{
-			$engine->db->sql_query(
-				'UPDATE ' . $prefix . 'user SET ' .
-					"change_password	= '', " .
-					'password			= ' . $engine->db->q($engine->password_hash(['user_name' => $user_name], $password)) . ', ' .
-				'WHERE user_id			= ' . (int) $user_id . ' ' .
-				$engine->db->limit());
-
-			$engine->set_message($engine->_t('PasswordChanged'), 'success');
-			$engine->log(3, Ut::perc_replace($engine->_t('LogUserPasswordReset', SYSTEM_LANG), $user['user_name']));
-			$engine->http->redirect($engine->href('', '', ['user_id' => $user_id]));
-		}
-	}
-	// delete user processing
-	// TODO: reassign acls, uploads, pages and revisions, delete user page
-	else if ($action == 'delete_user' && ($user_id || $set))
-	{
-		if (!array_filter($set) && empty($user_id))
-		{
-			$error = $engine->_t('ModerateNoItemChosen'); // no user selected
-			$engine->show_message($error, 'error');
-		}
-
-		if (!$error || !empty($user_id))
-		{
-			if (!empty($user_id))
-			{
-				$set[]	= (int) $user_id;
-				$set	= array_unique($set);
-			}
-
-			foreach ($set as $user_id)
-			{
-				if ((int) $user_id)
+				if ($id !== '' && !in_array($id, $set, true))
 				{
-					$user = $engine->db->load_single(
-						'SELECT u.user_name ' .
-						'FROM ' . $prefix . 'user u ' .
-						'WHERE u.user_id = ' . (int) $user_id . ' ' .
-							'AND u.account_type = 0 ' .
-						'LIMIT 1');
-
-					$engine->db->sql_query(
-						'DELETE ' .
-						'FROM ' . $prefix . 'user ' .
-						'WHERE user_id = ' . (int) $user_id);
-					$engine->db->sql_query(
-						'DELETE ' .
-						'FROM ' . $prefix . 'user_setting ' .
-						'WHERE user_id = ' . (int) $user_id);
-					$engine->db->sql_query(
-						'DELETE ' .
-						'FROM ' . $prefix . 'usergroup_member ' .
-						'WHERE user_id = ' . (int) $user_id);
-					$engine->db->sql_query(
-						'DELETE ' .
-						'FROM ' . $prefix . 'menu ' .
-						'WHERE user_id = ' . (int) $user_id);
-					$engine->db->sql_query(
-						'DELETE ' .
-						'FROM ' . $prefix . 'watch ' .
-						'WHERE user_id = ' . (int) $user_id);
-					$engine->db->sql_query(
-						'DELETE ' .
-						'FROM ' . $prefix . 'auth_token ' .
-						'WHERE user_id = ' . (int) $user_id);
-
-					// remove user space
-					$user_space = $engine->db->users_page . '/' . $user['user_name'];
-
-					$engine->remove_referrers				($user_space, true);
-					$engine->remove_links					($user_space, true);
-					$engine->remove_category_assignments	($user_space, true);
-					$engine->remove_acls					($user_space, true);
-					$engine->remove_menu_items				($user_space, true);
-					$engine->remove_watches					($user_space, true);
-					$engine->remove_comments				($user_space, true, true); // dontkeep
-					$engine->remove_files_perpage			($user_space, true);
-					$engine->remove_revisions				($user_space, true);
-
-					$engine->db->sql_query(
-						'DELETE ' .
-						'FROM ' . $prefix . 'page ' .
-						'WHERE tag = ' . $engine->db->q($user_space) . ' ' .
-							'OR tag LIKE ' . $engine->db->q($user_space . '/%') . ' ' .
-							#"AND owner_id = " . (int) $user_id . " " .
-						'');
-
-					$engine->db->invalidate_config_cache();
-					$engine->show_message(Ut::perc_replace($engine->_t('UsersDeleted'), ' ' . '<code>' . Ut::html($user['user_name']) . '</code>'), 'success');
-					$engine->log(4, Ut::perc_replace($engine->_t('LogUserDeleted', SYSTEM_LANG), $user['user_name']));
+					$set[] = $id;
 				}
 			}
+		}
 
+		// current checkbox selection
+		if (isset($_POST['id']) && is_array($_POST['id']))
+		{
+			foreach ($_POST['id'] as $val)
+			{
+				$val = (string) $val;
+
+				if ($val !== '' && !in_array($val, $set, true))
+				{
+					$set[] = $val;
+				}
+			}
+		}
+
+		// explicit "Set" freezes the current selection
+		if (isset($_POST['set']))
+		{
+			$set = [];
+
+			foreach (($_POST['id'] ?? []) as $val)
+			{
+				$val = (string) $val;
+
+				if ($val !== '')
+				{
+					$set[] = $val;
+				}
+			}
+		}
+		// "Reset" clears it
+		elseif (isset($_POST['reset']))
+		{
 			$set = [];
 		}
+
+		return $set;
 	}
 
-	/////////////////////////////////////////////
-	//   edit forms
-	/////////////////////////////////////////////
-
-	// add new user form
-	if (isset($_POST['create']))
+	private static function load_user(object $engine, int $user_id): ?array
 	{
-		echo $engine->form_open('add_user');
+		if ($user_id <= 0)
+		{
+			return null;
+		}
 
-		echo '<h2>' . $engine->_t('UsersAddNew') . '</h2>';
-		echo '<table class="formation lined">
-				<tr>
-					<th class="label">
-						<label for="user_name">' . $engine->_t('UserName') . '</label>
-					</th>
-					<td>
-						<input type="text" id="user_name" name="user_name" value="' . Ut::html($user_name) . '" pattern="' . $engine::PATTERN['USER_NAME'] . '" size="20" minlength="' . $engine->db->username_chars_min . '" maxlength="' . $engine->db->username_chars_max . '" required autofocus>
-						<p>' . Ut::perc_replace($engine->_t($engine->db->disable_wikiname? 'NameAlphanumOnly' : 'NameCamelCaseOnly'), $engine->db->username_chars_min, $engine->db->username_chars_max) . '</p>
-					</td>
-				</tr>
-				<tr>
-					<th class="label">
-						<label for="password">' . $engine->_t('Password') . '</label>
-					</th>
-					<td>
-						<input type="password" id="password" name="password" size="24" minlength="' . $engine->db->pwd_min_chars . '" value="' . Ut::html($password) . '" autocomplete="off" required>
-					</td>
-				</tr>
-				<tr>
-					<th class="label">
-						<label for="conf_password">' . $engine->_t('ConfirmPassword') . '</label>
-					</th>
-					<td>
-						<input type="password" id="conf_password" name="conf_password" size="24"  minlength="' . $engine->db->pwd_min_chars . '" value="' . Ut::html($conf_password) . '" autocomplete="off" required>
-						<p>' . $engine->show_password_complexity() . '</p>
-					</td>
-				</tr>
-				<tr>
-					<th class="label">
-						<label for="email">' . $engine->_t('Email') . '</label>
-					</th>
-					<td>
-						<input type="email" id="email" name="email" value="' . Ut::html(($email ?? '')) . '" size="50" maxlength="100">
-					</td>
-				</tr>
-				<tr>
-					<th class="label">
-						<label for="user_lang">' . $engine->_t('YourLanguage') . '</label>
-					</th>
-					<td>
-						<select id="user_lang" name="user_lang">';
+		$prefix = $engine->prefix;
 
-				$languages = $engine->_t('LanguageArray');
+		return $engine->db->load_single(
+			'SELECT u.user_id, u.user_name, u.real_name, u.email, '
+			. 's.theme, s.user_lang, u.enabled, u.account_status, u.email_confirm '
+			. 'FROM ' . $prefix . 'user u '
+			. 'LEFT JOIN ' . $prefix . 'user_setting s ON (u.user_id = s.user_id) '
+			. 'WHERE u.user_id = ' . $user_id . ' '
+			. 'AND u.account_type = ' . self::ACCOUNT_TYPE_USER . ' '
+			. 'LIMIT 1'
+			) ?: null;
+	}
 
-				if ($langs = $engine->http->available_languages())
+	/**
+	 * Validate credentials used by both create and reset_password flows.
+	 */
+	private static function validate_new_credentials(
+		object $engine,
+		string $user_name,
+		string $email,
+		string $password,
+		string $conf_password,
+		bool   $check_username = true,
+		bool   $check_email    = true,
+		bool   $check_password = true
+		): string {
+			$error = '';
+
+			if ($check_username && ($msg = $engine->validate_username($user_name)))
+			{
+				$error .= $msg;
+			}
+
+			if ($check_email && ($msg = $engine->validate_email($email)))
+			{
+				$error .= $msg;
+			}
+
+			if ($check_password)
+			{
+				if ($conf_password !== $password)
 				{
-					foreach ($langs as $lang)
-					{
-						echo '<option value="' . $lang . '"' . ($lang == $engine->db->language ? ' selected' : '') . '>' . $languages[$lang] . ' (' . $lang . ')' . "</option>\n";
-					}
+					$error .= $engine->_t('PasswordsDidntMatch') . ' ';
 				}
+				elseif ($msg = $engine->password_complexity($user_name, $password))
+				{
+					$error .= $msg;
+				}
+			}
 
-				echo '</select>
-					</td>
-				</tr>
-				<tr>
-					<th class="label">
-						<label for="enabled">' . $engine->_t('Enabled') . '</label>
-					</th>
-					<td>
-						<input type="checkbox" id="enabled" name="enabled" value="1" ' . (!isset($enabled) ? ' checked' : '') . '>
-					</td>
-				</tr>
-				<tr>
-					<th class="label">
-						<label>' . $engine->_t('UserAccountNotify') . '</label>
-					</th>
-					<td>
-						<input type="checkbox" id="notify_signup" name="notify_signup" value="1" ' . (!isset($notify_signup) ? '' : ' checked') . '>
-						<label for="notify_signup">' . $engine->_t('UserNotifySignup') . '</label><br>
-						<input type="checkbox" id="verify_email" name="verify_email" value="1" ' . (!isset($verify_email) ? '' : ' checked') . '>
-						<label for="verify_email">' . $engine->_t('UserVerifyEmail') . '</label>
-					</td>
-				</tr>
-				<tr>
-					<td colspan="2">
-						<br>
-						<button type="submit" id="submit" name="create">' . $engine->_t('SubmitButton') . '</button>
-						<a href="' . $engine->href() . '" class="btn-link"><button type="button" class="btn btn-cancel">' . $engine->_t('CancelButton') . '</button></a>
-					</td>
-				</tr>
-			</table><br>';
-
-		echo $engine->form_close();
+			return $error;
 	}
-	// edit user form
-	else if (isset($_POST['edit']) && $user_id && $user['user_name'])
-	{
-		echo $engine->form_open('edit_user');
 
-		echo '<input type="hidden" name="user_id" value="' . (int) $user_id . '">
-			<table class="formation lined">
+	private static function get_sort_clause(string $order): string
+	{
+		return self::SORT_CLAUSES[$order] ?? self::DEFAULT_SORT;
+	}
+
+	private static function get_sort_toggle(string $column): string
+	{
+		return self::SORT_TOGGLES[$column] ?? $column . '_desc';
+	}
+
+	/* ========================== action handlers ========================= */
+
+	private static function process_add(object $engine): void
+	{
+		$user_name     = $engine->sanitize_username($_POST['user_name'] ?? '');
+		$real_name     = (string) $engine->sanitize_text_field($_POST['realname'] ?? '', true);
+		$email         = Ut::strip_spaces($_POST['email'] ?? '');
+		$password      = (string) ($_POST['password'] ?? '');
+		$conf_password = (string) ($_POST['conf_password'] ?? '');
+		$user_lang     = $engine->validate_language($_POST['user_lang'] ?? '');
+		$notify_signup = (int) ($_POST['notify_signup'] ?? 0);
+		$verify_email  = (int) ($_POST['verify_email'] ?? 0);
+		$enabled       = (int) ($_POST['enabled'] ?? 0);
+
+		$error = self::validate_new_credentials(
+			$engine, $user_name, $email, $password, $conf_password,
+			check_username: true,
+			check_email:    true,
+			check_password: true
+			);
+
+		if ($error !== '')
+		{
+			$engine->show_message($error, 'error');
+			$_POST[self::MODE_CREATE] = 1;
+			return;
+		}
+
+		$prefix = $engine->prefix;
+		$db     = $engine->db;
+
+		$db->sql_query(
+			'INSERT INTO ' . $prefix . 'user (user_name, email, password, enabled, signup_time) '
+			. 'VALUES ('
+			. $db->q($user_name) . ', '
+			. $db->q($email) . ', '
+			. $db->q($engine->password_hash(['user_name' => $user_name], $password)) . ', '
+			. $enabled . ', '
+			. $db->utc_dt() . ')'
+			);
+
+		$new_row = $db->load_single(
+			'SELECT user_id FROM ' . $prefix . 'user '
+			. 'WHERE user_name = ' . $db->q($user_name) . ' LIMIT 1'
+			);
+		$new_id  = (int) ($new_row['user_id'] ?? 0);
+
+		$db->sql_query(
+			'INSERT INTO ' . $prefix . 'user_setting ('
+			. 'user_id, user_lang, list_count, theme, diff_mode, notify_minor_edit, '
+			. 'notify_page, notify_comment, sorting_comments, comments_offset, '
+			. 'allow_intercom, allow_massemail, send_watchmail) '
+			. 'VALUES ('
+			. $new_id . ', '
+			. $db->q($user_lang) . ', '
+			. (int) $db->list_count . ', '
+			. $db->q($db->theme) . ', '
+			. (int) $db->default_diff_mode . ', '
+			. (int) $db->notify_minor_edit . ', '
+			. (int) $db->notify_page . ', '
+			. (int) $db->notify_comment . ', '
+			. (int) $db->sorting_comments . ', '
+			. (int) $db->comments_offset . ', '
+			. (int) $db->allow_intercom . ', '
+			. (int) $db->allow_massemail . ', '
+			. '1)'
+			);
+
+		$engine->add_user_page($user_name, $user_lang);
+
+		if ($db->enable_email && $notify_signup)
+		{
+			$engine->notify_user_signup(
+				[
+					'user_id'   => $new_id,
+					'user_name' => $user_name,
+					'email'     => $email,
+					'user_lang' => $user_lang ?: $db->language,
+				],
+				$verify_email
+				);
+		}
+
+		$engine->set_message($engine->_t('UsersAdded'), 'success');
+		$engine->log(4, Ut::perc_replace($engine->_t('LogUserCreated', SYSTEM_LANG), $user_name));
+		$engine->http->redirect($engine->href('', '', ['user_id' => $new_id]));
+	}
+
+	private static function process_edit(object $engine, ?array $user, int $user_id): void
+	{
+		if (!$user || $user_id <= 0)
+		{
+			return;
+		}
+
+		$user_name     = $engine->sanitize_username($_POST['user_name'] ?? '');
+		$real_name     = (string) $engine->sanitize_text_field($_POST['realname'] ?? '', true);
+		$email         = Ut::strip_spaces($_POST['email'] ?? '');
+		$user_lang     = $engine->validate_language($_POST['user_lang'] ?? '');
+		$theme         = $engine->validate_theme($_POST['theme'] ?? '');
+		$enabled       = (int) ($_POST['enabled'] ?? 0);
+		$account_status= (int) ($_POST['account_status'] ?? 0);
+
+		$error = self::validate_new_credentials(
+			$engine, $user_name, $email, '', '',
+			check_username: true,
+			check_email:    true,
+			check_password: false
+			);
+
+		if ($error !== '')
+		{
+			$engine->show_message($error, 'error');
+			$_POST[self::MODE_EDIT] = 1;
+			return;
+		}
+
+		if ($engine->db->enable_email && $user['email'] !== $email)
+		{
+			$user['email'] = $email;
+			$engine->notify_email_confirm($user);
+		}
+
+		$prefix = $engine->prefix;
+		$db     = $engine->db;
+
+		$db->sql_query(
+			'UPDATE ' . $prefix . 'user SET '
+			. 'user_name = ' . $db->q($user_name) . ', '
+			. 'email = ' . $db->q($email) . ', '
+			. 'real_name = ' . $db->q($real_name) . ', '
+			. 'enabled = ' . $enabled . ', '
+			. 'account_status = ' . $account_status . ' '
+			. 'WHERE user_id = ' . $user_id . ' '
+			. $db->limit()
+			);
+
+		$db->sql_query(
+			'UPDATE ' . $prefix . 'user_setting SET '
+			. 'user_lang = ' . $db->q($user_lang) . ', '
+			. 'theme = ' . $db->q($theme) . ' '
+			. 'WHERE user_id = ' . $user_id . ' '
+			. $db->limit()
+			);
+
+		$engine->set_message($engine->_t('UsersUpdated'), 'success');
+		$engine->log(4, Ut::perc_replace($engine->_t('LogUserUpdated', SYSTEM_LANG), $user['user_name']));
+		$engine->http->redirect($engine->href('', '', ['user_id' => $user_id]));
+	}
+
+	private static function process_reset_password(object $engine, ?array $user, int $user_id): void
+	{
+		if (!$user || $user_id <= 0)
+		{
+			return;
+		}
+
+		$password      = (string) ($_POST['password'] ?? '');
+		$conf_password = (string) ($_POST['conf_password'] ?? '');
+
+		$error = self::validate_new_credentials(
+			$engine,
+			user_name: $user['user_name'],
+			email: $user['email'],
+			password: $password,
+			conf_password: $conf_password,
+			check_username: false,
+			check_email:    false,
+			check_password: true
+			);
+
+		if ($error !== '')
+		{
+			$engine->show_message($error, 'error');
+			$_POST[self::MODE_RESET_PWD] = 1;
+			return;
+		}
+
+		$db = $engine->db;
+
+		$db->sql_query(
+			'UPDATE ' . $engine->prefix . 'user SET '
+			. "change_password = '', "
+			. 'password = ' . $db->q($engine->password_hash(['user_name' => $user['user_name']], $password)) . ' '
+			. 'WHERE user_id = ' . $user_id . ' '
+			. $db->limit()
+			);
+
+		$engine->set_message($engine->_t('PasswordChanged'), 'success');
+		$engine->log(3, Ut::perc_replace($engine->_t('LogUserPasswordReset', SYSTEM_LANG), $user['user_name']));
+		$engine->http->redirect($engine->href('', '', ['user_id' => $user_id]));
+	}
+
+	private static function process_confirm_email(object $engine, ?array $user): void
+	{
+		if ($user)
+		{
+			$engine->notify_email_confirm($user);
+		}
+	}
+
+	private static function process_approve(object $engine, ?array $user): void
+	{
+		if ($user)
+		{
+			$engine->approve_user($user, $user['account_status']);
+			$engine->add_user_page($user['user_name'], $user['user_lang']);
+		}
+	}
+
+	private static function process_delete(object $engine, array &$selected_ids): void
+	{
+		if (!$selected_ids)
+		{
+			$engine->show_message($engine->_t('ModerateNoItemChosen'), 'error');
+			return;
+		}
+
+		$prefix = $engine->prefix;
+		$db     = $engine->db;
+		$set    = array_unique(array_filter(array_map('intval', $selected_ids)));
+
+		foreach ($set as $uid)
+		{
+			$row = $db->load_single(
+				'SELECT user_name FROM ' . $prefix . 'user '
+				. 'WHERE user_id = ' . $uid . ' '
+				. 'AND account_type = ' . self::ACCOUNT_TYPE_USER . ' '
+				. 'LIMIT 1'
+				);
+
+			if (!$row)
+			{
+				continue;
+			}
+
+			$user_name = $row['user_name'];
+
+			foreach (['user', 'user_setting', 'usergroup_member', 'menu', 'watch', 'auth_token'] as $table)
+			{
+				$db->sql_query(
+					'DELETE FROM ' . $prefix . $table . ' WHERE user_id = ' . $uid
+					);
+			}
+
+			$user_space = $db->users_page . '/' . $user_name;
+
+			$engine->remove_referrers				($user_space, true);
+			$engine->remove_links					($user_space, true);
+			$engine->remove_category_assignments	($user_space, true);
+			$engine->remove_acls					($user_space, true);
+			$engine->remove_menu_items				($user_space, true);
+			$engine->remove_watches					($user_space, true);
+			$engine->remove_comments				($user_space, true, true);
+			$engine->remove_files_perpage			($user_space, true);
+			$engine->remove_revisions				($user_space, true);
+
+			$db->sql_query(
+				'DELETE FROM ' . $prefix . 'page '
+				. 'WHERE tag = ' . $db->q($user_space) . ' '
+				. 'OR tag LIKE ' . $db->q($user_space . '/%')
+				);
+
+			$db->invalidate_config_cache();
+
+			$engine->show_message(
+				Ut::perc_replace(
+					$engine->_t('UsersDeleted'),
+					' <code>' . Ut::html($user_name) . '</code>'
+					),
+				'success'
+				);
+			$engine->log(4, Ut::perc_replace($engine->_t('LogUserDeleted', SYSTEM_LANG), $user_name));
+		}
+
+		$selected_ids = [];
+	}
+
+	/* ============================== views =============================== */
+
+	private static function render_create_form(object $engine): void
+	{
+		$user_name     = (string) ($_POST['user_name']     ?? '');
+		$real_name     = (string) ($_POST['realname']      ?? '');
+		$email         = (string) ($_POST['email']         ?? '');
+		$password      = (string) ($_POST['password']      ?? '');
+		$conf_password = (string) ($_POST['conf_password'] ?? '');
+		$user_lang     = (string) ($_POST['user_lang']     ?? $engine->db->language);
+		$enabled       = isset($_POST['enabled']);
+		$notify_signup = isset($_POST['notify_signup']);
+		$verify_email  = isset($_POST['verify_email']);
+
+		$min        = (int) $engine->db->username_chars_min;
+		$max        = (int) $engine->db->username_chars_max;
+		$pwd        = (int) $engine->db->pwd_min_chars;
+		$pattern    = $engine::PATTERN['USER_NAME'];
+		$name_help_key = $engine->db->disable_wikiname ? 'NameAlphanumOnly' : 'NameCamelCaseOnly';
+
+		echo $engine->form_open(self::ACTION_ADD);
+		?>
+		<h2><?php echo $engine->_t('UsersAddNew'); ?></h2>
+		<table class="formation lined">
 			<tr>
 				<th class="label">
-					<label for="user_name">' . Ut::perc_replace($engine->_t('UsersRename'), ' ' . '<code>' . Ut::html($user['user_name']) . '</code>') . ' *</label>
+					<label for="user_name"><?php echo $engine->_t('UserName'); ?></label>
 				</th>
 				<td>
-					<input type="text" id="user_name" name="user_name" value="' . Ut::html(($user_name ?: $user['user_name'])) . '" pattern="' . $engine::PATTERN['USER_NAME'] . '" size="20" minlength="' . $engine->db->username_chars_min . '" maxlength="' . $engine->db->username_chars_max . '" required>
+					<input type="text" id="user_name" name="user_name"
+						value="<?php echo Ut::html($user_name); ?>"
+						pattern="<?php echo $pattern; ?>" size="20"
+						minlength="<?php echo $min; ?>" maxlength="<?php echo $max; ?>"
+						required autofocus>
+					<p><?php echo Ut::perc_replace($engine->_t($name_help_key), $min, $max); ?></p>
 				</td>
 			</tr>
 			<tr>
 				<th class="label">
-					<label for="newrealname">' . $engine->_t('RealName') . '</label>
+					<label for="password"><?php echo $engine->_t('Password'); ?></label>
 				</th>
 				<td>
-					<input type="text" id="realname" name="realname" value="' . Ut::html(($real_name ?: $user['real_name'])) . '" size="50" maxlength="100">
+					<input type="password" id="password" name="password"
+						size="24" minlength="<?php echo $pwd; ?>"
+						value="<?php echo Ut::html($password); ?>"
+						autocomplete="new-password" required>
 				</td>
 			</tr>
 			<tr>
 				<th class="label">
-					<label for="newemail">' . $engine->_t('Email') . '</label>
+					<label for="conf_password"><?php echo $engine->_t('ConfirmPassword'); ?></label>
 				</th>
 				<td>
-					<input type="email" id="email" name="email" value="' . Ut::html(($email ?: $user['email'])) . '" size="50" maxlength="100">
+					<input type="password" id="conf_password" name="conf_password"
+						size="24" minlength="<?php echo $pwd; ?>"
+						value="<?php echo Ut::html($conf_password); ?>"
+						autocomplete="new-password" required>
+					<p><?php echo $engine->show_password_complexity(); ?></p>
 				</td>
 			</tr>
 			<tr>
 				<th class="label">
-					<label for="user_lang">' . $engine->_t('YourLanguage') . '</label>
+					<label for="email"><?php echo $engine->_t('Email'); ?></label>
+				</th>
+				<td>
+					<input type="email" id="email" name="email"
+						value="<?php echo Ut::html($email); ?>" size="50" maxlength="100">
+				</td>
+			</tr>
+			<tr>
+				<th class="label">
+				<label for="user_lang"><?php echo $engine->_t('YourLanguage'); ?></label>
 				</th>
 				<td>
 					<select id="user_lang" name="user_lang">
-						<option value=""></option>';
-
-					$languages = $engine->_t('LanguageArray');
-
-					if ($langs = $engine->http->available_languages())
-					{
-						foreach ($langs as $lang)
-						{
-							echo '<option value="' . $lang . '" ' . ($user['user_lang'] == $lang ? ' selected' : '') . '>' . $languages[$lang] . ' (' . $lang . ")</option>\n";
-						}
-					}
-
-				echo '</select>
+						<?php self::render_language_options($engine, $user_lang); ?>
+					</select>
 				</td>
 			</tr>
 			<tr>
 				<th class="label">
-					<label for="theme">' . $engine->_t('ChooseTheme') . '</label>
+					<label for="enabled"><?php echo $engine->_t('Enabled'); ?></label>
 				</th>
 				<td>
-					<select id="theme" name="theme">';
-
-					$themes = $engine->available_themes();
-
-					foreach ($themes as $theme)
-					{
-						echo '<option value="' . $theme . '" ' . ($user['theme'] == $theme ? 'selected' : '') . '>' . $theme . '</option>';
-					}
-
-				echo '</select>
+					<input type="checkbox" id="enabled" name="enabled" value="1"<?php echo $enabled ? ' checked' : ''; ?>>
 				</td>
 			</tr>
 			<tr>
-				<th class="label">
-					<label for="enabled">' . $engine->_t('Enabled') . '</label>
-				</th>
+				<th class="label"><?php echo $engine->_t('UserAccountNotify'); ?></th>
 				<td>
-					<input type="checkbox" id="enabled" name="enabled" value="1" ' . (isset($enabled) || $user['enabled'] == 1  ? ' checked' : '') . '>
-				</td>
-			</tr>
-			<tr>
-				<th class="label">
-					<label for="account_status">' . $engine->_t('AccountStatus') . '</label>
-				</th>
-				<td>
-					<select id="account_status" name="account_status">';
-
-					$account_status = $engine->_t('AccountStatusArray');
-
-					foreach ($account_status as $offset => $status)
-					{
-						echo '<option value="' . $offset . '" ' .
-							(isset($user['account_status']) && $user['account_status'] == $offset
-								? 'selected '
-								: '') .
-							'>' . $status . "</option>\n";
-					}
-
-				echo '</select>
+					<input type="checkbox" id="notify_signup" name="notify_signup" value="1"<?php echo $notify_signup ? ' checked' : ''; ?>>
+					<label for="notify_signup"><?php echo $engine->_t('UserNotifySignup'); ?></label><br>
+					<input type="checkbox" id="verify_email" name="verify_email" value="1"<?php echo $verify_email ? ' checked' : ''; ?>>
+					<label for="verify_email"><?php echo $engine->_t('UserVerifyEmail'); ?></label>
 				</td>
 			</tr>
 			<tr>
 				<td colspan="2">
 					<br>
-					<small>' . $engine->_t('UsersRenameInfo') . '</small>
-					<br><br>
-					<button type="submit" id="submit" name="edit">' . $engine->_t('SubmitButton') . '</button>
-					<a href="' . $engine->href() . '" class="btn-link"><button type="button" class="btn btn-cancel">' . $engine->_t('CancelButton') . '</button></a>
+					<button type="submit" name="<?php echo self::MODE_CREATE; ?>"><?php echo $engine->_t('SubmitButton'); ?></button>
+					<a href="<?php echo $engine->href(); ?>" class="btn-link">
+						<button type="button" class="btn btn-cancel"><?php echo $engine->_t('CancelButton'); ?></button>
+					</a>
 				</td>
 			</tr>
-		</table>
-		<br>';
-
+		</table><br>
+		<?php
 		echo $engine->form_close();
-
 	}
-	// reset user password form
-	else if (isset($_POST['reset_password']) && $user_id && $user['user_name'])
-	{
-		echo '<h2>' . $engine->_t('YouWantChangePassword') . '</h2>';
-		echo $engine->form_open('reset_password');
 
-		echo '<input type="hidden" name="user_id" value="' . (int) $user_id . '">
-			<table class="formation lined">
+	private static function render_edit_form(object $engine, array $user): void
+	{
+		$min        = (int) $engine->db->username_chars_min;
+		$max        = (int) $engine->db->username_chars_max;
+		$pattern    = $engine::PATTERN['USER_NAME'];
+
+		$user_name  = (string) ($_POST['user_name']      ?? $user['user_name']);
+		$real_name  = (string) ($_POST['realname']       ?? $user['real_name']);
+		$email      = (string) ($_POST['email']          ?? $user['email']);
+		$user_lang  = (string) ($_POST['user_lang']      ?? $user['user_lang']);
+		$theme      = (string) ($_POST['theme']          ?? $user['theme']);
+		$enabled    = array_key_exists('enabled', $_POST ?? [])
+			? (bool) ($_POST['enabled'] ?? 0)
+			: (bool) $user['enabled'];
+		$acc_status = (int) ($_POST['account_status']    ?? $user['account_status']);
+
+		echo $engine->form_open(self::ACTION_EDIT);
+		?>
+		<input type="hidden" name="user_id" value="<?php echo (int) $user['user_id']; ?>">
+		<table class="formation lined">
 			<tr>
 				<th class="label">
-					<label for="user_name">' . $engine->_t('UsersName') . '</label>
+					<label for="user_name">
+						<?php echo Ut::perc_replace(
+							$engine->_t('UsersRename'),
+							' <code>' . Ut::html($user['user_name']) . '</code>'
+				); ?> *
+					</label>
 				</th>
 				<td>
-					<span>' . Ut::html(($user['user_name'])) . '</span>
+					<input type="text" id="user_name" name="user_name"
+						value="<?php echo Ut::html($user_name); ?>"
+						pattern="<?php echo $pattern; ?>" size="20"
+						minlength="<?php echo $min; ?>" maxlength="<?php echo $max; ?>" required>
 				</td>
 			</tr>
 			<tr>
 				<th class="label">
-					<label for="password">' . $engine->_t('Password') . '</label>
+					<label for="realname"><?php echo $engine->_t('RealName');?></label>
 				</th>
 				<td>
-					<input type="password" id="password" name="password" size="24" minlength="' . $engine->db->pwd_min_chars . '" value="' . Ut::html($password) . '" autocomplete="off" required>
+					<input type="text" id="realname" name="realname"
+						value="<?php echo Ut::html($real_name); ?>" size="50" maxlength="100">
 				</td>
 			</tr>
 			<tr>
 				<th class="label">
-					<label for="conf_password">' . $engine->_t('ConfirmPassword') . '</label>
+					<label for="email"><?php echo $engine->_t('Email'); ?></label>
 				</th>
 				<td>
-					<input type="password" id="conf_password" name="conf_password" size="24"  minlength="' . $engine->db->pwd_min_chars . '" value="' . Ut::html($conf_password) . '" autocomplete="off" required>
-					<p>' . $engine->show_password_complexity() . '</p>
+					<input type="email" id="email" name="email"
+						value="<?php echo Ut::html($email); ?>" size="50" maxlength="100">
+				</td>
+			</tr>
+			<tr>
+				<th class="label">
+					<label for="user_lang"><?php echo $engine->_t('YourLanguage'); ?></label>
+				</th>
+				<td>
+					<select id="user_lang" name="user_lang">
+						<?php self::render_language_options($engine, $user_lang); ?>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<th class="label">
+					<label for="theme"><?php echo $engine->_t('ChooseTheme'); ?></label>
+				</th>
+				<td>
+					<select id="theme" name="theme">
+						<?php foreach ($engine->available_themes() as $t): ?>
+							<option value="<?php echo Ut::html($t); ?>"<?php echo $theme === $t ? ' selected' : ''; ?>>
+								<?php echo Ut::html($t); ?>
+							</option>
+						<?php endforeach; ?>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<th class="label">
+					<label for="enabled"><?php echo $engine->_t('Enabled'); ?></label>
+				</th>
+				<td>
+					<input type="checkbox" id="enabled" name="enabled" value="1"<?php echo $enabled ? ' checked' : ''; ?>>
+				</td>
+			</tr>
+			<tr>
+				<th class="label">
+					<label for="account_status"><?php echo $engine->_t('AccountStatus'); ?></label>
+				</th>
+				<td>
+					<select id="account_status" name="account_status">
+						<?php foreach ($engine->_t('AccountStatusArray') as $offset => $status): ?>
+							<option value="<?php echo (int) $offset; ?>"<?php echo $acc_status === (int) $offset ? ' selected' : ''; ?>>
+								<?php echo Ut::html($status); ?>
+							</option>
+						<?php endforeach; ?>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<td colspan="2">
+					<br>
+					<small><?php echo $engine->_t('UsersRenameInfo'); ?></small>
+					<br><br>
+					<button type="submit" name="<?php echo self::MODE_EDIT; ?>"><?php echo $engine->_t('SubmitButton'); ?></button>
+					<a href="<?php echo $engine->href(); ?>" class="btn-link">
+						<button type="button" class="btn btn-cancel"><?php echo $engine->_t('CancelButton'); ?></button>
+					</a>
+				</td>
+			</tr>
+		</table><br>
+		<?php
+		echo $engine->form_close();
+	}
+
+	private static function render_reset_password_form(object $engine, array $user): void
+	{
+		$pwd          = (int) $engine->db->pwd_min_chars;
+		$password     = (string) ($_POST['password']      ?? '');
+		$conf_password= (string) ($_POST['conf_password'] ?? '');
+
+		echo '<h2>' . $engine->_t('YouWantChangePassword') . '</h2>';
+		echo $engine->form_open(self::ACTION_RESET_PWD);
+		?>
+		<input type="hidden" name="user_id" value="<?php echo (int) $user['user_id']; ?>">
+		<table class="formation lined">
+			<tr>
+				<th class="label">
+					<label for="user_name"><?php echo $engine->_t('UsersName'); ?></label>
+				</th>
+				<td><span><?php echo Ut::html($user['user_name']); ?></span></td>
+			</tr>
+			<tr>
+				<th class="label">
+					<label for="password"><?php echo $engine->_t('Password'); ?></label>
+				</th>
+				<td>
+					<input type="password" id="password" name="password"
+						size="24" minlength="<?php echo $pwd; ?>"
+						value="<?php echo Ut::html($password); ?>"
+						autocomplete="new-password" required>
+				</td>
+			</tr>
+			<tr>
+				<th class="label">
+					<label for="conf_password"><?php echo $engine->_t('ConfirmPassword'); ?></label>
+				</th>
+				<td>
+					<input type="password" id="conf_password" name="conf_password"
+						size="24" minlength="<?php echo $pwd; ?>"
+						value="<?php echo Ut::html($conf_password); ?>"
+						autocomplete="new-password" required>
+					<p><?php echo $engine->show_password_complexity(); ?></p>
 				</td>
 			</tr>
 			<tr>
 				<td colspan="2">
 					<br><br>
-					<button type="submit" id="submit" name="reset_password">' . $engine->_t('ChangePasswordButton') . '</button>
-					<a href="' . $engine->href() . '" class="btn-link"><button type="button" class="btn btn-cancel">' . $engine->_t('CancelButton') . '</button></a>
+					<button type="submit" name="<?php echo self::MODE_RESET_PWD; ?>"><?php echo $engine->_t('ChangePasswordButton'); ?></button>
+					<a href="<?php echo $engine->href(); ?>" class="btn-link">
+						<button type="button" class="btn btn-cancel"><?php echo $engine->_t('CancelButton'); ?></button>
+					</a>
 				</td>
 			</tr>
-		</table>
-		<br>';
-
+		</table><br>
+		<?php
 		echo $engine->form_close();
 	}
-	// delete user form
-	else if (isset($_POST['remove']) && (isset($user_id) || $set))
-	{
-		$users	= '';
-		$i		= 0;
 
-		if (!empty($user_id) && !in_array($user_id, $set))
+	private static function render_delete_form(object $engine, ?array $user, array $selected_ids): void
+	{
+		$ids = $selected_ids;
+
+		if ($user && !in_array((string) $user['user_id'], $ids, true))
 		{
-			$set[] = (int) $user_id;
+			$ids[] = (string) $user['user_id'];
 		}
 
-		echo $engine->form_open('delete_user');
+		$names = [];
+		$db    = $engine->db;
+		$last  = 0;
 
-		foreach ($set as $user_id)
+		foreach ($ids as $id)
 		{
-			if ((int) $user_id)
+			$id = (int) $id;
+
+			if ($id <= 0)
 			{
-				if ($i > 0)
-				{
-					$users	.= ', ';
-				}
+				continue;
+			}
 
-				if ($user = $engine->db->load_single(
-					'SELECT user_name
-					FROM ' . $prefix . 'user
-					WHERE user_id = ' . (int) $user_id . '
-					LIMIT 1'))
-				{
-					$users	.= '<code>' . Ut::html($user['user_name']) . '</code>';
-				}
+			$row = $db->load_single(
+				'SELECT user_name FROM ' . $engine->prefix . 'user WHERE user_id = ' . $id . ' LIMIT 1'
+			);
 
-				$i++;
+			if ($row)
+			{
+				$names[] = '<code>' . Ut::html($row['user_name']) . '</code>';
+				$last    = $id;
 			}
 		}
 
-		echo '<input type="hidden" name="user_id" value="' . (int) $user_id . '">' . "\n" .
-			 '<input type="hidden" name="ids" value="' . implode('-', $set) . '">' . "\n" .
-				'<table class="formation">
-					<tr>
-						<td>' .
-							Ut::perc_replace($engine->_t('UsersDelete'), ' ' . $users) . ' ' .
-							'<button type="submit" id="submit" name="delete">' . $engine->_t('Remove') . '</button> ' .
-							'<a href="' . $engine->href() . '" class="btn-link"><button type="button" id="button">' . $engine->_t('Cancel') . '</button></a><br>' .
-							'<small>' . $engine->_t('UsersDeleteInfo') . '</small>
-						</td>
-					</tr>
-				</table>
-				<br>';
-
+		echo $engine->form_open(self::ACTION_DELETE);
+		?>
+		<input type="hidden" name="user_id" value="<?php echo $last; ?>">
+		<input type="hidden" name="ids"     value="<?php echo Ut::html(implode('-', $ids)); ?>">
+		<table class="formation">
+			<tr>
+				<td>
+					<?php echo Ut::perc_replace($engine->_t('UsersDelete'), ' ' . implode(', ', $names)); ?>
+					<button type="submit" name="<?php echo self::MODE_REMOVE; ?>" class="btn btn-danger"><?php echo $engine->_t('Remove'); ?></button>
+					<a href="<?php echo $engine->href(); ?>" class="btn-link">
+						<button type="button"><?php echo $engine->_t('Cancel'); ?></button>
+					</a><br>
+					<small><?php echo $engine->_t('UsersDeleteInfo'); ?></small>
+				</td>
+			</tr>
+		</table><br>
+		<?php
 		echo $engine->form_close();
 	}
-	// get user
-	else if (isset($_GET['user_id']))
-	{
-		echo '<h2>' . $user['user_name'] . '</h2>';
 
-		// user data
+	private static function render_user_view(object $engine, array $user): void
+	{
 		$status = $engine->_t('AccountStatusArray');
 
+		echo '<h2>' . Ut::html($user['user_name']) . '</h2>';
 		echo $engine->form_open('get_user');
 		?>
-		<input type="hidden" name="user_id" value="<?php echo (int) $user_id; ?>">
-
+		<input type="hidden" name="user_id" value="<?php echo (int) $user['user_id']; ?>">
 		<table class="formation lined">
-		<?php
-
-			echo
-				'<tr>' . "\n" .
-					'<th class="label">' . $engine->_t('UserName') . '</th>' .
-					'<td><strong>' . $user['user_name'] . '</strong></td>' .
-				'</tr>' .
-				'<tr>' . "\n" .
-					'<th  class="label">' . $engine->_t('RealName') . '</th>' .
-					'<td>' . $user['real_name'] . '</td>' .
-				'</tr>' .
-				'<tr>' . "\n" .
-					'<th class="label">' . $engine->_t('EmailAddress') . '</th>' .
-					'<td>' . $user['email'] . '</td>' .
-				'</tr>' .
-				'<tr>' . "\n" .
-					'<th class="label">' . $engine->_t('YourLanguage') . '</th>' .
-					'<td>' . $user['user_lang'] . '</td>' .
-				'</tr>' .
-				'<tr>' . "\n" .
-					'<th class="label">' . $engine->_t('Theme') . '</th>' .
-					'<td>' . $user['theme'] . '</td>' .
-				'</tr>' .
-				'<tr>' . "\n" .
-					'<th class="label">' . $engine->_t('Enabled') . '</th>' .
-					'<td>' . $user['enabled'] . '</td>' .
-				'</tr>' .
-				'<tr>' . "\n" .
-					'<th class="label">' . $engine->_t('AccountStatus') . '</th>' .
-					'<td>' . $status[$user['account_status']] . '</td>' .
-				'</tr>';
-
-		if ($user['email_confirm'])
-		{
-			echo '<tr>' . "\n" .
-					'<th class="label">' . $engine->_t('EmailNotVerified') . '</th>' .
-					'<td><button type="submit" id="button" name="confirm">' . $engine->_t('UserReVerifyEmail') . '</button></td>' .
-				'</tr>';
-		}
-?>
+			<tr>
+				<th class="label"><?php echo $engine->_t('UserName'); ?></th>
+				<td><strong><?php echo Ut::html($user['user_name']); ?></strong></td>
+			</tr>
+			<tr>
+				<th class="label"><?php echo $engine->_t('RealName'); ?></th>
+				<td><?php echo Ut::html($user['real_name']); ?></td>
+			</tr>
+			<tr>
+				<th class="label"><?php echo $engine->_t('EmailAddress'); ?></th>
+				<td><?php echo Ut::html($user['email']); ?></td>
+			</tr>
+			<tr>
+				<th class="label"><?php echo $engine->_t('YourLanguage'); ?></th>
+				<td><?php echo Ut::html($user['user_lang']); ?></td>
+			</tr>
+			<tr>
+			<th class="label"><?php echo $engine->_t('Theme'); ?></th>
+				<td><?php echo Ut::html($user['theme']); ?></td>
+			</tr>
+			<tr>
+				<th class="label"><?php echo $engine->_t('Enabled'); ?></th>
+				<td><?php echo (int) $user['enabled']; ?></td>
+			</tr>
+			<tr>
+				<th class="label"><?php echo $engine->_t('AccountStatus'); ?></th>
+				<td><?php echo Ut::html($status[$user['account_status']] ?? ''); ?></td>
+			</tr>
+			<?php if (!empty($user['email_confirm'])): ?>
+				<tr>
+					<th class="label"><?php echo $engine->_t('EmailNotVerified'); ?></th>
+					<td>
+						<button type="submit" name="<?php echo self::MODE_CONFIRM; ?>"><?php echo $engine->_t('UserReVerifyEmail'); ?></button>
+					</td>
+				</tr>
+			<?php endif; ?>
 		</table>
 		<?php
-
-		/////////////////////////////////////////////
-		//   control buttons
-		/////////////////////////////////////////////
-
-		echo '<br><button type="submit" id="button" name="edit">' . $engine->_t('EditButton') . '</button> ';
-		echo '<button type="submit" id="button" name="reset_password">' . $engine->_t('ChangePasswordButton') . '</button> ';
-		echo '<button type="submit" id="button" name="remove" class="btn btn-danger">' . $engine->_t('RemoveButton') . '</button> ';
-		echo '<a href="' . $engine->href() . '" class="cancel" ><button type="button" class="btn btn-cancel">' . $engine->_t('CancelButton') . '</button></a>';
+		echo '<br>' . "\n";
+		echo '<button type="submit" name="' . self::MODE_EDIT      . '">' . $engine->_t('EditButton')           . '</button> ' . "\n";
+		echo '<button type="submit" name="' . self::MODE_RESET_PWD . '">' . $engine->_t('ChangePasswordButton')  . '</button> ' . "\n";
+		echo '<button type="submit" name="' . self::MODE_REMOVE    . '" class="btn btn-danger">' . $engine->_t('RemoveButton') . '</button> ' . "\n";
+		echo '<a href="' . $engine->href() . '" class="cancel">' . "\n";
+		echo '  <button type="button" class="btn btn-cancel">' . $engine->_t('CancelButton') . '</button>' . "\n";
+		echo '</a>' . "\n";
 		echo $engine->form_close();
 	}
-	else
+
+	private static function render_user_list(object $engine, string $module, array $selected_ids): void
 	{
-		// defining WHERE and ORDER clauses
-		if (!empty($_GET['user']) && mb_strlen($_GET['user']) > 2)
+		$order = (string) ($_GET['order'] ?? '');
+
+		// ---- WHERE clause ----
+		// The filters of the list work together: a search for a name and
+		// a state of the account narrow the same list down.
+		$conditions = [];
+
+		if (!empty($_GET['user']) && mb_strlen((string) $_GET['user']) > 2)
 		{
-			$where				= 'WHERE user_name LIKE ' . $engine->db->q('%' . trim($_GET['user']) . '%') . ' ';
+			$conditions[] = 'u.user_name LIKE ' . $engine->db->q('%' . trim((string) $_GET['user']) . '%');
 		}
 
-		$order = match($_order) {
-			'signup_asc'			=> 'u.signup_time ASC ',
-			'signup_desc'			=> 'u.signup_time DESC ',
-			'last_visit_asc'		=> 'u.last_visit ASC ',
-			'last_visit_desc'		=> 'u.last_visit DESC ',
-			'total_pages_asc'		=> 'u.total_pages ASC ',
-			'total_pages_desc'		=> 'u.total_pages DESC ',
-			'total_comments_asc'	=> 'u.total_comments ASC ',
-			'total_comments_desc'	=> 'u.total_comments DESC ',
-			'total_revisions_asc'	=> 'u.total_revisions ASC ',
-			'total_revisions_desc'	=> 'u.total_revisions DESC ',
-			'total_uploads_asc'		=> 'u.total_uploads ASC ',
-			'total_uploads_desc'	=> 'u.total_uploads DESC ',
-			'user_asc'				=> 'u.user_name DESC ',
-			'user_desc'				=> 'u.user_name ASC ',
-			default					=> 'u.user_id DESC ',
-		};
-
-		// set signuptime ordering
-		$signup_time = match($_order) {
-			'signup_asc'			=> 'signup_desc',
-			default					=> 'signup_asc',
-		};
-
-		// set last_visit ordering
-		$last_visit = match($_order) {
-			'last_visit_asc'		=> 'last_visit_desc',
-			default					=> 'last_visit_asc',
-		};
-
-		// set total_pages ordering
-		$order_pages = match($_order) {
-			'total_pages_asc'		=> 'total_pages_desc',
-			default					=> 'total_pages_asc',
-		};
-
-		// set total_comments ordering
-		$order_comments = match($_order) {
-			'total_comments_asc'	=> 'total_comments_desc',
-			default					=> 'total_comments_asc',
-		};
-
-		// set total_revisions ordering
-		$order_revisions = match($_order) {
-			'total_revisions_asc'	=> 'total_revisions_desc',
-			default					=> 'total_revisions_asc',
-		};
-
-		// set total_uploads ordering
-		$order_uploads = match($_order) {
-			'total_uploads_asc'		=> 'total_uploads_desc',
-			default					=> 'total_uploads_asc',
-		};
-
-		// set user_name ordering
-		$order_user = match($_order) {
-			'user_asc'				=> 'user_desc',
-			default					=> 'user_asc',
-		};
-
-		// filter by account_status
 		if (isset($_GET['account_status']))
 		{
-			$where				= 'WHERE u.account_status = ' . (int) $_GET['account_status'] . ' ';
+			$conditions[] = 'u.account_status = ' . (int) $_GET['account_status'];
 		}
 
-		// filter by lang
 		if (isset($_GET['user_lang']))
 		{
-			$where				= 'WHERE s.user_lang = ' . $engine->db->q($_GET['user_lang']) . ' ';
+			$conditions[] = 's.user_lang = ' . $engine->db->q((string) $_GET['user_lang']);
 		}
 
-		// entries to display
-		$limit = 100;
+		$where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) . ' ' : '';
 
-		$status = $engine->_t('AccountStatusArray');
+		$sort = self::get_sort_clause($order);
 
-		// collecting data
+		// ---- count ----
+		// The count has to see the same rows as the list below it: the
+		// accounts of the system are not users of the wiki.
 		$count = $engine->db->load_single(
-			'SELECT COUNT(user_name) AS n ' .
-			'FROM ' . $prefix . 'user u ' .
-				'LEFT JOIN ' . $prefix . 'user_setting s ON (u.user_id = s.user_id) ' .
-			($where ?: '')
-			);
+			'SELECT COUNT(u.user_name) AS n '
+			. 'FROM ' . $engine->prefix . 'user u '
+			. 'LEFT JOIN ' . $engine->prefix . 'user_setting s ON (u.user_id = s.user_id) '
+			. ($where !== '' ? $where . 'AND ' : 'WHERE ')
+			. 'u.account_type = ' . self::ACCOUNT_TYPE_USER . ' '
+		);
 
-		$order_pagination	= !empty($_order) ? ['order' => Ut::html($_order)] : [];
-		$pagination			= $engine->pagination($count['n'], $limit, 'p', ['mode' => $module] + $order_pagination, '', 'admin.php');
+		// ---- pagination ----
+		$order_pagination = $order !== '' ? ['order' => $order] : [];
+		$pagination       = $engine->pagination(
+			(int) ($count['n'] ?? 0),
+			self::PAGE_LIMIT,
+			'p',
+			['mode' => $module] + $order_pagination,
+			'',
+			'admin.php'
+		);
 
+		// ---- rows ----
 		$users = $engine->db->load_all(
-			'SELECT u.user_id, u.user_name, u.email, u.total_pages, u.total_comments, u.total_revisions, u.total_uploads, u.enabled, u.account_status, u.signup_time, u.last_visit, s.user_lang ' .
-			'FROM ' . $prefix . 'user u ' .
-				'LEFT JOIN ' . $prefix . 'user_setting s ON (u.user_id = s.user_id) ' .
-			($where ?: '') .
-			($where ? 'AND ' : 'WHERE ') .
-				'u.account_type = 0 ' .
-			'ORDER BY ' . $order .
-			$pagination['limit']);
+			'SELECT u.user_id, u.user_name, u.email, u.total_pages, u.total_comments, '
+			. 'u.total_revisions, u.total_uploads, u.enabled, u.account_status, '
+			. 'u.signup_time, u.last_visit, s.user_lang '
+			. 'FROM ' . $engine->prefix . 'user u '
+			. 'LEFT JOIN ' . $engine->prefix . 'user_setting s ON (u.user_id = s.user_id) '
+			. $where
+			. ($where !== '' ? 'AND ' : 'WHERE ')
+			. 'u.account_type = ' . self::ACCOUNT_TYPE_USER . ' '
+			. 'ORDER BY ' . $sort . ' '
+			. $pagination['limit']
+		);
 
-		// user filter form
-		$search =	$engine->form_open('search_user', ['form_method' => 'get']) .
-					'<input type="hidden" name="mode" value="' . $module . '">' .  // required to pass mode module via GET
-					$engine->_t('UsersSearch') . ': </td><td>' .
-					'<input type="search" name="user" maxchars="40" size="30" value="' . Ut::html(trim(($_GET['user'] ?? ''))) . '"> ' .
-					'<button type="submit" id="submit">' . $engine->_t('SearchButton') . '</button> ' .
-					$engine->form_close();
+		$status_array = $engine->_t('AccountStatusArray');
 
-		echo '<span class="search-box-right">' . $search . '</span>';
+		// ---- search form ----
+		echo $engine->form_open('search_user', ['form_method' => 'get']);
+		?>
+		<input type="hidden" name="mode" value="<?php echo $module; ?>">
+		<span class="search-box-right">
+			<?php echo $engine->_t('UsersSearch'); ?>:
+			<input type="search" name="user" maxlength="40" size="30"
+				value="<?php echo Ut::html(trim((string) ($_GET['user'] ?? ''))); ?>">
+			<button type="submit"><?php echo $engine->_t('SearchButton'); ?></button>
+		</span>
+		<?php
+		echo $engine->form_close();
 
 		echo $engine->form_open('users');
 
-		/////////////////////////////////////////////
-		//   control buttons
-		/////////////////////////////////////////////
-
 		$control_buttons =
 			'<br>' .
-			'<button type="submit" id="create-button" name="create">' . $engine->_t('AddButton') . '</button> ' .
-			'<button type="submit" id="edit-button" name="edit">' . $engine->_t('EditButton') . '</button> ' .
-			#'<button type="submit" id="approve-button" name="approve">' . $engine->_t('Approve') . '</button> ' .
-			'<button type="submit" id="remove-button" name="remove" class="btn btn-danger">' . $engine->_t('RemoveButton') . '</button> ' .
-			'<input type="hidden" name="ids" value="' . implode('-', $set) . '">' .
+			'<button type="submit" name="' . self::MODE_CREATE . '">' . $engine->_t('AddButton')     . '</button> ' .
+			'<button type="submit" name="' . self::MODE_EDIT   . '">' . $engine->_t('EditButton')    . '</button> ' .
+			'<button type="submit" name="' . self::MODE_REMOVE  . '" class="btn btn-danger">' . $engine->_t('RemoveButton') . '</button> ' .
+			'<input type="hidden" name="ids" value="' . Ut::html(implode('-', $selected_ids)) . '">' .
 			'<br>' . "\n" .
-				'<button type="submit" name="set" id="submit">' . $engine->_t('SetButton') . '</button> ' .
-				($set
-						? '<button type="submit" name="reset" id="submit">' . $engine->_t('ResetButton') . '</button> ' .
-						'<small>ids: ' . implode(', ', $set) . '</small>'
-						: ''
-				);
-
-
+			'<button type="submit" name="set"   id="submit">' . $engine->_t('SetButton')   . '</button> ' .
+			($selected_ids
+				? '<button type="submit" name="reset" id="submit">' . $engine->_t('ResetButton') . '</button> '
+					. '<small>ids: ' . implode(', ', array_map('intval', $selected_ids)) . '</small>'
+				: '');
 
 		echo $control_buttons;
-
 		$engine->print_pagination($pagination);
-?>
+		?>
 		<table class="users formation listcenter lined">
-			<colgroup>
-				<col span="1">
-				<col span="1">
-				<col span="1">
-				<col span="1">
-				<col span="1">
-				<col span="1">
-				<col span="1">
-				<col span="1">
-				<col span="1">
-				<col span="1">
-				<col span="1">
-				<col span="1">
-				<col span="1">
-				<col span="1">
-			</colgroup>
 			<thead>
 				<tr>
 					<th></th>
 					<th></th>
 					<th>ID</th>
-					<th><a href="<?php echo $engine->href('', '', ['order' => $order_user]); ?>"><?php echo $engine->_t('UsersName');?></a></th>
-					<th><?php echo $engine->_t('Email');?></th>
-					<th><a href="<?php echo $engine->href('', '', ['order' => $order_pages]); ?>"><?php echo $engine->_t('UsersPages');?></a></th>
-					<th><a href="<?php echo $engine->href('', '', ['order' => $order_comments]); ?>"><?php echo $engine->_t('UsersComments');?></a></th>
-					<th><a href="<?php echo $engine->href('', '', ['order' => $order_revisions]); ?>"><?php echo $engine->_t('UsersRevisions');?></a></th>
-					<th><a href="<?php echo $engine->href('', '', ['order' => $order_uploads]); ?>"><?php echo $engine->_t('UsersUploads');?></a></th>
-					<th><?php echo $engine->_t('Language');?></th>
-					<th><?php echo $engine->_t('Enabled');?></th>
+					<th>
+						<a href="<?php echo $engine->href('', '', ['order' => self::get_sort_toggle('user_asc')]); ?>">
+							<?php echo $engine->_t('UsersName'); ?>
+						</a>
+					</th>
+					<th><?php echo $engine->_t('Email'); ?></th>
+					<th>
+						<a href="<?php echo $engine->href('', '', ['order' => self::get_sort_toggle('total_pages_asc')]); ?>">
+							<?php echo $engine->_t('UsersPages'); ?>
+						</a>
+					</th>
+					<th>
+						<a href="<?php echo $engine->href('', '', ['order' => self::get_sort_toggle('total_comments_asc')]); ?>">
+							<?php echo $engine->_t('UsersComments'); ?>
+						</a>
+					</th>
+					<th>
+						<a href="<?php echo $engine->href('', '', ['order' => self::get_sort_toggle('total_revisions_asc')]); ?>">
+							<?php echo $engine->_t('UsersRevisions'); ?>
+						</a>
+					</th>
+					<th>
+						<a href="<?php echo $engine->href('', '', ['order' => self::get_sort_toggle('total_uploads_asc')]); ?>">
+							<?php echo $engine->_t('UsersUploads'); ?>
+						</a>
+					</th>
+					<th><?php echo $engine->_t('Language'); ?></th>
+					<th><?php echo $engine->_t('Enabled'); ?></th>
 					<th><?php echo $engine->_t('AccountStatus'); ?></th>
-					<th><a href="<?php echo $engine->href('', '', ['order' => $signup_time]); ?>"><?php echo $engine->_t('UsersSignup');?></a></th>
-					<th><a href="<?php echo $engine->href('', '', ['order' => $last_visit]); ?>"><?php echo $engine->_t('UsersLastSession');?></a></th>
+					<th>
+						<a href="<?php echo $engine->href('', '', ['order' => self::get_sort_toggle('signup_asc')]); ?>">
+							<?php echo $engine->_t('UsersSignup'); ?>
+						</a>
+					</th>
+					<th>
+						<a href="<?php echo $engine->href('', '', ['order' => self::get_sort_toggle('last_visit_asc')]); ?>">
+							<?php echo $engine->_t('UsersLastSession'); ?>
+						</a>
+					</th>
 				</tr>
 			</thead>
 			<tbody>
-<?php
-		if ($users)
-		{
-			foreach ($users as $n => $row)
-			{
-				echo '<tr>
+			<?php if ($users): ?>
+				<?php foreach ($users as $n => $row): ?>
+					<?php $checked = in_array((string) $row['user_id'], $selected_ids, true) ? ' checked' : ''; ?>
+					<tr>
 						<td class="label">
-							<input type="checkbox" name="id[' . $n . ']" value="' . $row['user_id'] . '" ' . (in_array($row['user_id'], $set) ? ' checked' : '') . '/>
+							<input type="checkbox" name="id[<?php echo $n; ?>]" value="<?php echo (int) $row['user_id']; ?>"<?php echo $checked; ?>>
 						</td>
 						<td>
-							<input type="radio" name="user_id" value="' . $row['user_id'] . '">
+							<input type="radio" name="user_id" value="<?php echo (int) $row['user_id']; ?>">
 						</td>
-						<td>' . $row['user_id'] . '</td>
-						<td><a href="' . $engine->href('', '', ['user_id' => $row['user_id']]) . '">' . $row['user_name'] . '</a></td>
-						<td>' . $row['email'] . '</td>
-						<td>' . $row['total_pages'] . '</td>
-						<td>' . $row['total_comments'] . '</td>
-						<td>' . $row['total_revisions'] . '</td>
-						<td>' . $row['total_uploads'] . '</td>
-						<td><small><a href="' . $engine->href('', '', ['user_lang' => $row['user_lang']]) . '">' . $row['user_lang'] . '</a></small></td>
-						<td>' . $row['enabled'] . '</td>
-						<td><a href="' . $engine->href('', '', ['account_status' => $row['account_status']]) . '">' . $status[$row['account_status']] . '</a></td>
-						<td><small>' . $engine->sql_time_format($row['signup_time']) . '</small></td>
-						<td><small>' . $engine->sql_time_format($row['last_visit']) . '</small></td>
-					</tr>';
-			}
-		}
-		else
-		{
-			echo '<tr><td colspan="5"><br><em>' . $engine->_t('UsersNoMatching') . '</em></td></tr>';
-		}
-?>
+						<td><?php echo (int) $row['user_id']; ?></td>
+						<td>
+							<a href="<?php echo $engine->href('', '', ['user_id' => $row['user_id']]); ?>">
+								<?php echo Ut::html($row['user_name']); ?>
+							</a>
+						</td>
+						<td><?php echo Ut::html($row['email']); ?></td>
+						<td><?php echo (int) $row['total_pages']; ?></td>
+						<td><?php echo (int) $row['total_comments']; ?></td>
+						<td><?php echo (int) $row['total_revisions']; ?></td>
+						<td><?php echo (int) $row['total_uploads']; ?></td>
+						<td>
+							<small>
+								<a href="<?php echo $engine->href('', '', ['user_lang' => $row['user_lang']]); ?>">
+									<?php echo Ut::html($row['user_lang']); ?>
+								</a>
+							</small>
+						</td>
+						<td><?php echo (int) $row['enabled']; ?></td>
+						<td>
+							<a href="<?php echo $engine->href('', '', ['account_status' => $row['account_status']]); ?>">
+								<?php echo Ut::html($status_array[$row['account_status']] ?? ''); ?>
+							</a>
+						</td>
+						<td><small><?php echo Ut::html($engine->sql_time_format($row['signup_time'])); ?></small></td>
+						<td><small><?php echo Ut::html($engine->sql_time_format($row['last_visit'])); ?></small></td>
+					</tr>
+				<?php endforeach; ?>
+			<?php else: ?>
+				<tr><td colspan="14"><br><em><?php echo $engine->_t('UsersNoMatching'); ?></em></td></tr>
+			<?php endif; ?>
 			</tbody>
 		</table>
-<?php
+		<?php
 		$engine->print_pagination($pagination);
-
-		/////////////////////////////////////////////
-		//   control buttons
-		/////////////////////////////////////////////
-
 		echo $control_buttons;
 		echo $engine->form_close();
 	}
+
+	/* ============================ UI fragments ========================== */
+
+	private static function render_language_options(object $engine, string $current): void
+	{
+		$languages = (array) $engine->_t('LanguageArray');
+		$langs     = (array) $engine->http->available_languages();
+		$default   = (string) $engine->db->language;
+
+		foreach ($langs as $lang)
+		{
+			$selected = ($current !== '' ? $current : $default) === $lang ? ' selected' : '';
+			echo '<option value="' . Ut::html($lang) . '"' . $selected . '>'
+				. Ut::html($languages[$lang] ?? $lang)
+				. ' (' . Ut::html($lang) . ')'
+				. '</option>' . "\n";
+		}
+	}
+}
+
+/* ============================== dispatcher ============================ */
+
+function admin_user_users($engine, $module)
+{
+	UserUsersAdmin::handle($engine, $module);
 }

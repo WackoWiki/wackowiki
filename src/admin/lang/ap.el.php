@@ -957,6 +957,7 @@ $ap_translation = [
 
 	// Log module
 	'LogFilterTip'				=> 'Φιλτράρισμα συμβάντων ανά κριτήρια:',
+	'LogAdvancedFilter'			=> 'Προχωρημένο φίλτρο',
 	'LogLevel'					=> 'Επίπεδο',
 	'LogLevelFilters'	=> [
 		'1'		=> 'όχι λιγότερο από',
