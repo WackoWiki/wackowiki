@@ -5,6 +5,121 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+// The handler declares the two helpers of the rename in the global scope.
+// The file is included by every request, a process that answers more than
+// one request must not declare the functions twice. The declaration stands
+// before the body of the handler: the body calls the helpers.
+if (!function_exists('recursive_move'))
+{
+	function recursive_move(&$engine, $root, $new_root, $log): void
+	{
+		$new_root	= utf8_trim($new_root, '/');
+
+		if ($root == '/')
+		{
+			exit; // who and where did intend to move root???
+		}
+
+		// FIXME: missing $owner_id -> rename_global_acl || owner
+		$owner_id	= '';
+		$_root		= $root;
+		$pages		= $engine->db->load_all(
+						'SELECT page_id, tag, page_lang ' .
+						'FROM ' . $engine->prefix . 'page ' .
+						'WHERE (tag LIKE ' . $engine->db->q($_root . '/%') . ' ' .
+							'OR tag = ' . $engine->db->q($_root) . ') ' .
+						($owner_id
+							? 'AND owner_id = ' . (int) $owner_id . ' '
+							: '') .
+						'AND comment_on_id = 0');
+
+		foreach ($pages as $page)
+		{
+			$log->log_n_h	= $page['tag'];
+
+			// $new_tag = str_replace( $root, $new_root, $page['tag'] );
+			$new_tag = preg_replace('/' . preg_quote($root, '/') . '/', preg_quote($new_root), $page['tag'], 1);
+
+			// FIXME: preg_quote is not universally suitable for escaping the replacement string. A single . will become \. and the preg_replace call will not undo the escaping.
+			$new_tag = stripslashes($new_tag);
+
+			move($engine, $page, $new_tag, $log);
+		}
+	}
+}
+
+if (!function_exists('move'))
+{
+	function move(&$engine, $old_page, $new_tag, $log): void
+	{
+		$user		= $engine->get_user();
+		$user_id	= $engine->get_user_id();
+
+		if ($engine->check_acl($user['user_name'], $engine->db->rename_global_acl)
+		|| $engine->get_page_owner_id($old_page['page_id']) == $user_id)
+		{
+			if (!preg_match('/^([' . $engine::PATTERN['TAG_P'] . ']+)$/u', $new_tag))
+			{
+				$log->log_n_l_message = $engine->_t('InvalidWikiName');
+			}
+			else if ($old_page['tag'] == $new_tag)
+			{
+				$log->log_n_l_message = Ut::perc_replace($engine->_t('AlreadyNamed'), '<strong>' . $engine->link($new_tag) . '</strong>');
+			}
+			else
+			{
+				if ($old_page['tag'] != $new_tag && $engine->load_page($new_tag, 0, null, LOAD_CACHE, LOAD_META))
+				{
+					$log->log_n_l_message = Ut::perc_replace($engine->_t('AlreadyExists'), '<strong>' . $engine->link($new_tag) . '</strong>');
+				}
+				else
+				{
+					// rename page
+					$need_redirect = @$_POST['redirect'] == 'on';
+
+					if (!$need_redirect)
+					{
+						if ($engine->remove_referrers($old_page['tag']))
+						{
+							$log->log_n_l_message = $engine->_t('ReferrersRemoved');
+						}
+					}
+
+					if ($engine->rename_page($old_page['tag'], $new_tag))
+					{
+						$log->log_n_l_message = $engine->_t('PageRenamed');
+					}
+
+					// unset object cache for current page
+					$engine->page_id_cache[$old_page['tag']] = null;
+
+					$engine->clear_cache_wanted_page($new_tag);
+
+					if ($need_redirect && ($old_page['tag'] != $new_tag))
+					{
+						$engine->cache_wanted_page($old_page['tag']);
+
+						if ($engine->save_page($old_page['tag'], '{{redirect page="/' . $new_tag . '"}}', '', $engine->_t('RedirectedTo') . ' ' . $new_tag))
+						{
+							$log->log_n_l_message = Ut::perc_replace($engine->_t('RedirectCreated'), $engine->link('/' . $old_page['tag']));
+							// TODO: clone and set ACLs for non-public pages
+							$engine->set_noindex($engine->get_page_id($old_page['tag']));
+						}
+
+						$engine->clear_cache_wanted_page($old_page['tag']);
+					}
+
+					$log->log_n_l_message = $engine->_t('NewNameOfPage') . $engine->link('/' . $new_tag);
+
+					// log event
+					$engine->log(3, Ut::perc_replace($engine->_t('LogRenamedPage', SYSTEM_LANG), $old_page['tag'], $new_tag) .
+						($need_redirect? $engine->_t('LogRenamedPage2', SYSTEM_LANG) : ''));
+				}
+			}
+		}
+	}
+}
+
 $this->ensure_page();
 
 $tpl->page = $this->compose_link_to_page($this->tag, '', '');
@@ -185,109 +300,4 @@ if ($registered
 else
 {
 	$tpl->denied = true;
-}
-
-function recursive_move(&$engine, $root, $new_root, $log): void
-{
-	$new_root	= utf8_trim($new_root, '/');
-
-	if ($root == '/')
-	{
-		exit; // who and where did intend to move root???
-	}
-
-	// FIXME: missing $owner_id -> rename_global_acl || owner
-	$owner_id	= '';
-	$_root		= $root;
-	$pages		= $engine->db->load_all(
-					'SELECT page_id, tag, page_lang ' .
-					'FROM ' . $engine->prefix . 'page ' .
-					'WHERE (tag LIKE ' . $engine->db->q($_root . '/%') . ' ' .
-						'OR tag = ' . $engine->db->q($_root) . ') ' .
-					($owner_id
-						? 'AND owner_id = ' . (int) $owner_id . ' '
-						: '') .
-					'AND comment_on_id = 0');
-
-	foreach ($pages as $page)
-	{
-		$log->log_n_h	= $page['tag'];
-
-		// $new_tag = str_replace( $root, $new_root, $page['tag'] );
-		$new_tag = preg_replace('/' . preg_quote($root, '/') . '/', preg_quote($new_root), $page['tag'], 1);
-
-		// FIXME: preg_quote is not universally suitable for escaping the replacement string. A single . will become \. and the preg_replace call will not undo the escaping.
-		$new_tag = stripslashes($new_tag);
-
-		move($engine, $page, $new_tag, $log);
-	}
-}
-
-function move(&$engine, $old_page, $new_tag, $log): void
-{
-	$user		= $engine->get_user();
-	$user_id	= $engine->get_user_id();
-
-	if ($engine->check_acl($user['user_name'], $engine->db->rename_global_acl)
-	|| $engine->get_page_owner_id($old_page['page_id']) == $user_id)
-	{
-		if (!preg_match('/^([' . $engine::PATTERN['TAG_P'] . ']+)$/u', $new_tag))
-		{
-			$log->log_n_l_message = $engine->_t('InvalidWikiName');
-		}
-		else if ($old_page['tag'] == $new_tag)
-		{
-			$log->log_n_l_message = Ut::perc_replace($engine->_t('AlreadyNamed'), '<strong>' . $engine->link($new_tag) . '</strong>');
-		}
-		else
-		{
-			if ($old_page['tag'] != $new_tag && $engine->load_page($new_tag, 0, null, LOAD_CACHE, LOAD_META))
-			{
-				$log->log_n_l_message = Ut::perc_replace($engine->_t('AlreadyExists'), '<strong>' . $engine->link($new_tag) . '</strong>');
-			}
-			else
-			{
-				// rename page
-				$need_redirect = @$_POST['redirect'] == 'on';
-
-				if (!$need_redirect)
-				{
-					if ($engine->remove_referrers($old_page['tag']))
-					{
-						$log->log_n_l_message = $engine->_t('ReferrersRemoved');
-					}
-				}
-
-				if ($engine->rename_page($old_page['tag'], $new_tag))
-				{
-					$log->log_n_l_message = $engine->_t('PageRenamed');
-				}
-
-				// unset object cache for current page
-				$engine->page_id_cache[$old_page['tag']] = null;
-
-				$engine->clear_cache_wanted_page($new_tag);
-
-				if ($need_redirect && ($old_page['tag'] != $new_tag))
-				{
-					$engine->cache_wanted_page($old_page['tag']);
-
-					if ($engine->save_page($old_page['tag'], '{{redirect page="/' . $new_tag . '"}}', '', $engine->_t('RedirectedTo') . ' ' . $new_tag))
-					{
-						$log->log_n_l_message = Ut::perc_replace($engine->_t('RedirectCreated'), $engine->link('/' . $old_page['tag']));
-						// TODO: clone and set ACLs for non-public pages
-						$engine->set_noindex($engine->get_page_id($old_page['tag']));
-					}
-
-					$engine->clear_cache_wanted_page($old_page['tag']);
-				}
-
-				$log->log_n_l_message = $engine->_t('NewNameOfPage') . $engine->link('/' . $new_tag);
-
-				// log event
-				$engine->log(3, Ut::perc_replace($engine->_t('LogRenamedPage', SYSTEM_LANG), $old_page['tag'], $new_tag) .
-					($need_redirect? $engine->_t('LogRenamedPage2', SYSTEM_LANG) : ''));
-			}
-		}
-	}
 }

@@ -331,11 +331,14 @@ if ($this->method == 'show' && (isset($this->page['latest']) && $this->page['lat
 	// set $this->db->footer_inside = 0; in theme/lang/theme.all.php
 	if (!isset($this->db->footer_inside))
 	{
+		// The panels are a part of every page: the file is included, not
+		// included once, a process that answers more than one request must
+		// show the panels of every page.
 		// files code starts
 		if (    $this->db->footer_files == 1
 			|| ($this->db->footer_files == 2 && $this->get_user()))
 		{
-			require_once Ut::join_path(HANDLER_DIR, 'page/_files.php');
+			include Ut::join_path(HANDLER_DIR, 'page/_files.php');
 		}
 
 		// comments form output starts
@@ -343,7 +346,7 @@ if ($this->method == 'show' && (isset($this->page['latest']) && $this->page['lat
 			|| ($this->db->footer_comments == 2 && $this->get_user()) )
 			&& $this->user_allowed_comments())
 		{
-			require_once Ut::join_path(HANDLER_DIR, 'page/_comments.php');
+			include Ut::join_path(HANDLER_DIR, 'page/_comments.php');
 		}
 	}
 }

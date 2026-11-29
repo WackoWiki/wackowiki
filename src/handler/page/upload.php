@@ -2,7 +2,7 @@
 // === AJAX UPLOAD SUPPORT FOR WIKIEDIT DRAG & DROP / PASTE ===
 // This small block makes the official upload handler return JSON
 // when called via AJAX (detected by Accept header).
-if (isset($_POST['upload']) && $_SERVER['HTTP_ACCEPT'] && str_contains($_SERVER['HTTP_ACCEPT'], 'application/json'))
+if (isset($_POST['upload']) && !empty($_SERVER['HTTP_ACCEPT']) && str_contains($_SERVER['HTTP_ACCEPT'], 'application/json'))
 {
 	header('Content-Type: application/json; charset=utf-8');
 

@@ -298,7 +298,7 @@ else if ($mode && !empty($file))
 
 		if ($file_access($file))
 		{
-			$tpl->link		= $this->link($file_tag, '', Ut::shorten_string($file['file_name'])) . '</h4>';
+			$tpl->link		= $this->link($file_tag, '', Ut::shorten_string($file['file_name']));
 			$tpl->desc		= $file['file_description'];
 			$tpl->caption	= Ut::html($file['caption']); // -> [ ' caption | pre ' ]
 

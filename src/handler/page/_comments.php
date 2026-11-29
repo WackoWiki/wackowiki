@@ -214,6 +214,12 @@ if ($this->has_access('read'))
 						: TB_DEFAULT
 				);
 
+			// The editor of the browser reads the list of the buttons of the
+			// toolbar as JSON: the default of the toolbar is a list, the
+			// toolbar of the user and the toolbar of the wiki are already a
+			// JSON text.
+			$toolbar = is_string($toolbar) ? $toolbar : json_encode($toolbar);
+
 			$tpl->upnonce	= $upload_nonce;
 			$tpl->pvnonce	= $preview_nonce;
 			$tpl->upload	= (int) $can_upload;
