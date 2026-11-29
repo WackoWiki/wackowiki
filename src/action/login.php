@@ -113,7 +113,7 @@ else // login
 		$email		= (string)	($_POST['email'] ?? null);
 		$persistent	= (bool)	($_POST['persistent'] ?? false);
 
-		if ($this->sess->login_captcha && !$this->validate_captcha())
+		if (($this->sess->login_captcha ?? 0) && !$this->validate_captcha())
 		{
 			$error = $this->_t('CaptchaFailed');
 		}

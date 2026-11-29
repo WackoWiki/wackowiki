@@ -127,6 +127,7 @@ class Wacko
 	public $languages				= null;
 	public $notify_lang				= null;		// sets language in _t() function for notifications
 	public $page_lang				= null;
+	public $resync_page_lang		= null;		// the language of the page that is resynced
 	public $resource				= null;
 	public $show_spaces				= null;
 	public $translations			= null;
@@ -6312,7 +6313,9 @@ class Wacko
 		}
 		else
 		{
-			unset($this->formatter_page_id);
+			// The property is declared, it must not be removed: the action
+			// of the table of contents reads it without a check.
+			$this->formatter_page_id = null;
 		}
 	}
 

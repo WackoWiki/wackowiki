@@ -91,23 +91,23 @@ else
 
 		// load overall authors data from revision and page table
 		if ($_authors = $this->db->load_all(
-		'(SELECT u.user_name AS name, YEAR(r.modified) AS year ' .
+		'SELECT u.user_name AS name, ' . $this->db->year('r.modified') . ' AS year ' .
 		'FROM ' . $prefix . 'revision r ' .
 			'INNER JOIN ' . $prefix . 'user u ON (r.user_id = u.user_id) ' .
 		'WHERE r.tag = ' . $this->db->q($this->tag) . ' ' .
 			($cluster
 				? 'OR r.tag LIKE ' . $this->db->q($this->tag . '/%') . ' '
 				: '') .
-		'GROUP BY u.user_name, year ) ' .
+		'GROUP BY u.user_name, year ' .
 		'UNION ' .
-		'(SELECT u.user_name AS name, YEAR(p.modified) AS year ' .
+		'SELECT u.user_name AS name, ' . $this->db->year('p.modified') . ' AS year ' .
 		'FROM ' . $prefix . 'page p ' .
 			'LEFT JOIN ' . $prefix . 'user u ON (p.user_id = u.user_id) ' .
 		'WHERE p.tag = ' . $this->db->q($this->tag) . ' ' .
 			($cluster
 				? 'OR p.tag LIKE ' . $this->db->q($this->tag . '/%') . ' '
 				: '') .
-		'GROUP BY u.user_name, year ) ' .
+		'GROUP BY u.user_name, year ' .
 		'ORDER BY name ASC, year ASC', true))
 		{
 			// rewriting results

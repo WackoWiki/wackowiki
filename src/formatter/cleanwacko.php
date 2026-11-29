@@ -16,18 +16,23 @@ if ($text == '')
 	return;
 }
 
+// The two slashes are the marker of the italic text, they are also the
+// separator of the protocol of an address: the slashes of an address are
+// not markup and they must survive the cleanup of the markup.
+$text = preg_replace('/(?<!:)\/\//u', '', $text);
+
 $text = str_replace(
 	[
-		'**', '//', '__', '----', '---', '##', '++', '??', '""', '~',
+		'**', '__', '----', '---', '##', '++', '??', '""', '~',
 		'%%', '``',
-		'=======', '======', '=====', '====', '===',
+		'=======', '======', '=====', '====', '===', '==',
 		'<[', ']>', '#||', '||#', '#|', '|#',
 		'||', '*|', '|*',
 	],
 	[
-		'', '', '', '', '', '', '', '', '', '',
+		'', '', '', '', '', '', '', '', '',
 		'', '',
-		'', '', '', '', '',
+		'', '', '', '', '', '',
 		'"', '"', '"', '"', '"', '"',
 		'', '', '',
 	],
@@ -61,9 +66,9 @@ $text = preg_replace_callback(
 			// Complex link: [[url desc]] or ((url desc))
 			return $m[2] . ' (' . $m[1] . ')';
 		}
-		if (isset($m[4]) && $m[4]) {
+		if (isset($m[3]) && $m[3]) {
 			// Simple link: [[url]] or ((url))
-			return $m[4];
+			return $m[3];
 		}
 		return $m[0];
 	},

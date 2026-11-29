@@ -44,6 +44,9 @@ $help		??= 0;
 $icon		??= 0;
 $intro		??= 1;
 $license	??= '';
+// The id of the license is null when the visitor does not name one: the
+// check below asks for the license of the page with isset().
+$license_id	??= null;
 
 if ($help)
 {

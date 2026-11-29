@@ -57,7 +57,7 @@ $count = $this->db->load_single(
 	'SELECT COUNT(p.tag) AS n ' .
 	$query, true);
 
-if ($count['n'] > 1)
+if ($count['n'] > 0)
 {
 	$result = $this->db->load_single(
 		'SELECT p.tag ' .

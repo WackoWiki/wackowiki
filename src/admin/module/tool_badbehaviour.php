@@ -1486,9 +1486,8 @@ function admin_tool_badbehaviour($engine, $module)
 			return ['sql' => '', 'label' => $w['label'], 'seconds' => 0, 'key' => $since];
 		}
 
-		$driver = '';
-		if (isset($engine->db->db_driver)) $driver = strtolower($engine->db->db_driver);
-		elseif (isset($engine->db->driver)) $driver = strtolower($engine->db->driver);
+		// The driver of the database of the wiki is in the configuration.
+		$driver = strtolower((string) $engine->db->db_driver);
 
 		$is_sqlite = ($driver === 'sqlite' || $driver === 'sqlite3' || str_contains($driver, 'sqlite'));
 
