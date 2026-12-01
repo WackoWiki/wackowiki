@@ -712,8 +712,8 @@ CamelCaseWords
 ',
 	'Timezone'					=> 'منطقه زمانی:',
 	'TimezoneInfo'				=> 'ناحیه زمانی برای نمایش زمان به کاربرانی که وارد نشده‌اند (مهمانان). کاربران وارد شده می‌توانند ناحیه زمانی خود را در تنظیمات کاربری خود تنظیم و تغییر دهند.',
-	'AmericanDate'					=> 'تاریخ آمریکایی:',
-	'AmericanDateInfo'				=> 'از قالب تاریخ آمریکایی به عنوان پیش‌فرض برای انگلیسی استفاده می‌کند.',
+	'AmericanDate'				=> 'تاریخ آمریکایی:',
+	'AmericanDateInfo'			=> 'از قالب تاریخ آمریکایی به عنوان پیش‌فرض برای انگلیسی استفاده می‌کند.',
 
 	'Canonical'					=> 'استفاده از URLهای کاملاً کانونیکال:',
 	'CanonicalInfo'				=> 'تمام لینک‌ها به صورت URLهای مطلق به شکل %1 ایجاد می‌شوند. URLهای نسبی نسبت به ریشه سرور به شکل %2 ترجیح داده می‌شوند.',
@@ -1600,21 +1600,6 @@ INSERT IGNORE
 	'BbAdvFingerprints'   => 'TLS / HTTP/2 Fingerprints',
 	'BbAdvCustomRules'    => 'Custom Rules',
 	'BbAdvBlockPage'      => 'Block Page',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'موتور جستجو',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'Social Crawler',
-	'BbCatSeoCrawler'     => 'SEO Crawler',
-	'BbCatArchiveCrawler' => 'Archive Crawler',
-	'BbCatMonitoring'     => 'Monitoring',
-	'BbCatFeedReader'     => 'Feed Reader',
-	'BbCatShoppingCrawler'=> 'Shopping Crawler',
-	'BbCatCloudInfra'     => 'Cloud Infrastructure',
-	'BbCatSecurityScanner'=> 'Security Scanner',
-	'BbCatResidentialProxy'=> 'Residential Proxy',
-	'BbCatMalicious'      => 'Malicious',
-	'BbCatUnknown'        => 'ناشناخته',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',

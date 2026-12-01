@@ -678,8 +678,8 @@ $ap_translation = [
 	'NameDateMacroInfo'			=> '(isim, zaman), örn. <code>KullaniciAdi (17.11.2016 16:48)</code>',
 	'Timezone'					=> 'Zaman dilimi:',
 	'TimezoneInfo'				=> 'Giriş yapmamış kullanıcılara (misafirler) zamanları görüntülemek için kullanılacak zaman dilimi. Giriş yapmış kullanıcılar kullanıcı ayarlarında zaman dilimini değiştirebilir.',
-	'AmericanDate'					=> 'Amerikan tarihi:',
-	'AmericanDateInfo'				=> 'İngilizce için varsayılan olarak Amerikan tarih formatını kullanır.',
+	'AmericanDate'				=> 'Amerikan tarihi:',
+	'AmericanDateInfo'			=> 'İngilizce için varsayılan olarak Amerikan tarih formatını kullanır.',
 
 	'Canonical'					=> 'Tam kanonik URL\'leri kullan:',
 	'CanonicalInfo'				=> 'Tüm bağlantılar %1 biçiminde mutlak URL olarak oluşturulur. Sunucu köküne göreli URL\'ler %2 biçiminde tercih edilmelidir.',
@@ -1489,21 +1489,6 @@ $ap_translation = [
 	'BbAdvFingerprints'   => 'TLS / HTTP/2 Fingerprints',
 	'BbAdvCustomRules'    => 'Custom Rules',
 	'BbAdvBlockPage'      => 'Block Page',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'Search Engine',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'Social Crawler',
-	'BbCatSeoCrawler'     => 'SEO Crawler',
-	'BbCatArchiveCrawler' => 'Archive Crawler',
-	'BbCatMonitoring'     => 'Monitoring',
-	'BbCatFeedReader'     => 'Feed Reader',
-	'BbCatShoppingCrawler'=> 'Shopping Crawler',
-	'BbCatCloudInfra'     => 'Cloud Infrastructure',
-	'BbCatSecurityScanner'=> 'Security Scanner',
-	'BbCatResidentialProxy'=> 'Residential Proxy',
-	'BbCatMalicious'      => 'Malicious',
-	'BbCatUnknown'        => 'Unknown',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',

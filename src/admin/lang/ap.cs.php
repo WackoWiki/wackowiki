@@ -685,8 +685,8 @@ $ap_translation = [
 	'NameDateMacroInfo'			=> '(jméno, čas), např. <code>Uživatelské jméno (17.11.2016 16:48)</code>',
 	'Timezone'					=> 'Timezone:',
 	'TimezoneInfo'				=> 'Časové pásmo pro zobrazení časů uživatelům, kteří nejsou přihlášeni (hosté). Přihlášení uživatelé mohou změnit své časové pásmo v nastavení uživatele.',
-	'AmericanDate'					=> 'Datum v americkém jazyce:',
-	'AmericanDateInfo'				=> 'Používá formát data kamery jako výchozí pro angličtinu.',
+	'AmericanDate'				=> 'Datum v americkém jazyce:',
+	'AmericanDateInfo'			=> 'Používá formát data kamery jako výchozí pro angličtinu.',
 
 	'Canonical'					=> 'Použít plně kanonické URL:',
 	'CanonicalInfo'				=> 'Všechny odkazy jsou vytvořeny jako absolutní URL ve tvaru %1. URL vzhledem k kořenovému adresáři serveru ve tvaru %2 by měla být upřednostněna.',
@@ -1497,21 +1497,6 @@ $ap_translation = [
 	'BbAdvFingerprints'   => 'TLS / HTTP/2 otisky prstů',
 	'BbAdvCustomRules'    => 'Vlastní pravidla',
 	'BbAdvBlockPage'      => 'Stránka s blokem',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'Vyhledávač',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'Sociální rváč',
-	'BbCatSeoCrawler'     => 'SEO rváč',
-	'BbCatArchiveCrawler' => 'Archivovat rváč',
-	'BbCatMonitoring'     => 'Monitorování',
-	'BbCatFeedReader'     => 'RSS čtečka',
-	'BbCatShoppingCrawler'=> 'Nákupní rváč',
-	'BbCatCloudInfra'     => 'Cloudová infrastruktura',
-	'BbCatSecurityScanner'=> 'Bezpečnostní skener',
-	'BbCatResidentialProxy'=> 'Rezidenční proxy',
-	'BbCatMalicious'      => 'Škodlivý',
-	'BbCatUnknown'        => 'Neznámý',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',

@@ -678,8 +678,8 @@ $ap_translation = [
 	'NameDateMacroInfo'			=> '(tên, thời gian), ví dụ <code>UserName (17.11.2016 16:48)</code>',
 	'Timezone'					=> 'Múi giờ:',
 	'TimezoneInfo'				=> 'Múi giờ dùng để hiển thị thời gian cho khách chưa đăng nhập. Người dùng đã đăng nhập có thể thay đổi múi giờ trong cài đặt cá nhân.',
-	'AmericanDate'					=> 'Định dạng ngày kiểu Mỹ:',
-	'AmericanDateInfo'				=> 'Dùng định dạng ngày kiểu Mỹ mặc định cho tiếng Anh.',
+	'AmericanDate'				=> 'Định dạng ngày kiểu Mỹ:',
+	'AmericanDateInfo'			=> 'Dùng định dạng ngày kiểu Mỹ mặc định cho tiếng Anh.',
 
 	'Canonical'					=> 'Sử dụng URL chuẩn đầy đủ:',
 	'CanonicalInfo'				=> 'Tất cả liên kết được tạo dưới dạng URL tuyệt đối dạng %1. Ưu tiên URL tương đối đến gốc máy chủ dạng %2.',
@@ -1490,21 +1490,6 @@ $ap_translation = [
 	'BbAdvFingerprints'   => 'TLS / HTTP/2 Fingerprints',
 	'BbAdvCustomRules'    => 'Custom Rules',
 	'BbAdvBlockPage'      => 'Block Page',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'Search Engine',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'Social Crawler',
-	'BbCatSeoCrawler'     => 'SEO Crawler',
-	'BbCatArchiveCrawler' => 'Archive Crawler',
-	'BbCatMonitoring'     => 'Monitoring',
-	'BbCatFeedReader'     => 'Feed Reader',
-	'BbCatShoppingCrawler'=> 'Shopping Crawler',
-	'BbCatCloudInfra'     => 'Cloud Infrastructure',
-	'BbCatSecurityScanner'=> 'Security Scanner',
-	'BbCatResidentialProxy'=> 'Residential Proxy',
-	'BbCatMalicious'      => 'Malicious',
-	'BbCatUnknown'        => 'Unknown',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',

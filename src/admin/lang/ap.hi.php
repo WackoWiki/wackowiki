@@ -713,8 +713,8 @@ UserName (17.11.2016 16:48)
 ',
 	'Timezone'					=> 'समय क्षेत्र:',
 	'TimezoneInfo'				=> 'अतिथि उपयोगकर्ताओं (जो लॉग इन नहीं हैं) के लिए समय प्रदर्शित करने के लिए उपयोग किया जाने वाला समय क्षेत्र। लॉग इन उपयोगकर्ता अपने उपयोगकर्ता सेटिंग्स में अपना समय क्षेत्र सेट और बदल सकते हैं।',
-	'AmericanDate'					=> 'अमेरिकी तिथि:',
-	'AmericanDateInfo'				=> 'अंग्रेजी के लिए डिफ़ॉल्ट रूप से अमेरिकी तिथि प्रारूप का उपयोग करता है।',
+	'AmericanDate'				=> 'अमेरिकी तिथि:',
+	'AmericanDateInfo'			=> 'अंग्रेजी के लिए डिफ़ॉल्ट रूप से अमेरिकी तिथि प्रारूप का उपयोग करता है।',
 
 	'Canonical'					=> 'पूर्ण कैनोनिकल URL का उपयोग करें:',
 	'CanonicalInfo'				=> '%1 के रूप में सभी लिंक पूर्ण URL के रूप में बनाए जाते हैं। सर्वर रूट के सापेक्ष %2 के रूप में URL का उपयोग करना बेहतर होना चाहिए।',
@@ -1603,21 +1603,6 @@ INSERT IGNORE
 	'BbAdvFingerprints'   => 'TLS / HTTP/2 Fingerprints',
 	'BbAdvCustomRules'    => 'Custom Rules',
 	'BbAdvBlockPage'      => 'Block Page',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'Search Engine',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'Social Crawler',
-	'BbCatSeoCrawler'     => 'SEO Crawler',
-	'BbCatArchiveCrawler' => 'Archive Crawler',
-	'BbCatMonitoring'     => 'Monitoring',
-	'BbCatFeedReader'     => 'Feed Reader',
-	'BbCatShoppingCrawler'=> 'Shopping Crawler',
-	'BbCatCloudInfra'     => 'Cloud Infrastructure',
-	'BbCatSecurityScanner'=> 'Security Scanner',
-	'BbCatResidentialProxy'=> 'Residential Proxy',
-	'BbCatMalicious'      => 'Malicious',
-	'BbCatUnknown'        => 'Unknown',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',

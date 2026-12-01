@@ -691,8 +691,8 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'NameDateMacroInfo'			=> '(nome, ora), ad esempio <code>UserName (17.11.2016 16:48)</code>',
 	'Timezone'					=> 'Fuso orario:',
 	'TimezoneInfo'				=> 'Fuso orario da utilizzare per la visualizzazione degli orari agli utenti che non sono collegati (ospiti). Gli utenti registrati impostano e possono cambiare il loro fuso orario nelle loro impostazioni utente.',
-	'AmericanDate'					=> 'Data americana:',
-	'AmericanDateInfo'				=> 'Usa il formato data americano come predefinito per l\'inglese.',
+	'AmericanDate'				=> 'Data americana:',
+	'AmericanDateInfo'			=> 'Usa il formato data americano come predefinito per l\'inglese.',
 
 	'Canonical'					=> 'Usa URL canoniche:',
 	'CanonicalInfo'				=> 'Tutti i link vengono creati come URL assoluti nella forma %1. Sono da preferire gli URL relativi alla radice del server nella forma %2.',
@@ -1503,21 +1503,6 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'BbAdvFingerprints'   => 'Impronte Digitali TLS / HTTP/2',
 	'BbAdvCustomRules'    => 'Regole Personalizzate',
 	'BbAdvBlockPage'      => 'Blocca Pagina',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'Motore Di Ricerca',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'Strisciatore Sociale',
-	'BbCatSeoCrawler'     => 'SEO Crawler',
-	'BbCatArchiveCrawler' => 'Archivio Crawler',
-	'BbCatMonitoring'     => 'Monitoraggio',
-	'BbCatFeedReader'     => 'Lettore Feed',
-	'BbCatShoppingCrawler'=> 'Shopping Crawler',
-	'BbCatCloudInfra'     => 'Infrastruttura Cloud',
-	'BbCatSecurityScanner'=> 'Scanner Di Sicurezza',
-	'BbCatResidentialProxy'=> 'Proxy Residenziale',
-	'BbCatMalicious'      => 'Maligno',
-	'BbCatUnknown'        => 'Sconosciuto',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',

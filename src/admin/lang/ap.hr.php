@@ -678,8 +678,8 @@ $ap_translation = [
 	'NameDateMacroInfo'			=> '(ime, vrijeme), npr. <code>UserName (17.11.2016 16:48)</code>',
 	'Timezone'					=> 'Vremenska zona:',
 	'TimezoneInfo'				=> 'Vremenska zona koja se koristi za prikaz vremena korisnicima koji nisu prijavljeni (gosti). Prijavljeni korisnici mogu promijeniti svoju zonu u postavkama računa.',
-	'AmericanDate'					=> 'Američki format datuma:',
-	'AmericanDateInfo'				=> 'Koristi američki format datuma kao zadani za engleski jezik.',
+	'AmericanDate'				=> 'Američki format datuma:',
+	'AmericanDateInfo'			=> 'Koristi američki format datuma kao zadani za engleski jezik.',
 
 	'Canonical'					=> 'Koristi potpuno kanonske URL-ove:',
 	'CanonicalInfo'				=> 'Sve poveznice se stvaraju kao apsolutni URL-ovi u obliku %1. Relativni URL-ovi u obliku %2 trebali bi biti preferirani.',
@@ -1490,21 +1490,6 @@ $ap_translation = [
 	'BbAdvFingerprints'   => 'TLS / HTTP/2 Fingerprints',
 	'BbAdvCustomRules'    => 'Custom Rules',
 	'BbAdvBlockPage'      => 'Block Page',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'Search Engine',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'Social Crawler',
-	'BbCatSeoCrawler'     => 'SEO Crawler',
-	'BbCatArchiveCrawler' => 'Archive Crawler',
-	'BbCatMonitoring'     => 'Monitoring',
-	'BbCatFeedReader'     => 'Feed Reader',
-	'BbCatShoppingCrawler'=> 'Shopping Crawler',
-	'BbCatCloudInfra'     => 'Cloud Infrastructure',
-	'BbCatSecurityScanner'=> 'Security Scanner',
-	'BbCatResidentialProxy'=> 'Residential Proxy',
-	'BbCatMalicious'      => 'Malicious',
-	'BbCatUnknown'        => 'Unknown',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',

@@ -713,8 +713,8 @@ NamaPengguna (17.11.2016 16:48)
 ',
 	'Timezone'					=> 'Zona waktu:',
 	'TimezoneInfo'				=> 'Zona waktu yang digunakan untuk menampilkan waktu kepada pengguna yang tidak masuk (tamu). Pengguna yang masuk dapat mengubah zona waktu mereka di pengaturan pengguna.',
-	'AmericanDate'					=> 'Tanggal Amerika:',
-	'AmericanDateInfo'				=> 'Menggunakan format tanggal Amerika sebagai standar untuk bahasa Inggris.',
+	'AmericanDate'				=> 'Tanggal Amerika:',
+	'AmericanDateInfo'			=> 'Menggunakan format tanggal Amerika sebagai standar untuk bahasa Inggris.',
 
 	'Canonical'					=> 'Gunakan URL kanonikal penuh:',
 	'CanonicalInfo'				=> 'Semua tautan dibuat sebagai URL absolut dalam bentuk %1. URL relatif terhadap root server dalam bentuk %2 harus lebih diutamakan.',
@@ -1603,21 +1603,6 @@ Untuk informasi lebih lanjut, kunjungi halaman utama %1.',
 	'BbAdvFingerprints'   => 'TLS / HTTP/2 Fingerprints',
 	'BbAdvCustomRules'    => 'Custom Rules',
 	'BbAdvBlockPage'      => 'Block Page',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'Search Engine',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'Social Crawler',
-	'BbCatSeoCrawler'     => 'SEO Crawler',
-	'BbCatArchiveCrawler' => 'Archive Crawler',
-	'BbCatMonitoring'     => 'Monitoring',
-	'BbCatFeedReader'     => 'Feed Reader',
-	'BbCatShoppingCrawler'=> 'Shopping Crawler',
-	'BbCatCloudInfra'     => 'Cloud Infrastructure',
-	'BbCatSecurityScanner'=> 'Security Scanner',
-	'BbCatResidentialProxy'=> 'Residential Proxy',
-	'BbCatMalicious'      => 'Malicious',
-	'BbCatUnknown'        => 'Unknown',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',

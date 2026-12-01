@@ -685,8 +685,8 @@ $ap_translation = [
 	'NameDateMacroInfo'			=> '(nimi, aika), esim. <code>Käyttäjätunnus (17.11.2016 16:48)</code>',
 	'Timezone'					=> 'Timezone:',
 	'TimezoneInfo'				=> 'Aikavyöhyke, jota käytetään aikojen näyttämiseen käyttäjille, jotka eivät ole kirjautuneet sisään (vieraille). Kirjautuneet käyttäjät voivat muuttaa aikavyöhykettään käyttäjän asetuksissa.',
-	'AmericanDate'					=> 'Amerikan pvm:',
-	'AmericanDateInfo'				=> 'Käyttää amerikkalaista päivämäärän muotoa oletuksena englanniksi.',
+	'AmericanDate'				=> 'Amerikan pvm:',
+	'AmericanDateInfo'			=> 'Käyttää amerikkalaista päivämäärän muotoa oletuksena englanniksi.',
 
 	'Canonical'					=> 'Käytä täysin kanonisia URL-osoitteita:',
 	'CanonicalInfo'				=> 'Kaikki linkit on luotu absoluuttisina URL-osoitteina muodossa %1. URL-osoitteet suhteessa palvelimen juuriin muodossa %2 tulisi asettaa etusijalle.',
@@ -1497,21 +1497,6 @@ $ap_translation = [
 	'BbAdvFingerprints'   => 'TLS / HTTP/2 Sormenjäljet',
 	'BbAdvCustomRules'    => 'Mukautetut Säännöt',
 	'BbAdvBlockPage'      => 'Estä Sivu',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'Hakukone',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'Sosiaalinen Crawler',
-	'BbCatSeoCrawler'     => 'SEO Crawler',
-	'BbCatArchiveCrawler' => 'Arkistoi Crawler',
-	'BbCatMonitoring'     => 'Seuranta',
-	'BbCatFeedReader'     => 'Syötteen Lukija',
-	'BbCatShoppingCrawler'=> 'Ostokset Crawler',
-	'BbCatCloudInfra'     => 'Pilvi Infrastruktuuri',
-	'BbCatSecurityScanner'=> 'Tietoturvaskanneri',
-	'BbCatResidentialProxy'=> 'Asumisen Välityspalvelin',
-	'BbCatMalicious'      => 'Haitallinen',
-	'BbCatUnknown'        => 'Tuntematon',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',

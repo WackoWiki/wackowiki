@@ -684,8 +684,8 @@ $ap_translation = [
 	'NameDateMacroInfo'			=> '(navn, time), f.eks <code>BrukerNavn (17.11.2016 16:48)</code>',
 	'Timezone'					=> 'Timezone:',
 	'TimezoneInfo'				=> 'Tidssone som skal brukes til å vise brukere som ikke er logget inn (gjester). Innloggede brukere kan endre tidssonen i brukerinnstillingene sine.',
-	'AmericanDate'					=> 'Amerikansk dato:',
-	'AmericanDateInfo'				=> 'Bruker amerikansk datoformat som standard for engelsk.',
+	'AmericanDate'				=> 'Amerikansk dato:',
+	'AmericanDateInfo'			=> 'Bruker amerikansk datoformat som standard for engelsk.',
 
 	'Canonical'					=> 'Bruk fullt kanoniske URLer:',
 	'CanonicalInfo'				=> 'Alle linker blir opprettet som absolutte URLer i skjema %1. Adresser relativt til serverroten i form %2 bør foretrekkes.',
@@ -1496,21 +1496,6 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'BbAdvFingerprints'   => 'TLS / HTTP/2 fingeravtrykk',
 	'BbAdvCustomRules'    => 'Egendefinerte regler',
 	'BbAdvBlockPage'      => 'Blokker side',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'Søkemotor',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'Sosial programmerer',
-	'BbCatSeoCrawler'     => 'SEO Crawler',
-	'BbCatArchiveCrawler' => 'Arkiver Crawler',
-	'BbCatMonitoring'     => 'Overvåking',
-	'BbCatFeedReader'     => 'RSS leser',
-	'BbCatShoppingCrawler'=> 'Shopping Crawler',
-	'BbCatCloudInfra'     => 'Sky infrastruktur',
-	'BbCatSecurityScanner'=> 'Sikkerhets skanner',
-	'BbCatResidentialProxy'=> 'Bolig- og mellomtjener',
-	'BbCatMalicious'      => 'Skadelig',
-	'BbCatUnknown'        => 'Ukjent',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',

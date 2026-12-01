@@ -685,8 +685,8 @@ $ap_translation = [
 	'NameDateMacroInfo'			=> '(ім\'я, час), напр. <code>Ім\'я користувача (17.11.2016 16:48)</code>',
 	'Timezone'					=> 'Timezone:',
 	'TimezoneInfo'				=> 'Часовий пояс для відображення разів для користувачів, які не ввійшли до системи (гость). Користувачі, що увійшли, можуть змінити свій часовий пояс в налаштуваннях користувача.',
-	'AmericanDate'					=> 'Американська дата:',
-	'AmericanDateInfo'				=> 'Використовує формат дати american як стандартну англійську.',
+	'AmericanDate'				=> 'Американська дата:',
+	'AmericanDateInfo'			=> 'Використовує формат дати american як стандартну англійську.',
 
 	'Canonical'					=> 'Використовуйте повні канонічні URL:',
 	'CanonicalInfo'				=> 'Всі посилання створюються як абсолютні URL-адреси у вигляді %1. Перевагу слід надавати URL-адресам відносно кореня сервера у вигляді %2.',
@@ -1497,21 +1497,6 @@ $ap_translation = [
 	'BbAdvFingerprints'   => 'Відбитки TLS / HTTP/2',
 	'BbAdvCustomRules'    => 'Власні правила',
 	'BbAdvBlockPage'      => 'Блокувати сторінку',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'Пошукова система',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'Соціальний робот',
-	'BbCatSeoCrawler'     => 'SEO Кролер',
-	'BbCatArchiveCrawler' => 'Архівувати робот',
-	'BbCatMonitoring'     => 'Моніторинг',
-	'BbCatFeedReader'     => 'Читач каналів',
-	'BbCatShoppingCrawler'=> 'Раулер покупок',
-	'BbCatCloudInfra'     => 'Хмарна інфраструктура',
-	'BbCatSecurityScanner'=> 'Сканер Безпеки',
-	'BbCatResidentialProxy'=> 'Житловий проксі',
-	'BbCatMalicious'      => 'Зловмисне',
-	'BbCatUnknown'        => 'Не вказано',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',
