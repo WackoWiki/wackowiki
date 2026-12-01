@@ -117,5 +117,4 @@ lang = {
 	HoursAgo: '%s घंटे पहले',
 	Yesterday: 'कल',
 	DaysAgo: 'दिन पहले',
-	Yesterday: 'yesterday'
 };
