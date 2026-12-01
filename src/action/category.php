@@ -55,7 +55,7 @@ $category_link = function ($word, $category_id, $type_id, $list, $cluster = '', 
 $caption	??= 0;
 $help		??= 0;
 $ids		??= null;
-$lang		??= $this->page['page_lang'];
+$lang		??= $this->page['page_lang'] ?? $this->page_lang ?? $this->user_lang;
 $list		??= 1;
 $nomark		??= 0;
 $page		??= '/';
@@ -147,7 +147,7 @@ if ($list && ($ids || isset($_GET['category_id'])))
 		'WHERE k.category_id IN (' . $this->ids_string($category_ids) . ') ' .
 			'AND k.object_type_id = 1 ' .
 			'AND p.deleted <> 1 ' .
-			(($tag && $type_id = OBJECT_PAGE)
+			(($tag && $type_id == OBJECT_PAGE)
 				? 'AND (p.tag = ' . $this->db->q($tag) . ' ' .
 					'OR p.tag LIKE ' . $this->db->q($tag . '/%') . ') '
 				: '') .

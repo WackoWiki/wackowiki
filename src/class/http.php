@@ -994,6 +994,19 @@ class Http
 	}
 
 	/**
+	 * Publish the validator of the body: the time of the last change.
+	 *
+	 * The core of the wiki tells the response layer the time of the page, the
+	 * response layer writes the header of the answer.
+	 *
+	 * @param int $timestamp The time of the last change, in seconds.
+	 */
+	public function last_modified(int $timestamp): void
+	{
+		$this->ww_set_response_header('Last-Modified', Ut::http_date($timestamp));
+	}
+
+	/**
 	 * Compute the ETag (strong validator) of a response body.
 	 *
 	 * The body is hashed together with the request's Accept-Encoding and a

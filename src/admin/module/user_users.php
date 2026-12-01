@@ -523,7 +523,7 @@ final class UserUsersAdmin
 
 			$engine->remove_referrers				($user_space, true);
 			$engine->remove_links					($user_space, true);
-			$engine->remove_category_assignments	($user_space, true);
+			$engine->remove_page_categories			($user_space, true);
 			$engine->remove_acls					($user_space, true);
 			$engine->remove_menu_items				($user_space, true);
 			$engine->remove_watches					($user_space, true);

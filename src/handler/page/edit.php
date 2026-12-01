@@ -289,15 +289,13 @@ if ($this->has_access('read')
 				}
 
 				// now we render it internally to the update the link tables.
-				$this->update_link_table($this->page['page_id'], $body_r);
-
-				$this->page_cache[$this->page['page_id']]	= '';
+				$this->update_link_table((int) $this->page['page_id'], $body_r);
 
 				// forward to show handler
 				if ($is_comment && $this->db->section_edit && $section_id)
 				{
 					// comment section edit → jump straight to parent page + section anchor
-					$p = $this->get_comment_page($this->page['comment_on_id'], $this->page['created']);
+					$p = $this->get_comment_page($this->page['comment_on_id'], $this->page['created'], $this->page['page_id']);
 
 					if ($parent_tag = $this->get_page_tag($this->page['comment_on_id']))
 					{
