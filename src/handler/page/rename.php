@@ -230,7 +230,7 @@ if ($registered
 						$log->log_n_h = $sub_page['tag'];
 
  						if ($new_tag === '' || $new_tag === '/')
-                        			{
+						{
 							// move to root: keep only the last segment
 							$new_sub_tag = mb_substr($sub_page['tag'], mb_strrpos($sub_page['tag'], '/') + 1);
 						}
@@ -250,6 +250,11 @@ if ($registered
 					}
 				}
 			}
+
+			// The name of the page is in the feed of the changes: the feed
+			// must know the new name of the page, the old name leads to a
+			// page that does not exist any more.
+			$this->write_feeds(false, 0, $new_tag);
 
 			$this->db->invalidate_sql_cache();
 			$this->update_sitemap();
