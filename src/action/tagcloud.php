@@ -142,7 +142,7 @@ if ($tags)
 		];
 	}
 
-	$print_tag_cloud($cloud, null, $tag);
+	$print_tag_cloud($cloud, '', $tag);
 	unset ($cloud);
 }
 else

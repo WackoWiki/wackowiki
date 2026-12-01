@@ -437,7 +437,7 @@ class Feed
 
 				$xml .=
 					'<url>' . "\n" .
-						'<loc>' . $this->engine->href('', $page['tag'], null, null, null, null, false, true) . '</loc>' . "\n" .
+						'<loc>' . $this->engine->href('', $page['tag'], null, false, '', false, true) . '</loc>' . "\n" .
 						'<lastmod>' . substr($page['modified'], 0, 10)  . '</lastmod>' . "\n" .
 						'<changefreq>' . $freq . '</changefreq>' . "\n" .
 					'</url>' . "\n";

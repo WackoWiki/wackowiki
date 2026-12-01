@@ -40,6 +40,13 @@ if ($this->is_admin()
 	if ($revision_id)
 	{
 		$revision		= $this->load_page('', $this->page['page_id'], $revision_id);
+
+		// The version does not exist (or it is deleted): there is nothing
+		// to remove, the visitor goes back to the page.
+		if (!$revision)
+		{
+			$this->http->redirect($this->href());
+		}
 	}
 
 	if ($this->page['comment_on_id'])
@@ -115,12 +122,15 @@ if ($this->is_admin()
 		}
 
 		// purge related page cache
-		if ($this->http->invalidate_page($comment_on_id ? $comment_on['tag'] : $this->tag))
+		// The core invalidates the published cache of the page too, the
+		// handler asks the response layer first because it tells the visitor
+		// how many files of the cache are stale.
+		if ($this->invalidate_published_cache($comment_on_id ? $comment_on['tag'] : $this->tag))
 		{
 			$message[] = $this->_t('PageCachePurged');
 		}
 
-		if ($this->remove_page($this->page['page_id'], $comment_on_id, $dontkeep))
+		if ($this->remove_page((int) $this->page['page_id'], $dontkeep))
 		{
 			$message[] = $this->_t('PageRemoved');
 
@@ -164,7 +174,7 @@ if ($this->is_admin()
 				// remove by one page at a time
 				foreach ($list as $row)
 				{
-					$this->remove_page($row['page_id'], '', $dontkeep);
+					$this->remove_page((int) $row['page_id'], $dontkeep);
 				}
 
 				unset($list, $row);
@@ -173,18 +183,8 @@ if ($this->is_admin()
 			$message[] = $this->_t('ClusterRemoved');
 		}
 
-		// update user statistics
-		if ($owner_id = $this->page['owner_id'])
-		{
-			$this->db->sql_query(
-				'UPDATE ' . $this->prefix . 'user ' .
-				($comment_on_id
-					? 'SET total_comments	= total_comments	- 1 '
-					: 'SET total_pages		= total_pages		- 1 '
-				) .
-				'WHERE user_id = ' . (int) $owner_id . ' ' .
-				$this->db->limit());
-		}
+		// The counters of the users are the business of the core: it knows
+		// which pages and which comments are gone.
 
 		// purge SQL queries cache
 		$this->db->invalidate_sql_cache();

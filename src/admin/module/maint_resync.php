@@ -66,10 +66,10 @@ function admin_maint_resync($engine, $module)
 				// set total revisions made
 				$sql[] = 'UPDATE ' . $prefix . 'user AS u SET
 							total_revisions = s.n
-						FROM (SELECT r.owner_id AS user_id, COUNT(r.page_id) AS n
+						FROM (SELECT r.user_id AS user_id, COUNT(r.page_id) AS n
 							FROM ' . $prefix . 'revision AS r
-							WHERE r.comment_on_id = 0
-							GROUP BY r.owner_id) AS s
+							WHERE r.deleted <> 1
+							GROUP BY r.user_id) AS s
 						WHERE u.user_id = s.user_id';
 
 				// set total files uploaded
@@ -114,8 +114,8 @@ function admin_maint_resync($engine, $module)
 							(SELECT r.user_id, COUNT(r.page_id) AS n
 							FROM ' . $prefix . "revision r,
 								{$prefix}user o
-							WHERE r.owner_id = o.user_id
-								AND r.comment_on_id = 0
+							WHERE r.user_id = o.user_id
+								AND r.deleted <> 1
 							GROUP BY r.user_id) AS s
 						SET
 							u.total_revisions = s.n
@@ -172,6 +172,7 @@ function admin_maint_resync($engine, $module)
 						FROM (SELECT f.page_id AS page_id, COUNT(f.file_id) AS files
 							FROM ' . $prefix . 'file AS f
 							WHERE f.page_id <> 0
+							AND f.deleted <> 1
 							GROUP BY f.page_id) AS s
 						WHERE p.page_id = s.page_id';
 
@@ -180,6 +181,7 @@ function admin_maint_resync($engine, $module)
 							revisions = s.revisions
 						FROM (SELECT r.page_id AS page_id, COUNT(r.page_id) AS revisions
 							FROM ' . $prefix . 'revision AS r
+							WHERE r.deleted <> 1
 							GROUP BY r.page_id) AS s
 						WHERE p.page_id = s.page_id';
 			}
@@ -201,6 +203,7 @@ function admin_maint_resync($engine, $module)
 							(SELECT page_id, COUNT(file_id) AS files
 							FROM ' . $prefix . 'file
 							WHERE page_id <> 0
+							AND deleted <> 1
 							GROUP BY page_id) AS f
 						SET
 							p.files = f.files
@@ -210,6 +213,7 @@ function admin_maint_resync($engine, $module)
 				$sql[] = 'UPDATE ' . $prefix . 'page p,
 							(SELECT page_id, COUNT(page_id) AS revisions
 							FROM ' . $prefix . 'revision
+							WHERE deleted <> 1
 							GROUP BY page_id) AS r
 						SET
 							p.revisions = r.revisions

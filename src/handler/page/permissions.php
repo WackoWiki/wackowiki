@@ -64,7 +64,7 @@ if ($action === 'set_permissions')
 
 	$user_id = $this->get_user_id();
 
-	$update_page_acls = function ($page) use (&$new_owner, $prefix, $upload_allowed, $user_id)
+	$update_page_acls = function ($page) use (&$new_owner, $prefix, $upload_allowed)
 	{
 		$page_id = $page['page_id'];
 
@@ -84,11 +84,15 @@ if ($action === 'set_permissions')
 
 		// Change permissions for all comments on this page
 		// TODO: need to rethink/redo
+		//
+		// The comments of the page follow the page: the rights of a comment
+		// are a copy of the rights of the page at the time the comment was
+		// written. Every comment of the page gets the new right to read,
+		// also the comments that other users have written.
 		$comments = $this->db->load_all(
 			'SELECT page_id ' .
 			'FROM ' . $prefix . 'page ' .
-			'WHERE comment_on_id = ' . (int) $page_id . ' ' .
-				'AND owner_id = ' . (int) $user_id); // STS ?? for admin too?
+			'WHERE comment_on_id = ' . (int) $page_id);
 
 		foreach ($comments as $comment)
 		{
@@ -107,27 +111,11 @@ if ($action === 'set_permissions')
 		if ($new_owner
 			&& ($new_owner_id = (int) $new_owner['user_id']) != ($old_owner_id = (int) $page['owner_id']))
 		{
-			// update user statistics
-			$this->db->sql_query(
-				'UPDATE ' . $prefix . 'user SET ' .
-					'total_pages	= total_pages - 1 ' .
-				'WHERE user_id		= ' . (int) $old_owner_id . ' ' .
-				$this->db->limit());
+			// The core changes the owner of the page and counts the pages of
+			// the old owner and of the new owner again.
+			$this->set_page_owner((int) $page_id, (int) $new_owner_id);
 
-			$this->db->sql_query(
-				'UPDATE ' . $prefix . 'user SET ' .
-					'total_pages	= total_pages + 1 ' .
-				'WHERE user_id		= ' . (int) $new_owner_id . ' ' .
-				$this->db->limit());
-
-			// set new owner
-			$this->db->sql_query(
-				'UPDATE ' . $prefix . 'page SET ' .
-					'owner_id		= ' . (int) $new_owner_id . ' ' .
-				'WHERE page_id		= ' . (int) $page_id . ' ' .
-				$this->db->limit());
-
-			$new_owner['owned_page'] .= $this->href('', $page['tag'], null, null, null, null, true, true) . "\n";
+			$new_owner['owned_page'] .= $this->href('', $page['tag'], null, false, '', true, true) . "\n";
 
 			// log event
 			$this->log(2, Ut::perc_replace(

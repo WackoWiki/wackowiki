@@ -24,7 +24,13 @@ use enshrined\svgSanitize\Sanitizer;
 // - thumbnails
 
 
-$can_upload		= $this->can_upload();
+// The upload into the global space does not belong to a page: the right to
+// upload into the global space is the right of the wiki, not the right of the
+// page of the request.
+$is_global_upload	= isset($_POST['upload_to']) && $_POST['upload_to'] == 'global';
+$can_upload		= $is_global_upload
+	? $this->can_upload(true)
+	: $this->can_upload();
 $error			= '';
 $is_duplicate	= false;
 $is_global		= null;
@@ -375,25 +381,21 @@ if (isset($_POST['upload']) & $can_upload)
 
 							if ($replace)
 							{
-								$this->db->sql_query(
-									'UPDATE ' . $prefix . 'file SET ' .
-										'user_id			= ' . (int) $user['user_id'] . ',' .
-										'file_lang			= ' . $this->db->q($this->page['page_lang']) . ', ' .
-										(!empty($description)
-											? 'file_description	= ' . $this->db->q($description) . ', '
-											: '') .
-										'file_size			= ' . (int) $file_size . ',' .
-										'picture_w			= ' . (int) $size['width'] . ',' .
-										'picture_h			= ' . (int) $size['height'] . ',' .
-										'file_ext			= ' . $this->db->q($ext) . ',' .
-										'mime_type			= ' . $this->db->q($mime_type) . ',' .
-										'created			= ' . $this->db->utc_dt() . ', ' .
-										'modified			= ' . $this->db->utc_dt() . ', ' .
-										'file_hash			= ' . $this->db->q($file_hash) . ' ' .
-									'WHERE ' .
-										'page_id			= ' . (int) $page_id . ' AND ' .
-										'file_name			= ' . $this->db->q($file_name) . ' ' .
-									$this->db->limit());
+								// The core owns the record of the file and the counters of
+								// the page and of the user that has it.
+								$this->save_file([
+									'page_id'			=> (int) $page_id,
+									'user_id'			=> (int) $user['user_id'],
+									'file_name'			=> $file_name,
+									'file_lang'			=> $this->page['file_lang'],
+									'file_description'	=> $description,
+									'file_size'			=> (int) $file_size,
+									'picture_w'			=> (int) $size['width'],
+									'picture_h'			=> (int) $size['height'],
+									'file_ext'			=> $ext,
+									'mime_type'			=> $mime_type,
+									'file_hash'			=> $file_hash,
+								]);
 
 								if ($this->db->create_thumbnail && $is_image)
 								{
@@ -402,39 +404,21 @@ if (isset($_POST['upload']) & $can_upload)
 							}
 							else if (!$is_duplicate)
 							{
-								$this->db->sql_query(
-									'INSERT INTO ' . $prefix . 'file (' .
-										'page_id, ' .
-										'user_id,' .
-										'file_name, ' .
-										'file_lang, ' .
-										'file_description, ' .
-										'file_size,' .
-										'picture_w,' .
-										'picture_h,' .
-										'file_ext,' .
-										'mime_type,' .
-										'created,' .
-										'modified,' .
-										'file_hash) ' .
-									'VALUES (' .
-										(int) $page_id . ', ' .
-										(int) $user['user_id'] . ',' .
-										$this->db->q($file_name) . ', ' .
-										$this->db->q($this->page['page_lang']) . ', ' .
-										$this->db->q($description) . ', ' .
-										(int) $file_size . ',' .
-										(int) $size['width'] . ',' .
-										(int) $size['height'] . ',' .
-										$this->db->q($ext) . ',' .
-										$this->db->q($mime_type) . ',' .
-										$this->db->utc_dt() . ',' .
-										$this->db->utc_dt() . ',' .
-										$this->db->q($file_hash) . ')'
-									);
-
-								// update user uploads count
-								$this->update_files_count($page_id, $user['user_id']);
+								// The core owns the record of the file and the counters of
+								// the page and of the user that has it.
+								$this->save_file([
+									'page_id'			=> (int) $page_id,
+									'user_id'			=> (int) $user['user_id'],
+									'file_name'			=> $file_name,
+									'file_lang'			=> $this->page['file_lang'],
+									'file_description'	=> $description,
+									'file_size'			=> (int) $file_size,
+									'picture_w'			=> (int) $size['width'],
+									'picture_h'			=> (int) $size['height'],
+									'file_ext'			=> $ext,
+									'mime_type'			=> $mime_type,
+									'file_hash'			=> $file_hash,
+								]);
 							}
 
 							// get file_id of uploaded file

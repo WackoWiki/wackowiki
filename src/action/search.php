@@ -38,7 +38,13 @@ $full_text_search = function ($phrase, $tag, $limit, $scope, $filter = [], $dele
 	$category_id	= null;
 	$lang			= null;
 	$prefix			= $this->prefix;
+
+	// The filter of the search holds the category and the language of the
+	// visitor: the values of the filter must not be lost.
 	extract($filter, EXTR_IF_EXISTS);
+
+	$category_id	= (int) ($category_id ?? 0);
+	$lang			= (string) ($lang ?? '');
 
 	// Escape the phrase for FTS5 MATCH: wrap in double quotes and escape internal quotes
 	$fts_phrase = '"' . str_replace('"', '""', $phrase) . '"';
@@ -71,8 +77,9 @@ $full_text_search = function ($phrase, $tag, $limit, $scope, $filter = [], $dele
 					'(lower(a.title) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ') ' .
 					'OR lower(a.tag) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ') ' .
 					'OR lower(a.description) LIKE lower('	. $this->db->q('%' . $phrase . '%') . ') ' .
-					'OR lower(a.keywords) LIKE lower('		. $this->db->q('%' . $phrase . '%') . ')) ' .
-					'OR f.rowid IS NOT NULL '
+					'OR lower(a.keywords) LIKE lower('		. $this->db->q('%' . $phrase . '%') . ') ' .
+					'OR f.rowid IS NOT NULL ' .
+					') '
 			) .
 			($tag
 				? 'AND (a.tag LIKE '	. $this->db->q($tag . '/%') . ' ' .
@@ -89,9 +96,10 @@ $full_text_search = function ($phrase, $tag, $limit, $scope, $filter = [], $dele
 				: '') .
 			($deleted
 				? ''
-				: ($tag
-					? 'AND (a.deleted <> 1 OR b.deleted <> 1) '
-					: 'AND a.deleted <> 1 ')) .
+				: 'AND a.deleted <> 1 ' .
+					($tag
+						? 'AND (b.page_id IS NULL OR b.deleted <> 1) '
+						: '')) .
 		' )';
 
 	$count = $this->db->load_single(
@@ -141,7 +149,13 @@ $tag_search = function ($phrase, $tag, $limit, $scope, $filter = [], $deleted = 
 	$category_id	= null;
 	$lang			= null;
 	$prefix			= $this->prefix;
+
+	// The filter of the search holds the category and the language of the
+	// visitor: the values of the filter must not be lost.
 	extract($filter, EXTR_IF_EXISTS);
+
+	$category_id	= (int) ($category_id ?? 0);
+	$lang			= (string) ($lang ?? '');
 
 	$selector =
 		($category_id
@@ -167,9 +181,10 @@ $tag_search = function ($phrase, $tag, $limit, $scope, $filter = [], $deleted = 
 			: '') .
 		($deleted
 			? ''
-			: ($tag
-				? 'AND (a.deleted <> 1 OR b.deleted <> 1) '
-				: 'AND a.deleted <> 1 '));
+			: 'AND a.deleted <> 1 ' .
+				($tag
+					? 'AND (b.page_id IS NULL OR b.deleted <> 1) '
+					: ''));
 
 	$count = $this->db->load_single(
 		'SELECT COUNT(a.page_id) AS n ' .
@@ -180,7 +195,7 @@ $tag_search = function ($phrase, $tag, $limit, $scope, $filter = [], $deleted = 
 
 	// load search results
 	$results = $this->db->load_all(
-		'SELECT a.page_id, a.owner_id, a.user_id, a.tag, a.title, a.created, a.modified, a.comment_on_id, a.page_lang, a.page_size, comments,
+		'SELECT a.page_id, a.owner_id, a.user_id, a.tag, a.title, a.created, a.modified, a.comment_on_id, a.page_lang, a.page_size, a.comments,
 			u.user_name, o.user_name as owner_name ' .
 		'FROM ' . $prefix . 'page a ' .
 			'LEFT JOIN ' . $prefix . 'user u ON (a.user_id = u.user_id) ' .

@@ -7,7 +7,7 @@ if (!defined('IN_WACKO'))
 
 // restore
 // TODO: delete sql cache ?
-$param = null;
+$param = [];
 
 if ($this->db->store_deleted_pages
 	&& $this->is_admin())

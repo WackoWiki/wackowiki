@@ -12,10 +12,15 @@ $option = (int) ($_POST['option'] ?? 0);
 // process input
 if (isset($_POST['tag']) && $new_tag = utf8_trim($_POST['tag'], '.-/ '))
 {
+	// The cluster of the parent of the page: the pages of the wiki are
+	// the root of the wiki, they have no cluster of their own.
+	$position	= mb_strrpos((string) $this->tag, '/');
+	$cluster	= $position === false ? '' : mb_substr($this->tag, 0, $position + 1);
+
 	$prefix = match ($option)
 	{
 		1		=> $this->tag . '/',
-		2		=> mb_substr($this->tag, 0, mb_strrpos($this->tag, '/') + 1),
+		2		=> $cluster,
 		default	=> '',
 	};
 

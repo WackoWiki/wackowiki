@@ -102,7 +102,11 @@ if ($pages = $this->db->load_all(
 	// pick all subpages up to the desired depth level
 	if ($depth > 0)
 	{
-		$max_level = mb_substr_count($root, '/') + $depth;
+		// The root of the wiki is a virtual root: the pages of the wiki
+		// are the first level of the tree. The root of a cluster is a
+		// page of the wiki: the pages below it are the first level of
+		// the tree.
+		$max_level = mb_substr_count($root, '/') + $depth - ($tag ? 0 : 1);
 		reset($pages);
 		$_pages = [];
 
@@ -232,8 +236,9 @@ if ($pages = $this->db->load_all(
 				}
 
 				// displaying only the last word of tag OR title
-				$link_text = ($title == 0)
-					? mb_substr($page['tag'], mb_strrpos($page['tag'], '/') + 1)
+				$position	= mb_strrpos($page['tag'], '/');
+				$link_text	= ($title == 0)
+					? ($position === false ? $page['tag'] : mb_substr($page['tag'], $position + 1))
 					: $page['title'];
 
 				if ($this->tag == $page['tag'])

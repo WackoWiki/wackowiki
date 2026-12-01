@@ -111,6 +111,7 @@ class Wacko
 	public array $page_id_cache		= [];
 	public array $page_tag_cache	= [];
 	public array $wanted_cache		= [];
+	public array $comment_on_cache	= [];		// the page that a page comments
 
 	/**
 	 * Output-buffer levels for nested legacy includes.
@@ -248,11 +249,14 @@ class Wacko
 		}
 	}
 
-	function get_page_id($tag = ''): ?int
+	function get_page_id(?string $tag = ''): ?int
 	{
 		if (!$tag)
 		{
-			return (int) $this->page['page_id'];
+			// The core is asked for the id of the page of the request outside
+			// of a page request as well (the menu of the wiki, the actions):
+			// there is no page of the request then.
+			return (int) ($this->page['page_id'] ?? 0);
 		}
 		else
 		{
@@ -281,11 +285,13 @@ class Wacko
 		}
 	}
 
-	function get_page_depth($tag): int
+	function get_page_depth(?string $tag = null): int
 	{
 		if (!$tag)
 		{
-			return $this->page['depth'];
+			// The core may work outside of a page request: there is no
+			// current page then.
+			return (int) ($this->page['depth'] ?? 0);
 		}
 		else
 		{
@@ -296,11 +302,13 @@ class Wacko
 		}
 	}
 
-	function get_parent_id($tag = '')
+	function get_parent_id(?string $tag = null): int
 	{
 		if (!$tag)
 		{
-			return $this->page['parent_id'];
+			// The core may work outside of a page request: there is no
+			// current page then.
+			return (int) ($this->page['parent_id'] ?? 0);
 		}
 		else
 		{
@@ -327,13 +335,36 @@ class Wacko
 	 *
 	 * @return int
 	 */
-	function get_comment_page(int $comment_on_id, string $created): int
+	function get_comment_page(int $comment_on_id, string $created, int $comment_id = 0): int
 	{
+		// The comments are sorted as the visitor wants to see them: the page
+		// of the comment must be counted in the same order.
+		$sort = (int) ($this->get_user_setting('sorting_comments') ?? $this->db->sorting_comments);
+
+		if ($sort)
+		{
+			// The newest comments come first.
+			$condition = $comment_id
+				? '(created > ' . $this->db->q($created) . ' ' .
+					'OR (created = ' . $this->db->q($created) . ' ' .
+						'AND page_id >= ' . (int) $comment_id . ') ) '
+				: 'created >= ' . $this->db->q($created) . ' ';
+		}
+		else
+		{
+			// The oldest comments come first.
+			$condition = $comment_id
+				? '(created < ' . $this->db->q($created) . ' ' .
+					'OR (created = ' . $this->db->q($created) . ' ' .
+						'AND page_id <= ' . (int) $comment_id . ') ) '
+				: 'created <= ' . $this->db->q($created) . ' ';
+		}
+
 		$count = $this->db->load_single(
 			'SELECT COUNT(tag) AS n ' .
 			'FROM ' . $this->prefix . 'page ' .
 			'WHERE comment_on_id = ' . (int) $comment_on_id . ' ' .
-			'AND created <= ' . $this->db->q($created) . ' ' .
+			'AND ' . $condition .
 			'AND deleted <> 1 ' .
 			'GROUP BY comment_on_id ' .
 			'LIMIT 1', true);
@@ -383,6 +414,117 @@ class Wacko
 		{
 			return $file;
 		}
+	}
+
+	/**
+	 * Saves the record of a file.
+	 *
+	 * The core owns the records of the files: it writes the row of a file that
+	 * is new, it changes the row of a file that another file replaces, and it
+	 * updates the counters of the page and of the users of the file.
+	 *
+	 * The fields of the file: page_id, user_id, file_name, file_lang,
+	 * file_description, file_size, picture_w, picture_h, file_ext, mime_type
+	 * and file_hash. The fields that the core does not need are left alone.
+	 *
+	 * @param array<string, mixed> $file The fields of the file.
+	 *
+	 * @return bool True if the core has saved the record of the file.
+	 */
+	function save_file(array $file): bool
+	{
+		$page_id	= (int) ($file['page_id'] ?? 0);
+		$user_id	= (int) ($file['user_id'] ?? 0);
+		$file_name	= (string) ($file['file_name'] ?? '');
+
+		if (!$file_name)
+		{
+			return false;
+		}
+
+		// The file that is there already: the core needs to know its owner,
+		// the owner loses the file when another user replaces it.
+		$old_file = $this->db->load_single(
+			'SELECT file_id, page_id, user_id FROM ' . $this->prefix . 'file ' .
+			'WHERE page_id = ' . (int) $page_id . ' ' .
+				'AND file_name = ' . $this->db->q($file_name) . ' ' .
+			'LIMIT 1'
+		);
+
+		$description	= (string) ($file['file_description'] ?? '');
+		$now			= $this->db->utc_dt();
+
+		if ($old_file)
+		{
+			// The file is replaced: the description of the file stays as it is
+			// when the uploader does not write another one.
+			$this->db->sql_query(
+				'UPDATE ' . $this->prefix . 'file SET ' .
+					'user_id			= ' . (int) $user_id . ',' .
+					'file_lang			= ' . $this->db->q((string) ($file['file_lang'] ?? '')) . ', ' .
+					(!empty($description)
+						? 'file_description	= ' . $this->db->q($description) . ', '
+						: '') .
+					'file_size			= ' . (int) ($file['file_size'] ?? 0) . ',' .
+					'picture_w			= ' . (int) ($file['picture_w'] ?? 0) . ',' .
+					'picture_h			= ' . (int) ($file['picture_h'] ?? 0) . ',' .
+					'file_ext			= ' . $this->db->q((string) ($file['file_ext'] ?? '')) . ',' .
+					'mime_type			= ' . $this->db->q((string) ($file['mime_type'] ?? '')) . ', ' .
+					'created			= ' . $now . ', ' .
+					'modified			= ' . $now . ', ' .
+					'file_hash			= ' . $this->db->q((string) ($file['file_hash'] ?? '')) . ' ' .
+				'WHERE file_id = ' . (int) $old_file['file_id'] . ' ' .
+				$this->db->limit()
+			);
+		}
+		else
+		{
+			$this->db->sql_query(
+				'INSERT INTO ' . $this->prefix . 'file (' .
+					'page_id, ' .
+					'user_id, ' .
+					'file_name, ' .
+					'file_lang, ' .
+					'file_description, ' .
+					'file_size, ' .
+					'picture_w, ' .
+					'picture_h, ' .
+					'file_ext, ' .
+					'mime_type, ' .
+					'created, ' .
+					'modified, ' .
+					'file_hash) ' .
+				'VALUES (' .
+					(int) $page_id . ', ' .
+					(int) $user_id . ', ' .
+					$this->db->q($file_name) . ', ' .
+					$this->db->q((string) ($file['file_lang'] ?? '')) . ', ' .
+					$this->db->q($description) . ', ' .
+					(int) ($file['file_size'] ?? 0) . ', ' .
+					(int) ($file['picture_w'] ?? 0) . ', ' .
+					(int) ($file['picture_h'] ?? 0) . ', ' .
+					$this->db->q((string) ($file['file_ext'] ?? '')) . ', ' .
+					$this->db->q((string) ($file['mime_type'] ?? '')) . ', ' .
+					$now . ', ' .
+					$now . ', ' .
+					$this->db->q((string) ($file['file_hash'] ?? '')) . ')'
+			);
+		}
+
+		// The core has written the file: it must not serve the copy that it
+		// has cached any more.
+		$this->clear_file_cache($page_id, $file_name);
+
+		// The counters of the page and of the user that has the file now.
+		$this->update_files_count($page_id, $user_id);
+
+		// The user that had the file before loses it.
+		if ($old_file && (int) $old_file['user_id'] !== $user_id)
+		{
+			$this->update_files_count(0, (int) $old_file['user_id']);
+		}
+
+		return true;
 	}
 
 	static function get_file_extension(string $file_name)
@@ -1205,10 +1347,16 @@ class Wacko
 		// 3. still nothing? file under wanted
 		if (!$page)
 		{
-			($page_id
-				? $this->cache_wanted_page('', $page_id)
-				: $this->cache_wanted_page($tag)
-			);
+			// The page itself may exist while the version that the caller
+			// asks for does not: the core must not remember the page as
+			// wanted, the page is there.
+			if (!$revision_id || !$this->_load_page($tag, $page_id, null, $cache, LOAD_META, $deleted))
+			{
+				($page_id
+					? $this->cache_wanted_page('', $page_id)
+					: $this->cache_wanted_page($tag)
+				);
+			}
 		}
 
 		return $page;
@@ -1277,7 +1425,7 @@ class Wacko
 				{
 					$this->cache_page($page, $metadata_only);
 
-					$page = $this->db->load_single(
+					$revision = $this->db->load_single(
 						'SELECT p.revision_id, ' . $what_r . ' ' .
 						'FROM ' . $this->prefix . 'revision p ' .
 						'LEFT JOIN ' . $this->prefix . 'user o ON (p.owner_id = o.user_id) ' .
@@ -1293,7 +1441,14 @@ class Wacko
 						'AND p.revision_id = ' . (int) $revision_id . ' ' .
 						'LIMIT 1');
 
-					$page['owner_id'] = $owner_id;
+					// The version does not exist (or it is deleted): the
+					// caller gets nothing, not a half-built page.
+					if ($revision)
+					{
+						$revision['owner_id'] = $owner_id;
+					}
+
+					$page = $revision;
 				}
 			}
 		}
@@ -1365,6 +1520,107 @@ class Wacko
 		if (isset($page['tag']))
 		{
 			$this->page_id_cache[$page['tag']] = $page['page_id'];
+		}
+	}
+
+	/**
+	* Forget the cached copy of a page.
+	*
+	* The core keeps the pages that it has loaded in a cache. A page that
+	* the core has changed must not be served from the cache any more.
+	*
+	* @param int		$page_id	The id of the page.
+	* @param string	$tag		The name of the page. The name of a page
+	*							changes when the page is renamed or removed.
+	*/
+	function clear_page_cache(int $page_id, string $tag = ''): void
+	{
+		unset($this->page_cache[$page_id]);
+
+		// The name of the page is not known any more: the core must not
+		// serve the name of a page that it has changed.
+		$cached_tag = $this->page_tag_cache[$page_id] ?? '';
+
+		unset($this->page_tag_cache[$page_id]);
+
+		if ($tag === '')
+		{
+			$tag = $cached_tag;
+		}
+
+		if ($tag !== '')
+		{
+			unset($this->page_id_cache[$tag]);
+		}
+	}
+
+	/**
+	 * Invalidate the published cache of a page.
+	 *
+	 * The core publishes the pages of the wiki in the cache of the web
+	 * server: a page that the core has changed must not be served from that
+	 * cache any more.
+	 *
+	 * @param string $tag The name of the page.
+	 *
+	 * @return int The number of the files of the cache that are stale.
+	 */
+	function invalidate_published_cache(string $tag): int
+	{
+		if (!$tag || !$this->db->cache)
+		{
+			return 0;
+		}
+
+		$n = $this->http->invalidate_page($tag);
+
+		$this->db->invalidate_sql_cache();
+
+		return $n;
+	}
+
+	/**
+	 * Publish the validator of the page: the time of the last change.
+	 *
+	 * The time of the page is the time of the wiki (UTC): the server of the
+	 * wiki may be in another timezone. The validator gets a grace period of
+	 * two minutes, the answer of the server may come from its cache.
+	 *
+	 * @return int The time of the validator, 0 when the page has no time.
+	 */
+	function publish_page_validator(): int
+	{
+		if (!isset($this->page['modified']) || !$this->page['modified'])
+		{
+			return 0;
+		}
+
+		$timestamp = $this->sql2time($this->page['modified']) + 120;
+
+		$this->http->last_modified($timestamp);
+
+		return $timestamp;
+	}
+
+	/**
+	 * Forgets the copies of the files that the core has cached.
+	 *
+	 * @param int    $page_id   The id of the page. 0 means every page.
+	 * @param string $file_name The name of the file. '' means every file.
+	 */
+	function clear_file_cache(int $page_id = 0, string $file_name = ''): void
+	{
+		if (!$page_id)
+		{
+			$this->file_cache = [];
+		}
+		else if ($file_name !== '')
+		{
+			unset($this->file_cache[$page_id][$file_name]);
+		}
+		else
+		{
+			unset($this->file_cache[$page_id]);
 		}
 	}
 
@@ -2078,7 +2334,19 @@ class Wacko
 		return [$deleted, $pagination];
 	}
 
-	function load_categories($object_id = 0, $type_id = OBJECT_PAGE, $cache = false): array
+	/**
+	 * The categories of an object of the wiki.
+	 *
+	 * A type of 0 asks for the categories of the object, whatever the type
+	 * of the object is.
+	 *
+	 * @param int  $object_id The id of the object.
+	 * @param int  $type_id   The type of the object.
+	 * @param bool $cache     Whether the answer of the database may be kept in its cache.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	function load_categories(int $object_id = 0, int $type_id = OBJECT_PAGE, bool $cache = false): array
 	{
 		return $this->category_cache[$object_id][$type_id] ?? $this->db->load_all(
 			'SELECT c.category_id, c.category, c.category_lang ' .
@@ -2087,18 +2355,22 @@ class Wacko
 			'WHERE ca.object_id  = ' . (int) $object_id . ' ' .
 			($type_id
 				? 'AND ca.object_type_id = ' . (int) $type_id . ' '
-				: 'AND ca.object_type_id = ' . (int) $type_id . ' ') // TODO: explode array IN
-			, $cache);
+				: ''),
+			$cache);
 	}
 
 	/**
-	 * loads related categories at once in obj-cache
+	 * Loads the categories of the objects at once and keeps them in the cache
+	 * of the core.
 	 *
-	 * @param array	$object_ids
-	 * @param int	$type_id
-	 * @param bool	$cache
+	 * The cache of an object is replaced, not appended to: the core must not
+	 * hold the categories of an object twice.
+	 *
+	 * @param array<int, int> $object_ids The ids of the objects.
+	 * @param int             $type_id   The type of the objects.
+	 * @param bool            $cache     Whether the answer of the database may be kept in its cache.
 	 */
-	function preload_categories($object_ids, $type_id = OBJECT_PAGE, $cache = true): void
+	function preload_categories(array $object_ids, int $type_id = OBJECT_PAGE, bool $cache = true): void
 	{
 		if (empty($object_ids))
 		{
@@ -2115,22 +2387,35 @@ class Wacko
 			'WHERE ca.object_id IN (' . $this->ids_string($object_ids) . ') ' .
 			($type_id
 				? 'AND ca.object_type_id = ' . (int) $type_id . ' '
-				: 'AND ca.object_type_id = ' . (int) $type_id . ' ') // TODO: explode array IN
-			, $cache))
+				: ''),
+			$cache))
 		{
+			$loaded = [];
+
 			foreach ($categories as $category)
 			{
 				$cache_ids[] = $category['object_id'];
-				$this->category_cache[$category['object_id']][$category['object_type_id']][] = $category;
+				$loaded[$category['object_id']][$category['object_type_id']][] = $category;
+			}
+
+			foreach ($loaded as $object_id => $categories_of_the_object)
+			{
+				foreach ($categories_of_the_object as $type => $categories_of_the_type)
+				{
+					// The core must not keep the categories that it has
+					// loaded before: the cache of the object is replaced,
+					// not appended to.
+					$this->category_cache[$object_id][$type] = $categories_of_the_type;
+				}
 			}
 		}
 
 		$empty_results = array_diff($object_ids, $cache_ids);
 
-		foreach ($empty_results as $category_id)
+		foreach ($empty_results as $object_id)
 		{
 			// also add empty results
-			$this->category_cache[$category_id][$type_id] = [];
+			$this->category_cache[$object_id][$type_id] = [];
 		}
 	}
 
@@ -2223,15 +2508,11 @@ class Wacko
 		}
 
 		// Cache invalidation
-		if ($this->db->cache)
-		{
-			$invalidate_tag = $comment_on_id
-				? $this->get_page_tag($comment_on_id)
-				: $this->tag;
+		$invalidate_tag = $comment_on_id
+			? (string) ($this->get_page_tag($comment_on_id) ?? '')
+			: (string) $tag;
 
-			$this->http->invalidate_page($invalidate_tag);
-			$this->db->invalidate_sql_cache();
-		}
+		$this->invalidate_published_cache($invalidate_tag);
 
 		// Pre‑format body
 		$body		= $this->format($body, 'pre_wacko');
@@ -2269,8 +2550,23 @@ class Wacko
 			// Re‑fetch page_id after insert
 			$page_id = $this->get_page_id($tag);
 
+			// The page exists now: the core must not remember that the page
+			// was wanted (that it did not exist).
+			$this->clear_cache_wanted_page($tag);
+			$this->clear_cache_wanted_page('', $page_id);
+
+			// The links that point to the name of the page lead to the page
+			// now: the core owns the tables of the links and must know the id
+			// of the page that they point to.
+			$this->db->sql_query(
+				'UPDATE ' . $this->prefix . 'page_link SET ' .
+					'to_page_id	= ' . (int) $page_id . ' ' .
+				'WHERE to_page_id = 0 ' .
+					'AND to_tag		= ' . $this->db->q($tag)
+			);
+
 			// ACL defaults
-			$acl = $this->get_acl_defaults($user_name, $comment_on_id);
+			$acl = $this->get_acl_defaults($user_name, $comment_on_id, $tag);
 
 			foreach (['read', 'write', 'comment', 'create', 'upload'] as $perm)
 			{
@@ -2327,6 +2623,13 @@ class Wacko
 		else
 		{
 			// === UPDATE EXISTING PAGE ===
+
+			// The page was removed and is saved again: the page comes back.
+			if (!empty($old_page['deleted']))
+			{
+				$this->restore_page((int) $page_id);
+			}
+
 			$this->set_language($this->page_lang);
 			$title		= $title ?: $this->get_default_title($tag, $comment_on_id);
 			$owner_id	= $old_page['owner_id']; // keep original owner
@@ -2346,6 +2649,10 @@ class Wacko
 					$comment_on_id, $owner_id, $user_id,
 					$minor_edit, $reviewed, $reviewer_id
 				);
+
+				// The core has changed the page: the cached copy of the page
+				// is stale.
+				$this->clear_page_cache((int) $page_id);
 
 				// Logging
 				$log_msg = $old_page['comment_on_id']
@@ -2372,7 +2679,7 @@ class Wacko
 			}
 		}
 
-		$this->write_feeds($mute, $comment_on_id);
+		$this->write_feeds($mute, $comment_on_id, $tag);
 		return $body_r;
 	}
 
@@ -2640,9 +2947,10 @@ class Wacko
 				$this->db->q($page['description']) . ')'
 			);
 
-		// update user statistics for revisions made
-		$user = $this->get_user();
-		$this->update_revisions_count($page['page_id'], $user['user_id'] ?? null);
+		// Update user statistics for revisions made: the version belongs to
+		// the user that has written the page before, not to the user that
+		// has changed it now.
+		$this->update_revisions_count($page['page_id'], (int) ($page['user_id'] ?? 0));
 	}
 
 	/**
@@ -2650,10 +2958,13 @@ class Wacko
 	 *
 	 * @param bool	$mute
 	 * @param int	$comment_on_id
+	 * @param string	$tag		The name of the page that has been saved. The
+	 *							core may save a page that is not the page of
+	 *							the request.
 	 *
 	 * @return void
 	 */
-	function write_feeds(bool $mute, int $comment_on_id): void
+	function write_feeds(bool $mute, int $comment_on_id, string $tag = ''): void
 	{
 		if (!$mute)
 		{
@@ -2673,7 +2984,7 @@ class Wacko
 					// write news feed
 					if ($this->db->news_cluster)
 					{
-						if (mb_substr($this->tag, 0, mb_strlen($this->db->news_cluster . '/')) == $this->db->news_cluster . '/')
+						if (mb_substr($tag, 0, mb_strlen($this->db->news_cluster . '/')) == $this->db->news_cluster . '/')
 						{
 							$xml->feed();
 						}
@@ -2719,7 +3030,7 @@ class Wacko
 
 	// COUNTER
 	// recount all comments for a given page
-	function count_comments($page_id, $user_id = null, $deleted = false): int
+	function count_comments(?int $page_id, ?int $user_id = null, bool $deleted = false): int
 	{
 		$count = $this->db->load_single(
 			'SELECT COUNT(page_id) AS n ' .
@@ -2739,7 +3050,7 @@ class Wacko
 		return $count? $count['n'] : 0;
 	}
 
-	function count_files($page_id = null, $user_id = null, $deleted = false): int
+	function count_files(?int $page_id = null, ?int $user_id = null, bool $deleted = false): int
 	{
 		$count = $this->db->load_single(
 			'SELECT COUNT(file_id) AS n ' .
@@ -2759,7 +3070,7 @@ class Wacko
 		return $count? $count['n'] : 0;
 	}
 
-	function count_pages($user_id = null, $deleted = false): int
+	function count_pages(?int $user_id = null, bool $deleted = false): int
 	{
 		$count = $this->db->load_single(
 			'SELECT COUNT(page_id) AS n ' .
@@ -2776,7 +3087,7 @@ class Wacko
 		return $count? $count['n'] : 0;
 	}
 
-	function count_revisions($page_id = null, $user_id = null, $minor_edit = true, $deleted = false): int
+	function count_revisions(?int $page_id = null, ?int $user_id = null, bool $minor_edit = true, bool $deleted = false): int
 	{
 		$count = $this->db->load_single(
 			'SELECT COUNT(revision_id) AS n ' .
@@ -2800,7 +3111,7 @@ class Wacko
 	}
 
 	// COUNTER CACHES
-	function update_comments_count($page_id, $user_id, $last_created = false): void
+	function update_comments_count(int $page_id, int $user_id, bool $last_created = false): void
 	{
 		if ($last_created)
 		{
@@ -2815,26 +3126,32 @@ class Wacko
 		}
 
 		// update comments count and date on commented page
-		$this->db->sql_query(
-			'UPDATE ' . $this->prefix . 'page SET ' .
-				'comments	= ' . (int) $this->count_comments($page_id) . ', ' .
-				'commented	= ' . ($last_created
-									? (isset($comment['created'])
-											? $this->db->q($comment['created'])
-											: 'NULL')
-									: $this->db->utc_dt() ) . ' ' .
-			'WHERE page_id = ' . (int) $page_id . ' ' .
-			$this->db->limit());
+		if ($page_id)
+		{
+			$this->db->sql_query(
+				'UPDATE ' . $this->prefix . 'page SET ' .
+					'comments	= ' . (int) $this->count_comments($page_id) . ', ' .
+					'commented	= ' . ($last_created
+						? (isset($comment['created'])
+							? $this->db->q($comment['created'])
+							: 'NULL')
+						: $this->db->utc_dt() ) . ' ' .
+				'WHERE page_id = ' . (int) $page_id . ' ' .
+				$this->db->limit());
+		}
 
 		// update user comments count
-		$this->db->sql_query(
-			'UPDATE ' . $this->prefix . 'user SET ' .
-				'total_comments = ' . (int) $this->count_comments(null, $user_id) . ' ' .
-			'WHERE user_id = ' . (int) $user_id . ' ' .
-			$this->db->limit());
+		if ($user_id)
+		{
+			$this->db->sql_query(
+				'UPDATE ' . $this->prefix . 'user SET ' .
+					'total_comments = ' . (int) $this->count_comments(null, $user_id) . ' ' .
+				'WHERE user_id = ' . (int) $user_id . ' ' .
+				$this->db->limit());
+		}
 	}
 
-	function update_files_count($page_id, $user_id): void
+	function update_files_count(int $page_id, int $user_id): void
 	{
 		// per page upload
 		if ($page_id)
@@ -2848,14 +3165,21 @@ class Wacko
 		}
 
 		// update user uploads count
-		$this->db->sql_query(
-			'UPDATE ' . $this->prefix . 'user SET ' .
-				'total_uploads = ' . (int) $this->count_files(null, $user_id) . ' ' .
-			'WHERE user_id = ' . (int) $user_id . ' ' .
-			$this->db->limit());
+		//
+		// The counter belongs to the user that has the files: the core must
+		// not write the number of the files of the wiki into the counter of
+		// every user of the wiki.
+		if ($user_id)
+		{
+			$this->db->sql_query(
+				'UPDATE ' . $this->prefix . 'user SET ' .
+					'total_uploads = ' . (int) $this->count_files(null, $user_id) . ' ' .
+				'WHERE user_id = ' . (int) $user_id . ' ' .
+				$this->db->limit());
+		}
 	}
 
-	function update_pages_count($user_id): void
+	function update_pages_count(int $user_id): void
 	{
 		$this->db->sql_query(
 			'UPDATE ' . $this->prefix . 'user SET ' .
@@ -2864,14 +3188,19 @@ class Wacko
 			$this->db->limit());
 	}
 
-	function update_revisions_count($page_id, $user_id = null): void
+	function update_revisions_count(int $page_id, ?int $user_id = null): void
 	{
-		$this->db->sql_query(
-			'UPDATE ' . $this->prefix . 'page SET ' .
-				'revisions = ' . (int) $this->count_revisions($page_id) . ' ' .
-			'WHERE page_id = ' . (int) $page_id . ' ' .
-			$this->db->limit());
+		// The counter of the versions of the page.
+		if ($page_id)
+		{
+			$this->db->sql_query(
+				'UPDATE ' . $this->prefix . 'page SET ' .
+					'revisions = ' . (int) $this->count_revisions($page_id) . ' ' .
+				'WHERE page_id = ' . (int) $page_id . ' ' .
+				$this->db->limit());
+		}
 
+		// The counter of the versions of the user.
 		if ($user_id)
 		{
 			$this->db->sql_query(
@@ -2879,6 +3208,45 @@ class Wacko
 					'total_revisions = ' . (int) $this->count_revisions(null, $user_id) . ' ' .
 				'WHERE user_id = ' . (int) $user_id . ' ' .
 				$this->db->limit());
+		}
+	}
+
+	/**
+	* Update the counters of the users and of the pages that the life of a
+	* page has changed.
+	*
+	* The core owns the counters of the wiki: the handlers and the modules of
+	* the administration tell the core what has changed, the core counts
+	* again.
+	*
+	* @param array<string, mixed> $page The row of the page.
+	* @param int                  $comment_on_id The page that the page
+	*                                              comments (0 if the page
+	*                                              is not a comment).
+	*
+	* @return void
+	*/
+	private function update_counters_of_page(array $page, int $comment_on_id = 0): void
+	{
+		$owner_id = (int) ($page['owner_id'] ?? 0);
+
+		if (!$owner_id)
+		{
+			return;
+		}
+
+		if ($comment_on_id)
+		{
+			// The page is a comment: the counter of the comments of the page
+			// that it comments and the counter of the comments of its author
+			// must know about it.
+			$this->update_comments_count($comment_on_id, $owner_id, true);
+		}
+		else
+		{
+			// The page is a page: the counter of the pages of its owner must
+			// know about it.
+			$this->update_pages_count($owner_id);
 		}
 	}
 
@@ -3051,7 +3419,7 @@ class Wacko
 		$body		=	Ut::perc_replace($this->_t('EmailForgotMessage'),
 							$this->db->site_name,
 							$user['user_name'],
-							$this->href('', '', ['secret_code' => $code], null, null, null, true, true)) . "\n\n";
+							$this->href('', '', ['secret_code' => $code], false, '', true, true)) . "\n\n";
 
 		$this->send_user_email($user, $subject, $body);
 		$this->set_language($save, true);
@@ -3110,7 +3478,7 @@ class Wacko
 		$body[]		= 'NewPageCreatedBody';
 		$body[]		= $user_name;
 		$body[]		= $title;
-		$body[]		= $this->href('', $tag, null, null, null, null, true, true);
+		$body[]		= $this->href('', $tag, null, false, '', true, true);
 
 		$this->notify_moderator($page_id, $user_id, $subject, $body);
 	}
@@ -3127,8 +3495,10 @@ class Wacko
 
 		$body[]		= $replace? 'FileReplacedBody' : 'FileUploadedBody';
 		$body[]		= $user_name;
-		$body[]		= $file_name . "\n" . $page_id? $tag : $this->_t('UploadGlobal');
-		$body[]		= $this->href('filemeta', '', ['m' => 'show', 'file_id' => (int) $file_id], null, null, null, true, true);
+		// The name of the file belongs to the notification: the operator of the
+		// ternary must not swallow it.
+		$body[]		= $file_name . "\n" . ($page_id ? $tag : $this->_t('UploadGlobal'));
+		$body[]		= $this->href('filemeta', '', ['m' => 'show', 'file_id' => (int) $file_id], false, '', true, true);
 
 		$this->notify_moderator($page_id, $user_id, $subject, $body);
 	}
@@ -3206,8 +3576,31 @@ class Wacko
 			$_GET['diffmode']		= $this->db->notify_diff_mode;
 			$_GET['notification']	= 1;
 
-			$diff					= $this->method('diff');
-			$diff					= $this->format($diff, 'html2mail');
+			// The diff of the notification belongs to the page that has
+			// changed. The core may save a page that is not the page of the
+			// request, so the context of the request is replaced while the
+			// diff is built and restored afterwards.
+			$current_page		= $this->page;
+			$current_tag		= $this->tag;
+			$current_hide		= $this->hide_revisions;
+			$changed_page		= $this->load_page('', $page_id, null, LOAD_NOCACHE, LOAD_ALL, true);
+
+			if ($changed_page)
+			{
+				$this->page = $changed_page;
+				$this->tag = $changed_page['tag'];
+				$this->hide_revisions = false;
+			}
+
+			try {
+				$diff = $this->method('diff');
+				$diff = $this->format($diff, 'html2mail');
+			}
+			finally {
+				$this->page = $current_page;
+				$this->tag = $current_tag;
+				$this->hide_revisions = $current_hide;
+			}
 		}
 
 		// get watchers
@@ -3316,7 +3709,7 @@ class Wacko
 
 					$body .=
 							$this->_t('SomeoneChangedThisPage') . "\n" .
-							$this->href('diff', $tag, ['a' => $page['revision_id'], 'b' => '', 'diffmode' => $this->db->default_diff_mode], null, null, null, true, true) . "\n\n" .
+							$this->href('diff', $tag, ['a' => $page['revision_id'], 'b' => '', 'diffmode' => $this->db->default_diff_mode], false, '', true, true) . "\n\n" .
 							$title . "\n" .
 							"======================================================================\n\n" .
 							$diff . "\n\n" .
@@ -3374,7 +3767,7 @@ class Wacko
 			'WHERE user_id = ' . (int) $user_id . ' ' .
 			$this->db->limit());
 
-		return $this->href('', $this->db->account_page, ['confirm' => $token], null, null, null, true, true);
+		return $this->href('', $this->db->account_page, ['confirm' => $token], false, '', true, true);
 	}
 
 	function user_email_confirm_check(#[\SensitiveParameter] $token): void
@@ -3534,7 +3927,7 @@ class Wacko
 	 *
 	 * @return string tag with full path and without leading slash
 	 */
-	function unwrap_link($tag): string
+	function unwrap_link(string $tag): string
 	{
 		if ($tag == '/')											// '/'
 		{
@@ -3543,7 +3936,9 @@ class Wacko
 
 		if ($tag == '!')											// '!'
 		{
-			return $this->context[$this->current_context];
+			// The core is asked for a link outside of a page request as well:
+			// there is no context of the page then.
+			return $this->context[$this->current_context] ?? '';
 		}
 
 		$new_tag = $tag;
@@ -3561,6 +3956,7 @@ class Wacko
 		if (preg_match('/^\.\/(.*)$/u', $tag, $matches))			// './tag'
 		{
 			$root		= '';
+			$new_tag	= $matches[1];
 		}
 		else if (preg_match('/^\/(.*)$/u', $tag, $matches))			// '/tag'
 		{
@@ -3569,7 +3965,7 @@ class Wacko
 		}
 		else if (preg_match('/^\!\/(.*)$/u', $tag, $matches))		// '!/tag'
 		{
-			$root		= $this->context[$this->current_context];
+			$root		= $this->context[$this->current_context] ?? '';
 			$new_tag	= $matches[1];
 		}
 		else if (preg_match('/^\.\.\/(.*)$/u', $tag, $matches))		// '../tag'
@@ -3603,8 +3999,8 @@ class Wacko
 	* Returns the full URL for a page/method, including any additional URL-parameters and anchor
 	*
 	* @param string		$method		Optional Wacko method (default 'show' method added in run() function)
-	* @param string		$tag		Optional tag. Returns current-page tag if empty
-	* @param mixed		$params		Optional URL parameters in HTTP name=value[&name=value][...] format
+	* @param string|null		$tag		Optional tag. Returns current-page tag if empty
+	* @param array|string|null	$params		Optional URL parameters in HTTP name=value[&name=value][...] format
 	* 								(or as list ['a=1', 'b=2'] or ['a' => 1, 'b' => 2])
 	* @param bool		$addpage	Optional
 	* @param string		$anchor		Optional HTTP anchor-fragment
@@ -3614,7 +4010,7 @@ class Wacko
 	*
 	* @return string			HREF string adjusted for Apache rewrite_method setting (i.e. Wacko 'rewrite_method' config-parameter)
 	*/
-	function href($method = '', $tag = '', $params = [], $addpage = false, $anchor = '', $alter = true, $encode = true, $absolute = false): string
+	function href(string $method = '', ?string $tag = '', array|string|null $params = [], bool $addpage = false, string $anchor = '', bool $alter = true, bool $encode = true, bool $absolute = false): string
 	{
 		if (!is_array($params))
 		{
@@ -3700,17 +4096,19 @@ class Wacko
 	* Returns value for page 'wacko' parameter, in tag[/method][#anchor] format
 	*
 	* @param string		$method		Optional Wacko method (default 'show' method added in run() function)
-	* @param string		$tag		Optional tag - returns current-page tag if empty
+	* @param string|null		$tag		Optional tag - returns current-page tag if empty
 	* @param bool		$alter		Optional
 	* @param bool		$encode		Optional - percent-encode the non-ASCII bytes (rfc3986)
 	*
 	* @return string tag[/method]
 	*/
-	function mini_href($method = '', $tag = '', $alter = true, $encode = true): string
+	function mini_href(string $method = '', ?string $tag = '', bool $alter = true, bool $encode = true): string
 	{
 		if (!($tag = trim($tag ?? '')))
 		{
-			$tag = $this->tag;
+			// The core may work outside of a page request: there is no page
+			// of the request then.
+			$tag = (string) $this->tag;
 		}
 
 		// urls_underscores
@@ -3738,12 +4136,16 @@ class Wacko
 	/**
 	* Convert WikiWord to Wiki_Word in URLs if config value urls_underscores is 1
 	*
-	* @param string $tag page tag
+	* @param string|null $tag page tag
 	*
 	* @return string
 	*/
-	function underscore_url($tag): ?string
+	function underscore_url(?string $tag): string
 	{
+		// The core may work outside of a page request: there is no name of
+		// the page then.
+		$tag = (string) $tag;
+
 		// - is now allowed in tag, but we do not want Wiki-_Word:
 		// uses PATTERN['ALPHANUM'] without -
 		if ($this->db->urls_underscores)
@@ -3779,7 +4181,7 @@ class Wacko
 	*
 	* @return string
 	*/
-	function compose_link_to_page($tag, $method = '', $text = '', $title = '', $track = false, $params = ''): string
+	function compose_link_to_page(string $tag, string $method = '', string $text = '', string $title = '', bool $track = false, array|string $params = ''): string
 	{
 		if (!$text)
 		{
@@ -3894,7 +4296,7 @@ class Wacko
 	}
 
 	// parse off <img> resizing tags from text: height= / width= / align=, e.g. ((https://example.com/image.png width=500))
-	function parse_img_param($text): array
+	function parse_img_param(string $text): array
 	{
 		$media_class = '';
 		$scale		= '';
@@ -3966,7 +4368,7 @@ class Wacko
 	}
 
 	// parse off [?|&][caption|clear|direct|nolink|linkonly|right|left|20x50] arguments from file:[/|!/|../]image.png?arg1&arg2=
-	function parse_media_param($file_name): array
+	function parse_media_param(string $file_name): array
 	{
 		// split into src and parameters (using the questionmark)
 		$pos = mb_strrpos($file_name, '?');
@@ -4046,7 +4448,7 @@ class Wacko
 	*
 	* @return string	Wrapped link
 	*/
-	function pre_link($tag, $text = '', $track = true, $media_url = 0): string
+	function pre_link(string $tag, string $text = '', bool $track = true, int $media_url = 0): string
 	{
 		if (preg_match('/^[\!\.' . self::PATTERN['ALPHANUM_P'] . ']+$/u', $tag))
 		{
@@ -4109,13 +4511,14 @@ class Wacko
 
 		if (preg_match($pattern, '/' . $tag . '/', $m)) {
 			return [
-				'tag'     => rtrim($m[1] ?? '', '/'),
+				// the name of a page of the wiki never starts with a slash
+				'tag'     => trim($m[1] ?? '', '/'),
 				'handler' => $m[2] ?? null,
-				'extra'   => $m[3] ?? ''
+				'extra'   => trim($m[3] ?? '', '/')
 			];
 		}
 
-		return ['tag' => rtrim($tag, '/'), 'handler' => null, 'extra' => ''];
+		return ['tag' => trim($tag, '/'), 'handler' => null, 'extra' => ''];
 	}
 
 	/**
@@ -4137,7 +4540,7 @@ class Wacko
 	 *
 	 * @return string full Href link
 	 */
-	function link($tag, $method = '', $text = '', $title = '', $track = true, $safe = false, $anchor_link = true, $meta_direct = true): string
+	function link(string $tag, string $method = '', string $text = '', string $title = '', bool $track = true, bool $safe = false, bool $anchor_link = true, bool $meta_direct = true): string
 	{
 		$aname			= '';
 		$audio_link		= false;
@@ -4326,7 +4729,8 @@ class Wacko
 			if (str_starts_with($_file_name, '/') && strpos($_file_name, '/', 1) === false)
 			{
 				// 1 -> file:/some.zip (global)
-				$page_tag	= $this->db->ap_mode ? $this->context[$this->current_context] : ''; // prevents that tag is set as 'admin.php' in href()
+				// prevents that tag is set as 'admin.php' in href()
+				$page_tag	= $this->db->ap_mode ? ($this->context[$this->current_context] ?? '') : '';
 				$file_name	= substr($_file_name, 1);
 				$param		= $this->parse_media_param($file_name);
 
@@ -4373,7 +4777,7 @@ class Wacko
 
 					// check permissions
 					if ($this->is_admin()
-						|| ($file_data['file_id'] && ($this->page['owner_id'] == $this->get_user_id()))
+						|| ($file_data['file_id'] && (($this->page['owner_id'] ?? 0) == $this->get_user_id()))
 						|| ($this->has_access('read', $page_id))
 						|| ($file_data['user_id'] == $this->get_user_id()))
 					{
@@ -4566,7 +4970,7 @@ class Wacko
 		else if (preg_match('/^(user):(' . self::PATTERN['USER_NAME'] . ')?$/u', $tag, $matches))
 		{
 			// user link -> user:UserName
-			$parts	= explode('/', $matches[2]);
+			$parts	= explode('/', $matches[2] ?? '');
 			$parts	= array_map(function($p) { return str_replace('%23', '#', $p); }, $parts);
 			$href	= $this->href('', $this->db->users_page . '/', ['profile' => implode('/', $parts)]);
 
@@ -4577,7 +4981,7 @@ class Wacko
 		else if (preg_match('/^(group):(' . self::PATTERN['USER_NAME'] . ')?$/u', $tag, $matches))
 		{
 			// group link -> group:UserGroup
-			$parts	= explode('/', $matches[2]);
+			$parts	= explode('/', $matches[2] ?? '');
 			$parts	= array_map(function($p) { return str_replace('%23', '#', $p); }, $parts);
 			$href	= $this->href('', $this->db->groups_page . '/', ['profile' => implode('/', $parts)]);
 
@@ -4687,6 +5091,13 @@ class Wacko
 			{
 				$icon		= $this->_t('Icon.Parent');
 				$page0		= mb_substr($tag, 3);
+			}
+			else if (mb_substr($tag, 0, 2) == './')
+			{
+				// the link to the root of the wiki, like the link that
+				// starts with a slash
+				$icon		= $this->_t('Icon.Root');
+				$page0		= mb_substr($tag, 2);
 			}
 			else if (mb_substr($tag, 0, 1) == '/')
 			{
@@ -4978,7 +5389,7 @@ class Wacko
 		return $text;
 	}
 
-	private function numerate_link($url, $decode = true)
+	private function numerate_link(string $url, bool $decode = true): ?string
 	{
 		// numerated wiki-links, initialize property as an array to make it work
 		if (is_array($this->numerate_links))
@@ -4994,9 +5405,12 @@ class Wacko
 
 			return '<sup class="refnum">' . $refnum . '</sup>';
 		}
+
+		// the visitor does not want the numbers of the links
+		return null;
 	}
 
-	function add_caption($text, $caption, $class, $clear = false): string
+	function add_caption(string $text, string $caption, string $class, bool $clear = false): string
 	{
 		$figure =
 			'<figure class="caption ' . $class . '">' . "\n" .
@@ -5019,7 +5433,7 @@ class Wacko
 		return $figure;
 	}
 
-	function media_src($file, &$param, $tag, $global): string
+	function media_src(array $file, array &$param, string $tag, bool $global): string
 	{
 		$thumb = false;
 
@@ -5083,7 +5497,7 @@ class Wacko
 		return $src;
 	}
 
-	function thumb_name($name, int $width, int $height, $ext): string
+	function thumb_name(string $name, int $width, int $height, string $ext): string
 	{
 		$suffix =
 			'.thumb.' .
@@ -5219,14 +5633,14 @@ class Wacko
 			. ' -> ' . $src_image . ' (' . $width . '×' . $height . ')');
 	}
 
-	function image_link($src, $class, $id, $title, $alt = null, $scale = null): string
+	function image_link(string $src, string $class, ?string $id, string $title, ?string $alt = null, ?string $scale = null): string
 	{
 		// inline element (paragrafica!)
 		return
 				'<img src="' . $src . '" loading="lazy"' . $id . ' class="' . $class . '" title="' . $title . '" alt="' . $alt . '" ' . $scale . '>';
 	}
 
-	function audio_link($src, $class, $id, $title): string
+	function audio_link(string $src, string $class, ?string $id, string $title): string
 	{
 		// inline element (paragrafica!)
 		$fallback	= '<span>Your browser doesn\'t support HTML5 audio. Here is a <a href="' . $src . '" title="' . $title . '">link to the audio</a> instead.</span>';
@@ -5237,7 +5651,7 @@ class Wacko
 				'</audio>';
 	}
 
-	function video_link($src, $class, $id, $title, $scale = null): string
+	function video_link(string $src, string $class, ?string $id, string $title, ?string $scale = null): string
 	{
 		// inline element (paragrafica!)
 		$fallback	= '<span>Your browser doesn\'t support HTML5 video. Here is a <a href="' . $src . '" title="' . $title . '">link to the video</a> instead.</span>';
@@ -5249,7 +5663,7 @@ class Wacko
 	}
 
 	// creates a link to the user profile
-	function user_link($user_name, $linking = true, $add_icon = true): string
+	function user_link(?string $user_name, bool $linking = true, bool $add_icon = true): string
 	{
 		if (!$user_name)
 		{
@@ -5271,7 +5685,7 @@ class Wacko
 	}
 
 	// creates a link to the group profile
-	function group_link($group_name, $linking = true, $add_icon = true)
+	function group_link(?string $group_name, bool $linking = true, bool $add_icon = true): string|false
 	{
 		if (!$group_name)
 		{
@@ -5300,8 +5714,10 @@ class Wacko
 	*
 	* @return	string|null			Text with Wiki Words
 	*/
-	function add_spaces($text, $icon = false): ?string
+	function add_spaces(?string $text, bool $icon = false): string
 	{
+		$text = (string) $text;
+
 		if (!isset($this->show_spaces))
 		{
 			$this->show_spaces = ($user = $this->get_user()) ? $user['show_spaces'] : $this->db->show_spaces;
@@ -5566,13 +5982,12 @@ class Wacko
 	// TRACK LINKS
 
 	/**
-	* Link-tracking used to collect all links in processed text.
-	*
-	* @param string		$tag
-	* @param int		$link_type	[LINK_PAGE|LINK_FILE]
-	*
-	*/
-	function track_link($tag, $link_type): void
+	 * Link-tracking used to collect all links in processed text.
+	 *
+	 * @param string|int $tag       The name of the page or the id of the file.
+	 * @param int       $link_type [LINK_PAGE|LINK_FILE|LINK_EXTERNAL]
+	 */
+	function track_link(string|int $tag, int $link_type): void
 	{
 		if (isset($this->linktable)) // no linktable? we are not tracking!
 		{
@@ -5596,11 +6011,11 @@ class Wacko
 	}
 
 	/**
-	* Write link tables for //$from_page_id// to database
-	*
-	* @param int $from_page_id
-	*/
-	function write_link_table($from_page_id): void
+	 * Write link tables for //$from_page_id// to database
+	 *
+	 * @param int $from_page_id The id of the page whose links are written.
+	 */
+	function write_link_table(int $from_page_id): void
 	{
 		// delete related old links in table
 		$this->db->sql_query(
@@ -5682,8 +6097,30 @@ class Wacko
 		}
 	}
 
-	function update_link_table($page_id, $body_r): void
+	/**
+	 * Write the links of a body into the tables of the links of a page.
+	 *
+	 * The core renders the body of the page again, so that it knows the
+	 * links that the body holds. The tables of the links belong to the
+	 * core: the caller only tells the core which body has changed.
+	 *
+	 * @param int         $page_id The id of the page whose links are written.
+	 * @param string|null $body_r  The rendered body of the page.
+	 */
+	function update_link_table(int $page_id, ?string $body_r): void
 	{
+		if (!$page_id)
+		{
+			return;
+		}
+
+		// The body of the page was not rendered: the core does not know the
+		// links of the page and must not forget the links that it knows.
+		if ($body_r === null)
+		{
+			return;
+		}
+
 		// now we render it internally, so we can write the updated link tables.
 		if (isset($this->linktable))
 		{
@@ -5693,7 +6130,7 @@ class Wacko
 		{
 			$this->linktable = [];
 			$this->start_link_tracking();
-			$this->track_breadcrumbs($this->tag);
+			$this->track_breadcrumbs((string) $this->tag);
 			$this->format($body_r, 'post_wacko');
 			$this->stop_link_tracking();
 			$this->write_link_table($page_id); // the only call!
@@ -5701,9 +6138,18 @@ class Wacko
 		}
 	}
 
-	// track breadcrumbs for preload functions
-	function track_breadcrumbs($tag): void
+	/**
+	 * Track the parents of a page for the preload functions.
+	 *
+	 * @param string $tag The name of the page.
+	 */
+	function track_breadcrumbs(string $tag): void
 	{
+		if (!$tag)
+		{
+			return;
+		}
+
 		$page = '';
 
 		foreach (explode('/', $tag) as $n => $step)
@@ -5723,7 +6169,7 @@ class Wacko
 	}
 
 	// INTERWIKI STUFF
-	function get_inter_wiki_url($name, $tag)
+	function get_inter_wiki_url(string $name, string $tag): ?string
 	{
 		// cache interwiki data in _SESSION
 		$inter_wiki = &$this->sess->interwiki_conf;
@@ -5775,6 +6221,9 @@ class Wacko
 				return $url . $tag;
 			}
 		}
+
+		// the wiki of the interwiki is not known
+		return null;
 	}
 
 	// FORMS
@@ -7030,6 +7479,12 @@ class Wacko
 	// COMMENTS AND COUNTS
 	function load_comments($page_id, $limit = 0, $count = 30, $sort = 0, $metadata_only = false, $deleted = false): ?array
 	{
+		// The comments of a page that does not exist: there are none.
+		if (!$page_id)
+		{
+			return null;
+		}
+
 		if ($metadata_only)
 		{
 			$what_p = 'p.page_id, parent_id, p.owner_id, p.user_id, p.tag, p.title, p.created, p.modified, p.page_lang, u.user_name, o.user_name as owner_name ';
@@ -7039,11 +7494,11 @@ class Wacko
 			$what_p = 'p.page_id, parent_id, p.owner_id, p.user_id, p.tag, p.title, p.created, p.modified, p.body, p.body_r, p.body_toc, p.page_lang, u.user_name, o.user_name as owner_name ';
 		}
 
-		// avoid results if $page_id is 0 (page does not exist)
-		if ($page_id)
-		{
-			return $this->db->load_all(
-				'SELECT ' . $what_p  . ' ' .
+		// The comments of the same moment are ordered by their number: the
+		// list of the comments must not change its order between two
+		// requests, the pages of the list would show a comment twice.
+		return $this->db->load_all(
+			'SELECT ' . $what_p  . ' ' .
 				'FROM ' . $this->prefix . 'page p ' .
 					'LEFT JOIN ' . $this->prefix . 'user u ON (p.user_id = u.user_id) ' .
 					'LEFT JOIN ' . $this->prefix . 'user o ON (p.owner_id = o.user_id) ' .
@@ -7051,12 +7506,8 @@ class Wacko
 					($deleted
 						? ''
 						: 'AND p.deleted <> 1 ') .
-				'ORDER BY p.created ' .
-					($sort
-						? 'DESC '
-						: '') .
+				'ORDER BY p.created ' . ($sort ? 'DESC, p.page_id DESC' : ', p.page_id') . ' ' .
 				"LIMIT {$limit}, {$count}");
-		}
 	}
 
 	// ACCESS CONTROL
@@ -7161,17 +7612,19 @@ class Wacko
 		}
 	}
 
-	function get_page_owner_id($page_id = null, $revision_id = null): ?int
+	function get_page_owner_id(?int $page_id = null, ?int $revision_id = null): ?int
 	{
 		if (!$page_id)
 		{
 			if (!$revision_id)
 			{
-				return $this->page['owner_id'] ?? null;
+				return isset($this->page['owner_id'])
+					? (int) $this->page['owner_id']
+					: null;
 			}
 			else
 			{
-				$page_id = $this->page['page_id'] ?? null;
+				$page_id = (int) ($this->page['page_id'] ?? 0);
 			}
 		}
 
@@ -7181,13 +7634,23 @@ class Wacko
 		}
 		else if ($page = $this->load_page('', $page_id, $revision_id, LOAD_CACHE, LOAD_META))
 		{
-			return (int) ($page['owner_id'] ?? null);
+			$owner_id = (int) ($page['owner_id'] ?? 0);
+
+			// The owner of the page is remembered: the core must not read it
+			// from the database again. The owner of a version is not cached:
+			// the version may belong to another owner.
+			if ($page_id && !$revision_id)
+			{
+				$this->owner_id_cache[$page_id] = $owner_id;
+			}
+
+			return $owner_id;
 		}
 
 		return null;
 	}
 
-	function set_page_owner($page_id, $user_id): void
+	function set_page_owner(int $page_id, int $user_id): void
 	{
 		// check if user exists
 		if (!$this->load_user('', $user_id))
@@ -7195,12 +7658,49 @@ class Wacko
 			return;
 		}
 
+		// The page whose owner changes: the core must know its old owner,
+		// the counters of the users must know about the change.
+		$page = $this->load_page('', $page_id, null, LOAD_CACHE, LOAD_META);
+
+		$old_owner_id = (int) ($page['owner_id'] ?? 0);
+
 		// updated the latest revision with new owner
 		$this->db->sql_query(
 			'UPDATE ' . $this->prefix . 'page SET ' .
 				'owner_id = ' . (int) $user_id . ' ' .
 			'WHERE page_id = ' . (int) $page_id . ' ' .
 			$this->db->limit());
+
+		// The core has changed the page: the cached copy of the page is
+		// stale.
+		$this->clear_page_cache((int) $page_id);
+
+		// The owner of the page has changed: the core must not serve the old
+		// owner of the page any more.
+		unset($this->owner_id_cache[$page_id]);
+
+		if ((int) ($page['comment_on_id'] ?? 0))
+		{
+			// The page is a comment: the counters of the comments of the old
+			// owner and of the new owner must know about it.
+			if ($old_owner_id)
+			{
+				$this->update_comments_count(0, $old_owner_id);
+			}
+
+			$this->update_comments_count(0, $user_id);
+		}
+		else
+		{
+			// The page is a page: the counters of the pages of the old owner
+			// and of the new owner must know about it.
+			if ($old_owner_id)
+			{
+				$this->update_pages_count($old_owner_id);
+			}
+
+			$this->update_pages_count($user_id);
+		}
 	}
 
 	// ACLS
@@ -7250,16 +7750,26 @@ class Wacko
 	 *
 	 * @param string|null	$user_name
 	 * @param int			$comment_on_id
+	 * @param string		$tag			The name of the page that is created.
+	 *									The rights of a page of a cluster are
+	 *									the rights of the root of the cluster,
+	 *									not the rights of the page of the
+	 *									request.
 	 *
 	 * @return array		['read', 'write', 'comment', 'create', 'upload']
 	 */
-	function get_acl_defaults($user_name, $comment_on_id): array
+	function get_acl_defaults($user_name, $comment_on_id, string $tag = ''): array
 	{
 		$acl	= [];
 
-		if (mb_strstr($this->context[$this->current_context], '/') && !$comment_on_id)
+		// The page that is created belongs to the cluster of its name.
+		$cluster	= $tag !== ''
+			? $tag
+			: (string) ($this->context[$this->current_context] ?? '');
+
+		if (mb_strstr($cluster, '/') && !$comment_on_id)
 		{
-			$root			= preg_replace('/^(.*)\\/([^\\/]+)$/u', '$1', $this->context[$this->current_context]);
+			$root			= preg_replace('/^(.*)\\/([^\\/]+)$/u', '$1', $cluster);
 			$root_id		= $this->get_page_id($root);
 			$write_acl		= $this->load_acl($root_id, 'write');
 
@@ -7353,6 +7863,10 @@ class Wacko
 						list			= excluded.list'
 			)
 		);
+
+		// The rights of the page have changed: the core must not serve the
+		// rights that it has read before the change.
+		$this->clear_acl_cache((int) $page_id, (string) $privilege);
 	}
 
 	/**
@@ -7361,12 +7875,13 @@ class Wacko
 	* @param int		$page_id
 	* @param string		$privilege		ACL privilege: read, write, comment, create, upload
 	* @param bool		$use_defaults
+	* @param bool		$use_parent		whether the rights of the parent page are the rights of the page
 	*
 	* @return array		ACL
 	*/
-	function get_cached_acl($page_id, $privilege, $use_defaults): array
+	function get_cached_acl($page_id, $privilege, $use_defaults, $use_parent = true): array
 	{
-		return $this->acl_cache[$page_id . '#' . $privilege . '#' . $use_defaults] ?? [];
+		return $this->acl_cache[$page_id . '#' . $privilege . '#' . $use_defaults . '#' . $use_parent] ?? [];
 	}
 
 	/**
@@ -7376,11 +7891,39 @@ class Wacko
 	* @param string		$privilege		ACL privilege: read, write, comment, create, upload
 	* @param bool		$use_defaults
 	* @param array		$acl			Access control list
+	* @param bool		$use_parent		whether the rights of the parent page are the rights of the page
 	*/
-	function cache_acl($page_id, $privilege, $use_defaults, $acl): void
+	function cache_acl($page_id, $privilege, $use_defaults, $acl, $use_parent = true): void
 	{
 		// $acl array must reflect acls table row structure
-		$this->acl_cache[$page_id . '#' . $privilege . '#' . $use_defaults] = $acl;
+		$this->acl_cache[$page_id . '#' . $privilege . '#' . $use_defaults . '#' . $use_parent] = $acl;
+	}
+
+	/**
+	 * Forget the rights of a page that the core has cached.
+	 *
+	 * The rights of a page change while the wiki serves a request: the core
+	 * must not serve the rights that it has read before the change.
+	 *
+	 * @param int		$page_id		the page whose rights changed
+	 * @param string	$privilege	the privilege that changed, empty for all of them
+	 */
+	function clear_acl_cache($page_id, $privilege = ''): void
+	{
+		$prefix	= (int) $page_id . '#';
+
+		if ($privilege)
+		{
+			$prefix .= $privilege . '#';
+		}
+
+		foreach (array_keys($this->acl_cache) as $key)
+		{
+			if (str_starts_with($key, $prefix))
+			{
+				unset($this->acl_cache[$key]);
+			}
+		}
 	}
 
 	/**
@@ -7444,9 +7987,9 @@ class Wacko
 	{
 		$acl = [];
 
-		if ($use_cache && $use_parent)
+		if ($use_cache)
 		{
-			if ($cached_acl = $this->get_cached_acl($page_id, $privilege, $use_defaults))
+			if ($cached_acl = $this->get_cached_acl($page_id, $privilege, $use_defaults, $use_parent))
 			{
 				$acl = $cached_acl;
 			}
@@ -7454,60 +7997,55 @@ class Wacko
 
 		if (!$acl)
 		{
-			if ($cached_acl = $this->get_cached_acl($page_id, $privilege, $use_defaults))
+			if (!$new_tag)
 			{
-				$acl = $cached_acl;
+				$acl = $this->db->load_single(
+					'SELECT page_id, privilege, list ' .
+					'FROM ' . $this->prefix . 'acl ' .
+					'WHERE page_id = ' . (int) $page_id . ' ' .
+						'AND privilege = ' . $this->db->q($privilege) . ' ' .
+					'LIMIT 1');
 			}
 
-			if (!$acl)
+			// if still no acl, use config defaults
+			if (!$acl && $use_defaults)
 			{
-				if (!$new_tag)
+				// First look for parent ACL, so that clusters/subpages
+				// work correctly.
+				if (!empty($page_id))
 				{
-					$acl = $this->db->load_single(
-						'SELECT page_id, privilege, list ' .
-						'FROM ' . $this->prefix . 'acl ' .
-						'WHERE page_id = ' . (int) $page_id . ' ' .
-							'AND privilege = ' . $this->db->q($privilege) . ' ' .
-						'LIMIT 1');
+					$tag = $this->get_page_tag($page_id);
+				}
+				else
+				{
+					// new page which is to be created
+					$tag = $new_tag;
+				}
+
+				if ($use_parent && ($parent_id = $this->get_parent_id($tag)))
+				{
+					// By letting it fetch defaults, it will automatically recurse
+					// up the tree of parent pages... fetching the ACL on the root
+					// page if necessary.
+					$acl = $this->load_acl($parent_id, $privilege);
 				}
 
 				// if still no acl, use config defaults
-				if (!$acl && $use_defaults)
+				if (!$acl)
 				{
-					// First look for parent ACL, so that clusters/subpages
-					// work correctly.
-					if (!empty($page_id))
-					{
-						$tag = $this->get_page_tag($page_id);
-					}
-					else
-					{
-						// new page which is to be created
-						$tag = $new_tag;
-					}
-
-					if ($parent_id = $this->get_parent_id($tag))
-					{
-						// By letting it fetch defaults, it will automatically recurse
-						// up the tree of parent pages... fetching the ACL on the root
-						// page if necessary.
-						$acl = $this->load_acl($parent_id, $privilege);
-					}
-
-					// if still no acl, use config defaults
-					if (!$acl)
-					{
-						$acl = [
-							'page_id'	=> $page_id,
-							'privilege'	=> $privilege,
-							'list'		=> $this->db->{'default_' . $privilege . '_acl'},
-							'time'		=> date('YmdHis'),
-							'default'	=> 1,
-						];
-					}
+					$acl = [
+						'page_id'	=> $page_id,
+						'privilege'	=> $privilege,
+						'list'		=> $this->db->{'default_' . $privilege . '_acl'},
+						'time'		=> date('YmdHis'),
+						'default'	=> 1,
+					];
 				}
+			}
 
-				$this->cache_acl($page_id, $privilege, $use_defaults, $acl);
+			if ($use_cache)
+			{
+				$this->cache_acl($page_id, $privilege, $use_defaults, $acl, $use_parent);
 			}
 		}
 
@@ -7517,15 +8055,16 @@ class Wacko
 	/**
 	 * check access privilege
 	 *
-	 * @param string	$privilege
-	 * @param int		$page_id
-	 * @param string	$user_name
+	 * @param string		$privilege
+	 * @param int|string|null	$page_id
+	 * @param string|null		$user_name
 	 * @param bool		$use_parent
-	 * @param string	$new_tag
+	 * @param string		$new_tag
+	 * @param bool		$follow_comments	whether a comment follows the page it comments
 	 *
 	 * @return bool
 	 */
-	function has_access($privilege, $page_id = null, $user_name = '', $use_parent = true, $new_tag = ''): bool
+	function has_access(string $privilege, int|string|null $page_id = null, ?string $user_name = '', bool $use_parent = true, string $new_tag = '', bool $follow_comments = true): bool
 	{
 		if (!$user_name)
 		{
@@ -7534,7 +8073,13 @@ class Wacko
 
 		if (!($page_id = (int) $page_id))
 		{
-			$page_id = @$this->page['page_id'];
+			// A page that is to be created has no page of its own yet: the
+			// rights of the cluster of its name are its rights, not the
+			// rights of the page of the request.
+			if (!$new_tag)
+			{
+				$page_id = @$this->page['page_id'];
+			}
 		}
 
 		// if still no page_id, use tag
@@ -7546,7 +8091,21 @@ class Wacko
 
 		if ($privilege == 'write')
 		{
-			$use_parent = 0;
+			$use_parent = false;
+		}
+
+		// A comment is never more readable than the page it comments: the
+		// rights of a comment are a copy of the rights of the page at the
+		// time the comment was written. A page that is made private takes
+		// its comments with it.
+		if ($follow_comments && $privilege == 'read' && $page_id && !$new_tag)
+		{
+			$comment_on_id = $this->get_parent_of_comment($page_id);
+
+			if ($comment_on_id && !$this->has_access('read', $comment_on_id, $user_name, $use_parent, '', false))
+			{
+				return false;
+			}
 		}
 
 		// load acl
@@ -7561,8 +8120,11 @@ class Wacko
 		}
 
 		// if current user is owner or admin, return true. they can do anything!
+		//
+		// A page that is to be created has no owner yet: the owner of the
+		// page of the request must not create every page of the wiki.
 		if (!in_array($user_name, ['', GUEST])
-			&& ($this->is_owner($page_id) || $this->is_admin()))
+			&& ($this->is_admin() || (!$new_tag && $this->is_owner($page_id))))
 		{
 			$acl = explode("\n", $this->acl['list']);
 
@@ -7579,14 +8141,89 @@ class Wacko
 	}
 
 	/**
+	 * The page that a page comments (0 when the page is not a comment).
 	 *
-	 * @param string	$user_name
-	 * @param string	$acl_list
-	 * @param bool		$copy_to_this_acl
+	 * @param int	$page_id
+	 *
+	 * @return int
+	 */
+	function get_comment_on_id(int $page_id): int
+	{
+		if (!$page_id)
+		{
+			return 0;
+		}
+
+		if (isset($this->comment_on_cache[$page_id]))
+		{
+			return $this->comment_on_cache[$page_id];
+		}
+
+		// the copy of the page knows the page that it comments
+		if (isset($this->page_cache[$page_id]))
+		{
+			$this->comment_on_cache[$page_id] = (int) ($this->page_cache[$page_id]['comment_on_id'] ?? 0);
+
+			return $this->comment_on_cache[$page_id];
+		}
+
+		$page = $this->db->load_single(
+			'SELECT comment_on_id ' .
+			'FROM ' . $this->prefix . 'page ' .
+			'WHERE page_id = ' . (int) $page_id . ' ' .
+			'LIMIT 1');
+
+		$this->comment_on_cache[$page_id] = (int) ($page['comment_on_id'] ?? 0);
+
+		return $this->comment_on_cache[$page_id];
+	}
+
+	/**
+	 * The page that holds the comment of a page (0 when the page is not a
+	 * comment).
+	 *
+	 * The chain of the comments is walked here: a comment of a comment
+	 * follows the page that holds the comment of the comment.
+	 *
+	 * @param int	$page_id
+	 *
+	 * @return int
+	 */
+	function get_parent_of_comment(int $page_id): int
+	{
+		$seen		= [];
+		$parent_id	= 0;
+
+		while ($page_id && !isset($seen[$page_id]))
+		{
+			$seen[$page_id] = true;
+
+			$comment_on_id = $this->get_comment_on_id($page_id);
+
+			if (!$comment_on_id)
+			{
+				// The page is not a comment: the chain of the comments ends
+				// here.
+				break;
+			}
+
+			$parent_id = $comment_on_id;
+			$page_id = $comment_on_id;
+		}
+
+		return $parent_id;
+	}
+
+	/**
+	 * Check whether the user has the right of a list of access.
+	 *
+	 * @param string|array|null	$user_name		The name of the user or the row of the user.
+	 * @param string|null			$acl_list		The list of the rights.
+	 * @param bool				$copy_to_this_acl	Copy the list into the rights of the page of the request.
 	 *
 	 * @return bool
 	 */
-	function check_acl($user_name, $acl_list, $copy_to_this_acl = false): bool
+	function check_acl(string|array|null $user_name, ?string $acl_list, bool $copy_to_this_acl = false): bool
 	{
 		if (is_array($user_name))
 		{
@@ -7677,7 +8314,7 @@ class Wacko
 	}
 
 	// aliases stuff
-	function replace_aliases($acl)
+	function replace_aliases(string $acl): string
 	{
 		$aliases = [];
 
@@ -7691,54 +8328,76 @@ class Wacko
 			$aliases[mb_strtolower($key)] = $val;
 		}
 
-		do
+		$list = [];
+
+		foreach (explode("\n", $acl) as $line)
 		{
-			$list		= [];
-			$lines		= explode("\n", $acl);
-			$replaced	= 0;
-
-			foreach ($lines as $line)
-			{
-				$line_lo = $line;
-
-				// check for inversion character "!"
-				if (preg_match('/^\!(.*)$/u', $line, $matches))
-				{
-					$negate		= 1;
-					$line_lo	= $matches[1];
-				}
-				else
-				{
-					$negate		= 0;
-				}
-
-				$line_lo = mb_strtolower(trim($line_lo));
-
-				if (isset($aliases[$line_lo]))
-				{
-					foreach (explode("\\n", $aliases[$line_lo]) as $item)
-					{
-						$item	= trim($item);
-						$list[]	= ($negate ? '!' : '') . $item;
-					}
-
-					$replaced++;
-				}
-				else
-				{
-					$list[] = $line;
-				}
-			}
-
-			$acl = implode("\n", $list);
+			$list[] = $this->expand_alias($line, $aliases, []);
 		}
 
-		while ($replaced > 0);
+		return implode("\n", $list);
+	}
 
-		return $acl;
+	/**
+	 * Expand the alias of a group in one line of a list of rights.
+	 *
+	 * The alias of a group may hold the name of another group. The core
+	 * expands the aliases of the groups as long as it can. A group that
+	 * holds itself (directly or through another group) would keep the core
+	 * busy for ever: the core stops at the alias that it has expanded
+	 * already and keeps the name of the group.
+	 *
+	 * @param string				$line		The line of the list of rights.
+	 * @param array<string, mixed>	$aliases	The aliases of the groups.
+	 * @param array<string, bool>	$seen		The aliases that have been expanded already.
+	 *
+	 * @return string				The line with the names of the members of the group.
+	 */
+	private function expand_alias(string $line, array $aliases, array $seen): string
+	{
+		$negate	= 0;
+		$name	= $line;
+
+		// check for inversion character "!"
+		if (preg_match('/^\!(.*)$/u', $line, $matches))
+		{
+			$negate	= 1;
+			$name	= $matches[1];
+		}
+
+		$name = mb_strtolower(trim($name));
+
+		// the line does not hold the name of a group: the core keeps it
+		if (!isset($aliases[$name]))
+		{
+			return $line;
+		}
+
+		// the group holds itself: the core keeps the name of the group
+		if (isset($seen[$name]))
+		{
+			return $line;
+		}
+
+		$seen[$name] = true;
+		$members = [];
+
+		foreach (explode("\\n", $aliases[$name]) as $item)
+		{
+			$item = trim($item);
+
+			$members[] = $this->expand_alias(($negate ? '!' : '') . $item, $aliases, $seen);
+		}
+
+		return implode("\n", $members);
 	}
 
 	// check if user has the right to upload files
+	//
+	// The core does not read the request of the visitor: the right to upload
+	// comes from the rights of the wiki and from the rights of the page of the
+	// request. The caller that uploads a file into the global space asks for
+	// the right of the global space.
 	function can_upload($global = false): bool
 	{
 		$user_name		= GUEST;
@@ -7772,9 +8431,7 @@ class Wacko
 						&& $this->has_access('write')
 						&& $this->has_access('read')
 						|| $this->is_owner()
-						|| $this->is_admin() )
-						|| (isset($_POST['upload_to']) && $_POST['upload_to'] == 'global' // for action -> upload handler
-					);
+						|| $this->is_admin() );
 			}
 		}
 		else
@@ -8422,9 +9079,11 @@ class Wacko
 
 		$this->charset = $this->get_charset();
 
-		if (!$user && isset($this->page['modified']))
+		if (!$user)
 		{
-			header('Last-Modified: ' . Ut::http_date(strtotime($this->page['modified']) + 120));
+			// The visitor that is not logged in gets the validator of the page:
+			// the answer of the server may come from the cache of the browser.
+			$this->publish_page_validator();
 		}
 
 		if ($user && isset($this->page['page_id']))
@@ -8480,10 +9139,7 @@ class Wacko
 		}
 
 		// goback feature
-		if ($this->page && !$this->no_way_back && $this->tag != $this->db->root_page)
-		{
-			$this->sess->sticky_goback = $this->underscore_url($this->tag);
-		}
+		$this->remember_go_back();
 
 		// NB: never been here if redirect() called!
 		$this->write_sitemap();
@@ -8588,6 +9244,11 @@ class Wacko
 
 			// set page categories, this defines the $categories object property array
 			$categories = $this->load_categories($this->page['page_id']);
+
+			// The categories of the page that the core has shown before are
+			// stale: the core must not name them for the page that it shows
+			// now.
+			unset($this->categories[OBJECT_PAGE]);
 
 			foreach ($categories as $word)
 			{
@@ -8756,19 +9417,27 @@ class Wacko
 	}
 
 	// BREADCRUMBS -- navigation inside WackoClusters
-	function get_page_path($tag = '', $titles = false, $separator = '/', $linking = true, $root_page = false): string
+	function get_page_path(?string $tag = null, bool $titles = false, string $separator = '/', bool $linking = true, bool $root_page = false): string
 	{
 		$tag		??= $this->tag;
+
+		if (!$tag)
+		{
+			// The core may work outside of a page request: there is no
+			// page then and the path of the page is empty.
+			return '';
+		}
+
 		$result		= [];
 		$is_root	= false;
 
-		// check if current page is home page
-		if ($this->db->root_page == $this->tag)
+		// check if the page is the home page
+		if ($this->db->root_page == $tag)
 		{
 			$is_root = true;
 		}
 
-		// adds home page in front of breadcrumbs or current page is home page
+		// adds home page in front of breadcrumbs or the page is the home page
 		if ($is_root || $root_page)
 		{
 			$result[] = $this->compose_link_to_page($this->db->root_page);
@@ -8787,7 +9456,7 @@ class Wacko
 
 				$link .= $step;
 
-				// skip if current page is home page
+				// skip the home page: it is already in front of the path
 				if ($root_page && $n < 1 && !strcasecmp($this->db->root_page, $step))
 				{
 					continue;
@@ -8795,11 +9464,19 @@ class Wacko
 
 				$item = $titles? $this->get_page_title($link) : $this->add_spaces($step);
 
+				// The page itself is not a link: the visitor is already
+				// there. The page of the request is a link when the
+				// visitor is not looking at it (the form of the edit,
+				// for example).
 				if ($linking
-					&& (	$link != $this->tag
-						|| ($link == $this->tag && $this->method != 'show')))
+					&& (	$link != $tag
+						|| ($tag === $this->tag && $this->method != 'show')))
 				{
-					$item = $this->link($link, '', $item);
+					// The name of the parent is the full name of the
+					// page: a link without the leading slash would
+					// point to the page below the cluster of the
+					// visitor.
+					$item = $this->link('/' . $link, '', $item);
 				}
 				else
 				{
@@ -8814,9 +9491,10 @@ class Wacko
 	}
 
 	// $page_id is preferred, $tag next
-	function get_page_title($tag = '', $page_id = 0): string
+	function get_page_title(string $tag = '', int $page_id = 0): string
 	{
-		$tag = utf8_trim($tag, '/');
+		$tag	= utf8_trim($tag, '/');
+		$title	= null;
 
 		if ($tag || $page_id)
 		{
@@ -8837,13 +9515,17 @@ class Wacko
 
 		// default page title is just page's WikiName
 		return $title
-				?: $this->create_title_from_tag(($tag ?: $this->tag));
+				?: $this->create_title_from_tag(($tag ?: ((string) $this->tag)));
 	}
 
 	// creates page title from tag: /Path/To/WikiName -> Wiki Name
-	function create_title_from_tag($tag): string
+	function create_title_from_tag(string $tag): string
 	{
-		return $this->add_spaces_title(utf8_trim(mb_substr($tag, mb_strrpos($tag, '/')), '/'));
+		// The name of the page is the last part of its name: the pages
+		// of the wiki have no slash in their name.
+		$position	= mb_strrpos($tag, '/');
+
+		return $this->add_spaces_title(utf8_trim(mb_substr($tag, $position === false ? 0 : $position), '/'));
 	}
 
 	// CLONE / RENAMING / MOVING
@@ -8866,7 +9548,7 @@ class Wacko
 			$this->save_page($new_tag, $page['body'], $page['title'], $edit_note, false, 0, 0, 0, $page['page_lang'], false, false);
 	}
 
-	function rename_page($tag, $new_tag)
+	function rename_page(string $tag, string $new_tag): bool
 	{
 		if (!$tag || !$new_tag)
 		{
@@ -8879,7 +9561,10 @@ class Wacko
 		// determine the page_id of the parent page
 		$parent_id	= $this->get_parent_id($new_tag);
 
-		return
+		// the id of the page that is renamed
+		$page_id	= $this->get_page_id($tag);
+
+		$renamed	=
 			$this->db->sql_query(
 				'UPDATE ' . $this->prefix . 'revision SET ' .
 					'tag		= ' . $this->db->q($new_tag) . ' ' .
@@ -8891,15 +9576,57 @@ class Wacko
 					'parent_id	= ' . (int) $parent_id . ', ' .
 					'depth		= ' . (int) $new_depth . ' ' .
 				'WHERE tag		= ' . $this->db->q($tag) . ' ');
+
+		if ($renamed && $page_id)
+		{
+			// The page has a new name: the cached copy of the page, the
+			// cached name of the page and the cached id of the old name of the
+			// page are stale.
+			$this->clear_page_cache((int) $page_id, $tag);
+			$this->page_tag_cache[(int) $page_id] = $new_tag;
+			$this->page_id_cache[$new_tag] = (int) $page_id;
+
+			// The page that was wanted under its new name is there now: the
+			// core must not remember that the page did not exist.
+			$this->clear_cache_wanted_page($new_tag);
+			$this->clear_cache_wanted_page('', (int) $page_id);
+
+			// The published cache of the old and of the new name of the page
+			// is stale.
+			$this->invalidate_published_cache($tag);
+			$this->invalidate_published_cache($new_tag);
+
+			// The links that point to the page must know the new name of the
+			// page: the pages that link to the page are the referrers of the
+			// page. The links that were written while the page did not exist
+			// hold its old name only.
+			$this->db->sql_query(
+				'UPDATE ' . $this->prefix . 'page_link SET ' .
+					'to_tag		= ' . $this->db->q($new_tag) . ' ' .
+				'WHERE to_page_id = ' . (int) $page_id . ' ' .
+					'OR to_tag = ' . $this->db->q($tag)
+			);
+		}
+
+		return $renamed;
 	}
 
-	function set_noindex($page_id)
+	/**
+	 * Keep a page out of the index of the search engines.
+	 *
+	 * @param int $page_id The id of the page.
+	 */
+	function set_noindex(int $page_id): void
 	{
-		return $this->db->sql_query(
+		$this->db->sql_query(
 			'UPDATE ' . $this->prefix . 'page SET ' .
 				'noindex	= 1 ' .
 			'WHERE page_id = ' . (int) $page_id . ' ' .
 			$this->db->limit());
+
+		// The core has changed the page: the cached copy of the page is
+		// stale, the core must not serve it any more.
+		$this->clear_page_cache($page_id);
 	}
 
 	// REMOVALS
@@ -8909,6 +9636,16 @@ class Wacko
 		{
 			return false;
 		}
+
+		// The pages whose rights are gone: the core must not serve them.
+		$pages = $this->db->load_all(
+			'SELECT page_id ' .
+			'FROM ' . $this->prefix . 'page ' .
+			'WHERE tag = ' . $this->db->q($tag) . ' ' .
+				($cluster === true
+					? 'OR tag LIKE ' . $this->db->q($tag . '/%') . ' '
+					: '')
+		);
 
 		$this->db->sql_query(
 			'DELETE ' .
@@ -8924,6 +9661,13 @@ class Wacko
 						: '') .
 			')');
 
+		// The rights of the pages are gone: the core must not serve the
+		// rights that it has read before the removal.
+		foreach ($pages as $page)
+		{
+			$this->clear_acl_cache((int) $page['page_id']);
+		}
+
 		return true;
 	}
 
@@ -8935,18 +9679,53 @@ class Wacko
 				'DELETE ' .
 				'FROM ' . $this->prefix . 'acl ' .
 				'WHERE page_id IN (' . $this->ids_string($page_ids) . ')');
+
+			// The rights of the pages are gone: the core must not serve the
+			// rights that it has read before the removal.
+			foreach ($page_ids as $page_id)
+			{
+				$this->clear_acl_cache((int) $page_id);
+			}
 		}
 	}
 
-	function delete_pages($pages): void
+	function delete_pages(array $pages): void
 	{
-		$rev	= count($this->page_id_cache) > 1 ? array_flip($this->page_id_cache) : false;
+		if (!$pages)
+		{
+			return;
+		}
+
+		$rev        = array_flip($this->page_id_cache);
+		$page_ids   = [];
 
 		foreach ($pages as $page_id)
 		{
 			$page_ids[] = (int) $page_id;
-			unset($this->page_id_cache[@$rev[$page_id]]);
+
+			// The page is gone: the core must not serve it any more.
+			$this->clear_page_cache((int) $page_id, (string) ($rev[$page_id] ?? ''));
+
+			// The owner of the page is gone: the core must not serve it any
+			// more.
+			unset($this->owner_id_cache[(int) $page_id]);
 		}
+
+		// The pages that are gone: the counters of their owners must know
+		// about them.
+		$gone = $this->db->load_all(
+			'SELECT page_id, owner_id, comment_on_id ' .
+			'FROM ' . $this->prefix . 'page ' .
+			'WHERE page_id IN (' . $this->ids_string($page_ids) . ')'
+		);
+
+		// The versions that are gone: the counters of the users who have
+		// written them must know about them.
+		$versions = $this->db->load_all(
+			'SELECT DISTINCT user_id ' .
+			'FROM ' . $this->prefix . 'revision ' .
+			'WHERE page_id IN (' . $this->ids_string($page_ids) . ')'
+		);
 
 		$this->db->sql_query(
 			'DELETE ' .
@@ -8957,14 +9736,41 @@ class Wacko
 			'DELETE ' .
 			'FROM ' . $this->prefix . 'revision ' .
 			'WHERE page_id IN (' . $this->ids_string($page_ids) . ')');
+
+		foreach ($gone as $page)
+		{
+			$this->update_counters_of_page($page, (int) ($page['comment_on_id'] ?? 0));
+		}
+
+		foreach ($versions as $version)
+		{
+			$this->update_revisions_count(0, (int) ($version['user_id'] ?? 0));
+		}
 	}
 
-	function remove_page($page_id, $comment_on_id = 0, $dontkeep = false): bool
+	function remove_page(int $page_id, bool $dontkeep = false): bool
 	{
 		if (!$page_id || !($page = $this->load_page('', $page_id)))
 		{
 			return false;
 		}
+
+		// The page that is removed: the core must know what it is, the
+		// caller does not have to tell it.
+		$comment_on_id = (int) ($page['comment_on_id'] ?? 0);
+
+		// The page is gone: the core must not serve the copy that it has
+		// cached, the name of the page or the owner of the page any more.
+		$this->clear_page_cache((int) $page_id, (string) ($page['tag'] ?? ''));
+		unset($this->owner_id_cache[$page_id]);
+
+		// The published cache of the page is stale. A comment is shown on the
+		// page that it comments: the cache of that page is stale too.
+		$published_tag = $comment_on_id
+			? (string) ($this->get_page_tag($comment_on_id) ?? '')
+			: (string) ($page['tag'] ?? '');
+
+		$this->invalidate_published_cache($published_tag);
 
 		// store a copy in revision
 		if ($this->db->store_deleted_pages && !$dontkeep)
@@ -8984,16 +9790,16 @@ class Wacko
 					'user_id	= ' . (int) $this->get_user_id() . ' ' .
 				'WHERE page_id	= ' . (int) $page_id . ' ' .
 				$this->db->limit());
+
+			// The counters of the page and of its owner must know that the
+			// page is gone: the core owns the counters.
+			$this->update_counters_of_page($page, $comment_on_id);
 		}
 		else
 		{
+			// The rows of the page are gone: the core updates the counters
+			// of the pages and of the versions that vanish with them.
 			$this->delete_pages([$page_id]);
-		}
-
-		// update comments count and date of last commented page
-		if ($comment_on_id)
-		{
-			$this->update_comments_count($comment_on_id, null, true);
 		}
 
 		return true;
@@ -9002,6 +9808,20 @@ class Wacko
 	function remove_revision($page_id, $revision_id, $dontkeep = 0): bool
 	{
 		if (!$page_id)
+		{
+			return false;
+		}
+
+		// The version that is removed: the core needs to know it to update
+		// the counters of the page and of the user that wrote it.
+		$revision = $this->db->load_single(
+			'SELECT user_id FROM ' . $this->prefix . 'revision ' .
+			'WHERE page_id = ' . (int) $page_id . ' ' .
+				'AND revision_id = ' . (int) $revision_id . ' ' .
+			'LIMIT 1'
+		);
+
+		if (!$revision)
 		{
 			return false;
 		}
@@ -9025,6 +9845,9 @@ class Wacko
 				$this->db->limit());
 		}
 
+		// The counter of the versions must know that the version is gone.
+		$this->update_revisions_count((int) $page_id, (int) ($revision['user_id'] ?? 0));
+
 		return true;
 	}
 
@@ -9034,6 +9857,17 @@ class Wacko
 		{
 			return false;
 		}
+
+		// The versions that are removed: the core needs to know them to
+		// update the counters of their pages and of their users.
+		$versions = $this->db->load_all(
+			'SELECT DISTINCT page_id, user_id ' .
+			'FROM ' . $this->prefix . 'revision ' .
+			'WHERE tag = ' . $this->db->q($tag) . ' ' .
+				($cluster === true
+					? 'OR tag LIKE ' . $this->db->q($tag . '/%') . ' '
+					: '')
+		);
 
 		if ($this->db->store_deleted_pages && !$dontkeep)
 		{
@@ -9056,6 +9890,12 @@ class Wacko
 						: ''));
 		}
 
+		// The counters of the versions must know that the versions are gone.
+		foreach ($versions as $version)
+		{
+			$this->update_revisions_count((int) $version['page_id'], (int) ($version['user_id'] ?? 0));
+		}
+
 		return true;
 	}
 
@@ -9067,22 +9907,32 @@ class Wacko
 		}
 
 		if ($comments = $this->db->load_all(
-			'SELECT a.page_id ' .
+			'SELECT a.page_id, a.owner_id ' .
 			'FROM ' . $this->prefix . 'page a ' .
 				'INNER JOIN ' . $this->prefix . 'page b ON (a.comment_on_id = b.page_id) ' .
 			'WHERE b.tag = ' . $this->db->q($tag) . ' ' .
 				($cluster === true
 					? 'OR b.tag LIKE ' . $this->db->q($tag . '/%') . ' '
 					: '') )
-			)
+		)
 		{
+			// The users whose comments are removed: the counters of their
+			// comments must know that the comments are gone.
+			$owners = [];
+
 			foreach ($comments as $comment)
 			{
 				$page_ids[] = (int) $comment['page_id'];
-				$this->remove_page($comment['page_id'], '', $dontkeep);
+				$owners[(int) $comment['owner_id']] = true;
+				$this->remove_page((int) $comment['page_id'], $dontkeep);
 			}
 
 			$this->delete_acls($page_ids, $dontkeep);
+
+			foreach (array_keys($owners) as $owner_id)
+			{
+				$this->update_comments_count(0, $owner_id);
+			}
 		}
 
 		// reset comments count
@@ -9213,7 +10063,16 @@ class Wacko
 		}
 	}
 
-	function remove_page_categories($tag, $cluster = false): bool
+	/**
+	 * Removes the categories of a page of the wiki.
+	 *
+	 * The categories of the files are kept: a file and a page may have the
+	 * same id.
+	 *
+	 * @param string $tag     The name of the page.
+	 * @param bool   $cluster Whether the pages below the page belong to the cluster as well.
+	 */
+	function remove_page_categories(string $tag, bool $cluster = false): bool
 	{
 		if (!$tag)
 		{
@@ -9223,22 +10082,29 @@ class Wacko
 		$this->db->sql_query(
 			'DELETE ' .
 			'FROM ' . $this->prefix . 'category_assignment ' .
-			'WHERE object_id IN (' .
-				'SELECT k.object_id ' .
-				'FROM ' . $this->prefix . 'category_assignment k ' .
-					'LEFT JOIN ' . $this->prefix . 'page p ' .
-						'ON (k.object_id = p.page_id) ' .
-				'WHERE (p.tag = ' . $this->db->q($tag) . ' ' .
-					($cluster === true
-						? 'OR p.tag LIKE ' . $this->db->q($tag . '/%') . ' '
-						: '') . ') ' .
-					'AND k.object_type_id = 1' .
-			')');
+			'WHERE object_type_id = 1 ' .
+				'AND object_id IN (' .
+					'SELECT k.object_id ' .
+					'FROM ' . $this->prefix . 'category_assignment k ' .
+						'LEFT JOIN ' . $this->prefix . 'page p ' .
+							'ON (k.object_id = p.page_id) ' .
+					'WHERE (p.tag = ' . $this->db->q($tag) . ' ' .
+						($cluster === true
+							? 'OR p.tag LIKE ' . $this->db->q($tag . '/%') . ' '
+							: '') . ') ' .
+						'AND k.object_type_id = 1' .
+					')');
 
 		return true;
 	}
 
-	function remove_category_assignments($object_id, $type_id): bool
+	/**
+	 * Removes the categories of an object of the wiki.
+	 *
+	 * @param int $object_id The id of the object.
+	 * @param int $type_id   The type of the object.
+	 */
+	function remove_category_assignments(int $object_id, int $type_id): bool
 	{
 		if (!$object_id && !$type_id)
 		{
@@ -9300,6 +10166,15 @@ class Wacko
 				'FROM ' . $this->prefix . 'file ' .
 				'WHERE page_id = ' . (int) $page['page_id']);
 
+			// The users whose files are removed: the core needs to know them
+			// to update the counters of the files that they have.
+			$user_ids = [];
+
+			foreach ($files as $file)
+			{
+				$user_ids[(int) $file['user_id']] = (int) $file['user_id'];
+			}
+
 			// store a copy in ...
 			if ($this->db->store_deleted_pages && !$dontkeep)
 			{
@@ -9339,7 +10214,18 @@ class Wacko
 					'WHERE page_id = ' . (int) $page['page_id']);
 			}
 
+			// The counter of the files of the page.
 			$this->update_files_count($page['page_id'], 0);
+
+			// The counters of the users whose files are gone.
+			foreach ($user_ids as $user_id)
+			{
+				$this->update_files_count(0, $user_id);
+			}
+
+			// The files are gone: the core must not serve the copies that it
+			// has cached any more.
+			$this->clear_file_cache((int) $page['page_id']);
 		}
 
 		return true;
@@ -9358,7 +10244,15 @@ class Wacko
 		$file = $this->db->load_single(
 			'SELECT file_id, page_id, user_id, file_name, file_ext ' .
 			'FROM ' . $this->prefix . 'file ' .
-			'WHERE file_id = ' . (int) $file_id);
+			'WHERE file_id = ' . (int) $file_id . ' ' .
+			'LIMIT 1');
+
+		// The file is not there: the core must not remove what does not
+		// exist.
+		if (!$file)
+		{
+			return false;
+		}
 
 		if ($this->db->store_deleted_pages && !$dontkeep)
 		{
@@ -9405,6 +10299,11 @@ class Wacko
 		}
 
 		$this->remove_file_meta($file);
+
+		// The file is gone: the core must not serve the copy that it has
+		// cached any more.
+		$this->clear_file_cache((int) $file['page_id'], (string) $file['file_name']);
+
 		$this->update_files_count($file['page_id'], $file['user_id']);
 
 		return true;
@@ -9446,18 +10345,45 @@ class Wacko
 	}
 
 	// RESTORE
-	function restore_page($page_id): bool
+	function restore_page(int $page_id): bool
 	{
 		if (!$page_id)
 		{
 			return false;
 		}
 
+		// The page that comes back: the core must know who owns it, the
+		// counters of the owners must know about it.
+		$page = $this->load_page('', $page_id, null, null, null, true);
+
 		$this->db->sql_query(
 			'UPDATE ' . $this->prefix . 'page SET ' .
 				'deleted	= 0 ' .
 			'WHERE page_id = ' . (int) $page_id . ' ' .
 			$this->db->limit());
+
+		// The name of the page that comes back: the core must forget that the
+		// page was wanted (that it did not exist).
+		$tag = (string) ($this->get_page_tag($page_id) ?? '');
+
+		$this->clear_cache_wanted_page('', $page_id);
+
+		if ($tag !== '')
+		{
+			$this->clear_cache_wanted_page($tag);
+		}
+
+		$this->clear_page_cache((int) $page_id);
+
+		// The published cache of the page is stale.
+		$this->invalidate_published_cache($tag);
+
+		// The counters of the page and of its owner must know that the page
+		// is back: the core owns the counters.
+		if ($page)
+		{
+			$this->update_counters_of_page($page, (int) ($page['comment_on_id'] ?? 0));
+		}
 
 		return true;
 	}
@@ -9469,6 +10395,20 @@ class Wacko
 			return false;
 		}
 
+		// The version that is restored: the core needs to know it to update
+		// the counters of the page and of the user that wrote it.
+		$revision = $this->db->load_single(
+			'SELECT user_id FROM ' . $this->prefix . 'revision ' .
+			'WHERE page_id = ' . (int) $page_id . ' ' .
+				'AND revision_id = ' . (int) $revision_id . ' ' .
+			'LIMIT 1'
+		);
+
+		if (!$revision)
+		{
+			return false;
+		}
+
 		$this->db->sql_query(
 			'UPDATE ' . $this->prefix . 'revision SET ' .
 				'deleted	= 0 ' .
@@ -9476,12 +10416,31 @@ class Wacko
 				'AND revision_id = ' . (int) $revision_id . ' ' .
 			$this->db->limit());
 
+		// The counter of the versions must know that the version is there.
+		$this->update_revisions_count((int) $page_id, (int) ($revision['user_id'] ?? 0));
+
 		return true;
 	}
 
-	function restore_file($file_id)
+	function restore_file($file_id): bool
 	{
 		if (!$file_id)
+		{
+			return false;
+		}
+
+		// The file that is restored: the core needs to know it to update the
+		// counters of the page and of the user that has it.
+		$file = $this->db->load_single(
+			'SELECT file_id, page_id, user_id, file_name ' .
+			'FROM ' . $this->prefix . 'file ' .
+			'WHERE file_id = ' . (int) $file_id . ' ' .
+			'LIMIT 1'
+		);
+
+		// The file is not there: the core must not restore what does not
+		// exist.
+		if (!$file)
 		{
 			return false;
 		}
@@ -9491,6 +10450,15 @@ class Wacko
 				'deleted	= 0 ' .
 			'WHERE file_id = ' . (int) $file_id . ' ' .
 			$this->db->limit());
+
+		// The file is back: the core must not serve the copy that it has
+		// cached (the copy of a file that has been removed).
+		$this->clear_file_cache((int) $file['page_id'], (string) $file['file_name']);
+
+		// The counters of the page and of the user that has the file.
+		$this->update_files_count((int) $file['page_id'], (int) $file['user_id']);
+
+		return true;
 	}
 
 	function restore_files_perpage($page_id): bool
@@ -9500,10 +10468,31 @@ class Wacko
 			return false;
 		}
 
+		// The files of the page: the core needs to know them to update the
+		// counters of the page and of the users that have them.
+		$files = $this->db->load_all(
+			'SELECT file_id, user_id, file_name ' .
+			'FROM ' . $this->prefix . 'file ' .
+			'WHERE page_id = ' . (int) $page_id
+		);
+
 		$this->db->sql_query(
 			'UPDATE ' . $this->prefix . 'file SET ' .
 				'deleted	= 0 ' .
 			'WHERE page_id = ' . (int) $page_id);
+
+		// The counter of the files of the page.
+		$this->update_files_count((int) $page_id, 0);
+
+		foreach ($files as $file)
+		{
+			// The counter of the files of the user that has the file.
+			$this->update_files_count(0, (int) $file['user_id']);
+
+			// The file is back: the core must not serve the copy that it
+			// has cached (the copy of a file that has been removed).
+			$this->clear_file_cache((int) $page_id, (string) $file['file_name']);
+		}
 
 		return true;
 	}
@@ -10059,12 +11048,26 @@ class Wacko
 		}
 	}
 
-	function get_categories($object_id, $type_id = null, $method = '', $tag = '', $params = [], $cache = true)
+	/**
+	 * The names of the categories of an object of the wiki.
+	 *
+	 * The category that the visitor has chosen is not a link.
+	 *
+	 * @param int                  $object_id The id of the object.
+	 * @param int|null             $type_id   The type of the object, null for every type.
+	 * @param string               $method    The method of the link.
+	 * @param string               $tag       The name of the page of the link.
+	 * @param array<string, mixed> $params    The other parameters of the link.
+	 * @param bool                 $cache     Whether the answer of the database may be kept in its cache.
+	 *
+	 * @return string|false The names of the categories.
+	 */
+	function get_categories(int $object_id, ?int $type_id = null, string $method = '', string $tag = '', array $params = [], bool $cache = true): string|false
 	{
 		$out			= '';
 		$category_id	= (int) @$_GET['category_id'];
 
-		if ($categories = $this->load_categories($object_id, $type_id, $cache))
+		if ($categories = $this->load_categories($object_id, (int) $type_id, $cache))
 		{
 			foreach ($categories as $n => $category)
 			{
@@ -10091,12 +11094,23 @@ class Wacko
 		}
 	}
 
-	// load categories for the page's particular language.
-	// if root string value is passed, returns number of
-	// pages under each category and below defined root page
-	function get_categories_list($lang, $cache = true, $root = false, $empty = true)
+	/**
+	 * The categories of a language of the wiki.
+	 *
+	 * A root that is not false asks for the number of the pages of every
+	 * category: the pages that have been removed are not counted.
+	 *
+	 * @param string       $lang  The language of the categories.
+	 * @param bool         $cache Whether the answer of the database may be kept in its cache.
+	 * @param string|false $root  The root of the cluster of the pages, false for no number at all.
+	 * @param bool         $empty Whether the categories without pages belong to the list.
+	 *
+	 * @return array<int, array<string, mixed>>|false The categories of the language.
+	 */
+	function get_categories_list(string $lang, bool $cache = true, string|false $root = false, bool $empty = true): array|false
 	{
 		$categories = [];
+		$counts = [];
 
 		if ($_categories = $this->db->load_all(
 			'SELECT category_id, parent_id, category_lang, category ' .
@@ -10111,15 +11125,13 @@ class Wacko
 				'SELECT kp.category_id, COUNT(kp.object_id) AS n ' .
 				'FROM ' . $this->prefix . 'category k , ' .
 					$this->prefix . 'category_assignment kp ' .
-					($root != ''
-						? 'INNER JOIN ' . $this->prefix . 'page p ON (kp.object_id = p.page_id) '
-						: '' ) .
+					'INNER JOIN ' . $this->prefix . 'page p ON (kp.object_id = p.page_id) ' .
 				'WHERE k.category_lang = ' . $this->db->q($lang) . ' ' .
 					'AND	kp.category_id		= k.category_id ' .
 					'AND	kp.object_type_id	= 1 ' .
+					'AND p.deleted <> 1 ' .
 					($root != ''
-						? 'AND (p.tag = ' . $this->db->q($root) . ' OR p.tag LIKE ' . $this->db->q($root . '/%') . ' ) ' .
-						  'AND p.deleted <> 1 '
+						? 'AND (p.tag = ' . $this->db->q($root) . ' OR p.tag LIKE ' . $this->db->q($root . '/%') . ' ) '
 						: '') .
 				'GROUP BY kp.category_id', true))
 				{
@@ -10161,7 +11173,17 @@ class Wacko
 		}
 	}
 
-	function show_category_form($lang, $object_id = null, $type_id = null, $can_edit = false, $buttons = true, $pre_selected = []): string
+	/**
+	 * The form of the categories of a language of the wiki.
+	 *
+	 * @param string          $lang         The language of the categories.
+	 * @param int|null        $object_id    The id of the object of the categories.
+	 * @param int|null        $type_id      The type of the object.
+	 * @param bool            $can_edit     Whether the visitor may change the categories themselves.
+	 * @param bool            $buttons      Whether the form holds the buttons of the assignment.
+	 * @param array<int, int> $pre_selected The categories that are checked in the form.
+	 */
+	function show_category_form(string $lang, ?int $object_id = null, ?int $type_id = null, bool $can_edit = false, bool $buttons = true, array $pre_selected = []): string
 	{
 		$assigned	= [];
 		$selected	= [];
@@ -10309,7 +11331,14 @@ class Wacko
 	// passed through POST global array. returns:
 	//	true	- if something was saved
 	//	false	- if list was empty
-	function save_categories_list($object_id, $type_id, $dryrun = false): bool
+	/**
+	 * Saves the categories that the visitor has chosen in the form.
+	 *
+	 * @param int  $object_id The id of the object of the categories.
+	 * @param int  $type_id   The type of the object.
+	 * @param bool $dryrun    Whether the categories may be written.
+	 */
+	function save_categories_list(int $object_id, int $type_id, bool $dryrun = false): bool
 	{
 		$set	= [];
 		$ids	= [];
@@ -10564,7 +11593,7 @@ class Wacko
 	}
 
 	// HANDLER HELPERS
-	function ensure_page($forums = false): void
+	function ensure_page(bool $forums = false): void
 	{
 		if (!($p = $this->page))
 		{
@@ -10572,8 +11601,25 @@ class Wacko
 		}
 		else if ($p['comment_on_id'])
 		{
-			// show main page for comment
-			$this->http->redirect($this->href('', $this->get_page_tag($p['comment_on_id']), ['show_comments' => 1], false, $p['tag']));
+			// The comment is shown on the page that it comments: the visitor
+			// is sent there, to the page of the comments that holds the
+			// comment.
+			$parent_tag = $this->get_page_tag((int) $p['comment_on_id']);
+
+			if ($parent_tag)
+			{
+				$comment_page = $this->get_comment_page((int) $p['comment_on_id'], (string) $p['created'], (int) $p['page_id']);
+
+				$this->http->redirect(
+					$this->href('', $parent_tag, ['show_comments' => 1, 'p' => $comment_page], false, (string) $p['tag'])
+				);
+			}
+			else
+			{
+				// The page that the comment comments is gone: the visitor must
+				// not be sent back to the comment.
+				$this->show_must_go_on();
+			}
 		}
 		else if ($this->forum && !$this->is_admin() && !$forums)
 		{
@@ -10586,7 +11632,7 @@ class Wacko
 		$this->http->redirect($this->href($this->method));
 	}
 
-	function show_must_go_on($param = []): void
+	function show_must_go_on(array $param = []): void
 	{
 		$this->http->redirect($this->href('', '', $param));
 	}
@@ -10596,11 +11642,27 @@ class Wacko
 		$this->http->redirect($this->href('', $this->db->login_page, Ut::random_token(4)));
 	}
 
-	function go_back($to): void
+	/**
+	 * Remember the page that the visitor goes back to after the login.
+	 *
+	 * The session holds the name of the page: the address of the page is
+	 * built when the visitor goes back. The name of the page must not be
+	 * changed twice, the address of a page with an underscore in its name
+	 * would not be found any more.
+	 */
+	function remember_go_back(): void
 	{
-		if ($back = @$this->sess->sticky_goback)
+		if ($this->page && !$this->no_way_back && $this->tag != $this->db->root_page)
 		{
-			$to = $back;
+			$this->sess->sticky_goback = $this->tag;
+		}
+	}
+
+	function go_back(string $to): void
+	{
+		if (isset($this->sess->sticky_goback) && $this->sess->sticky_goback)
+		{
+			$to = (string) $this->sess->sticky_goback;
 			unset($this->sess->sticky_goback);
 		}
 

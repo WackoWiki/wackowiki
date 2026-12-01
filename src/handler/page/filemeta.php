@@ -220,12 +220,12 @@ else if ($mode && !empty($file))
 			if (in_array($file['file_ext'], array_merge(self::EXT['bitmap'], self::EXT['drawing'])))
 			{
 				$tpl->i_href		= $href;
-				$tpl->i_image		= $this->link($file_tag, '', '', '', null, null, null, false);
+				$tpl->i_image		= $this->link($file_tag, '', '', '', false, false, false, false);
 			}
 			// show audio & video
 			else if (in_array($file['file_ext'], array_merge(self::EXT['audio'], self::EXT['video'])))
 			{
-				$tpl->m_image		= $this->link($file_tag, '', '', '', null, null, null, false);
+				$tpl->m_image		= $this->link($file_tag, '', '', '', false, false, false, false);
 			}
 
 			$this->copy_to_clipboard();

@@ -9,7 +9,7 @@ if (!defined('IN_WACKO'))
 if (isset($this->page['latest']) && $this->page['comment_on_id'] && !$this->page['deleted'])
 {
 	// determine comments page number where this comment is located
-	$p = $this->get_comment_page($this->page['comment_on_id'], $this->page['created']);
+	$p = $this->get_comment_page($this->page['comment_on_id'], $this->page['created'], $this->page['page_id']);
 
 	if ($parent_tag = $this->get_page_tag($this->page['comment_on_id']))
 	{
