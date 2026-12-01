@@ -117,5 +117,4 @@ lang = {
 	HoursAgo: '%s před hodinami',
 	Yesterday: 'včera',
 	DaysAgo: 'před dny',
-	Yesterday: 'včera'
 };

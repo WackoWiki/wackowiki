@@ -4,10 +4,10 @@ $insert = [
 	'lang'				=> 'ta',
 
 	'home_page_body'		=> 'file:/wacko_logo.png?right' . "\n" .
-			'**Welcome to your ((WackoWiki:Doc/English WackoWiki)) site!**' . "\n\n" .
-			'Click after you have ((/Login logged in)) on the "Edit this page" link at the bottom to get started.' . "\n\n" .
-			'Documentation can be found at WackoWiki:Doc/English.' . "\n" .
-			'Useful pages: ((WackoWiki:Doc/English/Formatting Formatting)), ((/Search Search)).' . "\n\n",
+	'**உங்கள் ((WackoWiki:Doc/English WackoWiki)) தளத்திற்கு வருக!**' . "\n\n" .
+	'((/Login உள்நுழைந்த)) பிறகு, தொடங்குவதற்காகக் கீழே உள்ள "இந்தப் பக்கத்தைத் திருத்து" இணைப்பைக் கிளிக் செய்யவும்.' . "\n\n" .
+	'ஆவணங்கள் WackoWiki:Doc/English இல் கிடைக்கின்றன.' . "\n" .
+	'பயனுள்ள பக்கங்கள்: ((WackoWiki:Doc/English/Formatting வடிவாக்கம்)), ((/Search தேடு)).' . "\n\n",
 	'root_page'			=> 'இல்லப்பக்கம்',
 	'tools_page'		=> 'நிர்வாகி கருவிகள்',
 
@@ -20,21 +20,21 @@ $insert = [
 	'privacy_page'		=> 'தனியுரிமைக் கொள்கை',
 
 	'registration_page'	=> 'பதிவு',
-	'password_page'		=> 'கடவுச்சொல்',
+	'password_page'		=> 'கடவுச்சொல்',
 	'search_page'		=> 'தேடு',
 	'login_page'		=> 'புகுபதிகை',
 	'account_page'		=> 'அமைப்புகள்',
 
-	'whatsnew_page'		=> 'Whats New',
-	'changes_page'		=> 'சமீபத்திய மாற்றங்கள்',
-	'comments_page'		=> 'Recently Commented',
-	'index_page'		=> 'Page Index',
-	'random_page'		=> 'ஏதாவது ஒரு கட்டுரை',
+	'whatsnew_page'		=> 'புதியவை',
+	'changes_page'		=> 'சமீபத்தியமாற்றங்கள்',
+	'comments_page'		=> 'சமீபத்தியகருத்துகள்',
+	'index_page'		=> 'பக்கஅட்டவணை',
+	'random_page'		=> 'சீரற்றபக்கம்',
 
 	'tools_page_bm'		=> 'கருவிகள்',
-	'whatsnew_page_bm'	=> 'Changes',
-	'changes_page_bm'	=> 'Changes',
+	'whatsnew_page_bm'	=> 'புதியவை',
+	'changes_page_bm'	=> 'மாற்றங்கள்',
 	'comments_page_bm'	=> 'கருத்துகள்',
-	'index_page_bm'		=> 'Index',
-	'random_page_bm'	=> 'Random',
+	'index_page_bm'		=> 'அட்டவணை',
+	'random_page_bm'	=> 'சீரற்றது',
 ];

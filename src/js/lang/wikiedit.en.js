@@ -131,5 +131,4 @@ lang = {
 	HoursAgo:				'%s hours ago',
 	Yesterday:				'yesterday',
 	DaysAgo:				'days ago',
-	Yesterday:				'yesterday',
 };
