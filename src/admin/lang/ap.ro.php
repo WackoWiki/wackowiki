@@ -685,8 +685,8 @@ $ap_translation = [
 	'NameDateMacroInfo'			=> '(nume, oră), ex. <code>Utilizator (17.11.2016 16:48)</code>',
 	'Timezone'					=> 'Timezone:',
 	'TimezoneInfo'				=> 'Fus orar utilizat pentru afișarea timpilor pentru utilizatorii care nu sunt autentificați (vizitatori). Utilizatorii autentificați își pot schimba fusul orar în setările lor de utilizator.',
-	'AmericanDate'					=> 'Data Statelor Unite:',
-	'AmericanDateInfo'				=> 'Folosește formatul de dată american ca implicit pentru engleză.',
+	'AmericanDate'				=> 'Data Statelor Unite:',
+	'AmericanDateInfo'			=> 'Folosește formatul de dată american ca implicit pentru engleză.',
 
 	'Canonical'					=> 'Utilizaţi URL-uri complet canonice:',
 	'CanonicalInfo'				=> 'Toate link-urile sunt create ca URL-uri absolute în forma %1. URL-uri relative la rădăcina serverului în forma %2 ar trebui să fie preferate.',
@@ -1497,21 +1497,6 @@ $ap_translation = [
 	'BbAdvFingerprints'   => 'TLS / HTTP/2 Amprente',
 	'BbAdvCustomRules'    => 'Reguli personalizate',
 	'BbAdvBlockPage'      => 'Blocare pagină',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'Motor de Căutare',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'Crawler social',
-	'BbCatSeoCrawler'     => 'Crawler SEO',
-	'BbCatArchiveCrawler' => 'Crawler arhivă',
-	'BbCatMonitoring'     => 'Monitorizare',
-	'BbCatFeedReader'     => 'Cititor Fluxuri',
-	'BbCatShoppingCrawler'=> 'Crawler de cumpărături',
-	'BbCatCloudInfra'     => 'Infrastructura de cloud',
-	'BbCatSecurityScanner'=> 'Scaner de securitate',
-	'BbCatResidentialProxy'=> 'Proxy rezidențial',
-	'BbCatMalicious'      => 'Malicios',
-	'BbCatUnknown'        => 'Necunoscut',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',

@@ -685,8 +685,8 @@ $ap_translation = [
 	'NameDateMacroInfo'			=> '(الاسم، الوقت)، مثل <code>اسم المستخدم (17.11.2016 16:48)</code>',
 	'Timezone'					=> 'المنطقة الزمنية:',
 	'TimezoneInfo'				=> 'المنطقة الزمنية للاستخدام لعرض الأوقات للمستخدمين الذين لم يتم تسجيل الدخول (الضيف). يمكن للمستخدمين تسجيل الدخول تغيير المنطقة الزمنية الخاصة بهم في إعدادات المستخدم الخاصة بهم.',
-	'AmericanDate'					=> 'التاريخ الأمريكي:',
-	'AmericanDateInfo'				=> 'يستخدم تنسيق تاريخ الأمريكان كإفتراضي للإنجليزية.',
+	'AmericanDate'				=> 'التاريخ الأمريكي:',
+	'AmericanDateInfo'			=> 'يستخدم تنسيق تاريخ الأمريكان كإفتراضي للإنجليزية.',
 
 	'Canonical'					=> 'استخدام عناوين URL الكاملة:',
 	'CanonicalInfo'				=> 'يتم إنشاء جميع الروابط كعناوين URL مطلقة في النموذج %1. يجب تفضيل عناوين URL المتعلقة بجذر الخادم في النموذج %2.',
@@ -1497,21 +1497,6 @@ $ap_translation = [
 	'BbAdvFingerprints'   => 'بصمات TLS / HTTP/2',
 	'BbAdvCustomRules'    => 'قواعد مخصصة',
 	'BbAdvBlockPage'      => 'حظر الصفحة',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'محرك البحث',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'زحف اجتماعي',
-	'BbCatSeoCrawler'     => 'مزارع سيو',
-	'BbCatArchiveCrawler' => 'مزارع الأرشيف',
-	'BbCatMonitoring'     => 'الرصد',
-	'BbCatFeedReader'     => 'قارئ التغذية',
-	'BbCatShoppingCrawler'=> 'مزارع التسوق',
-	'BbCatCloudInfra'     => 'البنية التحتية السحابية',
-	'BbCatSecurityScanner'=> 'ماسح أمني',
-	'BbCatResidentialProxy'=> 'الوكيل السكني',
-	'BbCatMalicious'      => 'خبيث',
-	'BbCatUnknown'        => 'غير معروف',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',

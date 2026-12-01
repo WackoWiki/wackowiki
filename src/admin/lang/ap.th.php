@@ -678,8 +678,8 @@ $ap_translation = [
 	'NameDateMacroInfo'			=> '(ชื่อ, เวลา) เช่น <code>UserName (17.11.2016 16:48)</code>',
 	'Timezone'					=> 'เขตเวลา:',
 	'TimezoneInfo'				=> 'เขตเวลาที่ใช้ในการแสดงผลเวลาสำหรับผู้ใช้ที่ไม่ได้เข้าสู่ระบบ (ผู้เยี่ยมชม) ผู้ใช้ที่เข้าสู่ระบบสามารถเปลี่ยนเขตเวลาได้ในการตั้งค่าบัญชีผู้ใช้ของตน',
-	'AmericanDate'					=> 'รูปแบบวันที่แบบอเมริกัน:',
-	'AmericanDateInfo'				=> 'ใช้รูปแบบวันที่แบบอเมริกันเป็นค่าเริ่มต้นสำหรับภาษาอังกฤษ',
+	'AmericanDate'				=> 'รูปแบบวันที่แบบอเมริกัน:',
+	'AmericanDateInfo'			=> 'ใช้รูปแบบวันที่แบบอเมริกันเป็นค่าเริ่มต้นสำหรับภาษาอังกฤษ',
 
 	'Canonical'					=> 'ใช้ URL แบบแคนนอนิคอลเต็มรูปแบบ:',
 	'CanonicalInfo'				=> 'ลิงก์ทั้งหมดถูกสร้างเป็น URL แบบสมบูรณ์ในรูปแบบ %1 URL แบบสัมพัทธ์ต่อรูทเซิร์ฟเวอร์ในรูปแบบ %2 ควรเป็นตัวเลือกที่ถูกต้องกว่า',
@@ -1489,21 +1489,6 @@ $ap_translation = [
 	'BbAdvFingerprints'   => 'TLS / HTTP/2 Fingerprints',
 	'BbAdvCustomRules'    => 'Custom Rules',
 	'BbAdvBlockPage'      => 'Block Page',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'Search Engine',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'Social Crawler',
-	'BbCatSeoCrawler'     => 'SEO Crawler',
-	'BbCatArchiveCrawler' => 'Archive Crawler',
-	'BbCatMonitoring'     => 'Monitoring',
-	'BbCatFeedReader'     => 'Feed Reader',
-	'BbCatShoppingCrawler'=> 'Shopping Crawler',
-	'BbCatCloudInfra'     => 'Cloud Infrastructure',
-	'BbCatSecurityScanner'=> 'Security Scanner',
-	'BbCatResidentialProxy'=> 'Residential Proxy',
-	'BbCatMalicious'      => 'Malicious',
-	'BbCatUnknown'        => 'Unknown',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',

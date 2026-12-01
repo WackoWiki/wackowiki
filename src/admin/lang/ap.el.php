@@ -507,7 +507,7 @@ $ap_translation = [
 	'RewriteMode'					=> 'Χρησιμοποιήστε <code>mod_rewrite</code>:',
 	'RewriteModeInfo'				=> 'Εάν ο διακομιστής ιστού σας υποστηρίζει αυτή τη λειτουργία, ενεργοποιήστε την για να "ομορφύνετε" τις διευθύνσεις URL της σελίδας.<br>
 										<span class="cite">Το
- τιμή ενδέχεται να αντικατασταθεί από την κλάση Settings κατά την εκτέλεση, 
+ τιμή ενδέχεται να αντικατασταθεί από την κλάση Settings κατά την εκτέλεση,
 ανεξάρτητα από το αν είναι απενεργοποιημένη, εάν η HTTP_MOD_REWRITE είναι ενεργοποιημένη.',
 
 	// Permissions settings
@@ -687,8 +687,8 @@ $ap_translation = [
 	'NameDateMacroInfo'			=> '(όνομα, ώρα), π.χ. <code>Όνομα Χρήστη (17.11.2016 16:48)</code>',
 	'Timezone'					=> 'Ωρολογιακή ζώνη:',
 	'TimezoneInfo'				=> 'Χρονοζώνη που θα χρησιμοποιείται για την εμφάνιση των ωρών σε χρήστες που δεν είναι συνδεδεμένοι (επισκέπτες). Οι συνδεδεμένοι χρήστες ορίζουν και μπορούν να αλλάξουν τη ζώνη ώρας στις ρυθμίσεις χρήστη.',
-	'AmericanDate'					=> 'Αμερικανική ημερομηνία:',
-	'AmericanDateInfo'				=> 'Χρησιμοποιεί τη μορφή american date ως προεπιλογή για τα αγγλικά.',
+	'AmericanDate'				=> 'Αμερικανική ημερομηνία:',
+	'AmericanDateInfo'			=> 'Χρησιμοποιεί τη μορφή american date ως προεπιλογή για τα αγγλικά.',
 
 	'Canonical'					=> 'Πλήρη και κανονικοποιημένα URLs:',
 	'CanonicalInfo'				=> 'Όλοι οι σύνδεσμοι δημιουργούνται ως απόλυτα URL με τη μορφή %1. Οι διευθύνσεις URL που σχετίζονται με τη ρίζα του διακομιστή με τη μορφή %2 θα πρέπει να προτιμώνται.',
@@ -1499,21 +1499,6 @@ $ap_translation = [
 	'BbAdvFingerprints'   => 'TLS / HTTP/2 Δακτυλικά αποτυπώματα',
 	'BbAdvCustomRules'    => 'Προσαρμοσμένοι Κανόνες',
 	'BbAdvBlockPage'      => 'Αποκλεισμός Σελίδας',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'Μηχανή Αναζήτησης',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'Ανιχνευτής Κοινωνικής Δικτύωσης',
-	'BbCatSeoCrawler'     => 'SEO Crawler',
-	'BbCatArchiveCrawler' => 'Αρχείο Crawler',
-	'BbCatMonitoring'     => 'Παρακολούθηση',
-	'BbCatFeedReader'     => 'Αναγνώστης Ροών',
-	'BbCatShoppingCrawler'=> 'Ψώνια Ερπυστριοφόρο',
-	'BbCatCloudInfra'     => 'Υποδομή Cloud',
-	'BbCatSecurityScanner'=> 'Σαρωτής Ασφαλείας',
-	'BbCatResidentialProxy'=> 'Οικιακός Διακομιστής Μεσολάβησης',
-	'BbCatMalicious'      => 'Κακόβουλο',
-	'BbCatUnknown'        => 'Άγνωστο',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',

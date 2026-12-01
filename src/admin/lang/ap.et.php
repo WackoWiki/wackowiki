@@ -686,8 +686,8 @@ $ap_translation = [
 	'NameDateMacroInfo'			=> '(nimi, aeg), nt <code>UserName (17.11.2016 16:48)</code>',
 	'Timezone'					=> 'Ajavöönd:',
 	'TimezoneInfo'				=> 'Ajavöönd, mida kasutatakse kellaaegade kuvamiseks kasutajatele, kes ei ole sisse logitud (külalised). Sisselogitud kasutajad saavad oma ajavööndit muuta oma kasutaja seadetes.',
-	'AmericanDate'					=> 'Ameerika kuupäev:',
-	'AmericanDateInfo'				=> 'Kasutab inglise keele vaikimisi ameerika kuupäevavormingut.',
+	'AmericanDate'				=> 'Ameerika kuupäev:',
+	'AmericanDateInfo'			=> 'Kasutab inglise keele vaikimisi ameerika kuupäevavormingut.',
 
 	'Canonical'					=> 'Kasuta täielikult kanoonilisi URL-e:',
 	'CanonicalInfo'				=> 'Kõik lingid luuakse absoluutsete URL-idena kujul %1. Eelistada tuleks URL-e serveri juure suhtes vormis %2.',
@@ -1497,21 +1497,6 @@ $ap_translation = [
 	'BbAdvFingerprints'   => 'TLS / HTTP/2 sõrmejäljed',
 	'BbAdvCustomRules'    => 'Kohandatud reeglid',
 	'BbAdvBlockPage'      => 'Blokeerimisleht',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'Otsingumootor',
-	'BbCatAiCrawler'      => 'AI crawler',
-	'BbCatSocialCrawler'  => 'Sotsiaalmeedia crawler',
-	'BbCatSeoCrawler'     => 'SEO crawler',
-	'BbCatArchiveCrawler' => 'Arhiivi crawler',
-	'BbCatMonitoring'     => 'Jälgimine',
-	'BbCatFeedReader'     => 'Kanali lugeja',
-	'BbCatShoppingCrawler'=> 'Ostu crawler',
-	'BbCatCloudInfra'     => 'Pilveinfrastruktuur',
-	'BbCatSecurityScanner'=> 'Turvalisusskanner',
-	'BbCatResidentialProxy'=> 'Elamu proxy',
-	'BbCatMalicious'      => 'Kahtlane',
-	'BbCatUnknown'        => 'Tundmatu',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',

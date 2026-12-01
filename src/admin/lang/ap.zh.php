@@ -677,8 +677,8 @@ $ap_translation = [
 	'NameDateMacroInfo'			=> '（姓名，时间），例如 <code>用户名 (17.11.2016 16:48)</code>',
 	'Timezone'					=> '时区：',
 	'TimezoneInfo'				=> '用于向未登录的用户（来宾）显示时间的时区。 登录用户设置并可以在其用户设置中更改其时区。',
-	'AmericanDate'					=> '美国日期：',
-	'AmericanDateInfo'				=> '使用美洲日期格式作为英文的默认值。',
+	'AmericanDate'				=> '美国日期：',
+	'AmericanDateInfo'			=> '使用美洲日期格式作为英文的默认值。',
 
 	'Canonical'					=> '使用完全规范的 URL：',
 	'CanonicalInfo'				=> '所有链接都创建为 %1 格式的绝对 URL。 应首选格式为 %2 的相对于服务器根目录的 URL。',
@@ -1487,21 +1487,6 @@ $ap_translation = [
 	'BbAdvFingerprints'   => 'TLS / HTTP/2 指纹',
 	'BbAdvCustomRules'    => '自定义规则',
 	'BbAdvBlockPage'      => '屏蔽页面',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => '搜索引擎',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'Social Crawler',
-	'BbCatSeoCrawler'     => 'SEO 投掷器',
-	'BbCatArchiveCrawler' => '归档 Crawler',
-	'BbCatMonitoring'     => '监测',
-	'BbCatFeedReader'     => '新闻源阅读器',
-	'BbCatShoppingCrawler'=> '购物者',
-	'BbCatCloudInfra'     => '云基础设施',
-	'BbCatSecurityScanner'=> '安全扫描',
-	'BbCatResidentialProxy'=> '住宅代理',
-	'BbCatMalicious'      => '恶意的',
-	'BbCatUnknown'        => '未知的',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',

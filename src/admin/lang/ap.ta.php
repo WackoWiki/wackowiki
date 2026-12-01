@@ -1487,21 +1487,6 @@ $ap_translation = [
 	'BbAdvCustomRules'    => 'தனிப்பயன் விதிகள்',
 	'BbAdvBlockPage'      => 'தடுப்புப் பக்கம்',
 
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'தேடல் இயந்திரம்',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'சமூக Crawler',
-	'BbCatSeoCrawler'     => 'SEO Crawler',
-	'BbCatArchiveCrawler' => 'Archive Crawler',
-	'BbCatMonitoring'     => 'கண்காணிப்பு',
-	'BbCatFeedReader'     => 'Feed Reader',
-	'BbCatShoppingCrawler'=> 'ஷாப்பிங் Crawler',
-	'BbCatCloudInfra'     => 'மேக அடிப்படை',
-	'BbCatSecurityScanner'=> 'பாதுகாப்பு ஸ்கேன்னர்',
-	'BbCatResidentialProxy'=> 'Residential Proxy',
-	'BbCatMalicious'      => 'தீங்கானது',
-	'BbCatUnknown'        => 'தெரியாதது',
-
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',
 	'BbCloudProviderCloudflare' => 'Cloudflare',

@@ -516,7 +516,7 @@ $ap_translation = [
 	'RewriteMode'					=> 'Użyj <code>mod_rewrite</code>:',
 	'RewriteModeInfo'				=> 'Jeśli serwer internetowy obsługuje tę funkcję, włącz ją, aby "upiększyć" adresy URL stron.<br>
 										<span class="cite">Wartość
- może zostać nadpisana przez klasę Settings w czasie wykonywania, 
+ może zostać nadpisana przez klasę Settings w czasie wykonywania,
 niezależnie od tego, czy jest wyłączona, jeśli HTTP_MOD_REWRITE jest włączony.',
 
 	// Permissions settings
@@ -696,8 +696,8 @@ niezależnie od tego, czy jest wyłączona, jeśli HTTP_MOD_REWRITE jest włącz
 	'NameDateMacroInfo'			=> '(nazwa, czas), np. <code>Nazwa użytkownika (17.11.2016 16:48)</code>',
 	'Timezone'					=> 'Strefa czasowa:',
 	'TimezoneInfo'				=> 'Strefa czasowa, która ma być używana do wyświetlania czasu niezalogowanym użytkownikom (gościom). Zalogowani użytkownicy ustawiają i mogą zmieniać swoją strefę czasową w ustawieniach użytkownika.',
-	'AmericanDate'					=> 'Data amerykańska:',
-	'AmericanDateInfo'				=> 'Używa formatu daty amerykańskiej jako domyślnego dla języka angielskiego.',
+	'AmericanDate'				=> 'Data amerykańska:',
+	'AmericanDateInfo'			=> 'Używa formatu daty amerykańskiej jako domyślnego dla języka angielskiego.',
 
 	'Canonical'					=> 'Kanoniczne adresy URL:',
 	'CanonicalInfo'				=> 'Wszystkie linki są tworzone jako bezwzględne adresy URL w postaci %1. Należy preferować adresy URL w stosunku do korzenia serwera w postaci %2.',
@@ -1508,21 +1508,6 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'BbAdvFingerprints'   => 'Odciski palców TLS / HTTP/2',
 	'BbAdvCustomRules'    => 'Własne reguły',
 	'BbAdvBlockPage'      => 'Zablokuj stronę',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'Wyszukiwarka',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'Kawałek Społeczny',
-	'BbCatSeoCrawler'     => 'SEO Crawler',
-	'BbCatArchiveCrawler' => 'Archiwizuj Crawler',
-	'BbCatMonitoring'     => 'Monitorowanie',
-	'BbCatFeedReader'     => 'Czytnik RSS',
-	'BbCatShoppingCrawler'=> 'Zakupy',
-	'BbCatCloudInfra'     => 'Infrastruktura w chmurze',
-	'BbCatSecurityScanner'=> 'Skaner ciała',
-	'BbCatResidentialProxy'=> 'Proxy mieszkalne',
-	'BbCatMalicious'      => 'Złośliwy',
-	'BbCatUnknown'        => 'Nieznane',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',

@@ -699,8 +699,8 @@ $ap_translation = [
 	'NameDateMacroInfo'			=> '(Name, Zeit), e.g. <code>UserName (17.11.2016 16:48)</code>',
 	'Timezone'					=> 'Zeitzone:',
 	'TimezoneInfo'				=> 'Zeitzone für die Anzeige von Zeiten für Benutzer, die nicht angemeldet sind (Gäste). Angemeldete Benutzer können ihre Zeitzone in ihren Benutzereinstellungen einstellen und ändern.',
-	'AmericanDate'					=> 'Amerikanisches Datum:',
-	'AmericanDateInfo'				=> 'Verwendet amerikanisches Datumsformat als Standard für Englisch.',
+	'AmericanDate'				=> 'Amerikanisches Datum:',
+	'AmericanDateInfo'			=> 'Verwendet amerikanisches Datumsformat als Standard für Englisch.',
 
 	'Canonical'					=> 'Links immer mit vollständigen URLs erzeugen:',
 	'CanonicalInfo'				=> 'Alle Links werden als absolute URLs in der Form %1 erstellt. URLs relativ zur Server-Root in der Form %2 sollten bevorzugt werden.',
@@ -1511,21 +1511,6 @@ $ap_translation = [
 	'BbAdvFingerprints'   => 'TLS / HTTP/2 Fingerabdrücke',
 	'BbAdvCustomRules'    => 'Eigene Regeln',
 	'BbAdvBlockPage'      => 'Seite blockieren',
-
-	// === bot category labels (multi-checkbox) ===
-	'BbCatSearchEngine'   => 'Suchmaschine',
-	'BbCatAiCrawler'      => 'AI Crawler',
-	'BbCatSocialCrawler'  => 'Sozialer Crawler',
-	'BbCatSeoCrawler'     => 'SEO-Crawler',
-	'BbCatArchiveCrawler' => 'Crawler archivieren',
-	'BbCatMonitoring'     => 'Überwachung',
-	'BbCatFeedReader'     => 'Feed-Reader',
-	'BbCatShoppingCrawler'=> 'Crawler einkaufen',
-	'BbCatCloudInfra'     => 'Cloud-Infrastruktur',
-	'BbCatSecurityScanner'=> 'Sicherheits-Scanner',
-	'BbCatResidentialProxy'=> 'Wohnsitz-Proxy',
-	'BbCatMalicious'      => 'Bösartig',
-	'BbCatUnknown'        => 'Unbekannt',
 
 	// === on_demand_ip_refresh cloud providers ===
 	'BbCloudProviderAws'        => 'AWS',
