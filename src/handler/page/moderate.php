@@ -215,19 +215,16 @@ $moderate_split_topic = function($comment_ids, $old_tag, $new_tag, $title) use (
 	$first_page_id	= array_shift($comment_ids);
 	$page			= $this->load_page('', $first_page_id);
 
-	// temporary unset page context
-	$old_page = $this->page;
-	unset($this->page);
-
 	// build title
 	$title = $this->add_spaces_title($title);
 
 	// TODO: pass user, else save_page might fail due missing write privilege
 	// resave modified body
+	//
+	// The core knows the rights of the page that it writes: the new topic
+	// is a new page, the right to create it comes from the cluster of its
+	// name.
 	$this->save_page($new_tag, $page['body'], $title, '', null, null, 0, null, '', true);
-
-	// set page context back
-	$this->page	= $old_page;
 
 	$new_page_id	= $this->get_page_id($new_tag);
 
@@ -354,6 +351,12 @@ $moderate_convert_to_page = function($comment_ids, $new_tag, $title = '', $reass
 
 	// cleanup old comment
 	$moderate_delete_page($page['tag']);
+
+	// The comments that were moved to the new page belong to it now, the
+	// comments that the old page has lost are gone: the core counts the
+	// comments of both pages again.
+	$this->update_comments_count($new_page_id, 0, true);
+	$this->update_comments_count((int) $page['comment_on_id'], 0, true);
 
 	$this->log(2, Ut::perc_replace($this->_t('LogCommentConvertedToPage'), $page['tag'], $new_tag));
 

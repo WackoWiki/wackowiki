@@ -112,6 +112,7 @@ class Wacko
 	public array $page_tag_cache	= [];
 	public array $wanted_cache		= [];
 	public array $comment_on_cache	= [];		// the page that a page comments
+	public array $user_id_cache		= [];		// the id of a user, by the name of the user
 
 	/**
 	 * Output-buffer levels for nested legacy includes.
@@ -2492,8 +2493,12 @@ class Wacko
 		$page_id	= $this->get_page_id($tag);
 
 		// Access check
-		$can_write	= ($this->page && $this->has_access('write', $page_id))
-			|| (!$this->page && $this->has_access('create', '', $user_name, '', $tag))
+		//
+		// The page that is written is not the page of the request: the right
+		// to write a page that is there comes from that page, the right to
+		// create a page comes from the cluster of its name.
+		$can_write	= ($page_id && $this->has_access('write', $page_id))
+			|| (!$page_id && $this->has_access('create', '', $user_name, true, $tag))
 			|| ($comment_on_id && $this->has_access('comment', $comment_on_id))
 			|| $user_page;
 
@@ -3305,8 +3310,14 @@ class Wacko
 	// TODO: move notification functions in own notification class
 
 	// user email wrapper
-	function send_user_email($user, $subject, $body, $xtra_headers = []): void
+	function send_user_email(array|string $user, string $subject, string $body, array $xtra_headers = []): void
 	{
+		// The wiki does not send a mail when the mail of the wiki is off.
+		if (!$this->db->enable_email)
+		{
+			return;
+		}
+
 		if ($user === 'System')
 		{
 			$user = [
@@ -3316,10 +3327,10 @@ class Wacko
 			];
 		}
 
-		$save		= $this->set_language($user['user_lang'], true, true);
+		$save		= $this->set_language($user['user_lang'] ?? $this->db->language, true, true);
 
-		$email_to	= $user['email'];
-		$name_to	= $user['user_name'];
+		$email_to	= (string) $user['email'];
+		$name_to	= (string) $user['user_name'];
 		$prefix		= '[' . ($this->db->email_subject_prefix ?: $this->db->site_name) . '] ';
 
 		$subject	= $prefix . $subject;
@@ -3333,6 +3344,29 @@ class Wacko
 
 		$this->set_language($save, true);
 
+		if (!$email_to || !$subject || !$body)
+		{
+			return;
+		}
+
+		$this->deliver_mail($email_to, $name_to, $subject, $body, $xtra_headers);
+	}
+
+	/**
+	 * Hand the mail of the wiki to the mail server.
+	 *
+	 * The mail of the wiki is the boundary of the wiki: the tests of the
+	 * core must not send a mail to the world outside, the engine of the tests
+	 * remembers the mail instead.
+	 *
+	 * @param string               $email_to     The address of the recipient.
+	 * @param string               $name_to      The name of the recipient.
+	 * @param string               $subject      The subject of the mail.
+	 * @param string               $body         The text of the mail.
+	 * @param array<string, mixed> $xtra_headers The headers of the mail.
+	 */
+	protected function deliver_mail(string $email_to, string $name_to, string $subject, string $body, array $xtra_headers = []): void
+	{
 		$email = new Email($this);
 		$email->send_mail($email_to, $name_to, $subject, $body, null, $xtra_headers);
 	}
@@ -3654,7 +3688,10 @@ class Wacko
 					// ...and add one if so
 					if (!$user['pending'])
 					{
-						$this->set_watch_pending($user['user_id'], $comment_on_id);
+						// The pending notification belongs to the watch of the page
+						// that has changed: the watcher is not notified about the
+						// next change until they visit the page.
+						$this->set_watch_pending($user['user_id'], $object_id);
 					}
 					else
 					{
@@ -3687,7 +3724,7 @@ class Wacko
 
 					$body .=
 							$this->_t('SomeoneCommented') . "\n" .
-							$this->href('', $this->get_page_tag($comment_on_id), null, null, null, null, true, true) . "\n\n" .
+							$this->href('', $this->get_page_tag($comment_on_id), [], false, '', true, true, true) . "\n\n" .
 							$title . "\n" .
 							"----------------------------------------------------------------------\n\n" .
 							$page_body . "\n\n" .
@@ -7425,6 +7462,133 @@ class Wacko
 		return (int) @$user['user_id']; // 0 if no such user
 	}
 
+	/**
+	 * The id of a user of the wiki, by the name of the user.
+	 *
+	 * The name of a user is not case-sensitive: the wiki finds a user by
+	 * the name in any case.
+	 *
+	 * @param string $user_name The name of the user.
+	 *
+	 * @return int The id of the user, zero when there is no such user.
+	 */
+	function get_user_id_by_name(string $user_name): int
+	{
+		$user_name = mb_strtolower(trim($user_name));
+
+		if ($user_name === '')
+		{
+			return 0;
+		}
+
+		if (!isset($this->user_id_cache[$user_name]))
+		{
+			$user = $this->db->load_single(
+				'SELECT user_id ' .
+				'FROM ' . $this->prefix . 'user ' .
+				'WHERE LOWER(user_name) = ' . $this->db->q($user_name) . ' ' .
+				'LIMIT 1'
+			);
+
+			$this->user_id_cache[$user_name] = (int) ($user['user_id'] ?? 0);
+		}
+
+		return $this->user_id_cache[$user_name];
+	}
+
+	/**
+	 * Is a user the visitor of the request?
+	 *
+	 * The visitor of the request is the user of the session: their rights
+	 * are known without a query.
+	 *
+	 * @param string $user_name The name of the user.
+	 */
+	function is_the_visitor(string $user_name): bool
+	{
+		$visitor_name = mb_strtolower($this->get_user_name() ?? '');
+
+		return $visitor_name !== '' && $visitor_name === mb_strtolower($user_name);
+	}
+
+	/**
+	 * Is a user an administrator of the wiki?
+	 *
+	 * The core asks about the rights of the other users too (the watchers
+	 * of a page, the moderators): the administrator of the wiki does not
+	 * lend their rights to them.
+	 *
+	 * @param string $user_name The name of the user.
+	 */
+	function is_admin_by_name(string $user_name): bool
+	{
+		if (!isset($this->db->groups['Admins']) || !is_array($this->db->groups['Admins']))
+		{
+			return false;
+		}
+
+		if ($this->is_the_visitor($user_name))
+		{
+			return (bool) $this->is_admin();
+		}
+
+		$user_id = $this->get_user_id_by_name($user_name);
+
+		return $user_id > 0 && in_array($user_id, $this->db->groups['Admins']);
+	}
+
+	/**
+	 * Is a user the owner of a page?
+	 *
+	 * @param int    $page_id   The id of the page.
+	 * @param string $user_name The name of the user.
+	 */
+	function is_owner_by_name(int $page_id, string $user_name): bool
+	{
+		if (!$page_id || $user_name === '')
+		{
+			return false;
+		}
+
+		if ($this->is_the_visitor($user_name))
+		{
+			return $this->is_owner($page_id);
+		}
+
+		$owner_id = $this->get_page_owner_id($page_id);
+
+		return $owner_id !== null && $owner_id === $this->get_user_id_by_name($user_name);
+	}
+
+	/**
+	 * The name of a user of the wiki.
+	 *
+	 * The core needs the name of a user when it works with the rights of
+	 * that user: the rights of a page are the rights of the names of the
+	 * users, not of their numbers.
+	 *
+	 * @param int $user_id The id of the user.
+	 *
+	 * @return string The name of the user, an empty string when there is no
+	 *                such user.
+	 */
+	function get_user_name_by_id(int $user_id): string
+	{
+		if (!$user_id)
+		{
+			return '';
+		}
+
+		$user = $this->db->load_single(
+			'SELECT user_name ' .
+			'FROM ' . $this->prefix . 'user ' .
+			'WHERE user_id = ' . (int) $user_id . ' ' .
+			'LIMIT 1'
+		);
+
+		return (string) ($user['user_name'] ?? '');
+	}
+
 	// Returns boolean indicating if the current user is allowed to see comments at all
 	function user_allowed_comments(): bool
 	{
@@ -8123,8 +8287,14 @@ class Wacko
 		//
 		// A page that is to be created has no owner yet: the owner of the
 		// page of the request must not create every page of the wiki.
+		//
+		// The rights of another user are the rights of that user: the
+		// administrator of the wiki does not lend their rights to the
+		// watchers of a page, the owner of a page does not own the pages of
+		// the other users.
 		if (!in_array($user_name, ['', GUEST])
-			&& ($this->is_admin() || (!$new_tag && $this->is_owner($page_id))))
+			&& ($this->is_admin_by_name($user_name)
+				|| (!$new_tag && $this->is_owner_by_name($page_id, $user_name))))
 		{
 			$acl = explode("\n", $this->acl['list']);
 
@@ -8484,7 +8654,16 @@ class Wacko
 	}
 
 	// WATCHES
-	function is_watched($user_id, $page_id)
+
+	/**
+	 * The watch of a user for a page.
+	 *
+	 * @param int $user_id The id of the user.
+	 * @param int $page_id The id of the page.
+	 *
+	 * @return array<string, mixed>|null The row of the watch or null.
+	 */
+	function is_watched(int $user_id, int $page_id): ?array
 	{
 		return $this->db->load_single(
 			'SELECT watch_id, comment_id, pending ' .
@@ -8494,12 +8673,29 @@ class Wacko
 			'LIMIT 1');
 	}
 
-	function set_watch($user_id, $page_id): void
+	/**
+	 * Let a user watch a page.
+	 *
+	 * The watch belongs to a user: that user must be allowed to read the
+	 * page, not the visitor of the request. The core subscribes the
+	 * moderators of a new page, they are not the visitor.
+	 *
+	 * @param int $user_id The id of the user.
+	 * @param int $page_id The id of the page.
+	 */
+	function set_watch(int $user_id, int $page_id): void
 	{
 		// remove old watch first to avoid double watches
 		$this->clear_watch($user_id, $page_id);
 
-		if ($this->has_access('read', $page_id))
+		$user_name = $this->get_user_name_by_id($user_id);
+
+		if (!$user_name)
+		{
+			return;
+		}
+
+		if ($this->has_access('read', $page_id, $user_name))
 		{
 			$this->db->sql_query(
 				'INSERT INTO ' . $this->prefix . 'watch (user_id, page_id, watch_time) ' .
@@ -8509,53 +8705,90 @@ class Wacko
 		}
 	}
 
-	function clear_watch($user_id, $page_id)
+	/**
+	 * Let a user stop watching a page.
+	 *
+	 * @param int $user_id The id of the user.
+	 * @param int $page_id The id of the page.
+	 */
+	function clear_watch(int $user_id, int $page_id): void
 	{
-		return $this->db->sql_query(
+		$this->db->sql_query(
 			'DELETE ' .
 			'FROM ' . $this->prefix . 'watch ' .
 			'WHERE user_id		= ' . (int) $user_id . ' ' .
 				'AND page_id	= ' . (int) $page_id);
 	}
 
-	function clear_watch_pending($user_id, $page_id)
+	/**
+	 * Clear the pending notification of a watch.
+	 *
+	 * @param int $user_id The id of the user.
+	 * @param int $page_id The id of the page.
+	 */
+	function clear_watch_pending(int $user_id, int $page_id): void
 	{
-		return $this->db->sql_query(
+		$this->db->sql_query(
 			'UPDATE ' . $this->prefix . 'watch SET ' .
 				'pending = 0 ' .
 			'WHERE page_id = ' . (int) $page_id . ' ' .
 				'AND user_id = ' . (int) $user_id);
 	}
 
-	function set_watch_pending($user_id, $page_id)
+	/**
+	 * Set the pending notification of a watch.
+	 *
+	 * @param int $user_id The id of the user.
+	 * @param int $page_id The id of the page.
+	 */
+	function set_watch_pending(int $user_id, int $page_id): void
 	{
-		return $this->db->sql_query(
+		$this->db->sql_query(
 			'UPDATE ' . $this->prefix . 'watch SET ' .
 				'pending	= 1 ' .
 			'WHERE page_id = ' . (int) $page_id . ' ' .
 				'AND user_id = ' . (int) $user_id);
 	}
 
-	// REVIEW
-	function set_review($reviewer_id, $page_id)
+	/**
+	 * Set a page as reviewed, or as not reviewed.
+	 *
+	 * @param int $reviewer_id The id of the reviewer.
+	 * @param int $page_id     The id of the page.
+	 *
+	 * @return bool True when the page was changed.
+	 */
+	function set_review(int $reviewer_id, int $page_id): bool
 	{
 		// set / unset review
-		if ($this->has_access('read', $page_id))
-		{
-			$reviewed = !$this->page['reviewed'];
-
-			return $this->db->sql_query(
-				'UPDATE ' . $this->prefix . 'page SET ' .
-					'reviewed		= ' . (int) $reviewed . ', ' .
-					'reviewed_time	= ' . $this->db->utc_dt() . ', ' .
-					'reviewer_id	= ' . (int) $reviewer_id . ' ' .
-				'WHERE page_id = ' . (int) $page_id . ' ' .
-				$this->db->limit());
-		}
-		else
+		if (!$this->has_access('read', $page_id))
 		{
 			return false;
 		}
+
+		// The page that is reviewed is the page of the call, not the page of
+		// the request.
+		$page = $this->load_page('', $page_id, null, LOAD_CACHE, LOAD_META);
+
+		if (!$page)
+		{
+			return false;
+		}
+
+		$reviewed = !$page['reviewed'];
+
+		$this->db->sql_query(
+			'UPDATE ' . $this->prefix . 'page SET ' .
+				'reviewed		= ' . (int) $reviewed . ', ' .
+				'reviewed_time	= ' . $this->db->utc_dt() . ', ' .
+				'reviewer_id	= ' . (int) $reviewer_id . ' ' .
+			'WHERE page_id = ' . (int) $page_id . ' ' .
+			$this->db->limit());
+
+		// The copy of the page in the cache is old now.
+		$this->clear_page_cache($page_id);
+
+		return true;
 	}
 
 	// MENUS
