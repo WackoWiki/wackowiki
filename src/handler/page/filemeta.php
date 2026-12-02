@@ -303,7 +303,7 @@ else if ($mode && !empty($file))
 			$tpl->caption	= Ut::html($file['caption']); // -> [ ' caption | pre ' ]
 
 			$file_license	= $file['license_id'] ?? 0;
-			$tpl->license	= $this->show_select_license('file_license', $file_license, false);
+			$tpl->license	= $this->show_select_license('license', $file_license, false);
 
 			$tpl->author	= $file['author'];
 			$tpl->source	= $file['source'];
