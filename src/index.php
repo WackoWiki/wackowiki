@@ -108,4 +108,12 @@ switch ($route['route'])
 		break;
 }
 
-include 'class/final.php';
+// The worker of the end of the request publishes the answer: it gets the
+// objects of the request from here, it does not reach into the scope of the
+// wiki. The worker owns the engine now, the request must not keep it alive:
+// the worker releases it before it measures the answer.
+$finalizer = new ResponseFinalizer($db, $http, $engine ?? null, (string) getcwd());
+
+$engine = null;
+
+register_shutdown_function([$finalizer, 'finalize']);

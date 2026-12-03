@@ -7,6 +7,23 @@ if (!defined('IN_WACKO'))
 
 // DATABASE ABSTRACT LAYER
 
+/**
+ * The abstract layer of the database of the wiki.
+ *
+ * The layer needs the configuration of the wiki: the class that extends it
+ * (the class of the settings) hands the configuration over with the magic
+ * accessors of its own, the configuration keys are the properties of this
+ * class.
+ *
+ * @property string	$db_driver		The driver of the database: mysqli, mysql_pdo, sqlite, sqlite_pdo.
+ * @property int		$sql_mode		The SQL mode of the server: 0 (the mode of the server), 1 (lax), 2 (strict).
+ * @property string	$db_vendor		The vendor of the database: mysql, sqlite.
+ * @property string	$db_collation	The collation of the database.
+ * @property bool	$is_sqlite		The database is a SQLite database.
+ * @property int		$debug			The level of the diagnostics of the wiki.
+ * @property bool	$cache_sql		The queries of the wiki are cached.
+ * @property int		$cache_sql_ttl	The lifetime of a cached query in seconds.
+ */
 abstract class Dbal // need to be extended by Settings to be usable
 {
 	const SQL_DATE_FORMAT = 'Y-m-d H:i:s';
@@ -151,10 +168,8 @@ abstract class Dbal // need to be extended by Settings to be usable
 			echo "(QUERY: $query)";
 		}
 
-		if ($this->debug >= 2)
-		{
-			$start = microtime(true);
-		}
+		// The timer of the query is only read when the diagnostics are on.
+		$start = $this->debug >= 2 ? microtime(true) : 0;
 
 		$result = $this->db->query($query);
 
@@ -195,10 +210,8 @@ abstract class Dbal // need to be extended by Settings to be usable
 				echo "(QUERY: $query)";
 			}
 
-			if ($this->debug >= 2)
-			{
-				$start = microtime(true);
-			}
+			// The timer of the query is only read when the diagnostics are on.
+			$start = $this->debug >= 2 ? microtime(true) : 0;
 
 			$result = method_exists($this->db, 'query_nonfatal')
 				? $this->db->query_nonfatal($query)

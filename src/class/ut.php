@@ -81,7 +81,10 @@ class Ut
 			'/%[1-9]/',
 			function ($x) use ($args)
 			{
-				return ($i = $x[0][1]) < count($args)? $args[$i] : $x[0];
+				// The placeholder is a number (%1 is the first argument), the
+				// arguments are a list: the number of the placeholder is the
+				// offset of the argument.
+				return ($i = $x[0][1]) < count($args)? $args[(int) $i] : $x[0];
 			},
 			$args[0] ?? '');
 	}

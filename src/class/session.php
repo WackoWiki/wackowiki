@@ -7,6 +7,36 @@
 // - do not delete old sessions, but use them as hijack pointers
 // - all sids used later than ~5secs of regenerations is hijacks
 
+/**
+ * The session of the visitor.
+ *
+ * The data of the session lives in the array of the object: the properties of
+ * the session are the magic accessors of the array (ArrayObject::ARRAY_AS_PROPS).
+ * The store of the session (the store of the files, the store of the database)
+ * is the class that extends this one, it holds the methods that this class
+ * calls.
+ *
+ * @property array		$sticky__log		The log of the regenerations of the session.
+ * @property array<string, int>	$sticky__ip		The addresses of the visitor of the session.
+ * @property array<string, int>	$sticky__flash	The flash data of the session: the name of the value and its lifetime.
+ * @property int		$sticky__created	The time of the creation of the session.
+ * @property int		$__expire		The time of the expiry of the old session.
+ * @property int		$__regenerated	The time of the last regeneration of the id of the session.
+ * @property int		$__updated		The time of the last update of the session.
+ * @property int		$__started		The time of the start of the session.
+ * @property string	$__user_agent	The user agent of the visitor of the session.
+ * @property bool	$__user_tls		The visitor of the session came through TLS.
+ * @property string	$__user_ip		The address of the visitor of the session.
+ * @property array<string, int>	$__nonces		The nonces of the session: the index of the nonce and the time of its expiry.
+ * @property array		$saved_diag_log	The diagnostics of the wiki that the session carries to the next request.
+ *
+ * @method bool		store_open(string $prefix)
+ * @method bool		store_close()
+ * @method bool		store_destroy()
+ * @method string|false	store_read(string $id, bool $create = false)
+ * @method bool		store_write(string $id, string $text)
+ * @method int		store_gc()
+ */
 abstract class Session extends ArrayObject // for concretization extend by some SessionStoreInterface'd class
 {
 	private bool	$active					= false;
@@ -428,7 +458,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 	public function create_nonce($action, $expires = null): string
 	{
 		$code = Ut::random_token(11);
-		$this->__nonces[static::nonce_index($action, $code)] = time() + ($expires ?: $this->cf_nonce_lifetime);
+		$this->__nonces[self::nonce_index($action, $code)] = time() + ($expires ?: $this->cf_nonce_lifetime);
 		# Ut::dbg('+++', $action, $code);
 		return $code;
 	}
@@ -451,7 +481,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 			}
 		}
 
-		$index = static::nonce_index($action, $code);
+		$index = self::nonce_index($action, $code);
 
 		if ($ret = isset($nonces[$index]))
 		{

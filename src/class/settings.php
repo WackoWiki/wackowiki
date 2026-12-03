@@ -5,6 +5,28 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The configuration of the wiki.
+ *
+ * The configuration lives in the array of the class, the magic accessors of
+ * the class hand the keys of the configuration over as the properties of the
+ * class. The keys that the class reads itself are the properties below.
+ *
+ * @property string	$table_prefix		The prefix of the tables of the database.
+ * @property string	$base_url			The address of the wiki.
+ * @property string	$base_path			The path of the wiki, relative to the address of the server.
+ * @property bool	$canonical			The addresses of the wiki are the canonical ones.
+ * @property bool	$rewrite_mode		The server rewrites the addresses of the wiki.
+ * @property string	$cookie_prefix		The prefix of the cookies of the wiki.
+ * @property string	$cookie_path		The path of the cookies of the wiki.
+ * @property string	$theme				The theme of the wiki.
+ * @property string	$theme_url			The address of the theme of the wiki.
+ * @property string	$system_seed		The seed of the wiki: the codes of the wiki are built with it.
+ * @property string	$system_seed_hash	The hash of the seed of the wiki.
+ * @property string	$wacko_version		The version of the wiki.
+ * @property array	$groups				The groups of the wiki: the name of the group and the ids of its members.
+ * @property array	$aliases			The aliases of the groups of the wiki: the name of the group and the names of its members.
+ */
 class Settings extends Dbal implements ArrayAccess
 {
 	private $config = [];

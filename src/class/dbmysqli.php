@@ -125,7 +125,9 @@ class DbMysqli implements DbInterface
 
 	function free_result($results)
 	{
-		return mysqli_free_result($results);
+		// The function of MySQLi does not answer with a value, the siblings
+		// of the layer do not answer either.
+		mysqli_free_result($results);
 	}
 
 	function fetch_assoc($results)
