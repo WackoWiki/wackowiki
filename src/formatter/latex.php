@@ -103,4 +103,7 @@ $data = preg_replace(
 $data
 );
 
-echo nl2br(trim($data));
+// The result is returned, it is not written into the output buffer of the
+// engine: a string that is already in memory must not be copied a second
+// time through the buffer.
+return nl2br(trim($data));

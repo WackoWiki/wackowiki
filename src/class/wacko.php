@@ -6510,9 +6510,10 @@ class Wacko
 				$include_tail = '';
 				$this->begin_include_buffer();
 				ob_start();
+				$buffer_level = ob_get_level();
 
 				try {
-					include $__pathname;
+					$returned = include $__pathname;
 
 					if (isset($tpl))
 					{
@@ -6529,7 +6530,22 @@ class Wacko
 					else
 					{
 						echo $include_tail;
-						$output = ob_get_contents();
+
+						// A script that returns its result does not need the
+						// output buffer: the result is already in memory and
+						// reading the buffer would copy it a second time. The
+						// buffer is only read when the script wrote something
+						// of its own or when it left a buffer behind.
+						if (ob_get_level() === $buffer_level
+							&& ob_get_length() === 0
+							&& is_string($returned))
+						{
+							$output = $returned;
+						}
+						else
+						{
+							$output = ob_get_contents();
+						}
 					}
 
 					return $output;

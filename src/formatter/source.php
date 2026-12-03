@@ -8,18 +8,18 @@ if (!defined('IN_WACKO'))
 extract(array_merge(['default' => 'wacko', 'source' => $this->tag, 'copy_button' => false], $options));
 
 $div_id = 'cb-' . Ut::random_token(7);
-echo '<!--notypo-->';
+$output = '<!--notypo-->';
 
 if ($copy_button)
 {
 	$this->copy_to_clipboard();
 
-	echo '<button type="button" class="clipb" data-clipboard-target="#' . $div_id . '">' .
+	$output .= '<button type="button" class="clipb" data-clipboard-target="#' . $div_id . '">' .
 		$this->_t('SourceCopyToClipboard') .
 		'</button>';
 }
 
-echo '<pre id="' . $div_id . '" class="code source-handler">';
+$output .= '<pre id="' . $div_id . '" class="code source-handler">';
 
 switch ($default)
 {
@@ -37,13 +37,18 @@ switch ($default)
 			},
 			$text);
 
-		echo $text;
+		$output .= $text;
 		break;
 
 	case 'rawhtml':
-		echo str_replace("\n", '<br>', Ut::html($text));
+		$output .= str_replace("\n", '<br>', Ut::html($text));
 		break;
 }
 
-echo '</pre>';
-echo '<!--/notypo-->';
+$output .= '</pre>';
+$output .= '<!--/notypo-->';
+
+// The result is returned, it is not written into the output buffer of the
+// engine: a string that is already in memory must not be copied a second
+// time through the buffer.
+return $output;

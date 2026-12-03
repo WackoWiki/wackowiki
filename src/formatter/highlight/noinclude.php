@@ -4,8 +4,9 @@
  * Suppressed wacko text on included page
  */
 
-echo '<!--noinclude-->';
+$result = include Ut::join_path(FORMATTER_DIR, 'wiki.php');
 
-include Ut::join_path(FORMATTER_DIR, 'wiki.php');
-
-echo '<!--/noinclude-->';
+// The result is returned, it is not written into the output buffer of the
+// engine: a string that is already in memory must not be copied a second
+// time through the buffer.
+return '<!--noinclude-->' . $result . '<!--/noinclude-->';
