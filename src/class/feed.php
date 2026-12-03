@@ -174,6 +174,8 @@ class Feed
 		if ($pages)
 		{
 			// build an array
+			$object_ids = [];
+
 			foreach ($pages as $page)
 			{
 				$object_ids[] = $page['page_id'];

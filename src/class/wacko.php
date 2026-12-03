@@ -191,7 +191,8 @@ class Wacko
 	* CONSTRUCTOR
 	*
 	* Crates an instance of Wacko object
-	* @param array $config Current configuration as map key=value
+	* @param Settings $config Current configuration of the wiki
+	* @param Http $http The response layer of the wiki
 	*
 	* @return void
 	*/
@@ -397,7 +398,7 @@ class Wacko
 	* @param int		$page_id	Optional. If not set, then check if file exists in global space.
 	* @param bool		$deleted
 	*
-	* @return array File description array
+	* @return array|false			The description of the file, false when the file is not there
 	*/
 	function check_file_record(string $file_name, int $page_id = 0, $deleted = false)
 	{
@@ -1211,6 +1212,7 @@ class Wacko
 		}
 
 		// NB: must return NULL if no translation available, it's API
+		return null;
 	}
 
 	// wrapper for get and format message set translation
@@ -1313,8 +1315,8 @@ class Wacko
 	* @param string		$tag			Page tag
 	* @param int		$page_id
 	* @param int		$revision_id
-	* @param int		$cache			If LOAD_CACHE then tries to load page from cache, if LOAD_NOCACHE - then doesn't.
-	* @param int		$metadata_only	If LOAD_ALL loads all page fields including page body, if LOAD_META - only page_meta fields.
+	* @param bool		$cache			If LOAD_CACHE then tries to load page from cache, if LOAD_NOCACHE - then doesn't.
+	* @param bool		$metadata_only	If LOAD_ALL loads all page fields including page body, if LOAD_META - only page_meta fields.
 	* @param bool		$deleted
 	*
 	* @return array|null				Loaded page
@@ -1744,6 +1746,7 @@ class Wacko
 		$exists		= [];
 		$pages		= [];
 		$spages		= [];
+		$q_spages	= [];
 		$p_ids		= [];
 		$user		= $this->get_user();
 		$lang		= $this->get_user_language();
@@ -2056,8 +2059,8 @@ class Wacko
 
 	/**
 	* Loads all external links of this page from DB
-	* @param int $page_id
-	* @return array Array of (link, num)
+	* @param array|null $page_ids
+	* @return array|null Array of (link, num)
 	*/
 	function load_external_links($page_ids = null): ?array
 	{
@@ -2151,6 +2154,8 @@ class Wacko
 
 		if ($pages)
 		{
+			$page_ids = [];
+
 			foreach ($pages as $page)
 			{
 				$this->cache_page($page, true);
@@ -2187,6 +2192,8 @@ class Wacko
 		'ORDER BY c.created DESC ' .
 		'LIMIT ' . $limit))
 		{
+			$page_ids = [];
+
 			foreach ($pages as $page)
 			{
 				$this->cache_page($page, true);
@@ -2227,6 +2234,8 @@ class Wacko
 		'ORDER BY c.created DESC ' .
 		'LIMIT ' . $limit))
 		{
+			$page_ids = [];
+
 			foreach ($pages as $page)
 			{
 				$this->cache_page($page, true);
@@ -2467,7 +2476,7 @@ class Wacko
 	 * @param string	$body			page body (plain text)
 	 * @param string	$title			page name (metadata)
 	 * @param string	$edit_note		edit summary
-	 * @param int		$minor_edit		minor edit
+	 * @param bool		$minor_edit		minor edit
 	 * @param int		$reviewed
 	 * @param int		$comment_on_id	commented page_id
 	 * @param int		$parent_id		page_id of related comment or parent page
@@ -4497,7 +4506,7 @@ class Wacko
 			'clear'		=> $clear ?? null,
 			'height'	=> $h,
 			'linking'	=> $linking,
-			'src'		=> $src ?? null,
+			'src'		=> $src,
 			'width'		=> $w,
 		];
 	}
@@ -4621,6 +4630,7 @@ class Wacko
 		$media_class	= '';
 		$rel			= '';
 		$scale			= '';
+		$tpl			= '';
 		$video_link		= false;
 
 		if ($text)
@@ -5114,19 +5124,10 @@ class Wacko
 			$handler = $result['handler'];
 
 			// === Unwrap tag logic (for relative paths / breadcrumbs) ===
-			$unwrap_tag = '/' . ($untag ?? '') . '/';
+			$unwrap_tag = '/' . $untag . '/';
 
 			if ($handler)
 			{
-				// Count how many extra levels we need to go up
-				$_ptag ??= '';
-				$co = mb_substr_count($_ptag, '/') - mb_substr_count($ptag, '/');
-
-				for ($i = 0; $i < $co; $i++)
-				{
-					$unwrap_tag = mb_substr($unwrap_tag, 0, mb_strrpos($unwrap_tag, '/'));
-				}
-
 				// Strip the handler part (works with leading _)
 				$unwrap_tag = rtrim($unwrap_tag, '/');
 
@@ -5778,7 +5779,7 @@ class Wacko
 	* @param	string		$text	Text with WikiWords
 	* @param	bool		$icon	adds Link icon as prefix
 	*
-	* @return	string|null			Text with Wiki Words
+	* @return	string				Text with Wiki Words
 	*/
 	function add_spaces(?string $text, bool $icon = false): string
 	{
@@ -6201,7 +6202,10 @@ class Wacko
 			$this->format($body_r, 'post_wacko');
 			$this->stop_link_tracking();
 			$this->write_link_table($page_id); // the only call!
-			unset($this->linktable);
+			// The link table of the page is done: the core does not track
+			// the links any more (the property is empty, not undefined:
+			// a class that extends the core may hook it).
+			$this->linktable = null;
 		}
 	}
 
@@ -6421,7 +6425,7 @@ class Wacko
 
 	/**
 	* Loads all referrers to this page from DB
-	* @param int	$page_id
+	* @param array|null $page_ids
 	*
 	* @return array|null	Array of (referer, num)
 	*/
@@ -6856,7 +6860,7 @@ class Wacko
 	 *
 	 * @return array|null					section array with [level, title, body]
 	 */
-	function extract_sections($body, $section_id, $mode, $new_section = ''): ?array
+	function extract_sections($body, $section_id, $mode, $new_section = false): ?array
 	{
 		/**
 		 * [0] start
@@ -6882,6 +6886,7 @@ class Wacko
 		$a = 0;	// value [0|1|2|3]
 		$s = 0;	// section_id
 		$n = 0;
+		$p = [];	// the sections of the body
 
 		foreach ($_body as $i => $value)
 		{
@@ -6920,6 +6925,10 @@ class Wacko
 
 		// get body section with nested sections (smaller headers)
 		$__body = [];
+
+		// The level of the section of the caller: the level of a section that
+		// is deeper than the section of the caller is compared with it.
+		$h_level = 0;
 
 		foreach ($p as $sec => $value)
 		{
@@ -8154,6 +8163,7 @@ class Wacko
 		if ($privileges)
 		{
 			$default_privileges	= ['read', 'write', 'create', 'upload', 'comment'];
+			$q_privilege			= [];
 
 			foreach ($privileges as $privilege)
 			{
@@ -8666,10 +8676,10 @@ class Wacko
 		}
 	}
 
-	function show_access_mode(?int $page_id = null, string $tag = '', string $privilege = 'read'): string
+	function show_access_mode(?int $page_id = null, ?string $tag = null, string $privilege = 'read'): string
 	{
 		$page_id	??= $this->page['page_id']	?? null;
-		$tag		??= $this->page['tag']		?? null;
+		$tag		??= $this->page['tag']		?? '';
 
 		$user		= $this->get_user();
 		$can_manage	= $this->is_owner() || $this->is_admin();
@@ -10257,6 +10267,7 @@ class Wacko
 			// The users whose comments are removed: the counters of their
 			// comments must know that the comments are gone.
 			$owners = [];
+			$page_ids = [];
 
 			foreach ($comments as $comment)
 			{
@@ -10970,6 +10981,8 @@ class Wacko
 						? $this->db->pwd_admin_min_chars
 						: $this->db->pwd_min_chars;
 
+		$text = '';
+
 		if ($this->db->pwd_char_classes > 0)
 		{
 			$text = $this->_t('PwdCplxDesc4');
@@ -11009,7 +11022,7 @@ class Wacko
 	 * @param string		$_name		page number variable in $_GET
 	 * @param array|string	$params		$_GET parameters to be passed with the page link (as href-formatted array or string)
 	 * @param string		$method
-	 * @param bool			$tag
+	 * @param string		$tag
 	 *
 	 * @return array					array with 'text' (navigation) and 'offset' (offset value for SQL queries) elements.
 	 */

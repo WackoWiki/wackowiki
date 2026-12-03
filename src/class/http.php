@@ -5,15 +5,15 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
-class Http
+class Http implements ResponseLayer
 {
 	/**
 	 * Closing tags of the HTML document.
 	 *
-	 * SINGLE SOURCE OF TRUTH: the dynamic response gets them from
-	 * class/final.php, the cached response appends exactly the same string.
-	 * Otherwise the two bodies would differ and the ETag would not identify
-	 * the response body (no 304 would ever be possible).
+	 * SINGLE SOURCE OF TRUTH: the dynamic response gets them from the worker
+	 * of the end of the request, the cached response appends exactly the same
+	 * string. Otherwise the two bodies would differ and the ETag would not
+	 * identify the response body (no 304 would ever be possible).
 	 */
 	public const DOCUMENT_END = "\n</body>\n</html>";
 
@@ -456,7 +456,7 @@ class Http
 
 			// New cache artifacts contain the complete response. Legacy cache
 			// files without the document suffix remain readable and receive
-			// the suffix from class/final.php.
+			// the suffix from the worker of the end of the request.
 			echo $cached_page;
 			$this->cache_body_complete = $cache_body_complete;
 			$this->cache_body_served = true;
@@ -595,10 +595,10 @@ class Http
 		$sess->start('Session');
 		$this->sess = & $sess;
 
-		if (isset($sess->saved_diag_log))
+		if (isset($sess['saved_diag_log']))
 		{
 			// recover old dbg messages saved by self::redirect()
-			Diag::$log = array_merge($sess->saved_diag_log, Diag::$log);
+			Diag::$log = array_merge($sess['saved_diag_log'], Diag::$log);
 		}
 
 		// if we are in tls-secured session - leave a mark so unsecure sessions do upgrade and find our session!
@@ -837,12 +837,23 @@ class Http
 			return '';
 		}
 
-		if (isset($this->method) && str_contains($this->method, '.xml'))
+		if ($this->is_xml_response())
 		{
 			return '';
 		}
 
 		return self::DOCUMENT_END;
+	}
+
+	/**
+	 * The answer is an XML document.
+	 *
+	 * The method of the request decides it: the feeds of the wiki answer
+	 * with an XML document.
+	 */
+	public function is_xml_response(): bool
+	{
+		return isset($this->method) && str_contains((string) $this->method, '.xml');
 	}
 
 	/**

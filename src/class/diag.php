@@ -35,14 +35,12 @@ class Diag
 				echo '<div id="debug">' .
 					 '<p class="debug">Program execution statistics</p>' . "\n<ul>\n";
 
-				// get memory usage
-				if (function_exists('memory_get_peak_usage'))
-				{
-					$execmem		= memory_get_peak_usage(true);
-					$execmem_used	= memory_get_peak_usage(false);
-					$execmem_now	= memory_get_usage(false);
-					$execbuf		= ob_get_length();
-				}
+				// get memory usage (the functions of the memory are always
+				// there, the wiki needs PHP 8.4)
+				$execmem		= memory_get_peak_usage(true);
+				$execmem_used	= memory_get_peak_usage(false);
+				$execmem_now	= memory_get_usage(false);
+				$execbuf		= ob_get_length();
 
 				if ($execmem)
 				{
@@ -233,7 +231,7 @@ class Diag
 			}
 		}
 
-		static::dbg_console($engine, $config['debug'], !$http->is_cacheable_response());
+		self::dbg_console($engine, $config['debug'], !$http->is_cacheable_response());
 	}
 
 	// NB class http saves/restores log on redirect
@@ -339,14 +337,15 @@ class Diag
 			$html .= '<script src="' . $engine->db->base_path . 'js/core/init-diag.js"' . $engine->db->csp_nonce . ' defer></script>' . "\n";
 		}
 
-		// Store in static property for later injection via final.php
+		// Store in static property for later injection by the worker of the
+		// end of the request
 		self::$debug_console_html = $html;
 	}
 
 
 	/**
 	 * Get debug console HTML for injection into page
-	 * Called from final.php during shutdown
+	 * Called by the worker of the end of the request during shutdown
 	 * @return string
 	 */
 	static function get_debug_console_html(): string
