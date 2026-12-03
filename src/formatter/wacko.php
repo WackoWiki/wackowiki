@@ -81,4 +81,7 @@ if (!empty($parser->auto_fn['content']))
 	$parser->auto_fn['content'] = null;
 }
 
-echo $text;
+// The result is returned, it is not written into the output buffer of the
+// engine: a string that is already in memory must not be copied a second
+// time through the buffer.
+return $text;

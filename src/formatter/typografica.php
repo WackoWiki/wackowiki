@@ -17,4 +17,7 @@ $options['lang'] ??= $this->page['page_lang'] ?? ($this->resync_page_lang ?? $th
 // kuso: since dashglued cause rendering bugs in Firefox, this option is now turned off.
 $typo->settings['dashglue'] = false;
 
-echo $typo->correct($text);
+// The result is returned, it is not written into the output buffer of the
+// engine: a string that is already in memory must not be copied a second
+// time through the buffer.
+return $typo->correct($text);

@@ -10,9 +10,69 @@ class Diag
 	/** @var string|null Debug console HTML stored for injection */
 	private static $debug_console_html = null;
 
+	/**
+	 * The memory of the process before the request of the visitor.
+	 *
+	 * The memory of a request of the wiki has two parts: the boot of the
+	 * wiki (the configuration, the database, the classes of the engine) and
+	 * the request itself (the page, the actions, the answer). The boot is
+	 * the price of every request of the wiki, the request is the price of
+	 * this request. The mark tells the two apart.
+	 *
+	 * @var array{used: int, peak: int}|null
+	 */
+	private static ?array $boot_memory = null;
+
 	function __construct()
 	{
 		die('Diag is static');
+	}
+
+	/**
+	 * Remember the memory of the process before the request of the visitor.
+	 *
+	 * The caller marks the boot as early as possible: the memory that the
+	 * request needs above the boot is the memory of the request.
+	 */
+	static function mark_boot(): void
+	{
+		self::$boot_memory = [
+			'used'	=> memory_get_usage(false),
+			'peak'	=> memory_get_peak_usage(false),
+		];
+	}
+
+	/**
+	 * Forget the mark of the boot.
+	 *
+	 * The mark belongs to one request. A process that answers more than one
+	 * request (the command line tools of the wiki, the tests) marks the boot
+	 * again for every request.
+	 */
+	static function forget_boot(): void
+	{
+		self::$boot_memory = null;
+	}
+
+	/**
+	 * The memory that the request of the visitor needed above the boot.
+	 *
+	 * The answer is null when the boot was not marked: the caller does not
+	 * know the memory of the boot and a guess would be worse than nothing.
+	 *
+	 * @return array{peak: int, current: int}|null
+	 */
+	static function request_memory(): ?array
+	{
+		if (!self::$boot_memory)
+		{
+			return null;
+		}
+
+		return [
+			'peak'		=> max(0, memory_get_peak_usage(false) - self::$boot_memory['used']),
+			'current'	=> max(0, memory_get_usage(false) - self::$boot_memory['used']),
+		];
 	}
 
 	// DEBUG INFO
@@ -35,8 +95,21 @@ class Diag
 				echo '<div id="debug">' .
 					 '<p class="debug">Program execution statistics</p>' . "\n<ul>\n";
 
-				// get memory usage (the functions of the memory are always
-				// there, the wiki needs PHP 8.4)
+				// get memory usage
+				//
+				// The three figures answer three different questions and
+				// they must not be mixed up:
+				//
+				// - The reserved memory is the high-water mark of the
+				//   allocator of PHP: the memory that PHP has taken from the
+				//   system and that it does not give back during the request.
+				//   It moves in steps (2 MiB on a 64 bit system) and it is
+				//   not a leak: it is the high-water mark, not the memory
+				//   that the request holds at the same time.
+				// - The peak of the memory that is used is the largest amount
+				//   of memory that the program held at the same time.
+				// - The current memory is the memory that the program holds
+				//   now.
 				$execmem		= memory_get_peak_usage(true);
 				$execmem_used	= memory_get_peak_usage(false);
 				$execmem_now	= memory_get_usage(false);
@@ -44,12 +117,21 @@ class Diag
 
 				if ($execmem)
 				{
-					echo "\t<li>Memory allocated: "		. $engine->factor_multiples($execmem, 'binary', true, true) . "</li>\n";
+					echo "\t<li>Memory reserved (peak): "	. $engine->factor_multiples($execmem, 'binary', true, true) . "</li>\n";
+					echo "\t<li>Memory used (peak): "			. $engine->factor_multiples($execmem_used, 'binary', true, true) . "</li>\n";
+
+					// The memory of the request above the boot of the wiki:
+					// the boot (the configuration, the database, the classes
+					// of the engine) is the price of every request and it is
+					// not the price of this request.
+					if (($request_memory = Diag::request_memory()) !== null)
+					{
+						echo "\t<li>Memory used by the request: "	. $engine->factor_multiples($request_memory['peak'], 'binary', true, true) . "</li>\n";
+					}
 
 					if ($config['debug'] >= 3)
 					{
-						echo "\t<li>Memory peak: "			. $engine->factor_multiples($execmem_used, 'binary', true, true) . "</li>\n";
-						echo "\t<li>Memory current: "		. $engine->factor_multiples($execmem_now, 'binary', true, true) . "</li>\n";
+						echo "\t<li>Memory used (current): "		. $engine->factor_multiples($execmem_now, 'binary', true, true) . "</li>\n";
 						echo "\t<li>Output buffer size: "	. $engine->factor_multiples($execbuf, 'binary', true, true) . "</li>\n";
 					}
 				}

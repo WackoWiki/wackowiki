@@ -13,13 +13,14 @@ if (isset($options['post_wacko']))
 	$options['strip_marker'] = true;
 
 	// parsing links and actions
-	include Ut::join_path(FORMATTER_DIR, 'post_wacko.php');
+	return include Ut::join_path(FORMATTER_DIR, 'post_wacko.php');
 }
 else if (isset($options['tpl']))
 {
 	return $text;
 }
-else
-{
-	echo $text;
-}
+
+// The result is returned, it is not written into the output buffer of the
+// engine: a string that is already in memory must not be copied a second
+// time through the buffer.
+return $text;

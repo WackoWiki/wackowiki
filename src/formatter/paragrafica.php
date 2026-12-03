@@ -20,4 +20,7 @@ $para	= new Paragrafica($this);
 $result	= $para->correct($text);
 $this->set_toc_array($para->toc);
 
-echo $result;
+// The result is returned, it is not written into the output buffer of the
+// engine: a string that is already in memory must not be copied a second
+// time through the buffer.
+return $result;

@@ -48,6 +48,12 @@ if (isset($route['engine']))
 	$http->sess && $engine->session_notice($http->sess->message());
 }
 
+// The boot of the wiki is done: the configuration, the database and the
+// classes of the engine are loaded. The memory that the request of the
+// visitor needs above this point is the memory of the request. The panel
+// of the diagnostics shows it next to the memory of the allocator.
+Diag::mark_boot();
+
 switch ($route['route'])
 {
 	case 'install':
