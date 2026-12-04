@@ -1,4 +1,13 @@
 <?php
+/**
+ * The installer hands the configuration of the wiki and the path of the wiki
+ * over to the files that it includes.
+ *
+ * @var array<string, mixed>	$config
+ * @var string					$base_path
+ * @var mixed					$dblink
+ */
+
 @set_time_limit(0);
 @ignore_user_abort(true);
 
@@ -7,11 +16,11 @@ echo '<h2>' . _t('TestingConfiguration') . '</h2>' . "\n";
 install_stream();
 install_guard();
 
-$delete_table		= [];
-$create_trigger		= [];
-$create_table		= [];
-$insert_records		= [];
-$upgrade			= [];
+/** @var list<array{string, string}> $delete_table */
+/** @var array<string, string> $create_trigger */
+/** @var list<array{string, string}> $create_table */
+/** @var list<array{string, string, string}> $insert_records */
+/** @var array<string, list<array{string, string, string}>> $upgrade */
 
 $upgrade_msg = [
 	'alter' => [
@@ -45,6 +54,9 @@ $upgrade_msg = [
 	]
 ];
 
+/** @var string $insert_config */
+/** @var string $insert_logo_image */
+
 // set back theme to default, just a precaution
 $config['theme'] = 'default';
 
@@ -61,7 +73,7 @@ if (empty($config['noreply_email']))
 // check for language related default values
 if (!$config['is_update'])
 {
-	$config = array_merge($config, _t('ConfigDefaults'));
+	$config = array_merge($config, _t_set('ConfigDefaults'));
 }
 
 if (!$config['is_update'])
@@ -153,14 +165,17 @@ switch ($config['db_driver'])
 		try
 		{
 			mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+			$dblink = new mysqli(
+				$config['db_host'],
+				$config['db_user'],
+				$config['db_password'],
+				$config['db_name'],
+				(int) $port);
+
 			test(
 				_t('TestConnectionString'),
-				$dblink = new mysqli(
-					$config['db_host'],
-					$config['db_user'],
-					$config['db_password'],
-					$config['db_name'],
-					$port),
+				true,
 				_t('ErrorDbConnection')
 			);
 		}
@@ -193,8 +208,10 @@ switch ($config['db_driver'])
 
 			// check min database version
 			$_db_version	= mysqli_query($dblink, "SELECT version()");
-			$_db_version	= mysqli_fetch_assoc($_db_version);
-			$db_version		= $_db_version['version()'];
+			$_db_version	= $_db_version instanceof mysqli_result
+				? mysqli_fetch_assoc($_db_version)
+				: false;
+			$db_version		= (string) ($_db_version['version()'] ?? '');
 
 			$config['db_vendor'] = preg_match('/MariaDB/', $db_version, $matches)
 				? 'mariadb'
@@ -255,87 +272,84 @@ switch ($config['db_driver'])
 				$version = 0;
 			}
 
-			if (!is_null($version))
+			// new installation
+			if ($version == '0')
 			{
-				// new installation
-				if ($version == '0')
+				echo '<h2>' . _t('InstallTables') . '</h2>' . "\n";
+				echo '<ol>' . "\n";
+
+				foreach ($create_table as $value)
 				{
-					echo '<h2>' . _t('InstallTables') . '</h2>' . "\n";
-					echo '<ol>' . "\n";
-
-					foreach ($create_table as $value)
-					{
-						test_mysqli(
-							Ut::perc_replace(_t('CreatingTable'), '<code>' . $value[0] . '</code>'),
-							$value[1],
-							Ut::perc_replace(_t('ErrorCreatingTable'), '<code>' . $value[0] . '</code>')
-						);
-					}
-
-					foreach ($insert_records as $value)
-					{
-						test_mysqli(
-							$value[0],
-							$value[1],
-							Ut::perc_replace(_t('ErrorAlreadyExists'), '<code>' . Ut::html((string) $value[2]) . '</code>')
-						);
-					}
-
 					test_mysqli(
-						_t('InstallLogoImage'),
-						$insert_logo_image,
-						Ut::perc_replace(_t('ErrorAlreadyExists'), _t('LogoImage'))
+						Ut::perc_replace(_t('CreatingTable'), '<code>' . $value[0] . '</code>'),
+						$value[1],
+						Ut::perc_replace(_t('ErrorCreatingTable'), '<code>' . $value[0] . '</code>')
 					);
-
-					echo '</ol>' . "\n";
 				}
-				else
+
+				foreach ($insert_records as $value)
 				{
-					// The funny upgrading stuff. Make sure these are in order!
-					uksort($upgrade, function($a, $b) {
-						return version_compare ($a, $b);
-					});
-
-					foreach (array_keys($upgrade) as $to_version) // index == value, BTW
-					{
-						if (version_compare($version, $to_version, '<='))
-						{
-							echo '<h2>Wacko ' . $to_version . ' ' . _t('To') . ' ' . WACKO_VERSION . '</h2>' . "\n";
-							echo '<ol>' . "\n";
-
-							foreach ($upgrade[$to_version] as $value)
-							{
-								test_mysqli(
-									Ut::perc_replace($upgrade_msg[$value[0]]['ok'], '<code>' . $value[1] . '</code>'),
-									$value[2],
-									Ut::perc_replace($upgrade_msg[$value[0]]['error'], '<code>' . $value[1] . '</code>')
-								);
-							}
-
-							echo '</ol>' . "\n";
-						}
-					}
+					test_mysqli(
+						$value[0],
+						$value[1],
+						Ut::perc_replace(_t('ErrorAlreadyExists'), '<code>' . Ut::html((string) $value[2]) . '</code>')
+					);
 				}
 
-				echo '<br>' . "\n";
-				echo '<h2>' . _t('InstallDefaultData') . '</h2>' . "\n";
-				echo '<ul>' . "\n";
-
-				// inserting config values
 				test_mysqli(
-					_t('InstallConfigValues'),
-					$insert_config,
-					Ut::perc_replace(_t('ErrorAlreadyExists'), _t('ConfigValues'))
+					_t('InstallLogoImage'),
+					$insert_logo_image,
+					Ut::perc_replace(_t('ErrorAlreadyExists'), _t('LogoImage'))
 				);
 
-						echo '<li>' . _t('InstallPagesBegin');
-				install_step(strip_tags(_t('InstallPagesBegin')));
-				install_flush();
-				require_once 'setup/insert_pages.php';
-				echo '</li>' . "\n";
-				echo '<li>' . _t('InstallPagesEnd') . '</li>' . "\n";
-				echo '</ul>' . "\n";
+				echo '</ol>' . "\n";
 			}
+			else
+			{
+				// The funny upgrading stuff. Make sure these are in order!
+				uksort($upgrade, function($a, $b) {
+					return version_compare ($a, $b);
+				});
+
+				foreach (array_keys($upgrade) as $to_version) // index == value, BTW
+				{
+					if (version_compare($version, $to_version, '<='))
+					{
+						echo '<h2>Wacko ' . $to_version . ' ' . _t('To') . ' ' . WACKO_VERSION . '</h2>' . "\n";
+						echo '<ol>' . "\n";
+
+						foreach ($upgrade[$to_version] as $value)
+						{
+							test_mysqli(
+								Ut::perc_replace($upgrade_msg[$value[0]]['ok'], '<code>' . $value[1] . '</code>'),
+								$value[2],
+								Ut::perc_replace($upgrade_msg[$value[0]]['error'], '<code>' . $value[1] . '</code>')
+							);
+						}
+
+						echo '</ol>' . "\n";
+					}
+				}
+			}
+
+			echo '<br>' . "\n";
+			echo '<h2>' . _t('InstallDefaultData') . '</h2>' . "\n";
+			echo '<ul>' . "\n";
+
+			// inserting config values
+			test_mysqli(
+				_t('InstallConfigValues'),
+				$insert_config,
+				Ut::perc_replace(_t('ErrorAlreadyExists'), _t('ConfigValues'))
+			);
+
+					echo '<li>' . _t('InstallPagesBegin');
+			install_step(strip_tags(_t('InstallPagesBegin')));
+			install_flush();
+			require_once 'setup/insert_pages.php';
+			echo '</li>' . "\n";
+			echo '<li>' . _t('InstallPagesEnd') . '</li>' . "\n";
+			echo '</ul>' . "\n";
 		}
 
 		break;
@@ -367,17 +381,16 @@ switch ($config['db_driver'])
 		$db_path = dirname($config['db_name']);
 
 		// create data dir and db file
-		if ([$ok, $message] = check_data_dir($db_path))
+		[$ok, $message] = check_data_dir($db_path);
+
+		if ($ok)
 		{
+			[$ok, $message] = create_data_dir($db_path);
+
 			if ($ok)
 			{
-				[$ok, $message] = create_data_dir($db_path);
-
-				if ($ok)
-				{
-					#Ut::join_path($db_path, $db_name)
-					[$ok, $message] = create_db_file($config['db_name']);
-				}
+				#Ut::join_path($db_path, $db_name)
+				[$ok, $message] = create_db_file($config['db_name']);
 			}
 		}
 
@@ -397,9 +410,11 @@ switch ($config['db_driver'])
 			// Do the initial database connection test separately as it is a special case.
 			try
 			{
+				$dblink = new \SQLite3($config['db_name']);
+
 				test(
 					_t('TestConnectionString'),
-					$dblink = new \SQLite3($config['db_name']),
+					true,
 					_t('ErrorDbConnection')
 				);
 
@@ -427,6 +442,7 @@ switch ($config['db_driver'])
 
 			// check min database version
 			$db_version		= $dblink->querySingle("SELECT sqlite_version() AS version");
+			$db_version		= is_scalar($db_version) ? (string) $db_version : '';
 
 			$min_db_version		= DB_MIN_VERSION['sqlite'];
 			$valid_db_version	= (bool) version_compare($db_version, $min_db_version, '>=');
@@ -480,98 +496,95 @@ switch ($config['db_driver'])
 				$version = 0;
 			}
 
-			if (!is_null($version))
+			// new installation
+			if ($version == '0')
 			{
-				// new installation
-				if ($version == '0')
+				echo '<h2>' . _t('InstallTables') . '</h2>' . "\n";
+				echo '<ol>' . "\n";
+
+				foreach ($create_table as $value)
 				{
-					echo '<h2>' . _t('InstallTables') . '</h2>' . "\n";
-					echo '<ol>' . "\n";
-
-					foreach ($create_table as $value)
-					{
-						test_sqlite(
-							Ut::perc_replace(_t('CreatingTable'), '<code>' . $value[0] . '</code>'),
-							$value[1],
-							Ut::perc_replace(_t('ErrorCreatingTable'), '<code>' . $value[0] . '</code>')
-							);
-					}
-
-					$dblink->query("PRAGMA journal_mode=WAL");
-
-					foreach ($create_trigger as $n => $value)
-					{
-						test_sqlite(
-							Ut::perc_replace(_t('CreatingTrigger'), '<code>' . $n . '</code>'),
-							$value,
-							Ut::perc_replace(_t('ErrorCreatingTrigger'), '<code>' . $n . '</code>')
-						);
-					}
-
-					foreach ($insert_records as $value)
-					{
-						test_sqlite(
-							$value[0],
-							$value[1],
-							Ut::perc_replace(_t('ErrorAlreadyExists'), '<code>' . Ut::html((string) $value[2]) . '</code>')
-						);
-					}
-
 					test_sqlite(
-						_t('InstallLogoImage'),
-						$insert_logo_image,
-						Ut::perc_replace(_t('ErrorAlreadyExists'), _t('LogoImage'))
-					);
-
-					echo '</ol>' . "\n";
+						Ut::perc_replace(_t('CreatingTable'), '<code>' . $value[0] . '</code>'),
+						$value[1],
+						Ut::perc_replace(_t('ErrorCreatingTable'), '<code>' . $value[0] . '</code>')
+						);
 				}
-				else
+
+				$dblink->query("PRAGMA journal_mode=WAL");
+
+				foreach ($create_trigger as $n => $value)
 				{
-					// The funny upgrading stuff. Make sure these are in order!
-					uksort($upgrade, function($a, $b) {
-						return version_compare ($a, $b);
-					});
-
-						foreach (array_keys($upgrade) as $to_version) // index == value, BTW
-						{
-							if (version_compare($version, $to_version, '<='))
-							{
-								echo '<h2>Wacko ' . $to_version . ' ' . _t('To') . ' ' . WACKO_VERSION . '</h2>' . "\n";
-								echo '<ol>' . "\n";
-
-								foreach ($upgrade[$to_version] as $value)
-								{
-									test_sqlite(
-										Ut::perc_replace($upgrade_msg[$value[0]]['ok'], '<code>' . $value[1] . '</code>'),
-										$value[2],
-										Ut::perc_replace($upgrade_msg[$value[0]]['error'], '<code>' . $value[1] . '</code>')
-									);
-								}
-
-								echo '</ol>' . "\n";
-							}
-						}
+					test_sqlite(
+						Ut::perc_replace(_t('CreatingTrigger'), '<code>' . $n . '</code>'),
+						$value,
+						Ut::perc_replace(_t('ErrorCreatingTrigger'), '<code>' . $n . '</code>')
+					);
 				}
 
-				echo '<br>' . "\n";
-				echo '<h2>' . _t('InstallDefaultData') . '</h2>' . "\n";
-				echo '<ul>' . "\n";
+				foreach ($insert_records as $value)
+				{
+					test_sqlite(
+						$value[0],
+						$value[1],
+						Ut::perc_replace(_t('ErrorAlreadyExists'), '<code>' . Ut::html((string) $value[2]) . '</code>')
+					);
+				}
 
-				// inserting config values
 				test_sqlite(
-					_t('InstallConfigValues'),
-					$insert_config,
-					Ut::perc_replace(_t('ErrorAlreadyExists'), _t('ConfigValues'))
+					_t('InstallLogoImage'),
+					$insert_logo_image,
+					Ut::perc_replace(_t('ErrorAlreadyExists'), _t('LogoImage'))
 				);
 
-				echo '<li>' . _t('InstallPagesBegin');
-				install_step(strip_tags(_t('InstallPagesBegin')));
-				install_flush();
-				require_once 'setup/insert_pages.php';
-				echo '</li>' . "\n";
-				echo '<li>' . _t('InstallPagesEnd') . '</li>' . "\n";
-				echo '</ul>' . "\n";
+				echo '</ol>' . "\n";
 			}
+			else
+			{
+				// The funny upgrading stuff. Make sure these are in order!
+				uksort($upgrade, function($a, $b) {
+					return version_compare ($a, $b);
+				});
+
+					foreach (array_keys($upgrade) as $to_version) // index == value, BTW
+					{
+						if (version_compare($version, $to_version, '<='))
+						{
+							echo '<h2>Wacko ' . $to_version . ' ' . _t('To') . ' ' . WACKO_VERSION . '</h2>' . "\n";
+							echo '<ol>' . "\n";
+
+							foreach ($upgrade[$to_version] as $value)
+							{
+								test_sqlite(
+									Ut::perc_replace($upgrade_msg[$value[0]]['ok'], '<code>' . $value[1] . '</code>'),
+									$value[2],
+									Ut::perc_replace($upgrade_msg[$value[0]]['error'], '<code>' . $value[1] . '</code>')
+								);
+							}
+
+							echo '</ol>' . "\n";
+						}
+					}
+			}
+
+			echo '<br>' . "\n";
+			echo '<h2>' . _t('InstallDefaultData') . '</h2>' . "\n";
+			echo '<ul>' . "\n";
+
+			// inserting config values
+			test_sqlite(
+				_t('InstallConfigValues'),
+				$insert_config,
+				Ut::perc_replace(_t('ErrorAlreadyExists'), _t('ConfigValues'))
+			);
+
+			echo '<li>' . _t('InstallPagesBegin');
+			install_step(strip_tags(_t('InstallPagesBegin')));
+			install_flush();
+			require_once 'setup/insert_pages.php';
+			echo '</li>' . "\n";
+			echo '<li>' . _t('InstallPagesEnd') . '</li>' . "\n";
+			echo '</ul>' . "\n";
 		}
 
 		break;
@@ -612,17 +625,16 @@ switch ($config['db_driver'])
 			$db_path = dirname($config['db_name']);
 
 			// create data dir and db file
-			if ([$ok, $message] = check_data_dir($db_path))
+			[$ok, $message] = check_data_dir($db_path);
+
+			if ($ok)
 			{
+				[$ok, $message] = create_data_dir($db_path);
+
 				if ($ok)
 				{
-					[$ok, $message] = create_data_dir($db_path);
-
-					if ($ok)
-					{
-						#Ut::join_path($db_path, $db_name)
-						[$ok, $message] = create_db_file($config['db_name']);
-					}
+					#Ut::join_path($db_path, $db_name)
+					[$ok, $message] = create_db_file($config['db_name']);
 				}
 			}
 
@@ -643,12 +655,14 @@ switch ($config['db_driver'])
 			// Do the initial database connection test separately as it is a special case.
 			try
 			{
+				$dblink = @new PDO(
+					$dsn,
+					$config['db_user'],
+					$config['db_password']);
+
 				test(
 					_t('TestConnectionString'),
-					$dblink = @new PDO(
-						$dsn,
-						$config['db_user'],
-						$config['db_password']),
+					true,
 					_t('ErrorDbConnection')
 				);
 
@@ -677,13 +691,19 @@ switch ($config['db_driver'])
 			// check min database version
 			if ($config['db_driver'] == 'sqlite_pdo')
 			{
-				$db_version		= $dblink->query("SELECT sqlite_version() AS version")->fetchColumn();
+				$_db_version	= $dblink->query("SELECT sqlite_version() AS version");
+				$db_version		= $_db_version instanceof PDOStatement
+					? (string) $_db_version->fetchColumn()
+					: '';
 				$min_db_version	= DB_MIN_VERSION['sqlite'];
 			}
 			else
 			{
-				$_db_version	= $dblink->query("SELECT version()")->fetch(PDO::FETCH_ASSOC);
-				$db_version		= $_db_version['version()'];
+				$_db_version	= $dblink->query("SELECT version()");
+				$_db_version	= $_db_version instanceof PDOStatement
+					? $_db_version->fetch(PDO::FETCH_ASSOC)
+					: false;
+				$db_version		= (string) ($_db_version['version()'] ?? '');
 
 				$config['db_vendor'] = preg_match('/MariaDB/', $db_version, $matches)
 					? 'mariadb'
@@ -755,101 +775,98 @@ switch ($config['db_driver'])
 				$version = 0;
 			}
 
-			if (!is_null($version))
+			// new installation
+			if ($version == '0')
 			{
-				// new installation
-				if ($version == '0')
+				echo '<h2>' . _t('InstallTables') . '</h2>' . "\n";
+				echo '<ol>' . "\n";
+
+				foreach ($create_table as $value)
 				{
-					echo '<h2>' . _t('InstallTables') . '</h2>' . "\n";
-					echo '<ol>' . "\n";
-
-					foreach ($create_table as $value)
-					{
-						test_pdo(
-							Ut::perc_replace(_t('CreatingTable'), '<code>' . $value[0] . '</code>'),
-							$value[1],
-							Ut::perc_replace(_t('ErrorCreatingTable'), '<code>' . $value[0] . '</code>')
-						);
-					}
-
-					if ($config['db_driver'] == 'sqlite_pdo')
-					{
-						$dblink->query("PRAGMA journal_mode=WAL");
-
-						foreach ($create_trigger as $n => $value)
-						{
-							test_pdo(
-								Ut::perc_replace(_t('CreatingTrigger'), '<code>' . $n . '</code>'),
-								$value,
-								Ut::perc_replace(_t('ErrorCreatingTrigger'), '<code>' . $n . '</code>')
-							);
-						}
-					}
-
-					foreach ($insert_records as $value)
-					{
-						test_pdo(
-							$value[0],
-							$value[1],
-							Ut::perc_replace(_t('ErrorAlreadyExists'), '<code>' . Ut::html((string) $value[2]) . '</code>')
-						);
-					}
-
 					test_pdo(
-						_t('InstallLogoImage'),
-						$insert_logo_image,
-						Ut::perc_replace(_t('ErrorAlreadyExists'), _t('LogoImage'))
+						Ut::perc_replace(_t('CreatingTable'), '<code>' . $value[0] . '</code>'),
+						$value[1],
+						Ut::perc_replace(_t('ErrorCreatingTable'), '<code>' . $value[0] . '</code>')
 					);
-
-					echo '</ol>' . "\n";
 				}
-				else
+
+				if ($config['db_driver'] == 'sqlite_pdo')
 				{
-					// The funny upgrading stuff. Make sure these are in order!
-					uksort($upgrade, function($a, $b) {
-						return version_compare ($a, $b);
-					});
+					$dblink->query("PRAGMA journal_mode=WAL");
 
-					foreach (array_keys($upgrade) as $to_version) // index == value, BTW
+					foreach ($create_trigger as $n => $value)
 					{
-						if (version_compare($version, $to_version, '<='))
-						{
-							echo '<h2>Wacko ' . $to_version . ' ' . _t('To') . ' ' . WACKO_VERSION . '</h2>' . "\n";
-							echo '<ol>' . "\n";
-
-							foreach ($upgrade[$to_version] as $value)
-							{
-								test_pdo(
-									Ut::perc_replace($upgrade_msg[$value[0]]['ok'], '<code>' . $value[1] . '</code>'),
-									$value[2],
-									Ut::perc_replace($upgrade_msg[$value[0]]['error'], '<code>' . $value[1] . '</code>')
-								);
-							}
-
-							echo '</ol>' . "\n";
-						}
+						test_pdo(
+							Ut::perc_replace(_t('CreatingTrigger'), '<code>' . $n . '</code>'),
+							$value,
+							Ut::perc_replace(_t('ErrorCreatingTrigger'), '<code>' . $n . '</code>')
+						);
 					}
 				}
 
-				echo '<br>' . "\n";
-				echo '<h2>' . _t('InstallDefaultData') . '</h2>' . "\n";
-				echo '<ul>' . "\n";
+				foreach ($insert_records as $value)
+				{
+					test_pdo(
+						$value[0],
+						$value[1],
+						Ut::perc_replace(_t('ErrorAlreadyExists'), '<code>' . Ut::html((string) $value[2]) . '</code>')
+					);
+				}
 
-				// inserting config values
 				test_pdo(
-					_t('InstallConfigValues'),
-					$insert_config,
-					Ut::perc_replace(_t('ErrorAlreadyExists'), _t('ConfigValues'))
+					_t('InstallLogoImage'),
+					$insert_logo_image,
+					Ut::perc_replace(_t('ErrorAlreadyExists'), _t('LogoImage'))
 				);
 
-				echo '<li>' . _t('InstallPagesBegin');
-				install_step(strip_tags(_t('InstallPagesBegin')));
-				install_flush();
-				require_once 'setup/insert_pages.php';
-				echo '</li>' . "\n";
-				echo '<li>' . _t('InstallPagesEnd') . '</li>' . "\n";
-				echo '</ul>' . "\n";
+				echo '</ol>' . "\n";
 			}
+			else
+			{
+				// The funny upgrading stuff. Make sure these are in order!
+				uksort($upgrade, function($a, $b) {
+					return version_compare ($a, $b);
+				});
+
+				foreach (array_keys($upgrade) as $to_version) // index == value, BTW
+				{
+					if (version_compare($version, $to_version, '<='))
+					{
+						echo '<h2>Wacko ' . $to_version . ' ' . _t('To') . ' ' . WACKO_VERSION . '</h2>' . "\n";
+						echo '<ol>' . "\n";
+
+						foreach ($upgrade[$to_version] as $value)
+						{
+							test_pdo(
+								Ut::perc_replace($upgrade_msg[$value[0]]['ok'], '<code>' . $value[1] . '</code>'),
+								$value[2],
+								Ut::perc_replace($upgrade_msg[$value[0]]['error'], '<code>' . $value[1] . '</code>')
+							);
+						}
+
+						echo '</ol>' . "\n";
+					}
+				}
+			}
+
+			echo '<br>' . "\n";
+			echo '<h2>' . _t('InstallDefaultData') . '</h2>' . "\n";
+			echo '<ul>' . "\n";
+
+			// inserting config values
+			test_pdo(
+				_t('InstallConfigValues'),
+				$insert_config,
+				Ut::perc_replace(_t('ErrorAlreadyExists'), _t('ConfigValues'))
+			);
+
+			echo '<li>' . _t('InstallPagesBegin');
+			install_step(strip_tags(_t('InstallPagesBegin')));
+			install_flush();
+			require_once 'setup/insert_pages.php';
+			echo '</li>' . "\n";
+			echo '<li>' . _t('InstallPagesEnd') . '</li>' . "\n";
+			echo '</ul>' . "\n";
 		}
 
 		break;

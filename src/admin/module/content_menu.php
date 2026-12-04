@@ -17,10 +17,10 @@ $module['content_menu'] = [
 
 ##########################################################
 
-function admin_content_menu($engine, $module)
+function admin_content_menu(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 <?php
 	echo $engine->action('menu', ['system' => 1]);

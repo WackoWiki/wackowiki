@@ -12,12 +12,35 @@ class Paragrafica
 {
 	public string $ignore		= '/(<!--notypo-->.*?<!--\/notypo-->|<blockquote\b[^>]*>.*?<\/blockquote>)/usi'; // regex to be ignored
 	// paragpaph is a chicken-feed like this: <t->text, text, just text<-t>
+	/**
+	 * The engine of the wiki.
+	 *
+	 * @var Wacko
+	 */
 	public $wacko;
-	public array $toc;
-	public array $t0 			= [ // terminators like <-t>$1<t->
+
+	/**
+	 * The table of the contents of the page.
+	 *
+	 * @var array<int, list<string>>
+	 */
+	public array $toc	= [];
+
+	/**
+	 * The terminators of the paragraphs, like <-t>$1<t->
+	 *
+	 * @var list<string>
+	 */
+	public array $t0			= [ // terminators like <-t>$1<t->
 		'/(<br[^>]*>)(\s*<br[^>]*>)+/usi',
 		'/(<hr[^>]*>)/usi',
 	];
+
+	/**
+	 * The terminators of the paragraphs, like <-t>$1.
+	 *
+	 * @var array{list<string>, list<string>, list<string>}
+	 */
 	public array $t1			= [ // terminators like <-t>$1
 		[
 			// rightinators
@@ -57,6 +80,11 @@ class Paragrafica
 			'!(</li>)!si',
 		],
 	];
+	/**
+	 * The terminators of the paragraphs, like $1<t->
+	 *
+	 * @var array{list<string>, list<string>, list<string>}
+	 */
 	public array $t2			= [ // terminators like $1<t->
 		[
 			// rightinators
@@ -97,14 +125,42 @@ class Paragrafica
 		],
 	];
 
+	/**
+	 * The mark that opens and closes a region of a paragraph.
+	 *
+	 * @var non-empty-string
+	 */
 	public string $mark_prefix	= '{:typo:markup:1:}';
+
+	/**
+	 * The mark that opens a region of a paragraph.
+	 *
+	 * @var non-empty-string
+	 */
 	public string $mark1		= '{:typo:markup:1:}<:-t>'; // <-t>
+
+	/**
+	 * The mark that opens and closes a region of a paragraph.
+	 *
+	 * @var non-empty-string
+	 */
 	public string $mark2		= '{:typo:markup:1:}<:t->'; // <t->
+
+	/**
+	 * The mark of a wronginator.
+	 *
+	 * @var non-empty-string
+	 */
 	public string $mark3		= '{:typo:markup:1:}<:::>'; // (*) wronginator mark:
 
 	// within constructions like <t->(*).....<-t>
 	// & vice versa -- paragraphs should be placed
 	// but within <t->(*)....(*)<-t> -- shouldn't
+	/**
+	 * The mark of an ultimate wronginator.
+	 *
+	 * @var non-empty-string
+	 */
 	public string $mark4		= '{:typo:markup:1:}<:-:>'; // (!) ultimate wronginator mark:
 	// paragraphs shouldn't be placed regardless to <t->(!).....<-t>
 
@@ -112,12 +168,22 @@ class Paragrafica
 	public string $prefix2		= '" class="auto">';
 	public string $postfix		= '</p>' . "\n";
 
+	/**
+	 * @param Wacko	$wacko	The engine of the wiki.
+	 */
 	function __construct(&$wacko)
 	{
 		$this->wacko = &$wacko;
 	}
 
-	function correct($what)
+	/**
+	 * Replace the line breaks of a text with the paragraphs of the wiki.
+	 *
+	 * @param string|null	$what	The text that the paragraphs are built in.
+	 *
+	 * @return string				The text with the paragraphs of the wiki.
+	 */
+	function correct(?string $what): string
 	{
 		if ($what === '' || $what === null)
 		{
@@ -127,8 +193,10 @@ class Paragrafica
 		// -2. ignoring a regexp (or ignoring next regexp)
 		$ignored = [];
 		{
-			$total	= preg_match_all($this->ignore, $what, $matches);
-			$what	= preg_replace($this->ignore, '{:typo:markup:3:}', $what);
+			// preg_match_all() answers false when the pattern fails: the text
+			// holds no match then.
+			$total	= preg_match_all($this->ignore, $what, $matches) ?: 0;
+			$what	= preg_replace($this->ignore, '{:typo:markup:3:}', $what) ?? '';
 
 			for ($i = 0; $i < $total; $i++)
 			{
@@ -146,12 +214,12 @@ class Paragrafica
 		// 1. insert terminators appropriately
 		foreach ($this->t0 as $t)
 		{
-			$what = preg_replace($t, $this->mark1 . '$1' . $this->mark2, $what);
+			$what = preg_replace($t, $this->mark1 . '$1' . $this->mark2, $what) ?? '';
 		}
 
 		foreach ($this->t1[0] as $t)
 		{
-			$what = preg_replace($t, $this->mark1 . '$1', $what);
+			$what = preg_replace($t, $this->mark1 . '$1', $what) ?? '';
 		}
 
 		foreach ($this->t2[0] as $t)
@@ -161,42 +229,42 @@ class Paragrafica
 			// can swallow the closing tag. If that region is auto-paragraphed,
 			// structural markup such as </div> ends up inside <p class="auto">,
 			// producing invalid HTML for indented quotes and code blocks.
-			$what = preg_replace($t, $this->mark1 . '$1' . $this->mark2, $what);
+			$what = preg_replace($t, $this->mark1 . '$1' . $this->mark2, $what) ?? '';
 		}
 
 		foreach ($this->t1[1] as $t)
 		{
-			$what = preg_replace($t, $this->mark3 . $this->mark1 . '$1', $what);
+			$what = preg_replace($t, $this->mark3 . $this->mark1 . '$1', $what) ?? '';
 		}
 
 		foreach ($this->t2[1] as $t)
 		{
-			$what = preg_replace($t, '$1' . $this->mark2 . $this->mark3, $what);
+			$what = preg_replace($t, '$1' . $this->mark2 . $this->mark3, $what) ?? '';
 		}
 
 		foreach ($this->t1[2] as $t)
 		{
-			$what = preg_replace($t, $this->mark4 . $this->mark1 . '$1', $what);
+			$what = preg_replace($t, $this->mark4 . $this->mark1 . '$1', $what) ?? '';
 		}
 
 		foreach ($this->t2[2] as $t)
 		{
-			$what = preg_replace($t, '$1' . $this->mark2 . $this->mark4, $what);
+			$what = preg_replace($t, '$1' . $this->mark2 . $this->mark4, $what) ?? '';
 		}
 
 		// wrap whole text in terminator pair
 		$what = $this->mark2 . $what . $this->mark1;
 
 		// 2bis. swap <t-><br> -> <br><t->
-		$what = preg_replace('!(' . $this->mark2 . ')((\s*<br[^>]*>)+)!si', '$2$1', $what);
+		$what = preg_replace('!(' . $this->mark2 . ')((\s*<br[^>]*>)+)!si', '$2$1', $what) ?? '';
 		// noneedin: > eliminating multiple breaks
-		$what = preg_replace('!((<br[^>]*>\s*)+)(' . $this->mark1 . ')!s', '$3', $what);
+		$what = preg_replace('!((<br[^>]*>\s*)+)(' . $this->mark1 . ')!s', '$3', $what) ?? '';
 
 		// 2. cleanup <t->\s<-t>
 		do
 		{
 			$_w		= $what;
-			$what	= preg_replace('!(' . $this->mark2 . ')((\s|(<br[^>]*>|' . $this->mark3 . '|' . $this->mark4 . '))*)(' . $this->mark1 . ')!si', '$2', $what);
+			$what	= preg_replace('!(' . $this->mark2 . ')((\s|(<br[^>]*>|' . $this->mark3 . '|' . $this->mark4 . '))*)(' . $this->mark1 . ')!si', '$2', $what) ?? '';
 		}
 
 		while ($_w != $what);
@@ -285,15 +353,13 @@ class Paragrafica
 			$what	.= ' ';
 			$a		 = explode('{:typo:markup:3:}', $what);
 
-			if ($a)
-			{
-				$what = $a[0];
-				$size = count($a);
+			// explode() always answers at least one piece: the text itself.
+			$what = $a[0];
+			$size = count($a);
 
-				for ($i = 1; $i < $size; $i++)
-				{
-					$what = $what . $ignored[$i - 1] . $a[$i];
-				}
+			for ($i = 1; $i < $size; $i++)
+			{
+				$what = $what . $ignored[$i - 1] . $a[$i];
 			}
 		}
 
@@ -317,11 +383,17 @@ class Paragrafica
 			// [8] = notoc
 			"<\!--action:begin-->include\s+.*?page=\"([^\ ]+)\".*?(\s+notoc=\"?[^0]\"?)?.*?<\!--action:end-->" .
 			// {{include page="tag" notoc=1}}
-			"!ui", [&$this, 'add_toc_entry'], $what);
+			"!ui", [&$this, 'add_toc_entry'], $what) ?? '';
 	}
 
-	// for further TOC creation routines
-	function add_toc_entry($matches)
+	/**
+	 * Add an entry to the table of the contents of the page.
+	 *
+	 * @param array<string>	$matches	The matches of the pattern.
+	 *
+	 * @return string				The text of the entry.
+	 */
+	function add_toc_entry(array $matches): string
 	{
 		$matches[6] ??= '';
 		$matches[8] ??= '';
@@ -335,7 +407,7 @@ class Paragrafica
 				$this->toc[] = [
 					$this->wacko->unwrap_link(trim($matches[7], '"')),
 					'(include)',
-					IS_INCLUDE
+					(string) IS_INCLUDE
 				];
 			}
 		}
@@ -347,7 +419,7 @@ class Paragrafica
 				$this->toc[] = [
 					$matches[6],
 					'(p)',
-					IS_PARAGRAPH
+					(string) IS_PARAGRAPH
 				];
 			}
 			else

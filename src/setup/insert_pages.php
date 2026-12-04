@@ -2,7 +2,13 @@
 
 // Default Pages Inserts
 
-function insert_pages($insert, $config)
+/**
+ * The pages of the language of the wiki.
+ *
+ * @param array<string, string>	$insert	The texts of the pages of the language.
+ * @param array<string, mixed>	$config	The configuration of the installer.
+ */
+function insert_pages(array $insert, array $config): void
 {
 	// insert these pages only for default language
 	if ($config['language'] == $insert['lang'])
@@ -77,17 +83,26 @@ function insert_pages($insert, $config)
 // Insert default page, all related acls and menu items
 // We flag some pages as critical in the insert.<lang>.php file, if these don't get inserted
 // then we have a serious problem and should indicate that to the user.
-function insert_page($tag, $page, $lang, $config)
+
+/**
+ * The page of the installer, its rights and its entries of the menu.
+ *
+ * @param string				$tag		The name of the page.
+ * @param array<int, mixed>	$page		The texts and the flags of the page.
+ * @param string				$lang	The language of the page.
+ * @param array<string, mixed>	$config	The configuration of the installer.
+ */
+function insert_page(string $tag, array $page, string $lang, array $config): void
 {
 	global $config_global, $dblink_global;
 
-	$title			= $page[0];
-	$body			= $page[1];
-	$critical		= $page[2] ?? false;
-	$set_menu		= $page[3];
-	$menu_title		= $page[4][0] ?? false;
-	$menu_position	= $page[4][1] ?? 0;
-	$noindex		= $page[5] ?? 1; // it won't accept null
+	$title			= (string) $page[0];
+	$body			= (string) $page[1];
+	$critical		= (bool) ($page[2] ?? false);
+	$set_menu		= (int) $page[3];
+	$menu_title		= (string) ($page[4][0] ?? '');
+	$menu_position	= (int) ($page[4][1] ?? 0);
+	$noindex		= (int) ($page[5] ?? 1); // it won't accept null
 
 	$public_pages	= [
 		$config['login_page'],
@@ -96,7 +111,7 @@ function insert_page($tag, $page, $lang, $config)
 	];
 
 	$admin_pages	= [
-		$config['users_page'] . '/' . $config['admin_name'] . '/' . 'Tools'
+		(string) $config['users_page'] . '/' . (string) $config['admin_name'] . '/' . 'Tools'
 	];
 
 	// set rights
@@ -104,7 +119,7 @@ function insert_page($tag, $page, $lang, $config)
 	{
 		in_array($tag, $public_pages)	=> '*',
 		in_array($tag, $admin_pages)	=> 'Admins',
-		default							=> $config['default_read_acl']
+		default							=> (string) $config['default_read_acl']
 	};
 
 	$write_rights	= 'Admins';
@@ -112,7 +127,7 @@ function insert_page($tag, $page, $lang, $config)
 	sanitize_page_tag($tag);
 
 	// PATCH: bail out early on empty tag (avoids orphan menu rows downstream).
-	if ($tag === '' || $tag === null)
+	if ($tag === '')
 	{
 		if ($critical)
 		{
@@ -121,11 +136,14 @@ function insert_page($tag, $page, $lang, $config)
 		return;
 	}
 
-	$prefix				= $config_global['table_prefix'];
+	$prefix				= (string) $config_global['table_prefix'];
 	$q_owner_id			= "SELECT user_id FROM " . $prefix . "user WHERE user_name = 'System' LIMIT 1";
-	$q_admin_id			= "SELECT user_id FROM " . $prefix . "user WHERE user_name = '" . _q($config['admin_name']) . "' LIMIT 1";
+	$q_admin_id			= "SELECT user_id FROM " . $prefix . "user WHERE user_name = '" . _q((string) $config['admin_name']) . "' LIMIT 1";
 	$q_page_id			= "SELECT page_id FROM " . $prefix . "page WHERE tag = '" . _q($tag) . "' LIMIT 1";
 	$page_select		= $q_page_id;
+
+	// The statements of the page: they are written when the page is there.
+	$insert_data		= [];
 
 	if ($set_menu != SET_MENU_ONLY)
 	{
@@ -240,7 +258,7 @@ function insert_page($tag, $page, $lang, $config)
 	// PATCH: helper closure that re-resolves page_id for menu inserts.
 	// Mirrors the existing $add_page / $page_exists check style below
 	// (no try/catch — keeps parity with the legacy installer).
-	$menu_guard	= function($query) use ($prefix, $page_select, $config_global, $dblink_global)
+	$menu_guard	= function (string $query) use ($prefix, $page_select, $config_global, $dblink_global): bool
 	{
 		// Only guard INSERTs into the menu table.
 		if (stripos($query, 'INSERT INTO ' . $prefix . 'menu') !== 0)
@@ -252,7 +270,8 @@ function insert_page($tag, $page, $lang, $config)
 		{
 			case 'mysqli':
 				$result = mysqli_query($dblink_global, $page_select);
-				return ($result && mysqli_num_rows($result) > 0);
+
+				return ($result instanceof mysqli_result && mysqli_num_rows($result) > 0);
 
 			case 'sqlite':
 				$result	= $dblink_global->query($page_select);
@@ -279,7 +298,9 @@ function insert_page($tag, $page, $lang, $config)
 		case 'mysqli':
 			$add_page = false;
 
-			if ($result = mysqli_query($dblink_global, $page_select))
+			$result = mysqli_query($dblink_global, $page_select);
+
+			if ($result instanceof mysqli_result)
 			{
 				$add_page = (0 == mysqli_num_rows($result));
 			}
@@ -408,6 +429,8 @@ function insert_page($tag, $page, $lang, $config)
  *
  * A wiki with more than one language gets the pages of its own language
  * and the entries of the menu of the other languages.
+ *
+ * @param array<string, mixed>	$config	The configuration of the installer.
  */
 function insert_all_pages(array $config): void
 {
@@ -447,7 +470,9 @@ function insert_all_pages(array $config): void
 
 	foreach ($lang_list as $_lang)
 	{
-		unset($languages, $insert);
+		// The file of the language sets the texts of its pages.
+		$insert		= [];
+		$languages	= [];
 
 		$inserts_file = 'setup/lang/inserts.' . $_lang . '.php';
 
@@ -462,4 +487,9 @@ function insert_all_pages(array $config): void
 	}
 }
 
+/**
+ * The configuration of the installer.
+ *
+ * @var array<string, mixed> $config
+ */
 insert_all_pages($config);

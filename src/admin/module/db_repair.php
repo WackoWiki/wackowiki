@@ -17,11 +17,18 @@ $module['db_repair'] = [
 
 ##########################################################
 
-function admin_db_repair($engine, $module, $tables)
+/**
+ * The repair of the database of the wiki.
+ *
+ * @param Wacko                            $engine The engine of the wiki.
+ * @param string                           $module The name of the module of the panel.
+ * @param array<string, array<string, mixed>> $tables The definition of the tables.
+ */
+function admin_db_repair(Wacko $engine, string $module, array $tables = []): void
 {
 	$check = '';
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 <?php
 	if ($engine->db->is_sqlite)
@@ -158,26 +165,28 @@ function admin_db_repair($engine, $module, $tables)
 			foreach ($tables as $table)
 			{
 				$check = $engine->db->load_single("CHECK TABLE {$table['name']}");
+				$check_text = (string) ($check['Msg_text'] ?? '');
 
-				if ('OK' == $check['Msg_text'])
+				if ('OK' == $check_text)
 				{
 					echo '<li>' . Ut::perc_replace($engine->_t('TableOk'), '<code>' . $table['name'] . '</code>') . '</li>';
 				}
 				else
 				{
-					echo '<li>' . Ut::perc_replace($engine->_t('TableNotOk'), '<code>' . $table['name'] . '</code>', '<code>' . $check['Msg_text'] . '</code>') . '</li>';
+					echo '<li>' . Ut::perc_replace($engine->_t('TableNotOk'), '<code>' . $table['name'] . '</code>', '<code>' . $check_text . '</code>') . '</li>';
 
 					$check = $engine->db->load_single("REPAIR TABLE {$table['name']}");
+					$check_text = (string) ($check['Msg_text'] ?? '');
 
-					if ('OK' == $check['Msg_text'])
+					if ('OK' == $check_text)
 					{
 						echo '<li>' . Ut::perc_replace($engine->_t('TableRepaired'), '<code>' . $table['name'] . '</code>') . '</li>';
 					}
 					else
 					{
-						echo '<li>' . Ut::perc_replace($engine->_t('TableRepairFailed'), '<code>' . $table['name'] . '</code>', '<code>' . $check['Msg_text'] . '</code>') . '</li>';
+						echo '<li>' . Ut::perc_replace($engine->_t('TableRepairFailed'), '<code>' . $table['name'] . '</code>', '<code>' . $check_text . '</code>') . '</li>';
 
-						$problems[$table['name']]	= $check['Msg_text'];
+						$problems[$table['name']]	= $check_text;
 						$okay						= false;
 					}
 				}
@@ -187,22 +196,24 @@ function admin_db_repair($engine, $module, $tables)
 					echo '<ul>';
 
 					$check = $engine->db->load_single("ANALYZE TABLE {$table['name']}");
+					$check_text = (string) ($check['Msg_text'] ?? '');
 
-					if ('Table is already up to date' == $check['Msg_text'])
+					if ('Table is already up to date' == $check_text)
 					{
 						echo '<li>' . Ut::perc_replace($engine->_t('TableAlreadyOptimized'), '<code>' . $table['name'] . '</code>') . '</li>';
 					}
 					else
 					{
 						$check = $engine->db->load_single("OPTIMIZE TABLE {$table['name']}");
+						$check_text = (string) ($check['Msg_text'] ?? '');
 
-						if ('OK' == $check['Msg_text'] || 'Table is already up to date' == $check['Msg_text'])
+						if ('OK' == $check_text || 'Table is already up to date' == $check_text)
 						{
 							echo '<li>' . Ut::perc_replace($engine->_t('TableOptimized'), '<code>' . $table['name'] . '</code>') . '</li>';
 						}
 						else
 						{
-							echo '<li>' . Ut::perc_replace($engine->_t('TableOptimizeFailed'), '<code>' . $table['name'] . '</code>', '<code>' . $check['Msg_text'] . '</code>') . '</li>';
+							echo '<li>' . Ut::perc_replace($engine->_t('TableOptimizeFailed'), '<code>' . $table['name'] . '</code>', '<code>' . $check_text . '</code>') . '</li>';
 						}
 					}
 

@@ -5,13 +5,28 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 // The handler declares the two helpers of the rename in the global scope.
 // The file is included by every request, a process that answers more than
 // one request must not declare the functions twice. The declaration stands
 // before the body of the handler: the body calls the helpers.
 if (!function_exists('recursive_move'))
 {
-	function recursive_move(&$engine, $root, $new_root, $log): void
+	/**
+	 * The move of the pages of a cluster.
+	 *
+	 * @param Wacko	$engine	The engine of the wiki.
+	 * @param string|null	$root		The name of the cluster.
+	 * @param string		$new_root	The new name of the cluster.
+	 * @param mixed		$log		The log of the rename.
+	 */
+	function recursive_move(Wacko &$engine, ?string $root, string $new_root, mixed $log): void
 	{
 		$new_root	= utf8_trim($new_root, '/');
 
@@ -21,16 +36,12 @@ if (!function_exists('recursive_move'))
 		}
 
 		// FIXME: missing $owner_id -> rename_global_acl || owner
-		$owner_id	= '';
-		$_root		= $root;
+		$_root		= (string) $root;
 		$pages		= $engine->db->load_all(
 						'SELECT page_id, tag, page_lang ' .
 						'FROM ' . $engine->prefix . 'page ' .
 						'WHERE (tag LIKE ' . $engine->db->q($_root . '/%') . ' ' .
 							'OR tag = ' . $engine->db->q($_root) . ') ' .
-						($owner_id
-							? 'AND owner_id = ' . (int) $owner_id . ' '
-							: '') .
 						'AND comment_on_id = 0');
 
 		foreach ($pages as $page)
@@ -38,7 +49,7 @@ if (!function_exists('recursive_move'))
 			$log->log_n_h	= $page['tag'];
 
 			// $new_tag = str_replace( $root, $new_root, $page['tag'] );
-			$new_tag = preg_replace('/' . preg_quote($root, '/') . '/', preg_quote($new_root), $page['tag'], 1);
+			$new_tag = (string) preg_replace('/' . preg_quote($_root, '/') . '/', preg_quote($new_root), $page['tag'], 1);
 
 			// FIXME: preg_quote is not universally suitable for escaping the replacement string. A single . will become \. and the preg_replace call will not undo the escaping.
 			$new_tag = stripslashes($new_tag);
@@ -50,13 +61,21 @@ if (!function_exists('recursive_move'))
 
 if (!function_exists('move'))
 {
-	function move(&$engine, $old_page, $new_tag, $log): void
+	/**
+	 * The move of a page.
+	 *
+	 * @param Wacko					$engine	The engine of the wiki.
+	 * @param array<string, mixed>	$old_page	The row of the page that is moved.
+	 * @param string					$new_tag	The new name of the page.
+	 * @param mixed					$log		The log of the rename.
+	 */
+	function move(Wacko &$engine, array $old_page, string $new_tag, mixed $log): void
 	{
 		$user		= $engine->get_user();
 		$user_id	= $engine->get_user_id();
 
-		if ($engine->check_acl($user['user_name'], $engine->db->rename_global_acl)
-		|| $engine->get_page_owner_id($old_page['page_id']) == $user_id)
+		if ($engine->check_acl((string) ($user['user_name'] ?? ''), $engine->db->rename_global_acl)
+		|| $engine->get_page_owner_id((int) $old_page['page_id']) == $user_id)
 		{
 			if (!preg_match('/^([' . $engine::PATTERN['TAG_P'] . ']+)$/u', $new_tag))
 			{
@@ -90,8 +109,7 @@ if (!function_exists('move'))
 						$log->log_n_l_message = $engine->_t('PageRenamed');
 					}
 
-					// unset object cache for current page
-					$engine->page_id_cache[$old_page['tag']] = null;
+					// The core forgets the name of the old page itself.
 
 					$engine->clear_cache_wanted_page($new_tag);
 
@@ -126,7 +144,7 @@ $tpl->page = $this->compose_link_to_page($this->tag, '', '');
 
 if ($user = $this->get_user())
 {
-	$user_name	= mb_strtolower($this->get_user_name());
+	$user_name	= mb_strtolower($this->get_user_name() ?? '');
 	$user_id	= $this->get_user_id();
 	$registered	= true;
 }
@@ -205,7 +223,7 @@ if ($registered
 			}
 
 			// rename single page
-			if (empty($selected_subpages) && !$is_mass && !$is_selective)
+			if (empty($selected_subpages) && !$is_mass)
 			{
 				$log->mode      = $this->_t('RenamePage');
 				$log->log_n_h   = $this->tag;
@@ -267,7 +285,7 @@ if ($registered
 			// form display
 			if ($this->db->multilanguage)
 			{
-				$languages			= $this->_t('LanguageArray');
+				$languages			= $this->_t_set('LanguageArray');
 
 				$tpl->l_language	= $languages[$this->page_lang];
 				$tpl->l_lang		= $this->page_lang;

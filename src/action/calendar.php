@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 /* stylesheet parameters:
 	.calendar			(table container class)
 	.calendar-month		(month heading format)
@@ -101,7 +108,7 @@ else
 
 $generate_calendar = function ($year, $month, $days = [], $day_name_length = 3, $month_href = null, $first_day = 0, $pn = []) use (&$tpl)
 {
-	$first_of_month = gmmktime(0, 0, 0, $month, 1, $year);
+	$first_of_month = gmmktime(0, 0, 0, $month, 1, $year) ?: 0;
 	// remember that mktime will automatically correct if invalid dates are entered
 	// for instance, mktime(0,0,0,12,32,1997) will be the date for Jan 1, 1998
 	// this provides a built-in "rounding" feature to generate_calendar()

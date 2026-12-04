@@ -6,9 +6,17 @@
 
 class PreFormatter
 {
+	/**
+	 * The engine of the wiki.
+	 *
+	 * @var Wacko
+	 */
 	public $object;
 	public string $PRE_REGEX;
 
+	/**
+	 * @param Wacko	$object	The engine of the wiki.
+	 */
 	function __construct(&$object)
 	{
 		$this->object		= &$object;
@@ -20,7 +28,7 @@ class PreFormatter
 		// escaped  ""...""
 		'(?>\"\".*?\"\")|' .
 		// inline code ##...##
-		($this->object->db->legacy_inline_code
+		($this->config('legacy_inline_code')
 			? '(?>\#\#[^\n]*?\#\#)|'
 			: '(?<!#)(?<code_delim>\#{2,})(?!#)[^\n]*?(?<!#)(?P=code_delim)(?!#)|') .
 		// macro  ::...::
@@ -28,7 +36,14 @@ class PreFormatter
 		')/usm';
 	}
 
-	function precallback($things)
+	/**
+	 * Resolve the macros of the wiki.
+	 *
+	 * @param array<string>	$things	The matches of the pattern.
+	 *
+	 * @return string				The text with the resolved macros.
+	 */
+	function precallback(array $things): string
 	{
 		$wacko = &$this->object;
 		$thing = $things[1];
@@ -81,7 +96,7 @@ class PreFormatter
 					if ($thing === '::@::')
 					{
 						return sprintf(
-							$wacko->db->name_date_macro,
+							$this->config('name_date_macro'),
 							'((user:' . $wacko->get_user_name() . ' ' . $wacko->get_user_name() . '))',
 							$wacko->date_format(time(), $wacko->db->date_format . ' ' . $wacko->db->time_format)
 							);
@@ -96,6 +111,21 @@ class PreFormatter
 
 		// fallback – should never happen, but keep original
 		return $thing;
+	}
+
+	/**
+	 * The value of a key of the configuration of the wiki.
+	 *
+	 * The keys of the configuration that the list of the properties of the
+	 * settings of the wiki does not hold are read by their name.
+	 *
+	 * @param string	$key	The name of the key.
+	 *
+	 * @return mixed		The value of the key.
+	 */
+	private function config(string $key): mixed
+	{
+		return $this->object->db->{$key};
 	}
 }
 

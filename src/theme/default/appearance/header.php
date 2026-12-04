@@ -9,7 +9,14 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
-require Ut::join_path(THEME_DIR, '_common/_header.php');
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
+require Ut::file_path(THEME_DIR, '_common/_header.php');
 
 // user lang dir
 if ($this->get_direction($this->page_lang) != $this->user_lang_dir)
@@ -21,7 +28,7 @@ if ($this->get_direction($this->page_lang) != $this->user_lang_dir)
 if ($this->db->site_logo && $this->db->logo_display >= 1)
 {
 	$tpl->site_logo			= true;
-	$tpl->site_logo_path	= $this->db->base_path . Ut::join_path(IMAGE_DIR, $this->db->site_logo);
+	$tpl->site_logo_path	= $this->db->base_path . Ut::file_path(IMAGE_DIR, $this->db->site_logo);
 }
 
 if (   $this->db->logo_display == 0
@@ -43,7 +50,8 @@ if (    @$this->page['tag'] !== $this->db->root_page
 if ($logged_in = $this->get_user())
 {
 	$tpl->enter('uare_');
-	$tpl->link				= $this->link($this->db->users_page . '/' . $this->get_user_name(), '', $this->get_user_name());
+	$user_name				= $this->get_user_name() ?? '';
+	$tpl->link				= $this->link($this->db->users_page . '/' . $user_name, '', $user_name);
 	$tpl->account			= $this->compose_link_to_page($this->db->account_page, '', $this->_t('AccountText'), $this->_t('AccountTip'));
 	$tpl->logout			= $this->href('', $this->db->login_page, ['action' => 'logout']);
 
@@ -176,7 +184,7 @@ else
 	if (!$this->page['revisions'])
 	{
 		// no revisions - nothing to show
-		$this->hide_revisions = -1;
+		$this->hide_revisions = true;
 	}
 
 	// revisions tab

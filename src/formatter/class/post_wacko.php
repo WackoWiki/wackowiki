@@ -6,10 +6,31 @@
 
 class PostWacko
 {
+	/**
+	 * The engine of the wiki.
+	 *
+	 * @var Wacko
+	 */
 	public $object;
+
+	/**
+	 * The actions that are allowed in the diff view.
+	 *
+	 * @var array<string, int>
+	 */
 	private array $action;
+
+	/**
+	 * The options of the formatter.
+	 *
+	 * @var array<int|string, mixed>
+	 */
 	private $options;
-	private static $markerPattern = '/<!--markup:1:[\w]+-->|__|\[\[|\(\(/u';
+
+	/**
+	 * The pattern of the markers of the wiki.
+	 */
+	private static string $markerPattern = '/<!--markup:1:[\w]+-->|__|\[\[|\(\(/u';
 
 	/**
 	 * Resolve WackoWiki's post-processing markers.
@@ -18,8 +39,13 @@ class PostWacko
 	 * passes. Sequential str_replace() semantics differ from a single-pass
 	 * regular expression when one marker exposes another or a marker is split
 	 * between original and generated text.
+	 *
+	 * @param string|null	$text			The text that is resolved.
+	 * @param bool		$strip_marker	Whether the markers of the wiki are removed.
+	 *
+	 * @return string					The text with the resolved markers.
 	 */
-	public function format($text, bool $strip_marker = false): string
+	public function format(?string $text, bool $strip_marker = false): string
 	{
 		$text = preg_replace_callback(
 			'/(<!--link:begin-->(\S+?)([^\n]*?)==([^\n]*?)<!--link:end-->|' .
@@ -51,6 +77,10 @@ class PostWacko
 		return $text;
 	}
 
+	/**
+	 * @param Wacko					$object	The engine of the wiki.
+	 * @param array<int|string, mixed>	$options	The options of the formatter.
+	 */
 	function __construct(&$object, &$options)
 	{
 		$this->object	= &$object;
@@ -58,7 +88,14 @@ class PostWacko
 		$this->action	= array_flip(explode(', ', ACTION4DIFF)); // O(1) lookup
 	}
 
-	function postcallback($things)
+	/**
+	 * Resolve the markers of the wiki.
+	 *
+	 * @param array<string>	$things	The matches of the pattern.
+	 *
+	 * @return string				The text with the resolved markers.
+	 */
+	function postcallback(array $things): string
 	{
 		$matches	= [];
 		$thing		= $things[1];
@@ -73,7 +110,7 @@ class PostWacko
 			if ($url)
 			{
 				$url	= str_replace(' ', '%20', trim($url));
-				$text	= trim(preg_replace(self::$markerPattern, '', $text));
+				$text	= trim(preg_replace(self::$markerPattern, '', $text) ?? '');
 
 				return $wacko->link($url, '', $text, '', true, true);
 			}
@@ -87,7 +124,8 @@ class PostWacko
 		{
 			[, $url, $img] = $matches;
 
-			if ($url && $img)
+			// The pattern of the image link always holds a name of the file.
+			if ($url)
 			{
 				$url	= str_replace(' ', '', $url);
 				$href	= $wacko->link($url, '', '', '', true, true);
@@ -103,7 +141,7 @@ class PostWacko
 				}
 
 				$img	= str_replace(' ', '', $img);
-				$img	= trim(preg_replace(self::$markerPattern, '', $img));
+				$img	= trim(preg_replace(self::$markerPattern, '', $img) ?? '');
 				$img	= $wacko->link($img, '', '', '', true, true);
 
 				return '<a href="' . $href . '">' . $img . '</a>';
@@ -129,16 +167,14 @@ class PostWacko
 				$action		= substr($matches[1], 0, $sep);
 				$p			= ' ' . substr($matches[1], $sep) . ' ';
 				$params		= [];
-				$c			= 0;
 
 				preg_match_all('/(([^\s=]+)(\s*=\s*((\"(.*?)\")|([^\"\s]+)))?)\s/u', $p, $_matches, PREG_SET_ORDER);
 
 				foreach ($_matches as $m)
 				{
-					$value			= isset($m[3]) && $m[3] ? ($m[5] ? $m[6] : $m[7]) : 1;
-					$params[$c]		= $value;
+					// The parameters of an action are addressed by their name.
+					$value			= isset($m[3]) && $m[3] ? (($m[5] ?? '') ? ($m[6] ?? '') : ($m[7] ?? '')) : 1;
 					$params[$m[2]]	= $value;
-					$c++;
 				}
 			}
 

@@ -17,10 +17,10 @@ $module['system_info'] = [
 
 ##########################################################
 
-function admin_system_info($engine, $module)
+function admin_system_info(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<?php echo $engine->_t('SysInfo');?><br>
 	<br>
@@ -30,6 +30,18 @@ function admin_system_info($engine, $module)
 			<th><?php echo $engine->_t('SysValues');?></th>
 		</tr>
 <?php
+
+	// The value of a setting of PHP is a string, a list of strings or
+	// false: the panel of the administration shows it as a string.
+	$cfg_value = static function (string|false|array $value): string
+	{
+		if (is_array($value))
+		{
+			return implode(', ', array_map('strval', $value));
+		}
+
+		return $value === false ? '' : $value;
+	};
 
 	// get TLS mode			-> https://httpd.apache.org/docs/2.4/mod/mod_ssl.html#envvars
 	$tls_mode				= (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on'
@@ -44,13 +56,13 @@ function admin_system_info($engine, $module)
 	if ($engine->db->is_sqlite)
 	{
 		$_db_version			= $engine->db->load_single('SELECT sqlite_version() AS version');
-		$db_version				= 'SQLite ' . $_db_version['version'];
+		$db_version				= 'SQLite ' . (string) ($_db_version['version'] ?? '');
 	}
 	else
 	{
 		// get MariaDB / mysql version
 		$_db_version			= $engine->db->load_single('SELECT version() AS version');
-		$db_version				= $_db_version['version'];
+		$db_version				= (string) ($_db_version['version'] ?? '');
 		$db_version				= (preg_match('/MariaDB/', $db_version, $matches)
 									? 'MariaDB '
 									: 'MySQL '
@@ -58,29 +70,29 @@ function admin_system_info($engine, $module)
 
 		// get SQL mode
 		$_sql_mode				= $engine->db->load_single('SELECT @@GLOBAL.sql_mode, @@SESSION.sql_mode');
-		$sql_mode_global		= $_sql_mode['@@GLOBAL.sql_mode'];
-		$sql_mode_session		= $_sql_mode['@@SESSION.sql_mode'];
+		$sql_mode_global		= (string) ($_sql_mode['@@GLOBAL.sql_mode'] ?? '');
+		$sql_mode_session		= (string) ($_sql_mode['@@SESSION.sql_mode'] ?? '');
 	}
 
 	$unicode_version		= implode('.', array_slice(IntlChar::getUnicodeVersion(), 0, 2));
 
 	// get_cfg_var()		-> returns whatever is in php.ini
 	// ini_get()			-> returns runtime settings
-	$upload_max_filesize	= Ut::shorthand_to_int(get_cfg_var('upload_max_filesize'));
-	$post_max_size			= Ut::shorthand_to_int(get_cfg_var('post_max_size'));
+	$upload_max_filesize	= Ut::shorthand_to_int($cfg_value(get_cfg_var('upload_max_filesize')));
+	$post_max_size			= Ut::shorthand_to_int($cfg_value(get_cfg_var('post_max_size')));
 
 	// PHP session.save_path
-	$session_save_path		= current(array_reverse(explode(';', ini_get('session.save_path'))));
+	$session_save_path		= current(array_reverse(explode(';', (string) ini_get('session.save_path'))));
 
 	// check if gzip compression is enabled // @extension_loaded('zlib')
 	$gzip_compression		= (function_exists('ob_gzhandler') || ini_get('zlib.output_compression') ? $engine->_t('On') : $engine->_t('Off'));
 
-	$memory					= Ut::shorthand_to_int(ini_get('memory_limit'));
+	$memory					= Ut::shorthand_to_int((string) ini_get('memory_limit'));
 
 	// fallback if ini_get doesn't work
 	if (intval($memory) == 0)
 	{
-		$memory = Ut::shorthand_to_int(get_cfg_var('memory_limit'));
+		$memory = Ut::shorthand_to_int($cfg_value(get_cfg_var('memory_limit')));
 	}
 
 	$php_extensions = get_loaded_extensions();
@@ -107,7 +119,7 @@ function admin_system_info($engine, $module)
 	$sysinfo['memory']				= [$engine->_t('MemoryLimit'), $engine->factor_multiples($memory, 'binary', true, true)];
 	$sysinfo['upload_max_filesize']	= [$engine->_t('UploadFilesizeMax'), $engine->factor_multiples($upload_max_filesize, 'binary', true, true)];
 	$sysinfo['post_max_size']		= [$engine->_t('PostMaxSize'), $engine->factor_multiples($post_max_size, 'binary', true, true)];
-	$sysinfo['max_execution_time']	= [$engine->_t('MaxExecutionTime'), get_cfg_var('max_execution_time') . ' seconds'];
+	$sysinfo['max_execution_time']	= [$engine->_t('MaxExecutionTime'), $cfg_value(get_cfg_var('max_execution_time')) . ' seconds'];
 	$sysinfo['session_save_path']	= [$engine->_t('SessionPath'), CACHE_SESSION_DIR . ' (PHP default: ' . $session_save_path . ')'];
 	$sysinfo['default_charset']		= [$engine->_t('PhpDefaultCharset'), ini_get('default_charset')];
 	$sysinfo['gzip_compression']	= [$engine->_t('GZipCompression'), $gzip_compression];

@@ -5,11 +5,23 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The driver of the wiki for the databases of MySQL.
+ */
 class DbMysqli implements DbInterface
 {
 	private mysqli $dblink;
+
+	/**
+	 * The configuration of the site.
+	 *
+	 * @var Dbal
+	 */
 	private $config;
 
+	/**
+	 * @param Dbal	$config	The configuration of the site.
+	 */
 	function __construct(&$config)
 	{
 		if (!extension_loaded('mysqli'))
@@ -31,6 +43,8 @@ class DbMysqli implements DbInterface
 			0	=> MYSQLI_REPORT_OFF,
 			1	=> MYSQLI_REPORT_ERROR,
 			2	=> MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT,
+			// The mode of the site is unknown: the driver reports nothing.
+			default	=> MYSQLI_REPORT_OFF,
 		};
 		mysqli_report($options);
 
@@ -61,7 +75,14 @@ class DbMysqli implements DbInterface
 		}
 	}
 
-	function query($query)
+	/**
+	 * Run a query of the database.
+	 *
+	 * @param string	$query	The query of the database.
+	 *
+	 * @return mixed	The result of the driver.
+	 */
+	function query(string $query): mixed
 	{
 		try
 		{
@@ -110,35 +131,49 @@ class DbMysqli implements DbInterface
 
 	/**
 	 * Execute a query and let the caller handle database errors.
+	 *
+	 * @param string	$query	The query of the database.
+	 *
+	 * @return mixed	The result of the driver.
 	 */
-	public function query_nonfatal($query)
+	public function query_nonfatal(string $query): mixed
 	{
 		return mysqli_query($this->dblink, $query);
 	}
 
-	function quote($string): string
+	function quote(?string $string): string
 	{
 		$string ??= '';
 
 		return mysqli_real_escape_string($this->dblink, $string);
 	}
 
-	function free_result($results)
+	function free_result(mixed $results): void
 	{
 		// The function of MySQLi does not answer with a value, the siblings
 		// of the layer do not answer either.
 		mysqli_free_result($results);
 	}
 
-	function fetch_assoc($results)
+	/**
+	 * Read the next row of the result of a query.
+	 *
+	 * @param mixed	$results	The result of a query.
+	 *
+	 * @return array<string, mixed>|false	The row, false when the result has no more rows.
+	 */
+	function fetch_assoc(mixed $results): array|false
 	{
-		return mysqli_fetch_assoc($results);
+		$row = mysqli_fetch_assoc($results);
+
+		// The driver answers with null when the result has no more rows.
+		return $row === null ? false : $row;
 	}
 
 	// $results only required for pdo
-	function affected_rows($results)
+	function affected_rows(mixed $results): int
 	{
-		return mysqli_affected_rows($this->dblink);
+		return (int) mysqli_affected_rows($this->dblink);
 	}
 
 }

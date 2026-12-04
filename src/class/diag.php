@@ -8,7 +8,7 @@ if (!defined('IN_WACKO'))
 class Diag
 {
 	/** @var string|null Debug console HTML stored for injection */
-	private static $debug_console_html = null;
+	private static ?string $debug_console_html = null;
 
 	/**
 	 * The memory of the process before the request of the visitor.
@@ -22,6 +22,18 @@ class Diag
 	 * @var array{used: int, peak: int}|null
 	 */
 	private static ?array $boot_memory = null;
+
+	/**
+	 * The log of the diagnostics of the wiki.
+	 *
+	 * Every entry holds the time of the message, the type of the message,
+	 * the text of the message and the place where the message was written.
+	 *
+	 * NB class http saves/restores log on redirect
+	 *
+	 * @var array<int, array{float, int, string, string}>
+	 */
+	public static array $log = [];
 
 	function __construct()
 	{
@@ -76,7 +88,22 @@ class Diag
 	}
 
 	// DEBUG INFO
-	static function full_disclosure($config, $http, $engine, $cwd): void
+	/**
+	 * The panel of the diagnostics of the wiki.
+	 *
+	 * The panel reads the configuration of the wiki as an array (the keys of
+	 * the configuration) and as the properties of the configuration (the log
+	 * of the queries and the time that the queries took). The response layer
+	 * and the engine of the wiki are handed over as they are: the worker of
+	 * the end of the request knows the contract of the response layer and
+	 * not the classes of the wiki.
+	 *
+	 * @param ArrayAccess<string, mixed>&object{query_time: float, query_log: list<array{string, float, int, string}>}	$config	The configuration of the wiki.
+	 * @param mixed	$http		The response layer of the wiki.
+	 * @param mixed	$engine	The engine of the wiki.
+	 * @param string	$cwd		The working directory of the request.
+	 */
+	static function full_disclosure($config, $http, $engine, string $cwd): void
 	{
 		chdir($cwd);
 
@@ -115,25 +142,22 @@ class Diag
 				$execmem_now	= memory_get_usage(false);
 				$execbuf		= ob_get_length();
 
-				if ($execmem)
+				echo "\t<li>Memory reserved (peak): "	. $engine->factor_multiples($execmem, 'binary', true, true) . "</li>\n";
+				echo "\t<li>Memory used (peak): "			. $engine->factor_multiples($execmem_used, 'binary', true, true) . "</li>\n";
+
+				// The memory of the request above the boot of the wiki:
+				// the boot (the configuration, the database, the classes
+				// of the engine) is the price of every request and it is
+				// not the price of this request.
+				if (($request_memory = Diag::request_memory()) !== null)
 				{
-					echo "\t<li>Memory reserved (peak): "	. $engine->factor_multiples($execmem, 'binary', true, true) . "</li>\n";
-					echo "\t<li>Memory used (peak): "			. $engine->factor_multiples($execmem_used, 'binary', true, true) . "</li>\n";
+					echo "\t<li>Memory used by the request: "	. $engine->factor_multiples($request_memory['peak'], 'binary', true, true) . "</li>\n";
+				}
 
-					// The memory of the request above the boot of the wiki:
-					// the boot (the configuration, the database, the classes
-					// of the engine) is the price of every request and it is
-					// not the price of this request.
-					if (($request_memory = Diag::request_memory()) !== null)
-					{
-						echo "\t<li>Memory used by the request: "	. $engine->factor_multiples($request_memory['peak'], 'binary', true, true) . "</li>\n";
-					}
-
-					if ($config['debug'] >= 3)
-					{
-						echo "\t<li>Memory used (current): "		. $engine->factor_multiples($execmem_now, 'binary', true, true) . "</li>\n";
-						echo "\t<li>Output buffer size: "	. $engine->factor_multiples($execbuf, 'binary', true, true) . "</li>\n";
-					}
+				if ($config['debug'] >= 3)
+				{
+					echo "\t<li>Memory used (current): "		. $engine->factor_multiples($execmem_now, 'binary', true, true) . "</li>\n";
+					echo "\t<li>Output buffer size: "	. $engine->factor_multiples($execbuf, 'binary', true, true) . "</li>\n";
 				}
 
 				#echo "<li>UTC: " . gmdate('Y-m-d H:i:s', time()) . "</li>\n";
@@ -165,9 +189,9 @@ class Diag
 
 						$bt = explode(' -> ', $backtrace);
 
-						foreach ($bt as $i => &$one)
+						foreach ($bt as $i => &$frame)
 						{
-							if (preg_match('/load_single|load_all|sql_query/', $one))
+							if (preg_match('/load_single|load_all|sql_query/', $frame))
 							{
 								$bt = array_slice($bt, 0, $i);
 								break;
@@ -183,9 +207,11 @@ class Diag
 
 						$btext = '';
 
-						foreach (array_chunk($bt, 2) as &$one)
+						foreach (array_chunk($bt, 2) as &$chunk)
 						{
-							[$fname, $func] = $one;
+							$fname = $chunk[0];
+							$func = $chunk[1] ?? '';
+
 							$btext .= '<tr><td>' . $func . NBSP . '</td><td>' . NBSP . $fname . '</td></tr>';
 						}
 
@@ -316,9 +342,6 @@ class Diag
 		self::dbg_console($engine, $config['debug'], !$http->is_cacheable_response());
 	}
 
-	// NB class http saves/restores log on redirect
-	static $log = [];
-
 	// add some debug output to DEBUG file and popup-window in browser
 	static function dbg(): void
 	{
@@ -336,17 +359,13 @@ class Diag
 
 		if ($args = func_get_args())
 		{
-			if (($trace = debug_backtrace())
-				&& ($callee = (@$trace[0]['file'] === __FILE__)? @$trace[1] : @$trace[0])
-				&& @$callee['file'])
-			{
-				$dir	= dirname(__FILE__, 2) . '/';
-				$callee	= str_replace($dir, '', $callee['file']) . ':' . $callee['line'];
-			}
-			else
-			{
-				$callee	= '';
-			}
+			// The caller of the caller: the trace of the debugger itself is
+			// not interesting for the visitor.
+			$trace	= debug_backtrace();
+			$frame	= (($trace[0]['file'] ?? null) === __FILE__) ? ($trace[1] ?? $trace[0]) : $trace[0];
+
+			$dir	= dirname(__FILE__, 2) . '/';
+			$callee	= str_replace($dir, '', $frame['file'] ?? '') . ':' . ($frame['line'] ?? 0);
 
 			$type = (is_string($args[0]) && isset($code[$args[0]]))? $code[array_shift($args)] : 0;
 
@@ -367,7 +386,17 @@ class Diag
 		}
 	}
 
-	private static function dbg_console($engine, $debug, bool $include_console = true): void
+	/**
+	 * The console of the diagnostics of the wiki.
+	 *
+	 * The console is written into the DEBUG file of the wiki and, when the
+	 * request asks for it, into the answer of the wiki.
+	 *
+	 * @param mixed	$engine	The engine of the wiki.
+	 * @param mixed	$debug	The level of the diagnostics of the wiki.
+	 * @param bool	$include_console	Whether the console is a part of the answer.
+	 */
+	private static function dbg_console(mixed $engine, mixed $debug, bool $include_console = true): void
 	{
 		if (!($log = static::$log))
 		{
@@ -392,10 +421,10 @@ class Diag
 			return;
 		}
 
-		$logData = [];
+		$log_data = [];
 		foreach ($log as $one)
 		{
-			$logData[] = [
+			$log_data[] = [
 				'type' => (int) $one[1],
 				'time' => number_format($one[0] - WACKO_STARTED, 4),
 				'label' => $one[3],
@@ -403,11 +432,11 @@ class Diag
 			];
 		}
 
-		$jsonData = json_encode($logData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+		$json_data = json_encode($log_data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 
 		// Build complete HTML block including CSS and scripts
-		$html = '<!-- Debug Console Data Present: ' . count($logData) . ' entries -->' . "\n";
-		$html .= '<div id="debug-console-data" data-log="' . Ut::html($jsonData) . '"></div>' . "\n";
+		$html = '<!-- Debug Console Data Present: ' . count($log_data) . ' entries -->' . "\n";
+		$html .= '<div id="debug-console-data" data-log="' . Ut::html($json_data === false ? '' : $json_data) . '"></div>' . "\n";
 
 		if (isset($engine))
 		{

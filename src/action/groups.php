@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Shows list with usergroups and their members.
@@ -111,7 +118,7 @@ else
 	$count = $this->db->load_single(
 		'SELECT COUNT(group_name) AS n ' .
 		'FROM ' . $this->prefix . 'usergroup ' .
-		$where);
+		$where) ?? [];
 
 	$pagination = $this->pagination($count['n'], $max, 'p', $param);
 
@@ -142,9 +149,9 @@ else
 		$tpl->s_what	= $this->_t($text);
 		$order			= 'asc';
 
-		if (@$params['sort'] == $sort)
+		if (($params['sort'] ?? '') == $sort)
 		{
-			if ($params['order'] == 'asc')
+			if (($params['order'] ?? '') == 'asc')
 			{
 				$order = 'desc';
 			}

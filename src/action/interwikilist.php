@@ -5,6 +5,12 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ */
+
 $info = <<<EOD
 Description:
 	Displays all available Interwiki addresses.
@@ -22,5 +28,5 @@ if ($help)
 	return;
 }
 
-$file = file_get_contents(Ut::join_path(CONFIG_DIR, 'interwiki.conf'));
+$file = file_get_contents(Ut::file_path(CONFIG_DIR, 'interwiki.conf'));
 echo $this->format('%%' . $file . '%%');

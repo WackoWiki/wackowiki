@@ -5,6 +5,15 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The panel of the administration runs in the scope of the engine of the
+ * wiki.
+ *
+ * @var Wacko    $engine
+ * @var Settings $db
+ * @var Http     $http
+ */
+
 // WackoWiki ADMINISTRATION SUBSYSTEM
 
 // TODO:
@@ -31,7 +40,6 @@ $engine->user_lang		= $engine->get_user_language();
 $engine->user_lang_dir	= $engine->get_direction($engine->user_lang);
 $engine->set_language($engine->user_lang, true);
 
-const AP_DEV_NOLOGIN	= 0; // !!! do NOT enable in production !!! // allows to keep the admin session alive indefinitely on localhost
 const AP_MAX_SESSION	= 1800; // 1800 -> 30 minutes
 const AP_MAX_IDLE		= 900;  // 900  -> 15 minutes
 
@@ -173,7 +181,7 @@ if (@$_POST['_action'] === 'ap_login')
 			)
 		)
 	{
-		$engine->db->cookie_path				= preg_replace('|https?://[^/]+|ui', '', $engine->db->base_url . '');
+		$engine->db->cookie_path				= (string) preg_replace('|https?://[^/]+|ui', '', $engine->db->base_url . '');
 
 		$engine->sess->ap_created				=
 		$engine->sess->ap_last_activity			= time();
@@ -273,6 +281,11 @@ if (time() - $engine->sess->ap_created > AP_MAX_SESSION)
 $mode	= $_REQUEST['mode'] ?? null;
 $files	= Ut::file_glob('admin/{common,module}/*.php');
 
+/** @var array<string, array<string, mixed>> $tables */
+/** @var list<string> $directories */
+
+/** @var array<string, array{order: int, cat: string, status: bool}> $module */
+
 if (!isset($engine->sess->ap_module))
 {
 	foreach ($files as $file_name)
@@ -303,11 +316,11 @@ else
 	uasort($module,
 		function($a, $b)
 		{
-			if ((array) $a['order'] < (array) $b['order'])
+			if ($a['order'] < $b['order'])
 			{
 				return -1;
 			}
-			else if ((array) $a['order'] > (array) $b['order'])
+			else if ($a['order'] > $b['order'])
 			{
 				return 1;
 			}
@@ -323,11 +336,11 @@ else
 
 // add main page to menu
 $title = '';
-$menu = '<ul><li class="text submenu">' . $engine->_t('CategoryArray')[$module['main']['cat']] .
+$menu = '<ul><li class="text submenu">' . $engine->_t_set('CategoryArray')[$module['main']['cat']] .
 			($mode == 'main' || (!$_GET && !$_POST)
 				? "\n<ul>\n" . '<li class="active">'
 				: "\n<ul>\n<li>") .
-			'<a href="' . $engine->href() . '" title="' . $engine->_t('main')['title'] . '">' . $engine->_t('main')['name'] . '</a>' .
+			'<a href="' . $engine->href() . '" title="' . $engine->_t_set('main')['title'] . '">' . $engine->_t_set('main')['name'] . '</a>' .
 			"</li>\n";
 
 $category = $module['main']['cat'];
@@ -339,13 +352,13 @@ foreach ($module as $_mode => $row)
 	{
 		if ($mode == $_mode || $_mode == 'main')
 		{
-			$title = $engine->_t('CategoryArray')[$row['cat']] . ' &gt; ' . $engine->_t($_mode)['name'];
+			$title = $engine->_t_set('CategoryArray')[$row['cat']] . ' &gt; ' . $engine->_t_set($_mode)['name'];
 		}
 
 		if ($_mode != 'main')
 		{
 			$menu .= ($row['cat'] != $category
-				? "</ul>\n</li>\n" . '<li class="text submenu2">' . $engine->_t('CategoryArray')[$row['cat']] . "<ul>\n"
+				? "</ul>\n</li>\n" . '<li class="text submenu2">' . $engine->_t_set('CategoryArray')[$row['cat']] . "<ul>\n"
 				: '');
 
 			if ($mode == $_mode)
@@ -357,7 +370,7 @@ foreach ($module as $_mode => $row)
 				$menu .= '<li>';
 			}
 
-			$menu .= '<a href="' . $engine->href('', '', ['mode' => $_mode]) . '" title="' . $engine->_t($_mode)['title'] . '">' . $engine->_t($_mode)['name'] . '</a>';
+			$menu .= '<a href="' . $engine->href('', '', ['mode' => $_mode]) . '" title="' . $engine->_t_set($_mode)['title'] . '">' . $engine->_t_set($_mode)['name'] . '</a>';
 			$menu .= "</li>\n";
 		}
 		else
@@ -448,7 +461,7 @@ if (isset($mode) === true && ($_GET || $_POST))
 	{
 		// page context
 		$engine->module	= $mode;
-		$engine->tag	= $engine->tag = 'admin.php' . ($db->rewrite_mode ? '?' : '&amp;') . 'mode=' . $mode;
+		$engine->tag	= 'admin.php' . ($db->rewrite_mode ? '?' : '&amp;') . 'mode=' . $mode;
 		$engine->context[++$engine->current_context] = $engine->tag;
 
 		// module run

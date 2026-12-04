@@ -5,6 +5,12 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ */
+
 if (!isset($_GET['get']) || (!isset($_GET['global']) && !$this->page))
 {
 	$this->show_must_go_on();
@@ -15,7 +21,7 @@ $file_name		= $_GET['get'];
 $page_id		= isset($_GET['global'])? 0 : $this->page['page_id'];
 $thumbnail		= $_GET['tbn'] ?? '';
 
-if (!preg_match('/^([' . self::PATTERN['ALPHANUM_P'] . '\.]+)$/u', $file_name))
+if (!preg_match('/^([' . Wacko::PATTERN['ALPHANUM_P'] . '\.]+)$/u', $file_name))
 {
 	// invalid file name
 	$this->http->sendfile(404);
@@ -29,7 +35,7 @@ $file = $this->db->load_single(
 	'WHERE page_id = ' . (int) $page_id . ' ' .
 		'AND file_name = ' . $this->db->q($file_name) . ' ' .
 		'AND deleted <> 1 ' .
-	'LIMIT 1');
+	'LIMIT 1') ?? [];
 
 if (!$file)
 {
@@ -38,6 +44,8 @@ if (!$file)
 }
 
 // 2. check access rights
+$age	= 0;
+
 if (   $this->is_admin()
 	|| (isset($file['file_id']) && ($this->page['owner_id'] == $this->get_user_id()))
 	|| ($this->has_access('read'))
@@ -48,7 +56,7 @@ if (   $this->is_admin()
 
 	if ($thumbnail)
 	{
-		[$width, $height]	= explode('x', $thumbnail);
+		[$width, $height]	= array_map('intval', explode('x', $thumbnail));
 		$file_name			= $this->thumb_name($file['file_name'], $width, $height, $file['file_ext']);
 		$directory			= $page_id ? THUMB_LOCAL_DIR : THUMB_DIR;
 	}
@@ -58,7 +66,7 @@ if (   $this->is_admin()
 		$directory			= $page_id ? UPLOAD_LOCAL_DIR : UPLOAD_GLOBAL_DIR;
 	}
 
-	$file_path = Ut::join_path(
+	$file_path = Ut::file_path(
 		$directory,
 		($page_id ? '@' . $this->page['page_id'] . '@' : '') .
 		$file_name);

@@ -1,4 +1,12 @@
 <?php
+/**
+ * The installer hands the configuration of the wiki, the path of the wiki
+ * and the action of the installer over to the files that it includes.
+ *
+ * @var array<string, mixed>	$config
+ * @var string					$base_path
+ * @var string					$install_action
+ */
 
 // run in tls mode?
 if ($config['tls'] && (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == '443'))

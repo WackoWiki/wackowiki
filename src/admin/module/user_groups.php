@@ -17,7 +17,7 @@ $module['user_groups'] = [
 
 ##########################################################
 
-function admin_user_groups($engine, $module)
+function admin_user_groups(Wacko $engine, string $module): void
 {
 	$prefix = $engine->prefix;
 
@@ -50,7 +50,7 @@ function admin_user_groups($engine, $module)
 	 * These are groups created by you or another admin on this wiki. You can manage memberships as well as edit group properties or even delete the group.
 	 */
 	?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('GroupsInfo');?>
@@ -98,7 +98,7 @@ function admin_user_groups($engine, $module)
 
 				$engine->db->invalidate_config_cache();
 				$engine->show_message($engine->_t('MembersAdded'), 'success');
-				$engine->log(4, Ut::perc_replace($engine->_t('LogMemberAdded', SYSTEM_LANG), $member['user_name'], $usergroup['group_name']));
+				$engine->log(4, Ut::perc_replace($engine->_t('LogMemberAdded', SYSTEM_LANG), (string) ($member['user_name'] ?? ''), (string) ($usergroup['group_name'] ?? '')));
 				unset($_POST['add_member']);
 			}
 			// remove member from group
@@ -112,7 +112,7 @@ function admin_user_groups($engine, $module)
 
 				$engine->db->invalidate_config_cache();
 				$engine->show_message($engine->_t('MembersRemoved'), 'success');
-				$engine->log(4, Ut::perc_replace($engine->_t('LogMemberRemoved', SYSTEM_LANG), $member['user_name'], $usergroup['group_name']));
+				$engine->log(4, Ut::perc_replace($engine->_t('LogMemberRemoved', SYSTEM_LANG), (string) ($member['user_name'] ?? ''), (string) ($usergroup['group_name'] ?? '')));
 			}
 
 			/////////////////////////////////////////////
@@ -282,7 +282,7 @@ function admin_user_groups($engine, $module)
 					$engine->db->limit());
 
 				$engine->show_message($engine->_t('GroupsRenamed'));
-				$engine->log(4, Ut::perc_replace($engine->_t('LogGroupRenamed', SYSTEM_LANG), $usergroup['group_name'], $new_group_name));
+				$engine->log(4, Ut::perc_replace($engine->_t('LogGroupRenamed', SYSTEM_LANG), (string) ($usergroup['group_name'] ?? ''), $new_group_name));
 			}
 		}
 		// delete group
@@ -625,7 +625,7 @@ function admin_user_groups($engine, $module)
 			($where ?: ''));
 
 		$order_pagination	= $_order ? ['order' => Ut::html($_order)] : [];
-		$pagination			= $engine->pagination($count['n'], $limit, 'p', ['mode' => $module] + $order_pagination, '', 'admin.php');
+		$pagination			= $engine->pagination($count['n'] ?? 0, $limit, 'p', ['mode' => $module] + $order_pagination, '', 'admin.php');
 
 		$groups = $engine->db->load_all(
 			'SELECT g.group_id, g.group_name, g.description, g.moderator_id, g.open, g.active, g.created, u.user_name, COUNT(m.user_id) AS members ' .

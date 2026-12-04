@@ -53,35 +53,117 @@ class Wacko
 	 */
 	private const POST_WACKO_FORMATTER_SHA256 = '3ef8008ae6b2c57b72934d8cc2183f2b2e1242d35d3961db52fc2d65778bfc3a';
 
+	/**
+	 * The rights of the page of the request.
+	 *
+	 * @var array<string, mixed>
+	 */
 	private array $acl				= [];
+	/**
+	 * The rights of the pages that the core has read.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
 	private array $acl_cache		= [];
+	/**
+	 * The files of the pages that the core has read.
+	 *
+	 * @var array<int, array<string, array<string, mixed>|null>>
+	 */
 	private array $file_cache		= [];
+	/**
+	 * The pages that the core has read.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
 	private array $page_cache		= [];
-	private int $parent_size;
-	private array $rev_delta;
 	private bool $format_safe		= true;		// for htmlspecialchars() in pre_link
+	/**
+	 * The search engines that the wiki knows.
+	 *
+	 * @var list<string>
+	 */
 	private array $search_engines	= ['aport', 'archiver', 'baidu', 'bing', 'bot', 'crawl', 'duckduckgo', 'google', 'rambler', 'search', 'slurp', 'spider', 'yandex'];
 
-	public $charset;
+	public string $charset = '';
+
+	/**
+	 * The configuration of the wiki.
+	 *
+	 * @var Settings
+	 */
 	public $db;									// config
+
+	/**
+	 * The response layer of the wiki.
+	 *
+	 * @var Http
+	 */
 	public $http;
+
+	/**
+	 * The session of the visitor.
+	 *
+	 * The session of the visitor is always there when the core of the wiki
+	 * runs: the wiki starts the session before it builds the engine.
+	 *
+	 * @var Session
+	 */
 	public $sess;
-	public $prefix;								// alias for table prefix
-	public $page;								// requested page
-	public $tag;
-	public $module;
-	public $method					= '';
+
+	public string $prefix = '';					// alias for table prefix
+	/**
+	 * The page of the request.
+	 *
+	 * The row of the page is empty when the request has no page: the
+	 * core works outside of a page request as well (the menu of the wiki,
+	 * the actions and the panel of the administration).
+	 *
+	 * @var array<string, mixed>
+	 */
+	public array $page = [];						// requested page
+	/**
+	 * The name of the page of the request.
+	 *
+	 * The core works outside of a page request as well (the menu of the wiki,
+	 * the actions and the panel of the administration build their addresses
+	 * there): the name of the page is empty then.
+	 */
+	public string $tag = '';
+	/**
+	 * The module of the panel of the administration.
+	 *
+	 * The empty string means that the core does not work in the panel of the
+	 * administration.
+	 */
+	public string $module = '';
+	public string $method			= '';
 
 	public bool $forum				= false;
 	public bool $canonical			= false;
 	public bool $static_feed		= false;	// disables section edit link in post_wacko
 	public bool $mathjax			= false;
-	public $categories;
-	public $watch					= [];
+	/**
+	 * The categories of the page of the request.
+	 *
+	 * @var array<int, array<int, string>>|null
+	 */
+	public ?array $categories = null;
+	/**
+	 * The watch of the visitor on the page of the request.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	public ?array $watch = null;
 	public bool $is_watched			= false;
 	public bool $hide_revisions		= false;
+	/**
+	 * The context of the inclusions of the page of the request.
+	 *
+	 * @var array<int, string>
+	 */
 	public array $context			= [];		// page context, used for correct processing of inclusions
-	public $current_context			= 0;		// current context level
+	public int $current_context			= 0;		// current context level
 
 	/**
 	 * Identity resolution state of the current request.
@@ -90,28 +172,78 @@ class Wacko
 	 * $auth_done    authenticate() has already been executed
 	 * $logout_done  the user has been logged out explicitly: never re-authenticate
 	 */
+	/**
+	 * The profile of the visitor of the request.
+	 *
+	 * @var array<string, mixed>|false
+	 */
 	private $auth_user				= false;
 	private bool $auth_done			= false;
 	private bool $logout_done		= false;
 
-	public $header_count			= 0;
-	public $section_count			= 0;
-	public $section_tag				= null;
-	public $comment_id				= null;
+	public int $header_count			= 0;
+	public int $section_count			= 0;
+	public ?string $section_tag				= null;
+	public ?int $comment_id				= null;
 	public bool $new_comment		= false;
 
 	public string $page_meta		= 'page_id, owner_id, user_id, tag, created, modified, edit_note, minor_edit, latest, handler, comment_on_id, page_lang, title, keywords, description';
 	public string $file_meta		= 'file_id, page_id, user_id, file_name, file_size, file_lang, file_description, caption, author, source, source_url, license_id, picture_w, picture_h, file_ext, mime_type';
+	/**
+	 * The pages and the files that the page of the request includes.
+	 *
+	 * @var array<int, array<int, int>>
+	 */
 	public array $first_inclusion	= [];		// for backlinks
+	/**
+	 * The sections of the table of contents that the core is building.
+	 *
+	 * @var list<string>
+	 */
 	public array $toc_context		= [];
-	public $body_toc				= null;
+	public ?string $body_toc				= null;
 
+	/**
+	 * The categories of the objects that the core has read.
+	 *
+	 * @var array<int, array<int, list<array<string, mixed>>>>
+	 */
 	public array $category_cache	= [];
+	/**
+	 * The owner of the pages that the core has read.
+	 *
+	 * @var array<int, int>
+	 */
 	public array $owner_id_cache	= [];
+	/**
+	 * The id of the pages that the core has read, by the name of the page.
+	 *
+	 * @var array<string, int>
+	 */
 	public array $page_id_cache		= [];
-	public array $page_tag_cache	= [];
+	/**
+	 * The name of the pages that the core has read, by the id of the page.
+	 *
+	 * @var array<int, string>
+	 */
+	public array $page_tag_cache		= [];
+	/**
+	 * The pages that the visitor wanted to see.
+	 *
+	 * @var array<string, array<array-key, int>>
+	 */
 	public array $wanted_cache		= [];
+	/**
+	 * The page that a page comments, by the id of the page.
+	 *
+	 * @var array<int, int>
+	 */
 	public array $comment_on_cache	= [];		// the page that a page comments
+	/**
+	 * The id of the users that the core has read, by the name of the user.
+	 *
+	 * @var array<string, int>
+	 */
 	public array $user_id_cache		= [];		// the id of a user, by the name of the user
 
 	/**
@@ -122,34 +254,100 @@ class Wacko
 	 * file. A local bookkeeping variable would therefore overwrite a plugin
 	 * value with the same name.
 	 */
+	/**
+	 * The levels of the output buffers of the inclusions.
+	 *
+	 * @var list<int>
+	 */
 	private array $include_buffer_levels = [];
 	private ?bool $canonical_post_wacko_formatter_cache = null;
 
-	public $lang					= null;
-	public $languages				= null;
-	public $notify_lang				= null;		// sets language in _t() function for notifications
-	public $page_lang				= null;
-	public $resync_page_lang		= null;		// the language of the page that is resynced
-	public $resource				= null;
-	public $show_spaces				= null;
-	public $translations			= null;
-	public $user_lang				= null;
-	public $user_lang_dir			= null;
+	/**
+	 * The scheme of the language of the page of the request.
+	 *
+	 * @var array<string, string>|null
+	 */
+	public ?array $lang = null;
+	/**
+	 * The schemes of the languages of the wiki.
+	 *
+	 * @var array<string, array<string, string>>
+	 */
+	public array $languages = [];
+	public ?string $notify_lang				= null;		// sets language in _t() function for notifications
+	public string $page_lang				= '';
+	public ?string $resync_page_lang		= null;		// the language of the page that is resynced
+	/**
+	 * The messages of the language of the page of the request.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	public ?array $resource = null;
+	public ?bool $show_spaces				= null;
+	/**
+	 * The messages of the languages of the wiki.
+	 *
+	 * @var array<string, array<string, mixed>>
+	 */
+	public array $translations = [];
+	public string $user_lang				= '';
+	public string $user_lang_dir			= '';
 
-	public $linktable				= null;
+	/**
+	 * The links that the page of the request holds.
+	 *
+	 * @var array<int, array<array-key, string|int>>|null
+	 */
+	public ?array $linktable = null;
 	public bool $linktracking		= false;
-	public $noautolinks				= null;		// formatter
-	public $numerate_links			= null;
-	public $formatter_page_id		= null;
-	public $tocs					= null;
-	public $post_wacko_action		= null;
-	public $post_wacko_maxp			= null;
-	public $post_wacko_toc			= null;
-	public $post_wacko_toc_hash		= null;
+	public ?bool $noautolinks				= null;		// formatter
+	/**
+	 * The numbers of the links that the page of the request holds.
+	 *
+	 * @var array<string, string>|null
+	 */
+	public ?array $numerate_links = null;
+	public ?int $formatter_page_id		= null;
+	/**
+	 * The tables of contents of the pages that the core has read.
+	 *
+	 * @var array<string, array<int, mixed>>|null
+	 */
+	public ?array $tocs = null;
+	/**
+	 * The actions of the formatter of the page.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	public ?array $post_wacko_action		= null;
+	public ?int $post_wacko_maxp			= null;
+	/**
+	 * The table of the contents that the formatter of the page has prepared.
+	 *
+	 * @var array<int, array<int, mixed>>|null
+	 */
+	public ?array $post_wacko_toc			= null;
+	/**
+	 * The table of the contents that the formatter of the page has prepared,
+	 * by the name of its items.
+	 *
+	 * @var array<string, array<int, mixed>>|null
+	 */
+	public ?array $post_wacko_toc_hash		= null;
 
+	/**
+	 * The additions of the theme, by the section of the page.
+	 *
+	 * @var array<string, list<string>>
+	 */
 	public array $html_addition			= [];
 	public bool $hide_article_header	= false;
 	public bool $no_way_back			= false;	// set to true to prevent saving page as the goback-after-login
+	/**
+	 * The styles of the formatter of the paragraphs.
+	 *
+	 * @var array<string, array<string, string>>
+	 */
 	public array $paragrafica_styles	= [
 		'before'	=> [
 			'_before'	=> '',
@@ -172,12 +370,22 @@ class Wacko
 			'before'	=> '',
 			'after'		=> ''],
 	];
+	/**
+	 * The patches of the formatter of the paragraphs.
+	 *
+	 * @var array<string, list<string>>
+	 */
 	public array $paragrafica_patches = [
 		'before'	=> ['before'],
 		'after'		=> ['after'],
 		'right'		=> ['_before'],
 		'left'		=> ['_before'],
 	];
+	/**
+	 * The intervals of the wiki, by their length in seconds.
+	 *
+	 * @var array<int, string>
+	 */
 	public array $time_intervals = [
 		365*DAYSECS	=> 'Year',
 		30*DAYSECS	=> 'Month',
@@ -188,18 +396,23 @@ class Wacko
 	];
 
 	/**
-	* CONSTRUCTOR
-	*
-	* Crates an instance of Wacko object
-	* @param Settings $config Current configuration of the wiki
-	* @param Http $http The response layer of the wiki
-	*
-	* @return void
-	*/
+	 * The engine of the wiki.
+	 *
+	 * @param Settings	$config	The configuration of the wiki.
+	 * @param Http		$http		The response layer of the wiki.
+	 */
 	function __construct(&$config, &$http)
 	{
 		$this->db		= & $config;
 		$this->http		= & $http;
+
+		if ($http->sess === null)
+		{
+			// The core of the wiki needs the session of the visitor: the wiki
+			// starts the session before it builds the engine.
+			throw new RuntimeException('The wiki must start the session before it builds the engine.');
+		}
+
 		$this->sess		= & $http->sess;
 
 		$this->prefix	= $this->db->table_prefix;
@@ -208,7 +421,14 @@ class Wacko
 	// DATABASE
 
 	// TODO: throw error for nested arrays
-	function ids_string($ids): ?string
+	/**
+	 * The ids of the rows as a list for a SQL statement.
+	 *
+	 * @param array<array-key, int|string>	$ids	The ids of the rows.
+	 *
+	 * @return string	The ids, separated by commas.
+	 */
+	function ids_string(array $ids): string
 	{
 		// sanitize array allow only integer values
 		$ids_string = array_map('intval', $ids);
@@ -227,7 +447,7 @@ class Wacko
 	}
 
 	// MISC
-	function get_page_tag($page_id = 0): ?string
+	function get_page_tag(int $page_id = 0): ?string
 	{
 		if (!$page_id)
 		{
@@ -260,7 +480,14 @@ class Wacko
 		}
 	}
 
-	function get_page_id(?string $tag = ''): ?int
+	/**
+	 * The id of a page of the wiki.
+	 *
+	 * @param string|null	$tag	The name of the page, the page of the request when it is empty.
+	 *
+	 * @return int				The id of the page, zero when there is no such page.
+	 */
+	function get_page_id(?string $tag = ''): int
 	{
 		if (!$tag)
 		{
@@ -326,7 +553,7 @@ class Wacko
 			// determine the page_id of the parent page
 			if (mb_strstr($tag, '/'))
 			{
-				$parent_tag	= preg_replace('/^(.*)\\/([^\\/]+)$/u', '$1', $tag);
+				$parent_tag	= preg_replace('/^(.*)\\/([^\\/]+)$/u', '$1', $tag) ?? $tag;
 				$parent_id	= $this->get_page_id($parent_tag);
 			}
 			else
@@ -334,7 +561,7 @@ class Wacko
 				$parent_id = 0;
 			}
 
-			return $parent_id;
+			return (int) $parent_id;
 		}
 	}
 
@@ -398,9 +625,9 @@ class Wacko
 	* @param int		$page_id	Optional. If not set, then check if file exists in global space.
 	* @param bool		$deleted
 	*
-	* @return array|false			The description of the file, false when the file is not there
+	* @return array<string, mixed>|false	The description of the file, false when the file is not there
 	*/
-	function check_file_record(string $file_name, int $page_id = 0, $deleted = false)
+	function check_file_record(string $file_name, int $page_id = 0, bool $deleted = false): array|false
 	{
 		$file = &$this->file_cache[$page_id][$file_name];
 
@@ -538,16 +765,16 @@ class Wacko
 		return true;
 	}
 
-	static function get_file_extension(string $file_name)
+	static function get_file_extension(string $file_name): string
 	{
 		if (!str_contains($file_name, '.'))
 		{
 			return '';
 		}
 
-		$file_name = explode('.', $file_name);
+		$parts = explode('.', $file_name);
 
-		return array_pop($file_name);
+		return array_pop($parts);
 	}
 
 	/**
@@ -557,7 +784,7 @@ class Wacko
 	 *
 	 * @return bool
 	 */
-	function file_extension_check($file_name): bool
+	function file_extension_check(string $file_name): bool
 	{
 		$allowed_list	= $this->db->upload_allowed_exts;
 		$banned_list	= $this->db->upload_banned_exts;
@@ -599,7 +826,14 @@ class Wacko
 		return false;
 	}
 
-	function get_filetype_list($filetyp_string)
+	/**
+	 * The list of the file types of a list of the configuration.
+	 *
+	 * @param string	$filetyp_string	The list of the file types, separated by commas.
+	 *
+	 * @return list<string>	The file types, in lower case.
+	 */
+	function get_filetype_list(string $filetyp_string): array
 	{
 		return array_map(
 			function($types) {
@@ -608,7 +842,14 @@ class Wacko
 			explode(',', $filetyp_string));
 	}
 
-	function get_extensions_from_mime_type($mime): array
+	/**
+	 * The file extensions of a MIME type.
+	 *
+	 * @param string	$mime	The MIME type of a file.
+	 *
+	 * @return list<string>	The extensions of the files of that MIME type.
+	 */
+	function get_extensions_from_mime_type(string $mime): array
 	{
 		$mime	= strtolower($mime);
 		$exts	= $this->http->mime_types();
@@ -632,7 +873,7 @@ class Wacko
 	 *
 	 * @return bool
 	 */
-	function verify_extension($mime, $extension): ?bool
+	function verify_extension(string $mime, string $extension): ?bool
 	{
 		$exts = $this->get_extensions_from_mime_type($mime);
 
@@ -663,28 +904,38 @@ class Wacko
 		return false; // unknown file type
 	}
 
-	function get_max_upload_size()
+	/**
+	 * The size of the biggest file that the visitor may upload.
+	 *
+	 * The limits are the limits of PHP and the limit of the wiki: the
+	 * smallest of them is the limit of the upload. A setting of PHP that PHP
+	 * does not know does not limit the size of the upload.
+	 */
+	function get_max_upload_size(): int
 	{
+		$limits = [];
+
+		foreach (['upload_max_filesize', 'post_max_size'] as $name)
+		{
+			$value = ini_get($name);
+
+			if ($value !== false)
+			{
+				$limits[] = Ut::shorthand_to_int($value);
+			}
+		}
+
 		// If upload_max_size is 0,
 		// the maximum uploadable filesize is only limited by the PHP configuration.
 		if ($this->db->upload_max_size)
 		{
-			return min(
-				$this->db->upload_max_size,
-				Ut::shorthand_to_int(ini_get('upload_max_filesize')),
-				Ut::shorthand_to_int(ini_get('post_max_size'))
-			);
+			$limits[] = $this->db->upload_max_size;
 		}
-		else
-		{
-			return min(
-				Ut::shorthand_to_int(ini_get('upload_max_filesize')),
-				Ut::shorthand_to_int(ini_get('post_max_size'))
-			);
-		}
+
+		return $limits ? min($limits) : PHP_INT_MAX;
 	}
 
-	function upload_quota($user_id = null)
+	function upload_quota(?int $user_id = null): int
 	{
 		// get used upload quota
 		$files	= $this->db->load_single(
@@ -695,9 +946,14 @@ class Wacko
 					: '') .
 			'LIMIT 1');
 
-		return $files['used_quota'];
+		return (int) ($files['used_quota'] ?? 0);
 	}
 
+	/**
+	 * The themes of the wiki.
+	 *
+	 * @return list<string>	The names of the themes.
+	 */
 	function available_themes(): array
 	{
 		$theme_list	= [];
@@ -705,25 +961,34 @@ class Wacko
 		foreach (Ut::file_glob(THEME_DIR, '*/appearance/header.php') as $file)
 		{
 			$theme			= substr($file, strlen(THEME_DIR) + 1);
-			$theme			= substr($theme, 0, strpos($theme, '/'));
+			$slash			= strpos($theme, '/');
+			$theme			= $slash === false ? $theme : substr($theme, 0, $slash);
 			$theme_list[]	= $theme;
 		}
 
 		sort($theme_list, SORT_STRING);
 
-		if (($allow = preg_split('/[\s,]+/', $this->db->allow_themes, -1, PREG_SPLIT_NO_EMPTY)) && $allow[0])
+		if (($allow = preg_split('/[\s,]+/', (string) $this->db->allow_themes, -1, PREG_SPLIT_NO_EMPTY)) && $allow[0])
 		{
-			$theme_list = array_intersect($theme_list, $allow);
+			$theme_list = array_values(array_intersect($theme_list, $allow));
 		}
 
 		return $theme_list;
 	}
 
-	function validate_theme($theme): string
+	function validate_theme(string $theme): string
 	{
 		return in_array($theme, $this->available_themes()) ? $theme : $this->db->theme;
 	}
 
+	/**
+	 * The toolbar of the wiki without the entries that the wiki does not know.
+	 *
+	 * @param array<array-key, string>	$custom_toolbar	The toolbar of the site.
+	 *
+	 * @return array{list<string>, bool}	The toolbar of the site and whether it
+	 *									holds an entry that the wiki does not know.
+	 */
 	function validate_toolbar(array $custom_toolbar): array
 	{
 		$invalid_found = false;
@@ -787,9 +1052,6 @@ class Wacko
 			array_pop($collapsed);
 		}
 
-		// Re-index array for clean output
-		$collapsed = array_values($collapsed);
-
 		// Return the cleaned array and the flag
 		return [
 			$collapsed,
@@ -798,7 +1060,7 @@ class Wacko
 	}
 
 	// TIME FUNCTIONS
-	function utc2time($utc): int|false
+	function utc2time(string $utc): int|false
 	{
 		// strtotime requires UTC for IntlDateFormatter
 		$tz = date_default_timezone_get();
@@ -811,29 +1073,39 @@ class Wacko
 		return $time;
 	}
 
-	function sql2time($text): int
+	function sql2time(string $text): int
 	{
 		return $this->db->is_null_date($text)? 0 : (int) $this->utc2time($text);
 	}
 
-	function sql2datetime($text, &$date, &$time): void
+	/**
+	 * Split the timestamp of the database into its date and its time.
+	 *
+	 * @param string		$text	The timestamp of the database.
+	 * @param string|null	$date	The date of the timestamp (by reference).
+	 * @param string|null	$time	The time of the timestamp (by reference).
+	 *
+	 * @param-out string $date	The date of the timestamp.
+	 * @param-out string $time	The time of the timestamp.
+	 */
+	function sql2datetime(string $text, ?string &$date, ?string &$time): void
 	{
 		$date	= $this->date_format($this->sql2time($text), $this->date_pattern());
 		$time	= $this->date_format($this->sql2time($text), $this->db->time_format);
 	}
 
-	function sql2precisetime($text): string
+	function sql2precisetime(string $text): string
 	{
 		return $this->date_format($this->sql2time($text), $this->date_pattern() . ' ' . $this->db->time_format_seconds);
 	}
 
-	function sql_time_format($text): string
+	function sql_time_format(string $text): string
 	{
 		return $this->date_format($this->sql2time($text), $this->date_pattern() . ' ' . $this->db->time_format);
 	}
 
 	// unix time formatted (must be passed as UTC time)
-	function date_format($unix_time, $pattern): string
+	function date_format(int $unix_time, string $pattern): string
 	{
 		$tz		= $this->get_user()['timezone'] ?? $this->db->timezone;
 
@@ -846,11 +1118,13 @@ class Wacko
 			$pattern
 		);
 
-		return $fmt->format($unix_time);
+		$text = $fmt->format($unix_time);
+
+		return $text === false ? '' : $text;
 	}
 
 	// e.g. <time datetime="2021-03-17T12:34:26+01:00" title="17 March 2021 12:34">3 hours ago</time>
-	function get_time_interval($time, $strip = false): string
+	function get_time_interval(int $time, bool $strip = false): string
 	{
 		$ago = time() - $time;
 		$out = 0 . $this->_t('MinutesAgo');
@@ -869,12 +1143,19 @@ class Wacko
 		if ($strip)
 		{
 			// STS: hack! need to patch language files...
-			$out = mb_substr($out, 0, mb_strrpos($out, ' '));
+			$position = mb_strrpos($out, ' ');
+
+			$out = mb_substr($out, 0, $position === false ? 0 : $position);
 		}
 
 		return $out;
 	}
 
+	/**
+	 * The timezones of the wiki.
+	 *
+	 * @return array<string, string>	The names of the timezones and their offsets.
+	 */
 	function timezone_list(): array
 	{
 		static $timezones = null;
@@ -898,7 +1179,7 @@ class Wacko
 		return $timezones;
 	}
 
-	function format_UTC_offset($offset): string
+	function format_UTC_offset(int $offset): string
 	{
 		$hours		= intval($offset / 3600);
 		$minutes	= abs(intval($offset % 3600 / 60));
@@ -906,7 +1187,7 @@ class Wacko
 		return 'UTC ' . ($offset ? sprintf('%+03d:%02d', $hours, $minutes) : '');
 	}
 
-	function format_timezone_name($name)
+	function format_timezone_name(string $name): string
 	{
 		return str_replace(
 			['/',	'_',	'St '],
@@ -914,13 +1195,13 @@ class Wacko
 			$name);
 	}
 
-	function validate_timezone($timezone): string
+	function validate_timezone(string $timezone): string
 	{
 		return in_array($timezone, DateTimeZone::listIdentifiers()) ? $timezone : 'UTC';
 	}
 
 	// check and validate YYYY-MM-DD date
-	function validate_date($date): bool
+	function validate_date(string $date): bool
 	{
 		return preg_match('/^(\d{4})-(\d{1,2})-(\d{1,2})$/', $date, $m)
 			&& checkdate(intval($m[2]), intval($m[3]), intval($m[1]));
@@ -928,9 +1209,12 @@ class Wacko
 
 	function date_pattern(): string
 	{
-		if (isset($this->sess->date_pattern[$this->user_lang]))
+		// The patterns of the dates are held by the language of the visitor.
+		$lang	= $this->user_lang;
+
+		if (isset($this->sess->date_pattern[$lang]))
 		{
-			return $this->sess->date_pattern[$this->user_lang];
+			return $this->sess->date_pattern[$lang];
 		}
 		else
 		{
@@ -939,16 +1223,21 @@ class Wacko
 
 			$patterns					= $this->available_date_formats();
 			$date_pattern				= $patterns[$preference] ?? ($patterns['default'] ?? $this->db->date_format);
-			$this->sess->date_pattern[$this->user_lang]	= $date_pattern;
+			$this->sess->date_pattern[$lang]	= $date_pattern;
 
 			return $date_pattern;
 		}
 	}
 
+	/**
+	 * The formats of the dates of the wiki.
+	 *
+	 * @return array<string, string>	The names of the formats and their patterns.
+	 */
 	function available_date_formats(): array
 	{
 		// language defaults
-		$date_formats				= $this->_t('date_formats');
+		$date_formats				= $this->_t_set('date_formats');
 
 		if ($this->user_lang === 'en' && $this->db->american_date)
 		{
@@ -963,14 +1252,18 @@ class Wacko
 	}
 
 	// converts a number to a locale-specific string
-	function number_format($number, $precision = 0)
+	function number_format(int|float $number, int $precision = 0): string
 	{
-		$numfmt = new NumberFormatter($this->user_lang, NumberFormatter::DECIMAL);
+		// The locale of the visitor, the default locale of the system when the
+		// language of the visitor is not known yet.
+		$numfmt = new NumberFormatter($this->user_lang ?: Locale::getDefault(), NumberFormatter::DECIMAL);
 		$numfmt->setAttribute(NumberFormatter::ROUNDING_MODE, 0);
 		$numfmt->setAttribute(NumberFormatter::MIN_FRACTION_DIGITS, $precision);
 		$numfmt->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $precision);
 
-		return $numfmt->format($number);
+		$text = $numfmt->format($number);
+
+		return $text === false ? '' : $text;
 	}
 
 	// LANG FUNCTIONS
@@ -982,18 +1275,18 @@ class Wacko
 	/**
 	 * sets language $this->lang
 	 *
-	 * @param string	$lang
+	 * @param string|null	$lang
 	 * @param bool		$set_translation
 	 * @param bool		$get_translation	sets $this->notify_lang
 	 * @param bool		$update				reload for theme per page lang files
 	 *
-	 * @return string	previous language for reset
+	 * @return string|null	previous language for reset
 	 */
-	function set_language($lang, $set_translation = false, $get_translation = false, $update = false)
+	function set_language(?string $lang, bool $set_translation = false, bool $get_translation = false, bool $update = false): ?string
 	{
-		$old_lang	= $this->lang['LANG'] ?? null;
+		$old_lang	= isset($this->lang['LANG']) ? $this->lang['LANG'] : null;
 
-		if (($old_lang != $lang || $update) && $this->known_language($lang))
+		if (($old_lang != $lang || $update) && $lang !== null && $this->known_language($lang))
 		{
 			$this->load_translation($lang, $update);
 			$this->lang = &$this->languages[$lang];
@@ -1005,7 +1298,7 @@ class Wacko
 			mb_internal_encoding('utf-8');
 		}
 
-		if ($set_translation)
+		if ($set_translation && isset($this->lang['LANG']))
 		{
 			$this->set_translation($this->lang['LANG']);
 		}
@@ -1037,7 +1330,7 @@ class Wacko
 		{
 			// 1. wacko.<lang>.php $wacko_translation[]
 			$wacko_translation = [];
-			$lang_file = Ut::join_path(LANG_DIR, 'wacko.' . $lang . '.php');
+			$lang_file = Ut::file_path(LANG_DIR, 'wacko.' . $lang . '.php');
 
 			if (@file_exists($lang_file))
 			{
@@ -1048,7 +1341,7 @@ class Wacko
 			if (!isset($this->translations['all']))
 			{
 				$wacko_all_resource = [];
-				$lang_file = Ut::join_path(LANG_DIR, 'wacko.all.php');
+				$lang_file = Ut::file_path(LANG_DIR, 'wacko.all.php');
 
 				if (@file_exists($lang_file))
 				{
@@ -1062,7 +1355,7 @@ class Wacko
 
 			// 3. custom.<lang>.php $custom_translation[]
 			$custom_translation = [];
-			$lang_file = Ut::join_path(LANG_DIR, 'custom.' . $lang . '.php');
+			$lang_file = Ut::file_path(LANG_DIR, 'custom.' . $lang . '.php');
 
 			if (@file_exists($lang_file))
 			{
@@ -1081,7 +1374,7 @@ class Wacko
 			else
 			{
 				// 5. theme lang files $theme_translation[]
-				$lang_file = Ut::join_path(THEME_DIR, $this->db->theme, 'lang/theme.' . $lang . '.php');
+				$lang_file = Ut::file_path(THEME_DIR, $this->db->theme, 'lang/theme.' . $lang . '.php');
 
 				if (@file_exists($lang_file))
 				{
@@ -1092,7 +1385,7 @@ class Wacko
 
 				// 6. theme.all
 				$theme_translation = [];
-				$lang_file = Ut::join_path(THEME_DIR, $this->db->theme, 'lang/theme.all.php');
+				$lang_file = Ut::file_path(THEME_DIR, $this->db->theme, 'lang/theme.all.php');
 			}
 
 			if (@file_exists($lang_file))
@@ -1117,7 +1410,7 @@ class Wacko
 	*
 	* @param string $lang Language code
 	*/
-	function load_lang($lang): void
+	function load_lang(string $lang): void
 	{
 		if ($lang && !isset($this->languages[$lang]))
 		{
@@ -1129,23 +1422,23 @@ class Wacko
 		}
 	}
 
-	function known_language($lang, $subset = true): bool
+	function known_language(?string $lang, bool $subset = true): bool
 	{
 		$lang ??= '';
 
 		return array_key_exists($lang, $this->http->available_languages($subset));
 	}
 
-	function validate_language($lang, $subset = true): string
+	function validate_language(?string $lang, bool $subset = true): string
 	{
-		return $this->known_language($lang, $subset) ? $lang : $this->db->language;
+		return ($lang !== null && $this->known_language($lang, $subset)) ? $lang : $this->db->language;
 	}
 
-	function get_user_language()
+	function get_user_language(): string
 	{
 		$lang = $this->get_user_setting('user_lang');
 
-		if (!$this->known_language($lang))
+		if (!is_string($lang) || !$this->known_language($lang))
 		{
 			$lang = $this->http->user_agent_language();
 		}
@@ -1157,16 +1450,18 @@ class Wacko
 	 * Get translation of available message set
 	 *
 	 * @param string			$name	Name of message set
-	 * @param string			$lang	Language code
+	 * @param string|int		$lang	Language code, SYSTEM_LANG for the language of the system
 	 *
-	 * @return array|string|null		Message set
+	 * @return mixed		The message set: a message is a text, a message set
+	 *					is an array of texts.
 	 */
-	function _t($name, $lang = '')
+	private function translation(string $name, string|int $lang = ''): mixed
 	{
 		if ($this->db->multilanguage)
 		{
-			if ($lang === SYSTEM_LANG)
+			if (is_int($lang))
 			{
+				// The language of the system (SYSTEM_LANG).
 				$lang = $this->db->language;
 			}
 
@@ -1177,7 +1472,7 @@ class Wacko
 			}
 
 			if (!$lang
-				&& (isset($this->user_lang) && $this->user_lang != $this->page_lang))
+				&& ($this->user_lang != $this->page_lang))
 			{
 				$lang = $this->user_lang;
 			}
@@ -1186,14 +1481,16 @@ class Wacko
 			{
 				$this->load_translation($lang);
 
-				if ($text = @$this->translations[$lang][$name])
+				$text = $this->translations[$lang][$name] ?? null;
+
+				if ($text)
 				{
 					return $text;
 				}
 			}
 		}
 
-		if (isset($this->resource[$name]))
+		if (is_array($this->resource) && isset($this->resource[$name]))
 		{
 			return $this->resource[$name];
 		}
@@ -1203,7 +1500,9 @@ class Wacko
 		{
 			$save		= $this->set_language('en');
 
-			if ($text = @$this->translations['en'][$name])
+			$text = $this->translations['en'][$name] ?? null;
+
+			if ($text)
 			{
 				$this->set_language($save, true);
 
@@ -1215,8 +1514,44 @@ class Wacko
 		return null;
 	}
 
+	/**
+	 * The message of the wiki in the language of the visitor.
+	 *
+	 * The message sets of the wiki (the list of the licences, the list of
+	 * the modes of the administration panel) are not messages: they are
+	 * read with the method _t_set().
+	 *
+	 * @param string			$name	Name of the message
+	 * @param string|int		$lang	Language code, SYSTEM_LANG for the language of the system
+	 *
+	 * @return string	The message of the wiki, an empty string when the
+	 *					wiki knows no message of that name
+	 */
+	function _t(string $name, string|int $lang = ''): string
+	{
+		$text = $this->translation($name, $lang);
+
+		return is_string($text) ? $text : '';
+	}
+
+	/**
+	 * The message set of the wiki in the language of the visitor.
+	 *
+	 * @param string			$name	Name of the message set
+	 * @param string|int		$lang	Language code, SYSTEM_LANG for the language of the system
+	 *
+	 * @return array<mixed>	The message set of the wiki, an empty array when the
+	 *						wiki knows no message set of that name
+	 */
+	function _t_set(string $name, string|int $lang = ''): array
+	{
+		$text = $this->translation($name, $lang);
+
+		return is_array($text) ? $text : [];
+	}
+
 	// wrapper for get and format message set translation
-	function format_t($name, $lang = ''): string
+	function format_t(string $name, string|int $lang = ''): string
 	{
 		$string				= $this->_t($name, $lang);
 		$this->format_safe	= false;
@@ -1235,7 +1570,7 @@ class Wacko
 		}
 		else
 		{
-			$lang = $this->page_lang ?? '';
+			$lang = $this->page_lang;
 		}
 
 		if (!$this->known_language($lang))
@@ -1246,7 +1581,7 @@ class Wacko
 		return $lang;
 	}
 
-	function set_page_lang($lang): bool
+	function set_page_lang(string $lang): bool
 	{
 		if (!$lang)
 		{
@@ -1265,7 +1600,7 @@ class Wacko
 	}
 
 	// shortcut for getting 'dir'
-	static function get_direction($lang = ''): string
+	static function get_direction(string $lang = ''): string
 	{
 		return in_array($lang, ['ar', 'fa', 'he', 'ur']) ? 'rtl' : 'ltr';
 	}
@@ -1277,7 +1612,7 @@ class Wacko
 			: $this->db->theme_url . 'icon/favicon.ico';
 	}
 
-	function get_xml_file($name): string
+	function get_xml_file(string $name): string
 	{
 		return
 			$this->db->base_path . XML_DIR . '/' .
@@ -1292,7 +1627,7 @@ class Wacko
 
 		if (isset($this->page['keywords']))
 		{
-			$meta_keywords = $this->page['keywords'];
+			$meta_keywords = (string) $this->page['keywords'];
 		}
 
 		// add assigned categories
@@ -1313,15 +1648,15 @@ class Wacko
 	* Loads page-data from DB (wrapper)
 	*
 	* @param string		$tag			Page tag
-	* @param int		$page_id
-	* @param int		$revision_id
+	* @param int			$page_id
+	* @param int			$revision_id
 	* @param bool		$cache			If LOAD_CACHE then tries to load page from cache, if LOAD_NOCACHE - then doesn't.
 	* @param bool		$metadata_only	If LOAD_ALL loads all page fields including page body, if LOAD_META - only page_meta fields.
 	* @param bool		$deleted
 	*
-	* @return array|null				Loaded page
+	* @return array<string, mixed>|null	Loaded page
 	*/
-	function load_page($tag, $page_id = 0, $revision_id = null, $cache = LOAD_CACHE, $metadata_only = LOAD_ALL, $deleted = false): ?array
+	function load_page(string $tag, ?int $page_id = 0, ?int $revision_id = null, ?bool $cache = LOAD_CACHE, ?bool $metadata_only = LOAD_ALL, bool $deleted = false): ?array
 	{
 		$page = [];
 
@@ -1362,7 +1697,7 @@ class Wacko
 			// The page itself may exist while the version that the caller
 			// asks for does not: the core must not remember the page as
 			// wanted, the page is there.
-			if (!$revision_id || !$this->_load_page($tag, $page_id, null, $cache, LOAD_META, $deleted))
+			if (!$revision_id || !$this->_load_page($tag, $page_id ?? 0, null, $cache, LOAD_META, $deleted))
 			{
 				($page_id
 					? $this->cache_wanted_page('', $page_id)
@@ -1374,7 +1709,19 @@ class Wacko
 		return $page;
 	}
 
-	function _load_page($tag, $page_id = 0, $revision_id = null, $cache = true, $metadata_only = false, $deleted = false): ?array
+	/**
+	 * The row of a page of the wiki.
+	 *
+	 * @param string		$tag			The name of the page.
+	 * @param int			$page_id		The id of the page.
+	 * @param int			$revision_id	The id of the version of the page.
+	 * @param bool			$cache			If LOAD_CACHE then tries to load page from cache, if LOAD_NOCACHE - then doesn't.
+	 * @param bool			$metadata_only	If LOAD_ALL loads all page fields including page body, if LOAD_META - only page_meta fields.
+	 * @param bool			$deleted		Whether the versions that are removed are loaded too.
+	 *
+	 * @return array<string, mixed>|null	The row of the page.
+	 */
+	function _load_page(string $tag, int $page_id = 0, ?int $revision_id = null, ?bool $cache = true, ?bool $metadata_only = false, bool $deleted = false): ?array
 	{
 		$cached_page	= [];
 		$page			= [];
@@ -1383,6 +1730,9 @@ class Wacko
 		{
 			return null;
 		}
+
+		// The page is loaded with its body or with its metadata only.
+		$metadata_only = $metadata_only ?? false;
 
 		// retrieve from cache
 		if (!$revision_id && $cache && ($cached_page = $this->get_cached_page($tag, $page_id, $metadata_only)))
@@ -1435,7 +1785,7 @@ class Wacko
 
 				if ($revision_id)
 				{
-					$this->cache_page($page, $metadata_only);
+					$this->cache_page($page ?? [], $metadata_only);
 
 					$revision = $this->db->load_single(
 						'SELECT p.revision_id, ' . $what_r . ' ' .
@@ -1481,9 +1831,9 @@ class Wacko
 	* @param int		$page_id
 	* @param bool		$metadata_only	Returns only page with equal metadata_only marker. Default value is false.
 	*
-	* @return mixed		Page from cache or FALSE if not found
+	* @return array<string, mixed>|false|null	Page from cache or FALSE if not found
 	*/
-	function get_cached_page($tag, $page_id = 0, $metadata_only = false)
+	function get_cached_page(string $tag, int $page_id = 0, bool $metadata_only = false): array|false|null
 	{
 		if ($page_id == 0)
 		{
@@ -1495,7 +1845,7 @@ class Wacko
 			if (isset($this->page_cache[$page_id]))
 			{
 				if (!$this->page_cache[$page_id]['mdonly']
-					|| (isset($this->page_cache[$page_id]['mdonly']) && $this->page_cache[$page_id]['mdonly'] == $metadata_only))
+					|| $this->page_cache[$page_id]['mdonly'] == $metadata_only)
 				{
 					return $this->page_cache[$page_id];
 				}
@@ -1505,15 +1855,17 @@ class Wacko
 				return false;
 			}
 		}
+
+		return null;
 	}
 
 	/**
 	* Put page in page cache.
 	*
-	* @param array	$page			Page data
+	* @param array<string, mixed>	$page			Page data
 	* @param bool	$metadata_only	Marks that page contains metadata only (all attributes, excepts page body)
 	*/
-	function cache_page($page, $metadata_only = false): void
+	function cache_page(array $page, bool $metadata_only = false): void
 	{
 		// do not override current page
 		if ((isset($this->page['page_id']) && isset($page['page_id'])
@@ -1615,6 +1967,25 @@ class Wacko
 	}
 
 	/**
+	 * Remembers the record of a file in the cache of the core.
+	 *
+	 * The core keeps the files that it has read in a cache: the handlers
+	 * and the actions that read the files themselves give their records to
+	 * the core, so that the core does not read them again.
+	 *
+	 * @param array<string, mixed>	$file	The record of the file.
+	 */
+	function cache_file(array $file): void
+	{
+		if (!isset($file['page_id'], $file['file_name']))
+		{
+			return;
+		}
+
+		$this->file_cache[(int) $file['page_id']][(string) $file['file_name']] = $file;
+	}
+
+	/**
 	 * Forgets the copies of the files that the core has cached.
 	 *
 	 * @param int    $page_id   The id of the page. 0 means every page.
@@ -1636,7 +2007,7 @@ class Wacko
 		}
 	}
 
-	function cache_wanted_page($tag, $page_id = 0, $check = false): void
+	function cache_wanted_page(string $tag, int $page_id = 0, bool $check = false): void
 	{
 		if (!$check)
 		{
@@ -1661,7 +2032,7 @@ class Wacko
 	* @param string		$tag
 	* @param int		$page_id
 	*/
-	function clear_cache_wanted_page($tag, $page_id = 0): void
+	function clear_cache_wanted_page(string $tag, int $page_id = 0): void
 	{
 		($page_id
 			? $this->wanted_cache['page_id'][$page_id] = 0
@@ -1675,9 +2046,9 @@ class Wacko
 	* @param string		$tag
 	* @param int		$page_id
 	*
-	* @return bool		Return TRUE if tag in Wanted cache and FALSE if not
+	* @return int|string	Return TRUE if tag in Wanted cache and FALSE if not
 	*/
-	function get_cached_wanted_page($tag, $page_id = 0)
+	function get_cached_wanted_page(string $tag, int $page_id = 0): int|string
 	{
 		if ($page_id)
 		{
@@ -1689,11 +2060,18 @@ class Wacko
 		}
 	}
 
-	function preload_file_links($page_ids)
+	/**
+	 * The pages that use the files of the pages.
+	 *
+	 * @param list<int>	$page_ids	The ids of the pages.
+	 *
+	 * @return list<int>|null	The ids of the pages that use the files.
+	 */
+	function preload_file_links(array $page_ids): ?array
 	{
 		if (empty($page_ids))
 		{
-			return;
+			return null;
 		}
 
 		$file_ids		= [];
@@ -1734,9 +2112,18 @@ class Wacko
 				return $file_page_ids;
 			}
 		}
+
+		// No page uses the files: the core answers with nothing.
+		return null;
 	}
 
-	function preload_links($page_ids, $default = false): void
+	/**
+	 * The links of the pages of the request in the cache of the core.
+	 *
+	 * @param list<int>	$page_ids	The ids of the pages.
+	 * @param bool		$default	Whether the links of the menu of the wiki are cached too.
+	 */
+	function preload_links(array $page_ids, bool $default = false): void
 	{
 		if (empty($page_ids) && !$default)
 		{
@@ -1888,7 +2275,13 @@ class Wacko
 		}
 	}
 
-	function set_page($page): void
+	/**
+	 * The page of the request.
+	 *
+	 * @param array<string, mixed>|null	$page	The row of the page, null when
+	 * 															the page of the request does not exist.
+	 */
+	function set_page(?array $page): void
 	{
 		if (isset($page['deleted']) && $page['deleted'] && !$this->is_admin())
 		{
@@ -1900,11 +2293,11 @@ class Wacko
 			$page['noindex']		= 1;
 		}
 
-		$this->page	= $page;
+		$this->page	= $page ?? [];
 
 		if (isset($this->page['tag']))
 		{
-			$this->tag = $this->page['tag'];
+			$this->tag = (string) $this->page['tag'];
 		}
 
 		$lang	= $_REQUEST['lang']	?? '';
@@ -1912,7 +2305,7 @@ class Wacko
 
 		if (isset($page['page_lang']) && $this->known_language($page['page_lang']))
 		{
-			$this->page_lang = $page['page_lang'];
+			$this->page_lang = (string) $page['page_lang'];
 		}
 		else if ($add && $this->known_language($lang))
 		{
@@ -1929,7 +2322,17 @@ class Wacko
 	}
 
 	// STANDARD QUERIES
-	function load_revisions($page_id, $minor_edit = true, $deleted = false, $limit = 100): array
+	/**
+	 * The versions of a page.
+	 *
+	 * @param int	$page_id		The id of the page.
+	 * @param bool	$minor_edit	Whether the versions that are minor changes are read too.
+	 * @param bool	$deleted		Whether the versions that are removed are read too.
+	 * @param int	$limit		The number of the versions in a page of the list.
+	 *
+	 * @return array{list<array<string, mixed>>, array<string, mixed>}	The versions and the pagination.
+	 */
+	function load_revisions(int $page_id, bool $minor_edit = true, bool $deleted = false, int $limit = 100): array
 	{
 		$revisions	= [];
 		$pagination	= [];
@@ -1955,7 +2358,7 @@ class Wacko
 			$selector
 			);
 
-		$pagination = $this->pagination($count_revisions['n'], $limit);
+		$pagination = $this->pagination($count_revisions['n'] ?? 0, $limit);
 
 		$revisions = $this->db->load_all(
 			'SELECT p.revision_id, ' . $page_meta . ' ' .
@@ -2001,7 +2404,16 @@ class Wacko
 		return [$revisions, $pagination];
 	}
 
-	function load_pages_linking($to_tag, $tag = '', $limit = 100)
+	/**
+	 * The pages that link to a page.
+	 *
+	 * @param string	$to_tag	The name of the page that is linked to.
+	 * @param string	$tag		The name of the cluster of the pages.
+	 * @param int		$limit	The number of the pages in a page of the list.
+	 *
+	 * @return array{list<array<string, mixed>>, array<string, mixed>}|null	The pages and the pagination.
+	 */
+	function load_pages_linking(string $to_tag, string $tag = '', ?int $limit = 100): ?array
 	{
 		$selector =
 			'FROM ' . $this->prefix . 'page_link l ' .
@@ -2017,7 +2429,7 @@ class Wacko
 			$selector
 			);
 
-		$pagination = $this->pagination($count_pages['n'], $limit);
+		$pagination = $this->pagination($count_pages['n'] ?? 0, $limit);
 
 		if ($pages = $this->db->load_all(
 			'SELECT p.page_id, p.owner_id, p.user_id, p.tag, p.title, p.page_lang ' .
@@ -2027,9 +2439,21 @@ class Wacko
 		{
 			return [$pages, $pagination];
 		}
+
+		// No page links to the page: the core answers with nothing.
+		return null;
 	}
 
-	function load_page_links($to_tag, $tag = '', $limit = 100)
+	/**
+	 * The pages that a page links to.
+	 *
+	 * @param string	$to_tag	The name of the page that holds the links.
+	 * @param string	$tag		The name of the cluster of the pages.
+	 * @param int		$limit	The number of the pages in a page of the list.
+	 *
+	 * @return array{list<array<string, mixed>>, array<string, mixed>}|null	The pages and the pagination.
+	 */
+	function load_page_links(string $to_tag, string $tag = '', ?int $limit = 100): ?array
 	{
 		$selector =
 			'FROM ' . $this->prefix . 'page_link l ' .
@@ -2045,7 +2469,7 @@ class Wacko
 			$selector
 			);
 
-		$pagination = $this->pagination($count_pages['n'], $limit);
+		$pagination = $this->pagination($count_pages['n'] ?? 0, $limit);
 
 		if ($pages = $this->db->load_all(
 			'SELECT p.page_id, p.owner_id, p.user_id, p.tag, p.title, p.page_lang ' .
@@ -2055,14 +2479,19 @@ class Wacko
 		{
 			return [$pages, $pagination];
 		}
+
+		// The page links to no page: the core answers with nothing.
+		return null;
 	}
 
 	/**
-	* Loads all external links of this page from DB
-	* @param array|null $page_ids
-	* @return array|null Array of (link, num)
-	*/
-	function load_external_links($page_ids = null): ?array
+	 * The external links of the pages.
+	 *
+	 * @param list<int>|null	$page_ids	The ids of the pages, null for all of them.
+	 *
+	 * @return list<array<string, mixed>>|null	The links and their number.
+	 */
+	function load_external_links(?array $page_ids = null): ?array
 	{
 		return $this->db->load_all(
 			'SELECT ' .
@@ -2080,7 +2509,17 @@ class Wacko
 			'ORDER BY num DESC');
 	}
 
-	function load_file_links($file_id, $tag = '', $limit = 100, $params = [])
+	/**
+	 * The pages that use a file.
+	 *
+	 * @param int					$file_id	The id of the file.
+	 * @param string|null			$tag		The name of the cluster of the pages.
+	 * @param int|null			$limit		The number of the pages in a page of the list.
+	 * @param array<string, mixed>|string|null	$params	The parameters of the pagination.
+	 *
+	 * @return array{list<array<string, mixed>>, array<string, mixed>}|null	The pages and the pagination.
+	 */
+	function load_file_links(int $file_id, ?string $tag = '', ?int $limit = 100, array|string|null $params = []): ?array
 	{
 		$selector =
 			'FROM ' . $this->prefix . 'file_link l ' .
@@ -2097,7 +2536,7 @@ class Wacko
 			$selector
 			);
 
-		$pagination = $this->pagination($count_pages['n'], $limit, 'f', $params);
+		$pagination = $this->pagination($count_pages['n'] ?? 0, $limit, 'f', $params);
 
 		if ($pages = $this->db->load_all(
 			'SELECT p.page_id, p.owner_id, p.user_id, p.tag, p.title, p.page_lang ' .
@@ -2107,9 +2546,24 @@ class Wacko
 		{
 			return [$pages, $pagination];
 		}
+
+		// No page uses the file: the core answers with nothing.
+		return null;
 	}
 
-	function load_changed($limit = 100, $tag = '', $from = '', $minor_edit = true, $default_pages = false, $deleted = false)
+	/**
+	 * The pages that have changed.
+	 *
+	 * @param int		$limit			The number of the pages in a page of the list.
+	 * @param string	$tag			The name of the cluster of the pages.
+	 * @param string	$from			The date of the oldest change.
+	 * @param bool		$minor_edit		Whether the pages that are minor changes are read too.
+	 * @param bool		$default_pages	Whether the pages of the users that are not confirmed are read too.
+	 * @param bool		$deleted		Whether the pages that are removed are read too.
+	 *
+	 * @return array{list<array<string, mixed>>, array<string, mixed>}	The pages and the pagination.
+	 */
+	function load_changed(?int $limit = 100, string $tag = '', string $from = '', bool $minor_edit = true, bool $default_pages = false, bool $deleted = false): array
 	{
 		$pages		= [];
 		$pagination	= [];
@@ -2143,7 +2597,7 @@ class Wacko
 			$selector
 			);
 
-		$pagination = $this->pagination($count_pages['n'], $limit);
+		$pagination = $this->pagination($count_pages['n'] ?? 0, $limit);
 
 		$pages = $this->db->load_all(
 		'SELECT p.page_id, p.owner_id, p.user_id, p.tag, p.title, p.created, p.modified, p.edit_note, p.minor_edit,
@@ -2171,7 +2625,16 @@ class Wacko
 	}
 
 	// used for comment feed
-	function load_comment_feed(int $limit = 100, $tag = '', $deleted = false): ?array
+	/**
+	 * The comments of the wiki for the feed.
+	 *
+	 * @param int		$limit	The number of the comments.
+	 * @param string	$tag		The name of the cluster of the pages.
+	 * @param bool		$deleted	Whether the comments that are removed are read too.
+	 *
+	 * @return list<array<string, mixed>>|null	The comments.
+	 */
+	function load_comment_feed(int $limit = 100, string $tag = '', bool $deleted = false): ?array
 	{
 		$pages	= [];
 		$limit	= $this->get_list_count($limit);
@@ -2212,6 +2675,12 @@ class Wacko
 	 * The feed loads one body at a time after the access check. This keeps
 	 * the public load_comment_feed() contract intact while avoiding the
 	 * overfetch of every candidate body.
+	 *
+	 * @param int		$limit	The number of the comments.
+	 * @param string	$tag		The name of the cluster of the pages.
+	 * @param bool		$deleted	Whether the comments that are removed are read too.
+	 *
+	 * @return list<array<string, mixed>>|null	The comments.
 	 */
 	function load_comment_feed_candidates(int $limit = 100, string $tag = '', bool $deleted = false): ?array
 	{
@@ -2257,9 +2726,9 @@ class Wacko
 	 * where a comment (or its parent page) is removed after the metadata
 	 * query.
 	 *
-	 * @param int $page_id Comment page id
+	 * @param int	$page_id	Comment page id.
 	 *
-	 * @return array|null Comment body, rendered body, table of contents and deletion state
+	 * @return array<string, mixed>|null	Comment body, rendered body, table of contents and deletion state.
 	 */
 	function load_comment_body(int $page_id): ?array
 	{
@@ -2273,7 +2742,15 @@ class Wacko
 		);
 	}
 
-	function load_deleted_files($limit = 50, $cache = true): array
+	/**
+	 * The files that are removed.
+	 *
+	 * @param int		$limit	The number of the files in a page of the list.
+	 * @param bool	$cache	Whether the answer of the database may be kept in its cache.
+	 *
+	 * @return array{list<array<string, mixed>>, array<string, mixed>}	The files and the pagination.
+	 */
+	function load_deleted_files(int $limit = 50, bool $cache = true): array
 	{
 		$deleted	= [];
 		$pagination	= [];
@@ -2284,9 +2761,11 @@ class Wacko
 			'WHERE deleted = 1 LIMIT 1'
 			, $cache);
 
-		if ($count_deleted['n'])
+		$total = $count_deleted !== null ? (int) $count_deleted['n'] : 0;
+
+		if ($total)
 		{
-			$pagination = $this->pagination($count_deleted['n'], $limit);
+			$pagination = $this->pagination($total, $limit);
 
 			$deleted = $this->db->load_all(
 				'SELECT f.file_id, f.page_id, f.user_id, f.file_name, f.created, f.modified, f.file_description,
@@ -2301,7 +2780,15 @@ class Wacko
 		return [$deleted, $pagination];
 	}
 
-	function load_deleted_pages($limit = 50, $cache = true): array
+	/**
+	 * The pages that are removed.
+	 *
+	 * @param int		$limit	The number of the pages in a page of the list.
+	 * @param bool	$cache	Whether the answer of the database may be kept in its cache.
+	 *
+	 * @return array{list<array<string, mixed>>, array<string, mixed>}	The pages and the pagination.
+	 */
+	function load_deleted_pages(int $limit = 50, bool $cache = true): array
 	{
 		$deleted	= [];
 		$pagination	= [];
@@ -2312,9 +2799,11 @@ class Wacko
 			'WHERE deleted = 1 LIMIT 1'
 			, $cache);
 
-		if ($count_deleted['n'])
+		$total = $count_deleted !== null ? (int) $count_deleted['n'] : 0;
+
+		if ($total)
 		{
-			$pagination = $this->pagination($count_deleted['n'], $limit);
+			$pagination = $this->pagination($total, $limit);
 
 			$deleted = $this->db->load_all(
 				'SELECT p.page_id, p.owner_id, p.user_id, p.tag, p.created, p.modified, p.edit_note,
@@ -2330,7 +2819,15 @@ class Wacko
 		return [$deleted, $pagination];
 	}
 
-	function load_deleted_revisions($limit = 50, $cache = true): array
+	/**
+	 * The versions of the pages that are removed.
+	 *
+	 * @param int		$limit	The number of the versions in a page of the list.
+	 * @param bool	$cache	Whether the answer of the database may be kept in its cache.
+	 *
+	 * @return array{list<array<string, mixed>>, array<string, mixed>}	The versions and the pagination.
+	 */
+	function load_deleted_revisions(int $limit = 50, bool $cache = true): array
 	{
 		$deleted	= [];
 		$pagination	= [];
@@ -2341,9 +2838,11 @@ class Wacko
 			"WHERE deleted = 1 LIMIT 1"
 			, $cache);
 
-		if ($count_deleted['n'])
+		$total = $count_deleted !== null ? (int) $count_deleted['n'] : 0;
+
+		if ($total)
 		{
-			$pagination = $this->pagination($count_deleted['n'], $limit);
+			$pagination = $this->pagination($total, $limit);
 
 			$deleted = $this->db->load_all(
 				'SELECT r.revision_id, r.page_id, r.version_id, r.owner_id, r.user_id, r.tag, r.created, r.modified, r.edit_note,
@@ -2444,7 +2943,14 @@ class Wacko
 		}
 	}
 
-	function bad_words($text)
+	/**
+	 * The notice of the spam filter, when the body holds a word of the list.
+	 *
+	 * @param string	$text	The body of the page.
+	 *
+	 * @return string|null	The notice, null when the body is clean.
+	 */
+	function bad_words(string $text): ?string
 	{
 		/*
 		ANTISPAM
@@ -2456,7 +2962,7 @@ class Wacko
 		if ($this->db->spam_filter)
 		{
 			// TODO: read table word and cache it
-			if ($spam = file(Ut::join_path(CONFIG_DIR, 'antispam.conf')))
+			if ($spam = file(Ut::file_path(CONFIG_DIR, 'antispam.conf')))
 			{
 				foreach ($spam as $one)
 				{
@@ -2467,6 +2973,9 @@ class Wacko
 				}
 			}
 		}
+
+		// The body of the page holds no word of the list of the spam.
+		return null;
 	}
 
 	/**
@@ -2488,18 +2997,18 @@ class Wacko
 	 * @return string|null				body_r - pre-rendered wikitext
 	 */
 	function save_page(
-		$tag,
-		$body,
-		$title			= '',
-		$edit_note		= '',
-		$minor_edit		= false,
-		$reviewed		= 0,
-		$comment_on_id	= 0,
-		$parent_id		= 0,
-		$lang			= '',
-		$mute			= false,
-		$user_name		= '',
-		$user_page		= false
+		string	$tag,
+		string	$body,
+		string	$title			= '',
+		string	$edit_note		= '',
+		bool	$minor_edit		= false,
+		int		$reviewed		= 0,
+		int		$comment_on_id	= 0,
+		int		$parent_id		= 0,
+		string	$lang			= '',
+		bool	$mute			= false,
+		string	$user_name		= '',
+		bool	$user_page		= false
 	): ?string
 	{
 		if (!$tag)
@@ -2546,7 +3055,7 @@ class Wacko
 		// Pre‑format body
 		$body		= $this->format($body, 'pre_wacko');
 		// Always build body_toc (pages and comments) so sticky ToC / {{toc}} work in comments
-		$body_r		= $this->compile_body($body, $page_id, true);
+		$body_r		= $this->compile_body($body, $page_id, true) ?? '';
 		$body_toc	= $this->body_toc ?? null;
 
 		$title		= $this->sanitize_text_field($title, true);
@@ -2714,6 +3223,10 @@ class Wacko
 
 	/**
 	 * Resolve user data (id, name, registered status)
+	 *
+	 * @param string	$user_name	The name of the user that the caller names.
+	 *
+	 * @return array{user_id: int, owner_id: int, registered: bool, user_name: string}	The data of the user.
 	 */
 	private function resolve_user(string $user_name = ''): array
 	{
@@ -2779,11 +3292,12 @@ class Wacko
 	/**
 	 * Resolve page language
 	 */
-	private function resolve_language($lang): string
+	private function resolve_language(string $lang): string
 	{
 		if (empty($lang))
 		{
-			$lang = $_REQUEST['lang'] ?? '';
+			$requested	= $_REQUEST['lang'] ?? '';
+			$lang		= is_string($requested) ? $requested : '';
 
 			if (!$this->known_language($lang))
 			{
@@ -2811,11 +3325,11 @@ class Wacko
 	 * Insert a new page (SQL unchanged)
 	 */
 	private function insert_new_page(
-		$page_id, $tag, $body, $body_r, $body_toc,
-		$title, $edit_note, $desc,
-		$comment_on_id, $parent_id, $depth,
-		$owner_id, $user_id, $minor_edit,
-		$reviewed, $reviewer_id, $ip, $lang
+		int		$page_id, string $tag, string $body, string $body_r, ?string $body_toc,
+		string	$title, string $edit_note, string $desc,
+		int		$comment_on_id, int $parent_id, int $depth,
+		int		$owner_id, int $user_id, bool $minor_edit,
+		int		$reviewed, ?int $reviewer_id, string $ip, string $lang
 	): void
 	{
 		$this->db->sql_query(
@@ -2886,13 +3400,28 @@ class Wacko
 
 	/**
 	 * Update an existing page (SQL unchanged)
+	 *
+	 * @param int					$page_id		The id of the page.
+	 * @param array<string, mixed>	$old_page		The row of the page before the change.
+	 * @param string				$body			The body of the page.
+	 * @param string				$body_r		The body of the page, rendered.
+	 * @param string|null			$body_toc	The table of the contents of the page.
+	 * @param string				$title		The title of the page.
+	 * @param string				$edit_note	The note of the change.
+	 * @param string				$desc			The description of the page.
+	 * @param int					$comment_on_id	The page that the page comments.
+	 * @param int					$owner_id		The id of the owner of the page.
+	 * @param int					$user_id		The id of the user that wrote the page.
+	 * @param bool					$minor_edit	Whether the change is a minor edit.
+	 * @param int					$reviewed		Whether the page has been reviewed.
+	 * @param int|null				$reviewer_id	The id of the reviewer of the page.
 	 */
 	private function update_existing_page(
-		$page_id, $old_page,
-		$body, $body_r, $body_toc,
-		$title, $edit_note, $desc,
-		$comment_on_id, $owner_id, $user_id,
-		$minor_edit, $reviewed, $reviewer_id
+		int		$page_id, array $old_page,
+		string	$body, string $body_r, ?string $body_toc,
+		string	$title, string $edit_note, string $desc,
+		int		$comment_on_id, int $owner_id, int $user_id,
+		bool	$minor_edit, int $reviewed, ?int $reviewer_id
 	): void
 	{
 		$this->db->sql_query(
@@ -2926,6 +3455,11 @@ class Wacko
 	}
 
 	// create revision of a given page
+	/**
+	 * The version of a page that the core saves in the table of the versions.
+	 *
+	 * @param array<string, mixed>	$page	The row of the page.
+	 */
 	private function save_revision(array $page): void
 	{
 		// move revision
@@ -3086,7 +3620,7 @@ class Wacko
 					: 'AND deleted <> 1 ') .
 			'LIMIT 1');
 
-		return $count? $count['n'] : 0;
+		return $count? (int) $count['n'] : 0;
 	}
 
 	function count_files(?int $page_id = null, ?int $user_id = null, bool $deleted = false): int
@@ -3106,7 +3640,7 @@ class Wacko
 					: 'AND deleted <> 1 ') .
 			'LIMIT 1');
 
-		return $count? $count['n'] : 0;
+		return $count? (int) $count['n'] : 0;
 	}
 
 	function count_pages(?int $user_id = null, bool $deleted = false): int
@@ -3123,7 +3657,7 @@ class Wacko
 					: 'AND deleted <> 1 ') .
 			'LIMIT 1');
 
-		return $count? $count['n'] : 0;
+		return $count? (int) $count['n'] : 0;
 	}
 
 	function count_revisions(?int $page_id = null, ?int $user_id = null, bool $minor_edit = true, bool $deleted = false): int
@@ -3146,7 +3680,7 @@ class Wacko
 					: 'AND deleted <> 1 ') .
 			'LIMIT 1');
 
-		return $count? $count['n'] : 0;
+		return $count? (int) $count['n'] : 0;
 	}
 
 	// COUNTER CACHES
@@ -3289,7 +3823,7 @@ class Wacko
 		}
 	}
 
-	function add_user_page($user_name, $user_lang = null, $mute = true): void
+	function add_user_page(string $user_name, ?string $user_lang = null, bool $mute = true): void
 	{
 		$user_lang			??= $this->db->language;
 
@@ -3306,7 +3840,7 @@ class Wacko
 		}
 	}
 
-	function set_account_status($user_id, $account_status): void
+	function set_account_status(int $user_id, int|bool $account_status): void
 	{
 		// approved
 		if ($account_status === false)
@@ -3326,7 +3860,13 @@ class Wacko
 			$this->db->limit());
 	}
 
-	function approve_user($user, $account_status): void
+	/**
+	 * The account of a user is approved (or not).
+	 *
+	 * @param array<string, mixed>	$user		The row of the user.
+	 * @param int|bool				$account_status	The status of the account.
+	 */
+	function approve_user(array $user, int|bool $account_status): void
 	{
 		$this->set_account_status($user['user_id'], $account_status);
 
@@ -3343,6 +3883,15 @@ class Wacko
 	// NOTIFICATIONS
 	// TODO: move notification functions in own notification class
 
+	/**
+	 * The wiki sends a mail to a user.
+	 *
+	 * @param array<string, mixed>|string	$user		The row of the recipient, 'System'
+	 * 												for the administrator of the wiki.
+	 * @param string						$subject		The subject of the mail.
+	 * @param string						$body			The text of the mail.
+	 * @param array<string, mixed>	$xtra_headers	The other headers of the mail.
+	 */
 	// user email wrapper
 	function send_user_email(array|string $user, string $subject, string $body, array $xtra_headers = []): void
 	{
@@ -3361,14 +3910,18 @@ class Wacko
 			];
 		}
 
-		$save		= $this->set_language($user['user_lang'] ?? $this->db->language, true, true);
+		// The profile of the recipient: the wiki sends the mail of the
+		// account of the system to the address of the administrator.
+		$profile	= is_array($user) ? $user : [];
 
-		$email_to	= (string) $user['email'];
-		$name_to	= (string) $user['user_name'];
+		$save		= $this->set_language($profile['user_lang'] ?? $this->db->language, true, true);
+
+		$email_to	= (string) ($profile['email'] ?? '');
+		$name_to	= (string) ($profile['user_name'] ?? '');
 		$prefix		= '[' . ($this->db->email_subject_prefix ?: $this->db->site_name) . '] ';
 
 		$subject	= $prefix . $subject;
-		$body		= $this->_t('EmailHello') . $user['user_name'] . ",\n\n" .
+		$body		= $this->_t('EmailHello') . $name_to . ",\n\n" .
 
 					Ut::amp_decode($body) . "\n\n" .
 
@@ -3378,7 +3931,9 @@ class Wacko
 
 		$this->set_language($save, true);
 
-		if (!$email_to || !$subject || !$body)
+		// The wiki sends no mail when the address of the recipient is empty.
+		// The subject and the body of the mail always hold a text.
+		if (!$email_to)
 		{
 			return;
 		}
@@ -3405,7 +3960,12 @@ class Wacko
 		$email->send_mail($email_to, $name_to, $subject, $body, null, $xtra_headers);
 	}
 
-	function notify_approved_account($user): void
+	/**
+	 * The wiki tells a user that the account of the user is approved.
+	 *
+	 * @param array<string, mixed>	$user	The row of the user.
+	 */
+	function notify_approved_account(array $user): void
 	{
 		$save		= $this->set_language($user['user_lang'], true, true);
 
@@ -3417,7 +3977,12 @@ class Wacko
 		$this->set_language($save, true);
 	}
 
-	function notify_new_account($user): void
+	/**
+	 * The wiki tells the administrator that a user has registered.
+	 *
+	 * @param array<string, mixed>	$user	The row of the user.
+	 */
+	function notify_new_account(array $user): void
 	{
 		$lang_admin	= $this->db->language;
 		$save		= $this->set_language($lang_admin, true, true);
@@ -3439,7 +4004,12 @@ class Wacko
 		$this->set_language($save, true);
 	}
 
-	function notify_new_owner($user): void
+	/**
+	 * The wiki tells a user that the user owns a page now.
+	 *
+	 * @param array<string, mixed>	$user	The row of the user.
+	 */
+	function notify_new_owner(array $user): void
 	{
 		$save		= $this->set_language($user['user_lang'], true, true);
 
@@ -3456,10 +4026,10 @@ class Wacko
 	/**
 	 * send signup email to user
 	 *
-	 * @param array		$user		user data array
+	 * @param array<string, mixed>	$user		user data array
 	 * @param bool		$verify		set email_confirm token and add link for email verification
 	 */
-	function notify_user_signup($user, $verify = true): void
+	function notify_user_signup(array $user, bool $verify = true): void
 	{
 		$save		= $this->set_language($user['user_lang'], true, true);
 
@@ -3479,7 +4049,13 @@ class Wacko
 		$this->set_language($save, true);
 	}
 
-	function notify_password_reset($user, $code): void
+	/**
+	 * The wiki tells a user that the password of the user is reset.
+	 *
+	 * @param array<string, mixed>	$user	The row of the user.
+	 * @param string					$code	The code of the reset.
+	 */
+	function notify_password_reset(array $user, string $code): void
 	{
 		$save		= $this->set_language($user['user_lang'], true, true);
 
@@ -3493,7 +4069,16 @@ class Wacko
 		$this->set_language($save, true);
 	}
 
-	function notify_pm($user, $subject, $body, $header, $msg_id): void
+	/**
+	 * The wiki sends a private message to a user.
+	 *
+	 * @param array<string, mixed>	$user		The row of the recipient.
+	 * @param string					$subject		The subject of the message.
+	 * @param string					$body			The text of the message.
+	 * @param array<string, mixed>	$header		The headers of the mail.
+	 * @param string					$msg_id		The id of the message.
+	 */
+	function notify_pm(array $user, string $subject, string $body, array $header, int|string $msg_id): void
 	{
 		$save		= $this->set_language($user['user_lang'], true, true);
 
@@ -3515,10 +4100,19 @@ class Wacko
 		$this->set_language($save, true);
 	}
 
-	function notify_pm_cc($to, $subject, $body, $header, $msg_id): void
+	/**
+	 * The wiki sends a copy of a private message to a user.
+	 *
+	 * @param array<string, mixed>	$to		The row of the recipient.
+	 * @param string					$subject		The subject of the message.
+	 * @param string					$body			The text of the message.
+	 * @param array<string, mixed>	$header		The headers of the mail.
+	 * @param string					$msg_id		The id of the message.
+	 */
+	function notify_pm_cc(array $to, string $subject, string $body, array $header, int|string $msg_id): void
 	{
-		$user		= $this->get_user();
-		$save		= $this->set_language($user['user_lang'], true, true);
+		$user		= $this->get_user() ?? [];
+		$save		= $this->set_language($user['user_lang'] ?? null, true, true);
 
 		$body		=	Ut::perc_replace($this->_t('PMBodyCopy'),
 							$to['user_name']) . "\n\n" .
@@ -3538,7 +4132,7 @@ class Wacko
 		$this->set_language($save, true);
 	}
 
-	function notify_new_page($page_id, $tag, $title, $user_id, $user_name): void
+	function notify_new_page(int $page_id, string $tag, string $title, int $user_id, string $user_name): void
 	{
 		$subject[]	= 'NewPageCreatedSubj';
 		$subject[]	= $title;
@@ -3551,7 +4145,7 @@ class Wacko
 		$this->notify_moderator($page_id, $user_id, $subject, $body);
 	}
 
-	function notify_upload($page_id, $file_id, $tag, $file_name, $user_id, $user_name, $replace): void
+	function notify_upload(int $page_id, int $file_id, string $tag, string $file_name, int $user_id, string $user_name, bool $replace): void
 	{
 		if (!$this->db->notify_upload)
 		{
@@ -3571,10 +4165,19 @@ class Wacko
 		$this->notify_moderator($page_id, $user_id, $subject, $body);
 	}
 
-	function notify_moderator($page_id, $user_id, $subject, $body): void
+	/**
+	 * The wiki tells the moderators of the wiki that a page or a file has changed.
+	 *
+	 * @param int			$page_id	The id of the page.
+	 * @param int			$user_id	The id of the user that has changed the page.
+	 * @param list<string>	$subject	The subject of the notification: the name of
+	 * 													message and the name of the page.
+	 * @param list<string>	$body		The text of the notification.
+	 */
+	function notify_moderator(int $page_id, int $user_id, array $subject, array $body): void
 	{
 		// subscribe & notify moderators
-		if (isset($this->db->groups['Moderator']) && is_array($this->db->groups['Moderator']))
+		if (isset($this->db->groups['Moderator']))
 		{
 			$members = $this->db->load_all(
 				'SELECT m.user_id, u.user_name, u.email, s.user_lang, u.email_confirm, u.enabled, s.send_watchmail ' .
@@ -3615,7 +4218,7 @@ class Wacko
 	/*
 	 * notify watchers on new comment creation or existing page change
 	 */
-	function notify_watcher($page_id, $comment_on_id, $tag, $title, $page_body, $user_id, $user_name, $minor_edit): void
+	function notify_watcher(int $page_id, int $comment_on_id, string $tag, string $title, ?string $page_body, int $user_id, string $user_name, bool $minor_edit): void
 	{
 		if (!$title)
 		{
@@ -3639,7 +4242,7 @@ class Wacko
 				'LIMIT 1');
 
 			// a -> b (old -> new)
-			$_GET['a']				= $page['revision_id'];
+			$_GET['a']				= (int) ($page['revision_id'] ?? 0);
 			$_GET['b']				= -1;
 			$_GET['diffmode']		= $this->db->notify_diff_mode;
 			$_GET['notification']	= 1;
@@ -3776,11 +4379,11 @@ class Wacko
 
 					$patterns		= ['/%%SimpleDiffAdditions%%/u',		'/%%SimpleDiffDeletions%%/u'];
 					$replacements	= [$this->_t('SimpleDiffAdditions'),	$this->_t('SimpleDiffDeletions')];
-					$diff			= preg_replace($patterns, $replacements, $diff);
+					$diff			= preg_replace($patterns, $replacements, $diff) ?? $diff;
 
 					$body .=
 							$this->_t('SomeoneChangedThisPage') . "\n" .
-							$this->href('diff', $tag, ['a' => $page['revision_id'], 'b' => '', 'diffmode' => $this->db->default_diff_mode], false, '', true, true) . "\n\n" .
+							$this->href('diff', $tag, ['a' => (int) ($page['revision_id'] ?? 0), 'b' => '', 'diffmode' => $this->db->default_diff_mode], false, '', true, true) . "\n\n" .
 							$title . "\n" .
 							"======================================================================\n\n" .
 							$diff . "\n\n" .
@@ -3799,8 +4402,13 @@ class Wacko
 		}
 	}
 
+	/**
+	 * The wiki sends the confirmation of an address of a user again.
+	 *
+	 * @param array<string, mixed>	$user	The row of the user.
+	 */
 	// re-send email confirmation code
-	function notify_email_confirm($user): void
+	function notify_email_confirm(array $user): void
 	{
 		if ($this->db->enable_email)
 		{
@@ -3828,7 +4436,7 @@ class Wacko
 	}
 
 	// generate url for email confirmation, used for registration and email change
-	function user_email_confirm($user_id): string
+	function user_email_confirm(int $user_id): string
 	{
 		$token = Ut::random_token(21);
 
@@ -3841,7 +4449,7 @@ class Wacko
 		return $this->href('', $this->db->account_page, ['confirm' => $token], false, '', true, true);
 	}
 
-	function user_email_confirm_check(#[\SensitiveParameter] $token): void
+	function user_email_confirm_check(#[\SensitiveParameter] string $token): void
 	{
 		$hash = $this->db->q(hash_hmac('sha256', $token, $this->db->system_seed_hash));
 
@@ -3881,7 +4489,7 @@ class Wacko
 	* @param string $message
 	* @param string $type
 	*/
-	function set_message($message, $type = 'note'): void
+	function set_message(string $message, string $type = 'note'): void
 	{
 		if ($message)
 		{
@@ -3891,7 +4499,14 @@ class Wacko
 
 	// output all messages stored in session array
 	// NB actual output is in theme/default due to templatest
-	function output_messages($show = true)
+	/**
+	 * The messages of the wiki that the visitor has not seen yet.
+	 *
+	 * @param bool	$show	Whether the messages are shown.
+	 *
+	 * @return ($show is true ? null : list<array{string, string}>)	The messages, null when they are shown.
+	 */
+	function output_messages(bool $show = true): ?array
 	{
 		if (isset($this->sess->sticky_messages))
 		{
@@ -3928,9 +4543,12 @@ class Wacko
 
 			return $messages;
 		}
+
+		// The messages are shown: the core does not answer with them.
+		return null;
 	}
 
-	function show_message($message, $type = 'note', $show = true)
+	function show_message(string $message, string $type = 'note', bool $show = true): ?string
 	{
 		if ($message)
 		{
@@ -3945,9 +4563,17 @@ class Wacko
 				return $info_box;
 			}
 		}
+
+		// The message is shown: the core does not answer with it.
+		return null;
 	}
 
-	function get_system_message()
+	/**
+	 * The message of the system of the wiki.
+	 *
+	 * @return array{string, string}|null	The message and its type.
+	 */
+	function get_system_message(): ?array
 	{
 		if (    $this->db->enable_system_message
 			&& ($this->db->system_message)
@@ -3972,9 +4598,12 @@ class Wacko
 				];
 			}
 		}
+
+		// The wiki shows no message of the system.
+		return null;
 	}
 
-	function msg_is_comment_on($tag, $title, $user_name, $modified): string
+	function msg_is_comment_on(string $tag, string $title, string $user_name, string $modified): string
 	{
 		return
 			$this->_t('ThisIsCommentOn') . ' ' .
@@ -4021,7 +4650,7 @@ class Wacko
 		// get root tag
 		if (isset($this->context[$this->current_context]) && mb_strstr($this->context[$this->current_context], '/'))
 		{
-			$root		= preg_replace('/^(.*)\\/([^\\/]+)$/u', '$1', $this->context[$this->current_context]);
+			$root		= preg_replace('/^(.*)\\/([^\\/]+)$/u', '$1', $this->context[$this->current_context]) ?? '';
 		}
 		else
 		{
@@ -4049,7 +4678,7 @@ class Wacko
 
 			if (mb_strstr($root, '/'))
 			{
-				$root	= preg_replace('/^(.*)\\/([^\\/]+)$/u', '$1', $root);
+				$root	= preg_replace('/^(.*)\\/([^\\/]+)$/u', '$1', $root) ?? '';
 			}
 			else
 			{
@@ -4075,7 +4704,7 @@ class Wacko
 	*
 	* @param string		$method		Optional Wacko method (default 'show' method added in run() function)
 	* @param string|null		$tag		Optional tag. Returns current-page tag if empty
-	* @param array|string|null	$params		Optional URL parameters in HTTP name=value[&name=value][...] format
+	* @param array<int|string, mixed>|string|null	$params	Optional URL parameters in HTTP name=value[&name=value][...] format
 	* 								(or as list ['a=1', 'b=2'] or ['a' => 1, 'b' => 2])
 	* @param bool		$addpage	Optional
 	* @param string		$anchor		Optional HTTP anchor-fragment
@@ -4099,7 +4728,7 @@ class Wacko
 				$tag = 'admin.php';
 
 				// sets current AP module
-				if (isset($this->module) && !isset($params['mode']))
+				if ($this->module !== '' && !isset($params['mode']))
 				{
 					$params['mode'] = $this->module;
 				}
@@ -4237,7 +4866,7 @@ class Wacko
 
 			foreach ($patterns as $pattern)
 			{
-				$tag = preg_replace('/' . $pattern[0] . '/u', $pattern[1], $tag);
+				$tag = preg_replace('/' . $pattern[0] . '/u', $pattern[1], $tag) ?? $tag;
 			}
 		}
 
@@ -4247,17 +4876,21 @@ class Wacko
 	/**
 	* Add spaces and wraps page href into <a> </a>
 	*
-	* @param string		$tag		Page tag.
+	* @param string|null		$tag		Page tag. Nothing names the root page of the wiki.
 	* @param string		$method		Wacko method. Optional, default 'show' method added in run() function.
 	* @param string		$text 		Href text. Optional, default is $tag value
 	* @param bool		$track		Track this link. Optional, default is TRUE
 	* @param string		$title		link title. Optional, default is ''
-	* @param string		$params		additional parameters. Optional, default is ''
+	* @param array<string, mixed>|string	$params	additional parameters. Optional, default is ''
 	*
 	* @return string
 	*/
-	function compose_link_to_page(string $tag, string $method = '', string $text = '', string $title = '', bool $track = false, array|string $params = ''): string
+	function compose_link_to_page(?string $tag = '', string $method = '', string $text = '', string $title = '', bool $track = false, array|string $params = ''): string
 	{
+		// The page that is gone has no name: the link of the page is then
+		// the link of the root page of the wiki.
+		$tag = (string) $tag;
+
 		if (!$text)
 		{
 			$text = $this->add_spaces($tag);
@@ -4278,6 +4911,8 @@ class Wacko
 
 	/**
 	 * Check if the image can be scaled up
+	 *
+	 * @return array{int, int}	The width and the height of the picture.
 	 */
 	function check_max_img_size(int $max_width, int $max_height, int $width, int $height, bool $resize_up = false): array
 	{
@@ -4292,6 +4927,8 @@ class Wacko
 
 	/**
 	 * Calculates a new width and height for the image based on $max_width and the provided dimensions
+	 *
+	 * @return array{int, int}	The width and the height of the picture.
 	 */
 	function calc_img_width(int $max_width, int $width, int $height): array
 	{
@@ -4306,6 +4943,8 @@ class Wacko
 
 	/**
 	 * Calculates a new width and height for the image based on $max_height and the provided dimensions
+	 *
+	 * @return array{int, int}	The width and the height of the picture.
 	 */
 	function calc_img_height(int $max_height, int $width, int $height): array
 	{
@@ -4320,6 +4959,8 @@ class Wacko
 
 	/**
 	 * Calculates the new image dimensions
+	 *
+	 * @return array{int, int}	The width and the height of the picture.
 	 */
 	function calc_img_size(int $max_width, int $max_height, int $width, int $height): array
 	{
@@ -4351,6 +4992,16 @@ class Wacko
 		return $new_size;
 	}
 
+	/**
+	 * The width and the height that a picture is shown with.
+	 *
+	 * @param int|null	$max_width	The width that the picture is shown with.
+	 * @param int|null	$max_height	The height that the picture is shown with.
+	 * @param int		$width		The width of the picture.
+	 * @param int		$height		The height of the picture.
+	 *
+	 * @return array{int, int}	The width and the height of the picture.
+	 */
 	// get the width and height to display image at
 	function get_img_width_height(?int $max_width, ?int $max_height, int $width, int $height): array
 	{
@@ -4370,6 +5021,14 @@ class Wacko
 		return [$width, $height];
 	}
 
+	/**
+	 * The parameters of a picture that stand in the text of a link.
+	 *
+	 * @param string	$text	The text of the link.
+	 *
+	 * @return array{string, string, string}	The text without the parameters, the
+	 * 										style of the picture and the class of the picture.
+	 */
 	// parse off <img> resizing tags from text: height= / width= / align=, e.g. ((https://example.com/image.png width=500))
 	function parse_img_param(string $text): array
 	{
@@ -4403,7 +5062,7 @@ class Wacko
 
 				$trim = 1;
 				return '';
-			}, $text);
+			}, $text) ?? $text;
 
 		if ($trim)
 		{
@@ -4442,6 +5101,13 @@ class Wacko
 		return [$text, $scale, $media_class];
 	}
 
+	/**
+	 * The parameters of a file that stand in the name of the file.
+	 *
+	 * @param string	$file_name	The name of the file with its parameters.
+	 *
+	 * @return array{align: string, caption: string|null, clear: string|null, height: string|null, linking: string, src: string, width: string|null}	The parameters of the file.
+	 */
 	// parse off [?|&][caption|clear|direct|nolink|linkonly|right|left|20x50] arguments from file:[/|!/|../]image.png?arg1&arg2=
 	function parse_media_param(string $file_name): array
 	{
@@ -4462,8 +5128,8 @@ class Wacko
 		// parse width and height
 		if(preg_match('#(\d+)(x(\d+))?#i', $param, $size))
 		{
-			$w = $size[1] ?? null;
-			$h = $size[3] ?? null;
+			$w = $size[1];
+			$h = isset($size[3]) ? $size[3] : null;
 		}
 		else
 		{
@@ -4578,6 +5244,10 @@ class Wacko
 
 	/**
 	 * Detects if current request is a handler and returns clean tag + handler
+	 *
+	 * @param string	$tag	The name of the page with its handler.
+	 *
+	 * @return array{tag: string, handler: string|null, extra: string}	The name of the page, the handler and the rest of the name.
 	 */
 	function parse_page_handler(string $tag): array
 	{
@@ -4621,11 +5291,10 @@ class Wacko
 		$audio_link		= false;
 		$caption		= '';
 		$class			= '';
-		$clear			= '';
+		$clear			= false;
 		$href			= '';
 		$icon			= '';
 		$img_link		= false;
-		$lang			= '';
 		$matches		= [];
 		$media_class	= '';
 		$rel			= '';
@@ -4661,32 +5330,32 @@ class Wacko
 		}
 
 		// external media file
-		if (preg_match('/^(https?|ftps?):\/\/([^\\s\"<>]+)\.((' . self::PATTERN['AUDIO'] . ')|(' . self::PATTERN['BITMAP'] . '|' . self::PATTERN['DRAWING'] . ')|(' . self::PATTERN['VIDEO'] . '))$/ui', preg_replace('/<\/?nobr>/u', '', $text), $matches))
+		if (preg_match('/^(https?|ftps?):\/\/([^\\s\"<>]+)\.((' . self::PATTERN['AUDIO'] . ')|(' . self::PATTERN['BITMAP'] . '|' . self::PATTERN['DRAWING'] . ')|(' . self::PATTERN['VIDEO'] . '))$/ui', preg_replace('/<\/?nobr>/u', '', $text) ?? $text, $matches))
 		{
 			// remove typografica glue
-			$link = $text = preg_replace('/(<|\&lt\;)\/?span( class\=\"nobr\")?(>|\&gt\;)/u', '', $text);
+			$link = $text = preg_replace('/(<|\&lt\;)\/?span( class\=\"nobr\")?(>|\&gt\;)/u', '', $text) ?? '';
 
 			// audio
-			if ($matches[4])
+			if (isset($matches[4]) && $matches[4])
 			{
 				$audio_link = $link;
 			}
 			// image
-			else if ($matches[5])
+			else if (isset($matches[5]) && $matches[5])
 			{
 				$img_link = $link;
 			}
 			// video
-			else if ($matches[6])
+			else
 			{
 				$video_link = $link;
 			}
 		}
 		// local file as the link label, e.g. ((/Doc file:/wacko_logo.png))
 		// rendered like a remote image URL: the <img> is the label, the target stays the page
-		else if (!$img_link)
+		else
 		{
-			$file_label = preg_replace('/(<|\&lt\;)\/?span( class\=\"nobr\")?(>|\&gt\;)/u', '', preg_replace('/<\/?nobr>/u', '', $text));
+			$file_label = preg_replace('/(<|\&lt\;)\/?span( class\=\"nobr\")?(>|\&gt\;)/u', '', preg_replace('/<\/?nobr>/u', '', $text) ?? '') ?? '';
 			$file_label = htmlspecialchars_decode($file_label, ENT_QUOTES | ENT_HTML5);
 
 			if ($file_label !== $tag
@@ -4708,7 +5377,7 @@ class Wacko
 		if (preg_match('/^(mailto:)?[^\\s\"<>&\:]+\@[^\\s\"<>&\:]+\.[^\\s\"<>&\:]+$/u', $tag, $matches))
 		{
 			// Email -> mailto:info@example.com
-			$href	= (isset($matches[1]) && $matches[1] == 'mailto:' ? $tag : 'mailto:' . $tag);
+			$href	= (isset($matches[1])? $tag : 'mailto:' . $tag);
 			$title	= $this->_t('EmailLink');
 			$icon	= $this->_t('Icon.Outer');
 			$class	= '';
@@ -4748,7 +5417,7 @@ class Wacko
 		{
 			// external image
 			// remove typografica glue
-			$text	= preg_replace('/(<|\&lt\;)\/?span( class\=\"nobr\")?(>|\&gt\;)/u', '', $text);
+			$text	= preg_replace('/(<|\&lt\;)\/?span( class\=\"nobr\")?(>|\&gt\;)/u', '', $text) ?? '';
 
 			if ($text == $tag || (!$text && ($scale || $media_class)))
 			{
@@ -4903,14 +5572,14 @@ class Wacko
 							if ($file_data['picture_w'])
 							{
 								[$param['width'], $param['height']] = $this->get_img_width_height(
-									$param['width'],
-									$param['height'],
+									$param['width'] !== null ? (int) $param['width'] : null,
+									$param['height'] !== null ? (int) $param['height'] : null,
 									$file_data['picture_w'],
 									$file_data['picture_h']);
 
 								// takes user provided values else original size
-								$width	= $param['width']	?? $file_data['picture_w'];
-								$height	= $param['height']	?? $file_data['picture_h'];
+								$width	= $param['width'];
+								$height	= $param['height'];
 							}
 
 							if (in_array($file_data['file_ext'], self::EXT['video']))
@@ -4944,7 +5613,7 @@ class Wacko
 									$href	= $src; // assumes direct link
 									$icon	= $this->_t('Icon.Outer');
 									$tpl	= 'localfile';
-									$text	= $file_data['file_name'];
+									$text	= (string) $file_data['file_name'];
 									break;
 							}
 
@@ -5004,7 +5673,7 @@ class Wacko
 								}
 
 								// disables linking also for print handler, first and foremost to prevent those links showing up in numerate_links
-								if (!$meta_direct || (isset($this->method) && $this->method == 'print'))
+								if (!$meta_direct || $this->method == 'print')
 								{
 									if ($caption)
 									{
@@ -5266,8 +5935,8 @@ class Wacko
 			}
 			else
 			{
-				$tpl		= (isset($this->method) && in_array($this->method, ['print', 'wordprocessor']) ? 'p' : '') . 'w' . $tpl;
-				$page_link	= $this->href('edit', $tag, $lang ? 'lang=' . $lang : '', 1);
+				$tpl		= (in_array($this->method, ['print', 'wordprocessor']) ? 'p' : '') . 'w' . $tpl;
+				$page_link	= $this->href('edit', $tag, '', true);
 				$accicon	= $this->_t('Icon.Wanted');
 				$title		= $this->_t('CreatePage');
 			}
@@ -5291,7 +5960,7 @@ class Wacko
 					$rel	= ' rel="' . $rel . '"';
 				}
 
-				if (isset($this->method) && $this->method == 'print')
+				if ($this->method == 'print')
 				{
 					$icon	= '';
 				}
@@ -5368,10 +6037,7 @@ class Wacko
 				}
 
 				// do not set empty class=""
-				if ($class)
-				{
-					$class	= ' class="' . $class . '"';
-				}
+				$class	= ' class="' . $class . '"';
 
 				if ($this->db->link_target)
 				{
@@ -5410,7 +6076,7 @@ class Wacko
 					$rel = '';
 				}
 
-				if (isset($this->method) && $this->method == 'print')
+				if ($this->method == 'print')
 				{
 					$icon	= '';
 				}
@@ -5467,10 +6133,15 @@ class Wacko
 				$url = rawurldecode($url);
 			}
 
-			$refnum		= &$this->numerate_links[$url];
-			$refnum		??= '[link' . count($this->numerate_links) . ']';
+			if (!isset($this->numerate_links[$url]))
+			{
+				// The first link of the page is the link 1: the number of the
+				// link is the number of the links that the page holds before
+				// it.
+				$this->numerate_links[$url] = '[link' . (count($this->numerate_links) + 1) . ']';
+			}
 
-			return '<sup class="refnum">' . $refnum . '</sup>';
+			return '<sup class="refnum">' . $this->numerate_links[$url] . '</sup>';
 		}
 
 		// the visitor does not want the numbers of the links
@@ -5500,6 +6171,15 @@ class Wacko
 		return $figure;
 	}
 
+	/**
+	 * The address of a file of the wiki.
+	 *
+	 * @param array<string, mixed>	$file		The row of the file.
+	 * @param array<string, mixed>	$param		The parameters of the file, the
+	 * 											width and the height of the picture are set here.
+	 * @param string					$tag		The name of the page of the file.
+	 * @param bool					$global	Whether the file is in the global space.
+	 */
 	function media_src(array $file, array &$param, string $tag, bool $global): string
 	{
 		$thumb = false;
@@ -5528,13 +6208,13 @@ class Wacko
 		{
 			if ($thumb)
 			{
-				$tbn_image	= Ut::join_path(THUMB_DIR, $thumb_name);
-				$src_image	= Ut::join_path(UPLOAD_GLOBAL_DIR, $file['file_name']);
+				$tbn_image	= Ut::file_path(THUMB_DIR, $thumb_name);
+				$src_image	= Ut::file_path(UPLOAD_GLOBAL_DIR, $file['file_name']);
 				$src_name	= $tbn_image;
 			}
 			else
 			{
-				$src_name	= Ut::join_path(UPLOAD_GLOBAL_DIR, $file['file_name']);
+				$src_name	= Ut::file_path(UPLOAD_GLOBAL_DIR, $file['file_name']);
 			}
 
 			$src	= ($this->canonical ? $this->db->base_url : $this->db->base_path) . $src_name;
@@ -5544,8 +6224,8 @@ class Wacko
 		{
 			if ($thumb)
 			{
-				$tbn_image	= Ut::join_path(THUMB_LOCAL_DIR, '@' . $file['page_id'] . '@' . $thumb_name);
-				$src_image	= Ut::join_path(UPLOAD_LOCAL_DIR, '@' . $file['page_id'] . '@' . $file['file_name']);
+				$tbn_image	= Ut::file_path(THUMB_LOCAL_DIR, '@' . $file['page_id'] . '@' . $thumb_name);
+				$src_image	= Ut::file_path(UPLOAD_LOCAL_DIR, '@' . $file['page_id'] . '@' . $file['file_name']);
 				$src_thumb	= ['tbn' => $param['width'] . 'x' . $param['height']];
 			}
 			else
@@ -5579,7 +6259,7 @@ class Wacko
 	 *
 	 * This provides a limit on memory usage for the decompression side of the image scaler.
 	 */
-	public function thumbnail_image_area($width, $height): bool
+	public function thumbnail_image_area(int $width, int $height): bool
 	{
 		$max_image_area = $this->db->max_image_area;
 
@@ -5612,7 +6292,7 @@ class Wacko
 		return true;
 	}
 
-	function create_thumbnail($tbn_image, $src_image, $width, $height): void
+	function create_thumbnail(string $tbn_image, string $src_image, int $width, int $height): void
 	{
 		if (file_exists($tbn_image))
 		{
@@ -5644,11 +6324,8 @@ class Wacko
 			{
 				$candidate = new $backend($src_image);
 
-				if (is_object($candidate))
-				{
-					$thumb = $candidate;
-					break;
-				}
+				$thumb = $candidate;
+				break;
 			}
 			catch (Throwable $e)
 			{
@@ -5681,12 +6358,9 @@ class Wacko
 			$thumb->setOptions(['qualityPreset' => $quality]);
 			$thumb->resize($width, $height);
 
-			if (!$thumb->save($tbn_image))
-			{
-				$this->log(3, 'Could not save thumbnail: ' . $tbn_image);
-
-				return;
-			}
+			// PHPThumb answers with the thumbnail itself or throws: the
+			// catch below logs the error of the thumbnail.
+			$thumb->save($tbn_image);
 		}
 		catch (Throwable $e)
 		{
@@ -5814,7 +6488,7 @@ class Wacko
 		return $text;
 	}
 
-	function add_nbsps($text): string
+	function add_nbsps(string $text): string
 	{
 		// pattern without hyphen-minus (to keep Wiki-Word unchanged)
 		$PATTERN = [
@@ -5838,18 +6512,25 @@ class Wacko
 
 		foreach ($patterns as $pattern)
 		{
-			$text = preg_replace('/' . $pattern[0] . '/u', $pattern[1], $text);
+			$text = preg_replace('/' . $pattern[0] . '/u', $pattern[1], $text) ?? $text;
 		}
 
 		return $text;
 	}
 
-	function add_spaces_title($text): string
+	function add_spaces_title(string $text): string
 	{
-		return preg_replace('/' . NBSP . '/', ' ', $this->add_nbsps($text));
+		return preg_replace('/' . NBSP . '/', ' ', $this->add_nbsps($text)) ?? $this->add_nbsps($text);
 	}
 
-	function validate_reserved_words($data)
+	/**
+	 * The notice of a name of a page that the wiki reserves.
+	 *
+	 * @param string	$data	The name of the page.
+	 *
+	 * @return string|false	The notice, false when the name is not reserved.
+	 */
+	function validate_reserved_words(string $data): string|false
 	{
 		$_data = '/' . $data . '/';
 
@@ -5872,7 +6553,14 @@ class Wacko
 	}
 
 	// find reserved namespace (file, image, js, theme, xml)
-	function validate_namespace($data)
+	/**
+	 * The notice of a name of a page that lies in a namespace of the wiki.
+	 *
+	 * @param string	$data	The name of the page.
+	 *
+	 * @return string|false	The notice, false when the name is not reserved.
+	 */
+	function validate_namespace(string $data): string|false
 	{
 		if ($this->db->reserved_namespaces
 			&& preg_match('#^(' . $this->db->reserved_namespaces . ')/?#u', $data, $match))
@@ -5884,7 +6572,14 @@ class Wacko
 	}
 
 	// checks for an accent and case-insensitive version of the tag
-	function similar_page_exists($tag)
+	/**
+	 * The pages whose name is the name of a page in another case.
+	 *
+	 * @param string	$tag	The name of the page.
+	 *
+	 * @return list<array<string, mixed>>	The pages.
+	 */
+	function similar_page_exists(string $tag): array
 	{
 		return $this->db->load_all(
 			'SELECT page_id, tag ' .
@@ -5894,7 +6589,7 @@ class Wacko
 			'ORDER BY tag COLLATE ' . $this->db->collate() );
 	}
 
-	function sanitize_page_tag(&$tag): void
+	function sanitize_page_tag(string &$tag): void
 	{
 		if (!$tag)
 		{
@@ -5902,17 +6597,22 @@ class Wacko
 		}
 
 		// normalizing tag name
-		$tag = Ut::normalize($tag);
+		$normalized	= Ut::normalize($tag);
+		$tag			= $normalized === false ? '' : $normalized;
 
 		// remove invalid characters
-		$tag = preg_replace('/[^' . self::PATTERN['TAG_P'] . ']/u', '', $tag);
+		$tag = preg_replace('/[^' . self::PATTERN['TAG_P'] . ']/u', '', $tag) ?? '';
 
 		// remove starting/trailing slashes, spaces, and minimize multi-slashes
 		$tag = preg_replace_callback('#^/+|/+$|(/{2,})|\s+#u',
 			function ($x)
 			{
-				return @$x[1]? '/' : '';
-			}, $tag);
+				// The group of the match holds the slashes that are in the
+				// middle of the name: they become one slash. The other
+				// matches (the slashes at the beginning, at the end and
+				// the spaces) disappear.
+				return (isset($x[1])? '/' : '');
+			}, $tag) ?? '';
 
 		// allow full stop and hyphen-minus as part of the page tag,
 		// but ONLY as single character AND only between alphanumeric characters
@@ -5927,8 +6627,8 @@ class Wacko
 			$string = utf8_trim($string, '.-');
 
 			// remove multi full stop and hyphen-minus
-			$string = preg_replace('/(-{2,})/u', '-', $string);
-			$string = preg_replace('/(\.{2,})/u', '.', $string);
+			$string = preg_replace('/(-{2,})/u', '-', $string) ?? '';
+			$string = preg_replace('/(\.{2,})/u', '.', $string) ?? '';
 
 			// remove consecutive occurrences (.- / -.)
 			$string = str_replace(['.-', '-.'], '', $string);
@@ -5944,7 +6644,7 @@ class Wacko
 
 	// returns error text, or null on OK
 	// if old_tag specified - check also for already-namedness & already-existence
-	function sanitize_new_page_tag(&$tag, $old_tag = false): ?string
+	function sanitize_new_page_tag(string &$tag, string|false $old_tag = false): ?string
 	{
 		$this->sanitize_page_tag($tag);
 
@@ -5989,20 +6689,22 @@ class Wacko
 		return Ut::strip_all_tags($string, $remove_nl);
 	}
 
-	function sanitize_username($user_name): string
+	function sanitize_username(string $user_name): string
 	{
 		$user_name = Ut::strip_spaces($user_name);
 		// strip -_'./\
 		$user_name = str_replace(['-', '.', '/', "'", '\\', '_'], '', $user_name);
 
-		return Ut::normalize($user_name);
+		$normalized	= Ut::normalize($user_name);
+
+		return $normalized === false ? '' : $normalized;
 	}
 
 	// returns error text, or null on OK
-	function validate_username($user_name, $create = true): ?string
+	function validate_username(string $user_name, bool $create = true): ?string
 	{
 		// check if name is WikiName style
-		if (!$this->is_wiki_name($user_name) && $this->db->disable_wikiname === false)
+		if (!$this->is_wiki_name($user_name) && !$this->db->disable_wikiname)
 		{
 			return $this->_t('MustBeWikiName') . ' ';
 		}
@@ -6042,9 +6744,9 @@ class Wacko
 	*
 	* @return bool
 	*/
-	function is_wiki_name($text)
+	function is_wiki_name(string $text): bool
 	{
-		return preg_match('/^' . self::PATTERN['UPPER'] . self::PATTERN['LOWER'] . '+' . self::PATTERN['UPPERNUM'] . self::PATTERN['ALPHANUM'] . '*$/u', $text);
+		return preg_match('/^' . self::PATTERN['UPPER'] . self::PATTERN['LOWER'] . '+' . self::PATTERN['UPPERNUM'] . self::PATTERN['ALPHANUM'] . '*$/u', $text) === 1;
 	}
 
 	// TRACK LINKS
@@ -6092,7 +6794,9 @@ class Wacko
 			'WHERE from_page_id = ' . (int) $from_page_id);
 
 		// page link
-		if ($link_table = @$this->linktable[LINK_PAGE])
+		$link_table = $this->linktable[LINK_PAGE] ?? [];
+
+		if ($link_table)
 		{
 			$query = '';
 
@@ -6100,8 +6804,8 @@ class Wacko
 			{
 				$query .= '(' .
 						(int) $from_page_id . ', ' .
-						(int) $this->get_page_id($to_tag) . ', ' .
-						$this->db->q($to_tag) . '),';
+						(int) $this->get_page_id((string) $to_tag) . ', ' .
+						$this->db->q((string) $to_tag) . '),';
 			}
 
 			$this->db->sql_query(
@@ -6119,7 +6823,9 @@ class Wacko
 			'WHERE page_id = ' . (int) $from_page_id);
 
 		// file link
-		if ($file_table = @$this->linktable[LINK_FILE])
+		$file_table = $this->linktable[LINK_FILE] ?? [];
+
+		if ($file_table)
 		{
 			$query = '';
 
@@ -6142,7 +6848,9 @@ class Wacko
 			'WHERE page_id = ' . (int) $from_page_id);
 
 		// external link
-		if ($external_table = @$this->linktable[LINK_EXTERNAL])
+		$external_table = $this->linktable[LINK_EXTERNAL] ?? [];
+
+		if ($external_table)
 		{
 			$query = '';
 
@@ -6151,7 +6859,7 @@ class Wacko
 				if (filter_var($link, FILTER_VALIDATE_URL))
 				{
 					$query .= '(	' . (int) $from_page_id . ',
-									' . $this->db->q($link) . '),';
+									' . $this->db->q((string) $link) . '),';
 				}
 			}
 
@@ -6249,14 +6957,18 @@ class Wacko
 		{
 			$inter_wiki = [];
 
-			if ($lines = file(Ut::join_path(CONFIG_DIR, 'interwiki.conf')))
+			if ($lines = file(Ut::file_path(CONFIG_DIR, 'interwiki.conf')))
 			{
 				foreach ($lines as $line)
 				{
 					if (($line = trim($line)) && !ctype_punct($line[0]))
 					{
-						[$wiki_name, $wiki_url] = preg_split('/\s+/', $line);
-						$inter_wiki[mb_strtolower($wiki_name)] = $wiki_url;
+						$parts = preg_split('/\s+/', $line) ?: [];
+
+						if (count($parts) >= 2)
+						{
+							$inter_wiki[mb_strtolower($parts[0])] = $parts[1];
+						}
 					}
 				}
 			}
@@ -6298,17 +7010,29 @@ class Wacko
 	}
 
 	// FORMS
-	// parameter: named parameter array
-	function form_open($form_name = '', $parameter = []): string
+	/**
+	 * Open a form of the wiki.
+	 *
+	 * @param string		$form_name	The name of the form.
+	 * @param array<string, mixed>	$parameter	The named parameters of the form: page_method,
+	 *								form_method, form_token, tag, form_more,
+	 *								href_param and persist_params.
+	 *
+	 * @return string		The opening tag of the form.
+	 */
+	function form_open(string $form_name = '', array $parameter = []): string
 	{
-		$page_method	= '';
-		$form_method	= 'post';
-		$form_token		= -1;
-		$tag			= '';
-		$form_more		= '';
-		$href_param		= '';
-		$persist_params	= false;
-		extract($parameter, EXTR_IF_EXISTS);
+		// The named parameters of the form: the caller names them, the
+		// core does not guess them.
+		$page_method	= (string) ($parameter['page_method'] ?? '');
+		$form_method	= (string) ($parameter['form_method'] ?? 'post');
+		$form_token		= $parameter['form_token'] ?? -1;
+		$tag			= (string) ($parameter['tag'] ?? '');
+		$form_more		= (string) ($parameter['form_more'] ?? '');
+		$href_param		= is_array($parameter['href_param'] ?? null)
+			? $parameter['href_param']
+			: (string) ($parameter['href_param'] ?? '');
+		$persist_params	= (bool) ($parameter['persist_params'] ?? false);
 
 		if ($form_token === -1)
 		{
@@ -6361,7 +7085,7 @@ class Wacko
 		return "</form>\n";
 	}
 
-	function validate_post_token($tag = null): bool
+	function validate_post_token(?string $tag = null): bool
 	{
 		if ($_POST
 			&& !$this->sess->verify_nonce(@$_POST['_action'], @$_POST['_nonce']))
@@ -6425,11 +7149,11 @@ class Wacko
 
 	/**
 	* Loads all referrers to this page from DB
-	* @param array|null $page_ids
+	* @param list<int>|null $page_ids
 	*
-	* @return array|null	Array of (referer, num)
+	* @return list<array<string, mixed>>|null	Array of (referer, num)
 	*/
-	function load_referrers($page_ids = null): ?array
+	function load_referrers(?array $page_ids = null): ?array
 	{
 		return $this->db->load_all(
 			'SELECT ' .
@@ -6449,19 +7173,29 @@ class Wacko
 
 	// PLUGINS
 	// variables prefixed by __ to not mess with argument extraction from $vars
-	function include_buffered($__filename, $__notfound = '', $__vars = '', $__path = '')
+	/**
+	 * Include a file of the wiki and return its output.
+	 *
+	 * @param string						$__filename	The name of the file.
+	 * @param string						$__notfound	The message that is shown when the file is not there.
+	 * @param array<string, mixed>|string	$__vars		The variables of the file.
+	 * @param string						$__path		The path of the file.
+	 *
+	 * @return string|false	The output of the file, false when the file is not there.
+	 */
+	function include_buffered(string $__filename, string $__notfound = '', array|string $__vars = '', string $__path = ''): string|false
 	{
 		foreach (($__path ? explode(':', $__path) : ['']) as $__dir)
 		{
-			$__pathname = Ut::join_path($__dir, $__filename);
+			$__pathname = Ut::file_path($__dir, $__filename);
 
-			if (@file_exists($__pathname))
+			if ($__pathname !== '' && @file_exists($__pathname))
 			{
 				// Keep the prospective template path in the legacy include
 				// scope. It intentionally blocks an extracted "__tpl" value,
 				// while "__template" remains available to companion files.
 				$__tpl = pathinfo($__pathname);
-				$__tpl = Ut::join_path($__tpl['dirname'], 'template', $__tpl['filename'] . '.tpl'); // STS magic string
+				$__tpl = Ut::file_path($__tpl['dirname'], 'template', $__tpl['filename'] . '.tpl'); // STS magic string
 
 				if (@file_exists($__tpl))
 				{
@@ -6561,7 +7295,7 @@ class Wacko
 
 		if ($__notfound)
 		{
-			return $this->show_message($__notfound, 'error', false);
+			return $this->show_message($__notfound, 'error', false) ?? '';
 		}
 		else
 		{
@@ -6615,7 +7349,7 @@ class Wacko
 			return $this->canonical_post_wacko_formatter_cache;
 		}
 
-		$file = Ut::join_path(FORMATTER_DIR, 'post_wacko.php');
+		$file = Ut::file_path(FORMATTER_DIR, 'post_wacko.php');
 
 		if (!is_file($file))
 		{
@@ -6628,12 +7362,12 @@ class Wacko
 			is_string($hash) && hash_equals(self::POST_WACKO_FORMATTER_SHA256, $hash);
 	}
 
-	function theme_template($section, $mod = ''): string
+	function theme_template(string $section, string $mod = ''): string
 	{
-		$theme_path		= Ut::join_path(THEME_DIR, $this->db->theme, 'appearance');
+		$theme_path		= Ut::file_path(THEME_DIR, $this->db->theme, 'appearance');
 		$error			= $this->_t('ThemeCorrupt') . ': ' . $this->db->theme;
 
-		return $this->include_buffered($section . $mod . '.php', $error, '', $theme_path);
+		return $this->include_buffered($section . $mod . '.php', $error, '', $theme_path) ?: '';
 	}
 
 	// help action wrapper
@@ -6646,7 +7380,7 @@ class Wacko
 	* Invokes Action and returns its output.
 	*
 	* @param string		$action					Action name
-	* @param array		$params					Action parameters
+	* @param array<string, mixed>	$params		Action parameters
 	* @param bool		$link_tracking			If value is TRUE then all links in the action will be tracked in the links_* tables.
 	* 											Optional, default value is FALSE.
 	* @return string	Result of action
@@ -6654,7 +7388,7 @@ class Wacko
 	function action(string $action, array $params = [], bool $link_tracking = false): string
 	{
 		// remove invalid characters
-		$action		= preg_replace('/[^' . self::PATTERN['ACTION'] . ']/u', '', $action);
+		$action		= preg_replace('/[^' . self::PATTERN['ACTION'] . ']/u', '', $action) ?? '';
 		$action		= mb_strtolower(trim($action));
 		$error		= '<em>' . $this->_t('UnknownAction') . ' <code>' . $action . '</code></em>';
 
@@ -6668,20 +7402,25 @@ class Wacko
 		$this->start_link_tracking();
 		$this->http->no_cache();
 
-		return $result;
+		return $result === false ? '' : $result;
 	}
 
-	function method($method): string
+	function method(string $method): string
 	{
 		if (!($handler = $this->page['handler'] ?? null))
 		{
 			$handler = 'page';
 		}
 
-		$method_location	= Ut::join_path($handler, $method . '.php');
+		$method_location	= Ut::file_path($handler, $method . '.php');
 		$error				= '<em>' . $this->_t('UnknownMethod') . ' <code>' . $method_location . '</code></em>';
 
 		$result				= $this->include_buffered($method_location, $error, '', HANDLER_DIR);
+
+		if ($result === false)
+		{
+			$result = '';
+		}
 
 		return (!strncmp($result, ADD_NO_DIV, strlen(ADD_NO_DIV)))
 			? mb_substr($result, strlen(ADD_NO_DIV))
@@ -6700,7 +7439,7 @@ class Wacko
 		$context_level = ++$this->current_context;
 		$had_context = array_key_exists($context_level, $this->context);
 		$previous_context = $had_context ? $this->context[$context_level] : null;
-		$this->context[$context_level] = $this->tag;
+		$this->context[$context_level] = (string) $this->tag;
 
 		try {
 			$data = $this->method($this->method);
@@ -6725,16 +7464,34 @@ class Wacko
 		echo $data;
 		echo $footer;
 	}
+	/**
+	 * Render a text with a formatter of the wiki.
+	 *
+	 * @param string					$text		The text that is rendered.
+	 * @param string					$formatter	The name of the formatter.
+	 * @param array<int|string, mixed>	$options	The options of the formatter.
+	 *
+	 * @return string				The rendered text.
+	 */
 	// wrapper for the next method
-	function format($text, $formatter = 'wiki', $options = []): string
+	function format(string $text, string $formatter = 'wiki', array $options = []): string
 	{
 		return $this->_format($text, $formatter, $options);
 	}
 
-	function _format($text, $formatter, &$options): string
+	/**
+	 * Render a text with a formatter of the wiki.
+	 *
+	 * @param string					$text		The text that is rendered.
+	 * @param string					$formatter	The name of the formatter.
+	 * @param array<int|string, mixed>	$options	The options of the formatter.
+	 *
+	 * @return string				The rendered text.
+	 */
+	function _format(string $text, string $formatter, array &$options): string
 	{
 		// remove invalid characters
-		$formatter	= preg_replace('/[^' . self::PATTERN['FORMATTER'] . ']/u', '', $formatter);
+		$formatter	= preg_replace('/[^' . self::PATTERN['FORMATTER'] . ']/u', '', $formatter) ?? '';
 		$formatter	= mb_strtolower(trim($formatter));
 		$error		= '<em>' . Ut::perc_replace($this->_t('FormatterNotFound'), '<code>' . $formatter . '</code>') . '</em>';
 
@@ -6748,19 +7505,24 @@ class Wacko
 			$parser = new PostWacko($this, $options);
 
 			return $parser->format(
-				$text ?? '',
+				$text,
 				(bool) ($options['strip_marker'] ?? false)
 			);
 		}
 
-		$text		= $this->include_buffered(Ut::join_path(FORMATTER_DIR, $formatter . '.php'), $error, compact('text', 'options'));
+		$text		= $this->include_buffered(Ut::file_path(FORMATTER_DIR, $formatter . '.php'), $error, compact('text', 'options'));
+
+		if ($text === false)
+		{
+			$text = '';
+		}
 
 		if ($formatter == 'wacko' && $this->db->typografica)
 		{
-			$text = $this->include_buffered(Ut::join_path(FORMATTER_DIR, 'typografica.php'), $error, compact('text'));
+			$text = $this->include_buffered(Ut::file_path(FORMATTER_DIR, 'typografica.php'), $error, compact('text'));
 		}
 
-		return $text;
+		return $text === false ? '' : $text;
 	}
 
 	/**
@@ -6773,13 +7535,13 @@ class Wacko
 	 * @param bool		$paragrafica	disable paragrafica for comments and include action
 	 * @param bool		$store			stores rendered body in database
 	 *
-	 * @return void|string
+	 * @return string|null
 	 */
-	function compile_body($body, $page_id = 0, $paragrafica = false, $store = false)
+	function compile_body(string $body, int $page_id = 0, bool $paragrafica = false, bool $store = false): ?string
 	{
 		if (!$body)
 		{
-			return;
+			return null;
 		}
 
 		$restore_page_id = $this->set_formatter_context($page_id);
@@ -6841,7 +7603,7 @@ class Wacko
 	}
 
 	// restore previous formatter context
-	function reset_formatter_context(?int $page_id)
+	function reset_formatter_context(?int $page_id): void
 	{
 		if ($page_id !== null)
 		{
@@ -6872,11 +7634,13 @@ class Wacko
 	 * @param string		$body			wikitext
 	 * @param int			$section_id		section number
 	 * @param string		$mode			'get' or 'replace'
-	 * @param array|false	$new_section	replacement array with [title, body] for section data
+	 * @param array<string, mixed>|false	$new_section	replacement array with [title, body] for section data
 	 *
-	 * @return array|null					section array with [level, title, body]
+	 * @return array<string, mixed>|array<int, array<string, mixed>>|null	The section that the
+	 * 																							caller asks for, or the sections
+	 * 																							of the body.
 	 */
-	function extract_sections($body, $section_id, $mode, $new_section = false): ?array
+	function extract_sections(string $body, int $section_id, string $mode, array|false $new_section = false): ?array
 	{
 		/**
 		 * [0] start
@@ -6896,10 +7660,9 @@ class Wacko
 			"\n" . $body,
 			0,
 			PREG_SPLIT_DELIM_CAPTURE
-		);
+		) ?: [];
 
 		# Ut::debug_print_r($_body);
-		$a = 0;	// value [0|1|2|3]
 		$s = 0;	// section_id
 		$n = 0;
 		$p = [];	// the sections of the body
@@ -6916,14 +7679,13 @@ class Wacko
 			}
 			else
 			{
-				// reset after every fourth loop
+				// a new section after every fourth loop
 				if ($n % 4 == 0)
 				{
-					$a = 0;
 					$s++;
 				}
 
-				$name = match($a){
+				$name = match($n % 4){
 					0 => 'h',
 					1 => 'title',
 					2 => 'close',
@@ -6932,7 +7694,6 @@ class Wacko
 
 				$p[$s][$name]	= $value;
 
-				$a++;
 				$n++;
 			}
 		}
@@ -6956,10 +7717,10 @@ class Wacko
 			if ($sec == $section_id)
 			{
 				// get section level (smaller value means bigger header)
-				$h_level	= substr_count($value['h'], '=');
+				$h_level	= substr_count((string) $value['h'], '=');
 				$__body[]	= $value['body'];
 			}
-			else if ($h_level < substr_count($value['h'], '='))
+			else if ($h_level < substr_count((string) $value['h'], '='))
 			{
 				// merge nested sections
 				if (!$new_section)
@@ -7017,11 +7778,11 @@ class Wacko
 	 *
 	 * Section number 0 contains the text before the first heading.
 	 *
-	 * @param array		$sections		array with section data [level, title, body]
+	 * @param array<int, array<string, mixed>>	$sections	array with section data [level, title, body]
 	 *
 	 * @return string					wikitext body
 	 */
-	function merge_sections($sections): string
+	function merge_sections(array $sections): string
 	{
 		$body	= [];
 
@@ -7054,15 +7815,37 @@ class Wacko
 	 * @param string	$body			Wikitext to look in
 	 * @param int		$section_id		Section identifier
 	 *
-	 * @return array|null				Section array with [level, title, body] of the requested section
+	 * @return array{h: int|string, title: string, close?: string, body: string}|null	The section with [level, title, body] of the requested section.
 	 */
-	function get_section($body, $section_id): ?array
+	function get_section(string $body, int $section_id): ?array
 	{
-		return $this->extract_sections($body, $section_id, 'get');
+		/**
+		 * The mode 'get' answers with the section itself, not with the list of
+		 * the sections of the body.
+		 *
+		 * @var array{h: int|string, title: string, close?: string, body: string}|null $section
+		 */
+		$section = $this->extract_sections($body, $section_id, 'get');
+
+		return $section;
 	}
 
-	function replace_section($body, $section_id, $new_section): string
+	/**
+	 * Replace a section of a body with a new one.
+	 *
+	 * @param string					$body		The body of the page.
+	 * @param int					$section_id	The number of the section.
+	 * @param array<string, mixed>|false	$new_section	The new section: the title and the body.
+	 *
+	 * @return string					The body with the new section.
+	 */
+	function replace_section(string $body, int $section_id, array|false $new_section): string
 	{
+		/**
+		 * The mode 'replace' answers with the sections of the body.
+		 *
+		 * @var array<int, array<string, mixed>>|null $sections
+		 */
 		$sections = $this->extract_sections(
 			$body,
 			$section_id,
@@ -7079,7 +7862,15 @@ class Wacko
 	}
 
 	// GROUPS
-	function load_usergroup($group_name, $group_id = 0)
+	/**
+	 * The row of a group of the wiki.
+	 *
+	 * @param string	$group_name	The name of the group.
+	 * @param int		$group_id	The id of the group.
+	 *
+	 * @return array<string, mixed>|null	The row of the group.
+	 */
+	function load_usergroup(string $group_name, int $group_id = 0): ?array
 	{
 		return $this->db->load_single(
 			'SELECT g.group_id, g.group_name, g.description, g.moderator_id, g.created, g.is_system, g.open, g.active, u.user_name AS moderator ' .
@@ -7093,7 +7884,7 @@ class Wacko
 
 	// USERS
 	// check whether defined username is already registered.
-	function user_name_exists($user_name): bool
+	function user_name_exists(string $user_name): bool
 	{
 		if ($user_name == '')
 		{
@@ -7116,7 +7907,7 @@ class Wacko
 	}
 
 	// check whether email is already registered as one of user's email
-	function email_exists($email): bool
+	function email_exists(string $email): bool
 	{
 		return (bool) $this->db->load_single(
 			'SELECT user_id ' .
@@ -7129,11 +7920,11 @@ class Wacko
 	 * Loads user data
 	 *
 	 * @param string $user_name
-	 * @param number $user_id
+	 * @param int $user_id
 	 *
-	 * @return array
+	 * @return array<string, mixed>|null
 	 */
-	function load_user($user_name, $user_id = 0): ?array
+	function load_user(string $user_name, int $user_id = 0): ?array
 	{
 		return $this->db->load_single(
 			'SELECT
@@ -7157,7 +7948,9 @@ class Wacko
 
 	function get_user_name(): ?string
 	{
-		return $this->get_user_setting('user_name');
+		$user_name = $this->get_user_setting('user_name');
+
+		return is_string($user_name) ? $user_name : null;
 	}
 
 	// anonymize user IP address
@@ -7174,13 +7967,23 @@ class Wacko
 	}
 
 	// extract user data from the session array
+	/**
+	 * The row of the visitor of the request.
+	 *
+	 * @return array<string, mixed>|null	The row of the visitor, null when nobody is logged in.
+	 */
 	function get_user(): ?array
 	{
 		return $this->sess->user_profile ?? null;
 	}
 
 	// insert user data into the session array
-	function set_user($user): void
+	/**
+	 * Remember the visitor of the request in the session.
+	 *
+	 * @param array<string, mixed>	$user	The row of the visitor.
+	 */
+	function set_user(array $user): void
 	{
 		$this->sess->user_profile = $user;
 
@@ -7194,22 +7997,17 @@ class Wacko
 	}
 
 	// extract specific element from user session array
-	function get_user_setting($setting, $guest = false)
+	function get_user_setting(string $setting, bool $guest = false): mixed
 	{
-		if ($guest)
-		{
-			return @$this->sess->guest_profile[$setting];
-		}
-		else
-		{
-			return @$this->sess->user_profile[$setting];
-		}
+		$profile = $guest ? $this->sess->guest_profile : $this->sess->user_profile;
+
+		return is_array($profile) ? ($profile[$setting] ?? null) : null;
 	}
 
 	// set/update specific element of user session array
 	// !!! BE CAREFUL NOT TO SAVE GUEST VALUES UNDER REGISTERED USER ARRAY !!!
 	// this poses a potential security threat
-	function set_user_setting($setting, $value, $guest = false): void
+	function set_user_setting(string $setting, mixed $value, bool $guest = false): void
 	{
 		if ($guest)
 		{
@@ -7221,19 +8019,35 @@ class Wacko
 		}
 	}
 
-	function update_last_mark($user)
+	/**
+	 * Write the mark of the visitor into the row of the visitor.
+	 *
+	 * @param array<string, mixed>	$user	The row of the visitor.
+	 *
+	 * @return bool	Whether the mark was written.
+	 */
+	function update_last_mark(array $user): bool
 	{
 		if ($user['user_id'])
 		{
-			return $this->db->sql_query(
+			$this->db->sql_query(
 				'UPDATE ' . $this->prefix . 'user SET ' .
 					'last_mark = ' . $this->db->utc_dt() . ' ' .
 				'WHERE user_id = ' . (int) $user['user_id'] . ' ' .
 				$this->db->limit());
+
+			return true;
 		}
+
+		return false;
 	}
 
-	function mark_read(&$user)
+	/**
+	 * Mark the comments of the visitor as read.
+	 *
+	 * @param array<string, mixed>|null	$user	The row of the visitor.
+	 */
+	function mark_read(?array &$user): void
 	{
 		if (isset($_GET['markread']) && $user)
 		{
@@ -7276,7 +8090,12 @@ class Wacko
 	 * https://paragonie.com/blog/2015/04/secure-authentication-php-with-long-term-persistence,
 	 * re "Proactively Secure Long-Term User Authentication"
 	 */
-	function create_auth_token($user): void
+	/**
+	 * Remember the visitor of the request with a token.
+	 *
+	 * @param array<string, mixed>	$user	The row of the visitor.
+	 */
+	function create_auth_token(array $user): void
 	{
 		// The row of the user may not hold the setting of the session (the
 		// wiki reads it with a join that may find nothing): the core must
@@ -7302,7 +8121,12 @@ class Wacko
 			);
 	}
 
-	function check_auth_token()
+	/**
+	 * The visitor that has remembered the wiki with a token.
+	 *
+	 * @return array<string, mixed>|false	The row of the visitor, false when the token is not known.
+	 */
+	function check_auth_token(): array|false
 	{
 		if ($token = $this->sess->get_cookie(AUTH_TOKEN))
 		{
@@ -7317,7 +8141,7 @@ class Wacko
 				'LIMIT 1');
 
 			// STS check for expires also
-			if ($token && $token['token'] === hash('sha256', Ut::http64_decode($authenticator)))
+			if ($token && $token['token'] === hash('sha256', Ut::http64_decode($authenticator) ?: ''))
 			{
 				$this->db->sql_query(
 					'UPDATE ' . $this->prefix . 'user SET ' .
@@ -7346,7 +8170,7 @@ class Wacko
 		return false;
 	}
 
-	function delete_auth_token($user_id): void
+	function delete_auth_token(int $user_id): void
 	{
 		// NB there can be many tokens for one user
 		$this->db->sql_query(
@@ -7356,7 +8180,13 @@ class Wacko
 	}
 
 	// user logs in by explicitly providing password
-	function login_user($user, $remember_me = false): void
+	/**
+	 * Log a user in.
+	 *
+	 * @param array<string, mixed>	$user		The row of the user.
+	 * @param bool					$remember_me	Whether the wiki remembers the user with a token.
+	 */
+	function login_user(array $user, bool $remember_me = false): void
 	{
 		$this->soft_login($user);
 
@@ -7377,7 +8207,12 @@ class Wacko
 			$this->db->limit());
 	}
 
-	function soft_login($user): void
+	/**
+	 * Log a user in without asking for the password.
+	 *
+	 * @param array<string, mixed>	$user	The row of the user.
+	 */
+	function soft_login(array $user): void
 	{
 		$this->sess->restart();
 		$this->sess->sticky_login = 1;
@@ -7396,9 +8231,9 @@ class Wacko
 	 * cached page is served to visitors who are authenticated through the
 	 * "remember me" token, or whose session was lost/expired.
 	 *
-	 * @return array|false  the user profile of the current visitor
+	 * @return array<string, mixed>|false	The row of the visitor of the request.
 	 */
-	public function authenticate()
+	public function authenticate(): array|false
 	{
 		if ($this->logout_done)
 		{
@@ -7422,7 +8257,18 @@ class Wacko
 		return $this->auth_user;
 	}
 
-	function session_notice($message): void
+	/**
+	 * The notice of the session of the visitor.
+	 *
+	 * The session of the visitor holds a message when the wiki has ended the
+	 * session of the visitor before (the address of the visitor has changed,
+	 * the session has expired, ...). There is no message when the session of
+	 * the visitor is the same as the one of the request before: the notice
+	 * of the wiki is then nothing.
+	 *
+	 * @param string|null	$message	The message of the session, nothing when the session has no message.
+	 */
+	function session_notice(?string $message): void
 	{
 		$lang			= !empty($this->user_lang) ? $this->user_lang : SYSTEM_LANG;
 		$show_notice	=
@@ -7480,7 +8326,7 @@ class Wacko
 
 	// here we make all false login attempts last the same amount of time
 	// to avoid timing attacks on valid usernames
-	function login_delay($login_delay = 5): void // STS TODO configure
+	function login_delay(int|float $login_delay = 5): void // STS TODO configure
 	{
 		$exec_limit = ini_get('max_execution_time');
 		set_time_limit(0);
@@ -7489,15 +8335,15 @@ class Wacko
 		{
 			// Stall next login for a bit.
 			// This will considerably slow down brute force attackers.
-			usleep($sleep * 1000000);
+			usleep((int) ($sleep * 1000000));
 		}
 
-		set_time_limit($exec_limit);
+		set_time_limit((int) $exec_limit);
 	}
 	// end auth token stuff
 
 	// Increment the failed login count by 1
-	function set_failed_login_count($user_id): void
+	function set_failed_login_count(int $user_id): void
 	{
 		$this->db->sql_query(
 			'UPDATE ' . $this->prefix . 'user SET ' .
@@ -7506,7 +8352,14 @@ class Wacko
 			$this->db->limit());
 	}
 
-	function load_users($enabled = true): ?array
+	/**
+	 * The users of the wiki.
+	 *
+	 * @param bool	$enabled	Whether the core reads only the enabled users.
+	 *
+	 * @return list<array<string, mixed>>|null	The rows of the users.
+	 */
+	function load_users(bool $enabled = true): ?array
 	{
 		return $this->db->load_all(
 			'SELECT user_id, user_name ' .
@@ -7517,7 +8370,14 @@ class Wacko
 			'ORDER BY user_name');
 	}
 
-	function get_user_id($user_name = ''): int
+	/**
+	 * The id of a user of the wiki.
+	 *
+	 * @param string	$user_name	The name of the user, an empty text for the visitor of the request.
+	 *
+	 * @return int	The id of the user, zero when there is no such user.
+	 */
+	function get_user_id(string $user_name = ''): int
 	{
 		if ($user_name !== '')
 		{
@@ -7532,7 +8392,7 @@ class Wacko
 			$user = $this->get_user();
 		}
 
-		return (int) @$user['user_id']; // 0 if no such user
+		return is_array($user) ? (int) ($user['user_id'] ?? 0) : 0; // 0 if no such user
 	}
 
 	/**
@@ -7595,14 +8455,14 @@ class Wacko
 	 */
 	function is_admin_by_name(string $user_name): bool
 	{
-		if (!isset($this->db->groups['Admins']) || !is_array($this->db->groups['Admins']))
+		if (!isset($this->db->groups['Admins']))
 		{
 			return false;
 		}
 
 		if ($this->is_the_visitor($user_name))
 		{
-			return (bool) $this->is_admin();
+			return $this->is_admin();
 		}
 
 		$user_id = $this->get_user_id_by_name($user_name);
@@ -7702,19 +8562,32 @@ class Wacko
 		}
 
 		// Keep the show-comments session state in sync before dispatching.
-		$show_comments = &$this->sess->show_comments[$this->page['page_id']];
-		$show_comments ??= (bool) $this->get_user_setting('show_comments');
+		$show_comments = (bool) $this->get_user_setting('show_comments');
 
 		if (isset($_GET['show_comments']))
 		{
 			$show_comments = (bool) $_GET['show_comments'];
 		}
 
+		$this->sess->show_comments[$this->page['page_id']] = $show_comments;
+
 		return $this->has_access('comment');
 	}
 
 	// COMMENTS AND COUNTS
-	function load_comments($page_id, $limit = 0, $count = 30, $sort = 0, $metadata_only = false, $deleted = false): ?array
+	/**
+	 * The comments of a page.
+	 *
+	 * @param int	$page_id		The id of the page.
+	 * @param int	$limit		The number of the comments of a page of the list.
+	 * @param int	$count		The number of the comments of the list.
+	 * @param int	$sort		Whether the comments are shown from the newest one.
+	 * @param bool	$metadata_only	Whether the core reads only the data of the comments, not their body.
+	 * @param bool	$deleted		Whether the core reads the removed comments too.
+	 *
+	 * @return list<array<string, mixed>>|null	The comments of the page.
+	 */
+	function load_comments(int $page_id, int $limit = 0, int $count = 30, int $sort = 0, bool $metadata_only = false, bool $deleted = false): ?array
 	{
 		// The comments of a page that does not exist: there are none.
 		if (!$page_id)
@@ -7748,22 +8621,31 @@ class Wacko
 	}
 
 	// ACCESS CONTROL
-	function is_admin(): int
+	/**
+	 * Whether the visitor of the request is an administrator of the wiki.
+	 *
+	 * @return bool	True when the visitor is an administrator of the wiki.
+	 */
+	function is_admin(): bool
 	{
 		if (isset($this->sess->admin_it_is))
 		{
-			return $this->sess->admin_it_is;
+			return (bool) $this->sess->admin_it_is;
 		}
 
-		if (isset($this->db->groups['Admins']) && is_array($this->db->groups['Admins']))
+		if (isset($this->db->groups['Admins']))
 		{
 			if (in_array($this->get_user_id(), $this->db->groups['Admins']))
 			{
-				return $this->sess->admin_it_is = 1;
+				$this->sess->admin_it_is = 1;
+
+				return true;
 			}
 		}
 
-		return $this->sess->admin_it_is = 0;
+		$this->sess->admin_it_is = 0;
+
+		return false;
 	}
 
 	function is_moderator(): bool
@@ -7773,7 +8655,7 @@ class Wacko
 			return false;
 		}
 
-		if (isset($this->db->groups['Moderator']) && is_array($this->db->groups['Moderator']))
+		if (isset($this->db->groups['Moderator']))
 		{
 			if (in_array($this->get_user_id(), $this->db->groups['Moderator']))
 			{
@@ -7791,7 +8673,7 @@ class Wacko
 			return false;
 		}
 
-		if (isset($this->db->groups['Reviewer']) && is_array($this->db->groups['Reviewer'])
+		if (isset($this->db->groups['Reviewer'])
 			&& in_array($this->get_user_id(), $this->db->groups['Reviewer']))
 		{
 			return true;
@@ -7825,23 +8707,32 @@ class Wacko
 		return ($this->get_page_owner_id($page_id) == $this->get_user_id());
 	}
 
-	function get_page_owner($tag = '', $page_id = 0, $revision_id = null)
+	/**
+	 * The name of the owner of a page.
+	 *
+	 * @param string		$tag		The name of the page.
+	 * @param int			$page_id	The id of the page.
+	 * @param int|null		$revision_id	The id of the version of the page.
+	 *
+	 * @return string|false	The name of the owner, false when there is no such page.
+	 */
+	function get_page_owner(string $tag = '', int $page_id = 0, ?int $revision_id = null): string|false
 	{
 		if (!($tag = trim($tag)))
 		{
 			if (!$revision_id)
 			{
-				return $this->page['owner_name'] ?? false;
+				return isset($this->page['owner_name']) ? (string) $this->page['owner_name'] : false;
 			}
 			else
 			{
-				$tag = $this->tag;
+				$tag = (string) $this->tag;
 			}
 		}
 
 		if ($page = $this->load_page($tag, $page_id, $revision_id, LOAD_CACHE, LOAD_META))
 		{
-			return $page['owner_name'];
+			return (string) ($page['owner_name'] ?? '');
 		}
 		else
 		{
@@ -7942,7 +8833,14 @@ class Wacko
 
 	// ACLS
 
-	function sanitize_acl_syntax($list): string
+	/**
+	 * The list of the rights of a page, without the invalid names.
+	 *
+	 * @param string	$list	The list of the rights.
+	 *
+	 * @return string	The list of the rights.
+	 */
+	function sanitize_acl_syntax(string $list): string
 	{
 		$lines	= explode("\n", $list);
 
@@ -7957,7 +8855,15 @@ class Wacko
 	}
 
 	// check for acl syntax errors
-	function validate_acl_syntax($list, $privilege): bool
+	/**
+	 * The syntax of a list of the rights of a page.
+	 *
+	 * @param string	$list		The list of the rights.
+	 * @param string	$privilege	The privilege that the list holds.
+	 *
+	 * @return bool	Whether the list of the rights is valid.
+	 */
+	function validate_acl_syntax(string $list, string $privilege): bool
 	{
 		$error	= null;
 		$lines	= explode("\n", $list);
@@ -7993,9 +8899,9 @@ class Wacko
 	 *									not the rights of the page of the
 	 *									request.
 	 *
-	 * @return array		['read', 'write', 'comment', 'create', 'upload']
+	 * @return array<string, string>	['read', 'write', 'comment', 'create', 'upload']
 	 */
-	function get_acl_defaults($user_name, $comment_on_id, string $tag = ''): array
+	function get_acl_defaults(?string $user_name, int $comment_on_id, string $tag = ''): array
 	{
 		$acl	= [];
 
@@ -8006,14 +8912,14 @@ class Wacko
 
 		if (mb_strstr($cluster, '/') && !$comment_on_id)
 		{
-			$root			= preg_replace('/^(.*)\\/([^\\/]+)$/u', '$1', $cluster);
+			$root			= preg_replace('/^(.*)\\/([^\\/]+)$/u', '$1', $cluster) ?? '';
 			$root_id		= $this->get_page_id($root);
 			$write_acl		= $this->load_acl($root_id, 'write');
 
 			while (!empty($write_acl['default']) && $write_acl['default'] == 1)
 			{
 				$_root		= $root;
-				$root		= preg_replace('/^(.*)\\/([^\\/]+)$/u', '$1', $root);
+				$root		= preg_replace('/^(.*)\\/([^\\/]+)$/u', '$1', $root) ?? '';
 
 				if ($root == $_root)
 				{
@@ -8041,7 +8947,7 @@ class Wacko
 			// forum topic privileges
 			if ($this->forum)
 			{
-				$acl['write']	= $user_name;
+				$acl['write']	= (string) $user_name;
 				$acl['comment']	= $this->db->default_comment_acl;
 				$acl['create']	= '';
 				$acl['upload']	= '';
@@ -8069,7 +8975,14 @@ class Wacko
 		return $acl;
 	}
 
-	function save_acl($page_id, $privilege, $list): void
+	/**
+	 * Write the rights of a page.
+	 *
+	 * @param int		$page_id	The id of the page.
+	 * @param string	$privilege	The privilege that the list holds.
+	 * @param string	$list	The list of the rights.
+	 */
+	function save_acl(int $page_id, string $privilege, string $list): void
 	{
 		$list = trim(str_replace("\r", '', $list));
 		$list = $this->sanitize_acl_syntax($list);
@@ -8114,11 +9027,11 @@ class Wacko
 	* @param bool		$use_defaults
 	* @param bool		$use_parent		whether the rights of the parent page are the rights of the page
 	*
-	* @return array		ACL
+	* @return array<string, mixed>	The rights of the page.
 	*/
-	function get_cached_acl($page_id, $privilege, $use_defaults, $use_parent = true): array
+	function get_cached_acl(?int $page_id, string $privilege, bool $use_defaults, bool $use_parent = true): array
 	{
-		return $this->acl_cache[$page_id . '#' . $privilege . '#' . $use_defaults . '#' . $use_parent] ?? [];
+		return $this->acl_cache[$page_id . '#' . $privilege . '#' . (int) $use_defaults . '#' . (int) $use_parent] ?? [];
 	}
 
 	/**
@@ -8127,13 +9040,13 @@ class Wacko
 	* @param int		$page_id
 	* @param string		$privilege		ACL privilege: read, write, comment, create, upload
 	* @param bool		$use_defaults
-	* @param array		$acl			Access control list
+	* @param array<string, mixed>	$acl		Access control list
 	* @param bool		$use_parent		whether the rights of the parent page are the rights of the page
 	*/
-	function cache_acl($page_id, $privilege, $use_defaults, $acl, $use_parent = true): void
+	function cache_acl(?int $page_id, string $privilege, bool $use_defaults, array $acl, bool $use_parent = true): void
 	{
 		// $acl array must reflect acls table row structure
-		$this->acl_cache[$page_id . '#' . $privilege . '#' . $use_defaults . '#' . $use_parent] = $acl;
+		$this->acl_cache[$page_id . '#' . $privilege . '#' . (int) $use_defaults . '#' . (int) $use_parent] = $acl;
 	}
 
 	/**
@@ -8166,10 +9079,10 @@ class Wacko
 	/**
 	 * loads related privileges at once in obj-cache
 	 *
-	 * @param array $page_ids
-	 * @param array $privileges
+	 * @param list<int>		$page_ids
+	 * @param list<string>|null	$privileges	The privileges to preload, null for all of them
 	 */
-	function preload_acl($page_ids, $privileges = ['read']): void
+	function preload_acl(array $page_ids, ?array $privileges = ['read']): void
 	{
 		if (empty($page_ids))
 		{
@@ -8204,7 +9117,7 @@ class Wacko
 		{
 			foreach ($acls as $acl)
 			{
-				$this->cache_acl($acl['page_id'], $acl['privilege'], 1, $acl);
+				$this->cache_acl($acl['page_id'], $acl['privilege'], true, $acl);
 			}
 		}
 	}
@@ -8212,16 +9125,17 @@ class Wacko
 	/**
 	* Load ACL
 	*
-	* @param int		$page_id
+	* @param int		$page_id		The page whose rights are loaded, null for a page
+	* 								that is to be created.
 	* @param string		$privilege		ACL privilege: read, write, comment, create, upload
 	* @param bool		$use_defaults
 	* @param bool		$use_cache
 	* @param bool		$use_parent
 	* @param string		$new_tag
 	*
-	* @return array		$acl			Access control list
+	* @return array<string, mixed>	$acl			Access control list
 	*/
-	function load_acl($page_id, $privilege, $use_defaults = true, $use_cache = true, $use_parent = true, $new_tag = ''): array
+	function load_acl(?int $page_id, string $privilege, bool $use_defaults = true, bool $use_cache = true, bool $use_parent = true, string $new_tag = ''): array
 	{
 		$acl = [];
 
@@ -8242,7 +9156,7 @@ class Wacko
 					'FROM ' . $this->prefix . 'acl ' .
 					'WHERE page_id = ' . (int) $page_id . ' ' .
 						'AND privilege = ' . $this->db->q($privilege) . ' ' .
-					'LIMIT 1');
+					'LIMIT 1') ?? [];
 			}
 
 			// if still no acl, use config defaults
@@ -8314,9 +9228,9 @@ class Wacko
 			// A page that is to be created has no page of its own yet: the
 			// rights of the cluster of its name are its rights, not the
 			// rights of the page of the request.
-			if (!$new_tag)
+			if (!$new_tag && isset($this->page['page_id']))
 			{
-				$page_id = @$this->page['page_id'];
+				$page_id = (int) $this->page['page_id'];
 			}
 		}
 
@@ -8324,7 +9238,7 @@ class Wacko
 		if (empty($page_id) && !$new_tag)
 		{
 			// new page which is to be created
-			$new_tag = $this->tag;
+			$new_tag = (string) $this->tag;
 		}
 
 		if ($privilege == 'write')
@@ -8469,7 +9383,7 @@ class Wacko
 	/**
 	 * Check whether the user has the right of a list of access.
 	 *
-	 * @param string|array|null	$user_name		The name of the user or the row of the user.
+	 * @param string|array<string, mixed>|null	$user_name	The name of the user or the row of the user.
 	 * @param string|null			$acl_list		The list of the rights.
 	 * @param bool				$copy_to_this_acl	Copy the list into the rights of the page of the request.
 	 *
@@ -8499,7 +9413,7 @@ class Wacko
 
 		$acls = "\n" . $acl . "\n";
 
-		if ($user_name == GUEST || $user_name == '')
+		if ($user_name == GUEST)
 		{
 			if (($pos = mb_strpos($acls, '*')) === false)
 			{
@@ -8552,7 +9466,7 @@ class Wacko
 
 		if ($b_pos !== false)
 		{
-			if ($user_name == GUEST || $user_name == '')
+			if ($user_name == GUEST)
 			{
 				return false;
 			}
@@ -8566,11 +9480,23 @@ class Wacko
 	}
 
 	// aliases stuff
-	function replace_aliases(string $acl): string
+	/**
+	 * The list of the rights with the aliases of the groups expanded.
+	 *
+	 * @param string|null	$acl	The list of the rights.
+	 *
+	 * @return string	The list of the rights.
+	 */
+	function replace_aliases(?string $acl): string
 	{
 		$aliases = [];
 
-		if (!isset($this->db->aliases) || !is_array($this->db->aliases))
+		if ($acl === null)
+		{
+			return '';
+		}
+
+		if (!isset($this->db->aliases))
 		{
 			return $acl;
 		}
@@ -8650,14 +9576,21 @@ class Wacko
 	// comes from the rights of the wiki and from the rights of the page of the
 	// request. The caller that uploads a file into the global space asks for
 	// the right of the global space.
-	function can_upload($global = false): bool
+	/**
+	 * The right to upload a file.
+	 *
+	 * @param bool	$global	Whether the file goes into the global space.
+	 *
+	 * @return bool	Whether the visitor may upload a file.
+	 */
+	function can_upload(bool $global = false): bool
 	{
 		$user_name		= GUEST;
 		$registered		= false;
 
 		if ($this->get_user())
 		{
-			$user_name		= mb_strtolower($this->get_user_name());
+			$user_name		= mb_strtolower($this->get_user_name() ?? '');
 			$registered		= true;
 		}
 
@@ -8666,8 +9599,7 @@ class Wacko
 			if ($global)
 			{
 				return
-					(  $this->db->upload === true
-					|| $this->db->upload == 1
+					(  $this->db->upload == 1
 					|| ($this->db->upload && $this->is_admin())
 					|| $this->check_acl($user_name, $this->db->upload)
 					);
@@ -8675,8 +9607,7 @@ class Wacko
 			else
 			{
 				return
-					(  $this->db->upload === true
-					|| $this->db->upload == 1
+					(  $this->db->upload == 1
 					|| ($this->db->upload && $this->is_admin())
 					|| $this->check_acl($user_name, $this->db->upload) )
 					&& (   $this->has_access('upload')
@@ -8880,7 +9811,14 @@ class Wacko
 	}
 
 	// MENUS
-	function get_default_menu($lang = ''): array
+	/**
+	 * The default menu of the wiki.
+	 *
+	 * @param string	$lang	The language of the menu.
+	 *
+	 * @return list<list<mixed>>	The items of the menu.
+	 */
+	function get_default_menu(string $lang = ''): array
 	{
 		if (!$lang)
 		{
@@ -8892,7 +9830,16 @@ class Wacko
 		return $this->get_user_menu($user_id, $lang, true);
 	}
 
-	function get_user_menu($user_id, $lang = '', $public = false): array
+	/**
+	 * The menu of a user of the wiki.
+	 *
+	 * @param int		$user_id	The id of the user.
+	 * @param string	$lang		The language of the menu.
+	 * @param bool		$public	Whether the core reads only the items that everybody may read.
+	 *
+	 * @return list<list<mixed>>	The items of the menu.
+	 */
+	function get_user_menu(int $user_id, string $lang = '', bool $public = false): array
 	{
 		$user_menu_formatted = [];
 
@@ -8945,7 +9892,13 @@ class Wacko
 		return $user_menu_formatted;
 	}
 
-	function set_menu($set = MENU_AUTO, $update = false): void
+	/**
+	 * The menu of the visitor of the request.
+	 *
+	 * @param int	$set	The menu that the core builds.
+	 * @param bool	$update	Whether the core updates the menu of the visitor.
+	 */
+	function set_menu(int $set = MENU_AUTO, bool $update = false): void
 	{
 		$menu_page_ids	= $this->sess->menu_page_id ?? [];
 		$menu_formatted	= $this->sess->menu ?? [];
@@ -9000,7 +9953,7 @@ class Wacko
 					'FROM ' . $this->prefix . 'menu m ' .
 					'WHERE m.user_id = ' . (int) $user['user_id'] . ' ', false);
 
-				$position = (int) $position['max_position'];
+				$position = is_array($position) ? (int) ($position['max_position'] ?? 0) : 0;
 
 				if (!$position)
 				{
@@ -9065,7 +10018,7 @@ class Wacko
 
 			foreach ($prev as $menu_item)
 			{
-				if ($menu_item[0] != $this->page['page_id'])
+				if ($menu_item[0] != ($this->page['page_id'] ?? 0))
 				{
 					$menu_page_ids[]	= $menu_item[0];
 					$menu_formatted[]	= $menu_item;
@@ -9076,7 +10029,7 @@ class Wacko
 				'DELETE ' .
 				'FROM ' . $this->prefix . 'menu ' .
 				'WHERE user_id = ' . (int) $user['user_id'] . ' ' .
-					'AND page_id = ' . (int) $this->page['page_id']);
+					'AND page_id = ' . (int) ($this->page['page_id'] ?? 0));
 
 			if (!$menu_formatted)
 			{
@@ -9089,17 +10042,32 @@ class Wacko
 		$this->sess->menu_page_id	= $menu_page_ids;
 	}
 
-	function get_menu()
+	/**
+	 * The menu of the visitor of the request.
+	 *
+	 * @return list<list<mixed>>|null	The items of the menu.
+	 */
+	function get_menu(): ?array
 	{
 		return @$this->sess->menu;
 	}
 
-	function get_menu_links()
+	/**
+	 * The ids of the pages of the menu of the visitor of the request.
+	 *
+	 * @return list<int>|null	The ids of the pages of the menu.
+	 */
+	function get_menu_links(): ?array
 	{
 		return @$this->sess->menu_page_id;
 	}
 
-	function get_menu_default()
+	/**
+	 * Whether the menu of the visitor of the request is the default menu.
+	 *
+	 * @return bool	Whether the menu of the visitor is the default menu.
+	 */
+	function get_menu_default(): bool
 	{
 		return (!isset($this->sess->menu_default)) || $this->sess->menu_default;
 	}
@@ -9110,7 +10078,13 @@ class Wacko
 	//	- add parameter for trail size in user settings ?
 	// parse only once, without included pages (avoid call in run function!)
 	//		$size	=
-	function set_user_trail($size = 5): void
+	/**
+	 * Remember the page that the visitor visits in the trail of the visitor.
+	 *
+	 * @param int|null	$size	The number of the pages of the trail, null for
+	 * 													the size that the wiki has chosen.
+	 */
+	function set_user_trail(?int $size = 5): void
 	{
 		// The trail of the visitor is the trail of the page of the request:
 		// the core has no trail without a page.
@@ -9160,7 +10134,17 @@ class Wacko
 	// user trail navigation
 	//		call this function in your theme header or footer
 	//		$separator	= &gt; »
-	function get_user_trail($title = false, $separator = ' &gt; ', $linking = true, $size = null): string
+	/**
+	 * The trail of the visitor of the request.
+	 *
+	 * @param bool		$title		Whether the trail shows the titles of the pages.
+	 * @param string		$separator	The text between the pages of the trail.
+	 * @param bool		$linking	Whether the pages of the trail are links.
+	 * @param int|null	$size		The number of the pages of the trail.
+	 *
+	 * @return string				The trail of the visitor.
+	 */
+	function get_user_trail(bool $title = false, string $separator = ' &gt; ', bool $linking = true, ?int $size = null): string
 	{
 		// don't call this inside the run function, it will also write all included pages
 		// in the user trail because the engine parses them before it includes them
@@ -9239,7 +10223,7 @@ class Wacko
 		if (($days = $this->db->keep_deleted_time) > 0
 			&& $now > $this->db->maint_last_delpages)
 		{
-			[$pages, ] = $this->load_deleted_pages(1000, 0);
+			[$pages, ] = $this->load_deleted_pages(1000, false);
 
 			$remove	= [];
 			$past	= $now - DAYSECS * $days;
@@ -9321,7 +10305,13 @@ class Wacko
 	}
 
 	// MAIN EXECUTION ROUTINE
-	function run($tag, $method): void
+	/**
+	 * The main execution routine of the wiki.
+	 *
+	 * @param string	$tag	The name of the page of the request.
+	 * @param string	$method	The method of the request.
+	 */
+	function run(string $tag, string $method): void
 	{
 		// mandatory tls?
 		if ($this->db->tls_implicit && !$this->http->tls_session)
@@ -9381,7 +10371,7 @@ class Wacko
 		if (!empty($user['theme']))
 		{
 			$this->db->theme		= $user['theme'];
-			$this->db->theme_url	= $this->db->base_path . Ut::join_path(THEME_DIR, $this->db->theme) . '/';
+			$this->db->theme_url	= $this->db->base_path . Ut::file_path(THEME_DIR, $this->db->theme) . '/';
 		}
 
 		$this->user_lang		= $this->get_user_language();
@@ -9444,9 +10434,9 @@ class Wacko
 
 		// forum page
 		$this->forum =
-			(bool) (preg_match('/' . $this->db->forum_cluster . '\/.+?\/.+/u', $this->tag)
+			(bool) (preg_match('/' . $this->db->forum_cluster . '\/.+?\/.+/u', (string) $this->tag)
 			|| (isset($this->page['comment_on_id']) && $this->page['comment_on_id']
-				? preg_match('/' . $this->db->forum_cluster . '\/.+?\/.+/u', $this->get_page_tag($this->page['comment_on_id']))
+				? preg_match('/' . $this->db->forum_cluster . '\/.+?\/.+/u', (string) $this->get_page_tag($this->page['comment_on_id']))
 				: ''));
 
 		// display page contents
@@ -9483,9 +10473,17 @@ class Wacko
 		$this->write_sitemap();
 	}
 
-	function get_page($tag, $method)
+	/**
+	 * The page of the request.
+	 *
+	 * @param string	$tag	The name of the page of the request.
+	 * @param string	$method	The method of the request.
+	 *
+	 * @return array<string, mixed>|null	The row of the page.
+	 */
+	function get_page(string $tag, string $method): ?array
 	{
-		$page = 0;
+		$page = null;
 
 		// permalink
 		if ($method == 'hashid')
@@ -9501,7 +10499,7 @@ class Wacko
 				'LIMIT 1');
 
 			$revision_id	= $revision_id ? $revision_id['revision_id'] : 0;
-			$page			= $this->load_page('', $ids[0], $revision_id, null, null, $this->is_admin());
+			$page			= $this->load_page('', (int) $ids[0], $revision_id, null, null, $this->is_admin());
 
 			if ($page)
 			{
@@ -9575,7 +10573,7 @@ class Wacko
 
 			if ($this->page['theme'])
 			{
-				$this->db->theme_url = $this->db->base_path . Ut::join_path(THEME_DIR, $this->db->theme) . '/';
+				$this->db->theme_url = $this->db->base_path . Ut::file_path(THEME_DIR, $this->db->theme) . '/';
 				// reload theme language files
 				$this->set_language($this->user_lang, true, false, true);
 			}
@@ -9590,7 +10588,7 @@ class Wacko
 
 			foreach ($categories as $word)
 			{
-				$this->categories[OBJECT_PAGE][$word['category_id']] = $word['category'];
+				$this->categories[OBJECT_PAGE][(int) $word['category_id']] = (string) $word['category'];
 			}
 
 			unset($categories, $word);
@@ -9598,7 +10596,12 @@ class Wacko
 	}
 
 	// TOC MANIPULATIONS
-	function set_toc_array($toc): void
+	/**
+	 * The table of the contents of the page of the request.
+	 *
+	 * @param array<int, list<string>>	$toc	The items of the table of the contents.
+	 */
+	function set_toc_array(array $toc): void
 	{
 		$this->body_toc = '';
 
@@ -9611,7 +10614,17 @@ class Wacko
 		$this->body_toc = implode('<h-end>' . "\n", $toc) . '<h-end>' . "\n";
 	}
 
-	function build_toc($tag, $from, $to, $link = -1)
+	/**
+	 * The table of the contents of a page of the wiki.
+	 *
+	 * @param string		$tag	The name of the page.
+	 * @param int			$from	The level of the first heading of the table.
+	 * @param int			$to		The level of the last heading of the table.
+	 * @param int|string	$link	The address of the page, -1 for the address of the core.
+	 *
+	 * @return array<int, array<int, mixed>>	The items of the table of the contents.
+	 */
+	function build_toc(string $tag, int $from, int $to, int|string $link = -1): array
 	{
 		$_toc = [];
 
@@ -9639,18 +10652,24 @@ class Wacko
 		}
 		else
 		{
-			$_link = $link;
+			$_link = (string) $link;
 		}
 
 		$page['body_toc']	= $page['body_toc'] ?? '';
-		$toc				= explode('<h-end>' . "\n", $page['body_toc']);
 
-		foreach ($toc as $k => $toc_item)
+		/**
+		 * The items of the table of the contents of the page.
+		 *
+		 * @var list<array<int, string>> $toc
+		 */
+		$toc				= [];
+
+		foreach (explode('<h-end>' . "\n", $page['body_toc']) as $toc_item)
 		{
-			$toc[$k] = explode('<h-item>', $toc_item);
+			$toc[] = explode('<h-item>', $toc_item);
 		}
 
-		foreach ($toc as $k => $toc_item)
+		foreach ($toc as $toc_item)
 		{
 			if (isset($toc_item[2]))
 			{
@@ -9672,16 +10691,16 @@ class Wacko
 					// '(p)' - paragraph
 					if ($toc_item[2] == IS_PARAGRAPH)
 					{
-						$toc[$k][3]	= $_link;
-						$_toc[]		= &$toc[$k];
+						$toc_item[3]	= $_link;
+						$_toc[]		= $toc_item;
 					}
 					else
 					{
 						if (($toc_item[2] >= $from) && ($toc_item[2] <= $to))
 						{
-							$toc[$k][3]	= $_link;
-							$_toc[]		= &$toc[$k];
-							$toc[$k][1]	= $this->format($toc[$k][1], 'post_wacko');
+							$toc_item[3]	= $_link;
+							$toc_item[1]	= $this->format($toc_item[1], 'post_wacko');
+							$_toc[]		= $toc_item;
 						}
 					}
 				}
@@ -9693,7 +10712,14 @@ class Wacko
 	}
 
 	// numerating toc using prepared "$this->post_wacko_toc"
-	function numerate_toc($what)
+	/**
+	 * The numbers of the table of the contents of the page of the request.
+	 *
+	 * @param string	$what	The text of the page.
+	 *
+	 * @return string	The text with the numbers of the table of the contents.
+	 */
+	function numerate_toc(string $what): string
 	{
 		if (!is_array($this->post_wacko_action))
 		{
@@ -9705,7 +10731,7 @@ class Wacko
 
 		foreach ((array) $this->post_wacko_toc as $v)
 		{
-			$hash[$v[0]] = $v;
+			$hash[(string) $v[0]] = $v;
 		}
 
 		$this->post_wacko_toc_hash = &$hash;
@@ -9717,7 +10743,7 @@ class Wacko
 			$what = preg_replace_callback(
 				"!(<h(\d) id=\"(h\d+-\d+)\" class=\"heading\">(.*?)" .
 					"<a class=\"self-link\" href=\"#h\d+-\d+\"></a>)!i",
-				[&$this, 'numerate_toc_callback_toc'], $what);
+				[&$this, 'numerate_toc_callback_toc'], $what) ?? $what;
 		}
 
 		if (isset($this->post_wacko_action['p']))
@@ -9725,13 +10751,20 @@ class Wacko
 			// #2. find all <p id="p1249-1" class="auto"> & guide them in subroutine
 			//	notice that complex regexp is copied & duplicated in formatter/paragrafica (subject to refactor)
 			$what = preg_replace_callback("!(<p id=\"(p\d+-\d+)\" class=\"auto\">(.+?)</p>)!is",
-				[&$this, 'numerate_toc_callback_p'], $what);
+				[&$this, 'numerate_toc_callback_p'], $what) ?? $what;
 		}
 
 		return $what;
 	}
 
-	function numerate_toc_callback_toc($matches): string
+	/**
+	 * The number of a heading of the table of the contents.
+	 *
+	 * @param array<int, string>	$matches	The matches of the pattern of the heading.
+	 *
+	 * @return string					The heading with its number.
+	 */
+	function numerate_toc_callback_toc(array $matches): string
 	{
 		return
 			'<h' . $matches[2] . ' id="' . $matches[3] . '" class="heading">' .
@@ -9739,9 +10772,16 @@ class Wacko
 				'<a class="self-link" href="#' . $matches[3] . '"></a>';
 	}
 
-	function numerate_toc_callback_p($matches): string
+	/**
+	 * The number of a paragraph of the table of the contents.
+	 *
+	 * @param array<int, string>	$matches	The matches of the pattern of the paragraph.
+	 *
+	 * @return string					The paragraph with its number.
+	 */
+	function numerate_toc_callback_p(array $matches): string
 	{
-		$style_name = $this->post_wacko_action['p'];
+		$style_name = (string) ($this->post_wacko_action['p'] ?? 'before');
 
 		if (!isset($this->paragrafica_styles[$style_name]))
 		{
@@ -9749,7 +10789,11 @@ class Wacko
 			// must not be able to break the page with a style that the wiki
 			// does not know.
 			$style_name	= 'before';
-			$this->post_wacko_action['p'] = $style_name;
+
+			if (is_array($this->post_wacko_action))
+			{
+				$this->post_wacko_action['p'] = $style_name;
+			}
 		}
 
 		$style = $this->paragrafica_styles[$style_name];
@@ -9894,7 +10938,16 @@ class Wacko
 
 	// CLONE / RENAMING / MOVING
 
-	function clone_page($tag, $clone_tag, $edit_note = '')
+	/**
+	 * Copy a page under a new name.
+	 *
+	 * @param string	$tag		The name of the page that is copied.
+	 * @param string	$clone_tag	The name of the copy.
+	 * @param string	$edit_note	The summary of the change.
+	 *
+	 * @return string|false|null		The body of the copy, false when the copy was not made.
+	 */
+	function clone_page(string $tag, string $clone_tag, string $edit_note = ''): string|false|null
 	{
 		if (!$tag || !$clone_tag)
 		{
@@ -9907,9 +10960,15 @@ class Wacko
 
 		$this->clear_cache_wanted_page($clone_tag);		// STS what's that wanted stuff?!
 
+		if (!$page)
+		{
+			// The page that is to be cloned is not there.
+			return false;
+		}
+
 		return
 			// save
-			$this->save_page($new_tag, $page['body'], $page['title'], $edit_note, false, 0, 0, 0, $page['page_lang'], false, false);
+			$this->save_page($new_tag, $page['body'], $page['title'], $edit_note, false, 0, 0, 0, $page['page_lang'], false, '');
 	}
 
 	function rename_page(string $tag, string $new_tag): bool
@@ -9994,7 +11053,13 @@ class Wacko
 	}
 
 	// REMOVALS
-	function remove_acls($tag, $cluster = false): bool
+	/**
+	 * The rights of a page of the wiki are gone.
+	 *
+	 * @param string	$tag		The name of the page.
+	 * @param bool	$cluster	Whether the pages below the page belong to the cluster as well.
+	 */
+	function remove_acls(string $tag, bool $cluster = false): bool
 	{
 		if (!$tag)
 		{
@@ -10035,7 +11100,13 @@ class Wacko
 		return true;
 	}
 
-	function delete_acls($page_ids, $dontkeep = false): void
+	/**
+	 * The rights of the pages of the wiki are gone.
+	 *
+	 * @param list<int>	$page_ids	The ids of the pages.
+	 * @param bool		$dontkeep	Whether the rights are removed for good.
+	 */
+	function delete_acls(array $page_ids, bool $dontkeep = false): void
 	{
 		if ($dontkeep)
 		{
@@ -10053,6 +11124,11 @@ class Wacko
 		}
 	}
 
+	/**
+	 * The pages of the wiki are gone for good.
+	 *
+	 * @param list<int>	$pages	The ids of the pages.
+	 */
 	function delete_pages(array $pages): void
 	{
 		if (!$pages)
@@ -10099,6 +11175,15 @@ class Wacko
 		$this->db->sql_query(
 			'DELETE ' .
 			'FROM ' . $this->prefix . 'revision ' .
+			'WHERE page_id IN (' . $this->ids_string($page_ids) . ')');
+
+		// The watches of the pages that are gone: a watch of a page that
+		// does not exist any more is a watch of nothing. The rows of the
+		// watches would live on without the page that they watch, and the
+		// list of the watched pages would show a page without a name.
+		$this->db->sql_query(
+			'DELETE ' .
+			'FROM ' . $this->prefix . 'watch ' .
 			'WHERE page_id IN (' . $this->ids_string($page_ids) . ')');
 
 		foreach ($gone as $page)
@@ -10169,7 +11254,14 @@ class Wacko
 		return true;
 	}
 
-	function remove_revision($page_id, $revision_id, $dontkeep = 0): bool
+	/**
+	 * A version of a page of the wiki is removed.
+	 *
+	 * @param int	$page_id		The id of the page.
+	 * @param int	$revision_id	The id of the version.
+	 * @param bool	$dontkeep	Whether the version is removed for good.
+	 */
+	function remove_revision(int $page_id, int $revision_id, bool $dontkeep = false): bool
 	{
 		if (!$page_id)
 		{
@@ -10215,7 +11307,14 @@ class Wacko
 		return true;
 	}
 
-	function remove_revisions($tag, $cluster = false, $dontkeep = false): bool
+	/**
+	 * The versions of the pages of the wiki are removed.
+	 *
+	 * @param string	$tag		The name of the page.
+	 * @param bool	$cluster	Whether the pages below the page belong to the cluster as well.
+	 * @param bool	$dontkeep	Whether the versions are removed for good.
+	 */
+	function remove_revisions(string $tag, bool $cluster = false, bool $dontkeep = false): bool
 	{
 		if (!$tag)
 		{
@@ -10263,7 +11362,14 @@ class Wacko
 		return true;
 	}
 
-	function remove_comments($tag, $cluster = false, $dontkeep = false): bool
+	/**
+	 * The comments of the pages of the wiki are removed.
+	 *
+	 * @param string	$tag		The name of the page.
+	 * @param bool	$cluster	Whether the pages below the page belong to the cluster as well.
+	 * @param bool	$dontkeep	Whether the comments are removed for good.
+	 */
+	function remove_comments(string $tag, bool $cluster = false, bool $dontkeep = false): bool
 	{
 		if (!$tag)
 		{
@@ -10313,14 +11419,20 @@ class Wacko
 		return true;
 	}
 
-	function remove_menu_items($tag, $cluster = false)
+	/**
+	 * The bookmarks of the pages of the wiki are removed.
+	 *
+	 * @param string	$tag		The name of the page.
+	 * @param bool	$cluster	Whether the pages below the page belong to the cluster as well.
+	 */
+	function remove_menu_items(string $tag, bool $cluster = false): bool
 	{
 		if (!$tag)
 		{
 			return false;
 		}
 
-		return $this->db->sql_query(
+		$this->db->sql_query(
 			'DELETE ' .
 			'FROM ' . $this->prefix . 'menu ' .
 			'WHERE page_id IN (' .
@@ -10331,16 +11443,24 @@ class Wacko
 					? 'OR tag LIKE ' . $this->db->q($tag . '/%') . ' '
 					: '') .
 			')');
+
+		return true;
 	}
 
-	function remove_watches($tag, $cluster = false)
+	/**
+	 * The watches of the pages of the wiki are removed.
+	 *
+	 * @param string	$tag		The name of the page.
+	 * @param bool	$cluster	Whether the pages below the page belong to the cluster as well.
+	 */
+	function remove_watches(string $tag, bool $cluster = false): bool
 	{
 		if (!$tag)
 		{
 			return false;
 		}
 
-		return $this->db->sql_query(
+		$this->db->sql_query(
 			'DELETE ' .
 			'FROM ' . $this->prefix . 'watch ' .
 			'WHERE page_id IN (' .
@@ -10353,10 +11473,18 @@ class Wacko
 						? 'OR p.tag LIKE ' . $this->db->q($tag . '/%') . ' '
 						: '') .
 			')');
+
+		return true;
 	}
 
+	/**
+	 * The links of the pages of the wiki are removed.
+	 *
+	 * @param string	$tag		The name of the page.
+	 * @param bool	$cluster	Whether the pages below the page belong to the cluster as well.
+	 */
 	// removes all associated page links
-	function remove_links($tag, $cluster = false)
+	function remove_links(string $tag, bool $cluster = false): bool
 	{
 		if (!$tag)
 		{
@@ -10395,13 +11523,22 @@ class Wacko
 					? 'OR p.tag LIKE ' . $this->db->q($tag . '/%') . ' '
 					: '') .
 			')');
+
+		return true;
 	}
 
-	function remove_file_link($file_id = null, $tag = null, $cluster = false)
+	/**
+	 * The links to the files of the wiki are removed.
+	 *
+	 * @param int|null		$file_id	The id of the file.
+	 * @param string|null	$tag		The name of the page.
+	 * @param bool			$cluster	Whether the pages below the page belong to the cluster as well.
+	 */
+	function remove_file_link(?int $file_id = null, ?string $tag = null, bool $cluster = false): bool
 	{
 		if ($tag)
 		{
-			return $this->db->sql_query(
+			$this->db->sql_query(
 				'DELETE ' .
 				'FROM ' . $this->prefix . 'file_link ' .
 				'WHERE page_id IN (' .
@@ -10414,13 +11551,17 @@ class Wacko
 						? 'OR p.tag LIKE ' . $this->db->q($tag . '/%') . ' '
 						: '') .
 				')');
+
+			return true;
 		}
 		else if ($file_id)
 		{
-			return $this->db->sql_query(
+			$this->db->sql_query(
 				'DELETE ' .
 				'FROM ' . $this->prefix . 'file_link ' .
 				'WHERE file_id = ' . (int) $file_id . ' ');
+
+			return true;
 		}
 		else
 		{
@@ -10485,14 +11626,20 @@ class Wacko
 		return true;
 	}
 
-	function remove_referrers($tag, $cluster = false)
+	/**
+	 * The referrers of the pages of the wiki are removed.
+	 *
+	 * @param string	$tag		The name of the page.
+	 * @param bool	$cluster	Whether the pages below the page belong to the cluster as well.
+	 */
+	function remove_referrers(string $tag, bool $cluster = false): bool
 	{
 		if (!$tag)
 		{
 			return false;
 		}
 
-		return $this->db->sql_query(
+		$this->db->sql_query(
 			'DELETE ' .
 			'FROM ' . $this->prefix . 'referrer ' .
 			'WHERE page_id IN (' .
@@ -10505,10 +11652,19 @@ class Wacko
 					? 'OR p.tag LIKE ' . $this->db->q($tag . '/%') . ' '
 					: '') .
 			')');
+
+		return true;
 	}
 
+	/**
+	 * The files of the pages of the wiki are removed.
+	 *
+	 * @param string	$tag		The name of the page.
+	 * @param bool	$cluster	Whether the pages below the page belong to the cluster as well.
+	 * @param bool	$dontkeep	Whether the files are removed for good.
+	 */
 	// removes all files attached to a page
-	function remove_files_perpage($tag, $cluster = false, $dontkeep = false): bool
+	function remove_files_perpage(string $tag, bool $cluster = false, bool $dontkeep = false): bool
 	{
 		if (!$tag)
 		{
@@ -10562,7 +11718,7 @@ class Wacko
 				foreach ($files as $file)
 				{
 					// remove from FS
-					$file_name = Ut::join_path(UPLOAD_LOCAL_DIR, '@' .
+					$file_name = Ut::file_path(UPLOAD_LOCAL_DIR, '@' .
 						$page['page_id'] . '@' . $file['file_name']);
 
 					@unlink($file_name);
@@ -10596,7 +11752,13 @@ class Wacko
 		return true;
 	}
 
-	function remove_file($file_id, $dontkeep = false): bool
+	/**
+	 * A file of the wiki is removed.
+	 *
+	 * @param int	$file_id		The id of the file.
+	 * @param bool	$dontkeep	Whether the file is removed for good.
+	 */
+	function remove_file(int $file_id, bool $dontkeep = false): bool
 	{
 		$message = '';
 
@@ -10657,10 +11819,8 @@ class Wacko
 				'FROM ' . $this->prefix . 'file ' .
 				'WHERE file_id = ' . (int) $file['file_id']);
 
-			if ($message)
-			{
-				$this->set_message($message, 'success');
-			}
+			// The file is gone: the visitor reads what the core has done.
+			$this->set_message($message, 'success');
 		}
 
 		$this->remove_file_meta($file);
@@ -10674,20 +11834,34 @@ class Wacko
 		return true;
 	}
 
-	function remove_file_meta($file): bool
+	/**
+	 * The metadata of a file of the wiki is removed.
+	 *
+	 * @param array<string, mixed>	$file	The row of the file.
+	 */
+	function remove_file_meta(array $file): bool
 	{
 		if ($this->db->create_thumbnail && in_array($file['file_ext'], self::EXT['bitmap']))
 		{
-			$this->purge_thumbnails($file['file_name'], $file['page_id'], $file['file_ext']);
+			$this->purge_thumbnails((string) $file['file_name'], (int) $file['page_id'], (string) $file['file_ext']);
 		}
 
-		$this->remove_file_link($file['file_id']);
-		$this->remove_category_assignments($file['file_id'], OBJECT_FILE);
+		$this->remove_file_link((int) $file['file_id']);
+		$this->remove_category_assignments((int) $file['file_id'], OBJECT_FILE);
 
 		return true;
 	}
 
-	function purge_thumbnails($name, int $page_id, $ext)
+	/**
+	 * The thumbnails of a picture of the wiki are removed.
+	 *
+	 * @param string	$name		The name of the picture.
+	 * @param int		$page_id	The id of the page of the picture.
+	 * @param string	$ext		The extension of the picture.
+	 *
+	 * @return int	The number of the thumbnails that were removed.
+	 */
+	function purge_thumbnails(string $name, int $page_id, string $ext): int
 	{
 		$n			= 0;
 		$pattern	= hash('sha1', $name) . '.thumb.*.' . $ext;
@@ -10753,7 +11927,13 @@ class Wacko
 		return true;
 	}
 
-	function restore_revision($page_id, $revision_id): bool
+	/**
+	 * A version of a page of the wiki comes back.
+	 *
+	 * @param int	$page_id		The id of the page.
+	 * @param int	$revision_id	The id of the version.
+	 */
+	function restore_revision(int $page_id, int $revision_id): bool
 	{
 		if (!$page_id)
 		{
@@ -10787,7 +11967,12 @@ class Wacko
 		return true;
 	}
 
-	function restore_file($file_id): bool
+	/**
+	 * A file of the wiki comes back.
+	 *
+	 * @param int	$file_id	The id of the file.
+	 */
+	function restore_file(int $file_id): bool
 	{
 		if (!$file_id)
 		{
@@ -10826,7 +12011,12 @@ class Wacko
 		return true;
 	}
 
-	function restore_files_perpage($page_id): bool
+	/**
+	 * The files of a page of the wiki come back.
+	 *
+	 * @param int	$page_id	The id of the page.
+	 */
+	function restore_files_perpage(int $page_id): bool
 	{
 		if (!$page_id)
 		{
@@ -10863,12 +12053,24 @@ class Wacko
 	}
 
 	// ADDITIONAL METHODS
-	function password_hash($user, #[\SensitiveParameter] $password): string
+	/**
+	 * The hash of the password of a user.
+	 *
+	 * @param array<string, mixed>	$user		The row of the user.
+	 * @param string					$password	The password of the user.
+	 */
+	function password_hash(array $user, #[\SensitiveParameter] string $password): string
 	{
 		return password_hash(base64_encode(hash('sha256', $user['user_name'] . $password, true)), PASSWORD_DEFAULT);
 	}
 
-	function password_verify($user, #[\SensitiveParameter] $password): bool
+	/**
+	 * Whether the password of a user is the password that is asked for.
+	 *
+	 * @param array<string, mixed>	$user		The row of the user.
+	 * @param string					$password	The password that is asked for.
+	 */
+	function password_verify(array $user, #[\SensitiveParameter] string $password): bool
 	{
 		return password_verify(base64_encode(hash('sha256', $user['user_name'] . $password, true)), $user['password']);
 	}
@@ -10906,7 +12108,13 @@ class Wacko
 
 	// run checks of password complexity under current
 	// config settings; returned error diag, or '' if good
-	function password_complexity($login, #[\SensitiveParameter] $pwd): string
+	/**
+	 * The complaints of the wiki about the password of a user.
+	 *
+	 * @param string	$login	The name of the user.
+	 * @param string	$pwd		The password of the user.
+	 */
+	function password_complexity(string $login, #[\SensitiveParameter] string $pwd): string
 	{
 		$unlike_login	= $this->db->pwd_unlike_login;
 		$char_classes	= $this->db->pwd_char_classes;
@@ -11033,30 +12241,20 @@ class Wacko
 	/**
 	 * pages listing/navigation for multipage lists.
 	 *
-	 * @param int			$total		total elements in the list
-	 * @param int			$perpage	total elements on a page
-	 * @param string		$_name		page number variable in $_GET
-	 * @param array|string	$params		$_GET parameters to be passed with the page link (as href-formatted array or string)
-	 * @param string		$method
-	 * @param string		$tag
+	 * @param int|string|null	$total		total elements in the list
+	 * @param int|null			$perpage	total elements on a page
+	 * @param string			$_name		page number variable in $_GET
+	 * @param array<string, mixed>|string|null	$params	$_GET parameters to be passed with the page link (as href-formatted array or string)
+	 * @param string			$method
+	 * @param string			$tag
 	 *
-	 * @return array					array with 'text' (navigation) and 'offset' (offset value for SQL queries) elements.
+	 * @return array{offset: int, text: string|false, limit: string, perpage: int}	array with 'text' (navigation) and 'offset' (offset value for SQL queries) elements.
 	 */
-	function pagination($total, $perpage = 10, $_name = 'p', $params = '', $method = '', $tag = ''): array
+	function pagination(int|string|null $total, ?int $perpage = 10, string $_name = 'p', array|string|null $params = '', string $method = '', string $tag = ''): array
 	{
 		$total		= (int) $total;
-		$name		= 'p';
+		$name		= $_name;
 		$anchor		= '';
-
-		// allow array parameter expansion
-		if (is_array($_name))
-		{
-			extract($params, EXTR_IF_EXISTS);
-		}
-		else
-		{
-			$name = $_name;
-		}
 
 		$perpage = $this->get_list_count((int) $perpage);
 
@@ -11166,7 +12364,12 @@ class Wacko
 		return $pagination;
 	}
 
-	function print_pagination($pagination): void
+	/**
+	 * The navigation of a list of the wiki is shown.
+	 *
+	 * @param array<string, mixed>	$pagination	The pagination of the list.
+	 */
+	function print_pagination(array $pagination): void
 	{
 		if (@$pagination['text'])
 		{
@@ -11177,7 +12380,12 @@ class Wacko
 	// show captcha form on a page. must be incorporated as an input
 	// form component in every page that uses captcha testing
 	//		$inline	= adds <br> between elements
-	function show_captcha($inline = true): string
+	/**
+	 * The captcha of the wiki is shown.
+	 *
+	 * @param bool	$inline	Whether the elements of the captcha stand in a row.
+	 */
+	function show_captcha(bool $inline = true): string
 	{
 		$out = '';
 
@@ -11223,8 +12431,16 @@ class Wacko
 		return $captcha->validate($input);
 	}
 
+	/**
+	 * The complaint of the wiki about an address of a user.
+	 *
+	 * @param string	$email	The address of the user.
+	 * @param bool	$create	Whether the address is the address of a new user.
+	 *
+	 * @return string|null	The complaint, null when the address is all right.
+	 */
 	// returns error text, or null on OK
-	function validate_email($email, $create = true): ?string
+	function validate_email(string $email, bool $create = true): ?string
 	{
 		// no email given
 		if ($email == '')
@@ -11260,7 +12476,12 @@ class Wacko
 	 *
 	 * @return bool		email valid or invalid
 	 */
-	function validate_email_address($email_address): bool
+	/**
+	 * Whether an address of a user is an address.
+	 *
+	 * @param string	$email_address	The address of the user.
+	 */
+	function validate_email_address(string $email_address): bool
 	{
 		if ($this->db->email_pattern == 'html5')
 		{
@@ -11279,15 +12500,26 @@ class Wacko
 		}
 	}
 
+	/**
+	 * Whether the domain of an address of a user is in the list of the domains
+	 * of the wiki.
+	 *
+	 * @param string	$email_address	The address of the user.
+	 * @param string	$email_domains	The domains of the wiki, separated by spaces or commas.
+	 * @param bool	$allowed		Whether the list holds the domains that the wiki allows.
+	 *
+	 * @return bool|null	Whether the domain is in the list, null when the wiki
+	 * 					names no domain at all.
+	 */
 	// only allow and send email to addresses in the given domain(s)
-	function validate_email_domain($email_address, $email_domains, $allowed = true): ?bool
+	function validate_email_domain(string $email_address, string $email_domains, bool $allowed = true): ?bool
 	{
 		$domain = substr($email_address, strpos($email_address, '@') + 1);
 
 		// see if we're limited to a set of known domains
 		if(!empty($email_domains))
 		{
-			$allowed_domains = preg_split('/[\s,]+/', $email_domains, -1, PREG_SPLIT_NO_EMPTY);
+			$allowed_domains = preg_split('/[\s,]+/', $email_domains, -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
 			foreach($allowed_domains as $email_domain)
 			{
@@ -11328,22 +12560,18 @@ class Wacko
 	 * @param string	$message	may use wiki syntax, however if used before locale translations registration,
 	 * 								will be saved in plain text only
 	 *
-	 * @return bool|array			array with logged events
+	 * @return bool				whether the event was written into the journal
 	 */
-	function log($level, $message)
+	function log(int $level, string $message): bool
 	{
-		// check input
-		if (!is_numeric($level))
-		{
-			return false;
-		}
-
 		// check event level: do we have to log it?
 		if (	(int) $this->db->log_level === 0
 			|| ((int) $this->db->log_level !== 7
 					&& $level > (int) $this->db->log_level))
 		{
-			return true;
+			// The level of the site does not hold the event: the journal
+			// of the wiki does not hold it either.
+			return false;
 		}
 
 		// TODO: set default lang if !isset($this->lang) -> forced logout -> missing format()
@@ -11355,7 +12583,9 @@ class Wacko
 		$user_id		= $this->get_user_id();
 		$this->db->allow_rawhtml = $html;
 
-		return $this->db->sql_query(
+		// The journal of the wiki knows the event: the answer of the
+		// database says whether it was written.
+		return (bool) $this->db->sql_query(
 			'INSERT INTO ' . $this->prefix . 'log (' .
 				'log_time, ' .
 				'level, ' .
@@ -11374,15 +12604,17 @@ class Wacko
 	/**
 	 * creates tab menu
 	 *
-	 * @param array		$tabs
-	 * @param string	$active
-	 * @param string	$handler
-	 * @param array		$params
-	 * @param string	$mod_selector
+	 * @param array<int|string, string>	$tabs		The tabs of the menu: the key is
+	 * 																	the mode and the value the name of the
+	 * 																	message of the tab.
+	 * @param string				$active		The mode of the tab that is active.
+	 * @param string				$handler		The handler of the page of the tabs.
+	 * @param array<string, mixed>	$params	The other parameters of the address.
+	 * @param string				$mod_selector	The name of the parameter of the mode.
 	 *
-	 * @return bool|string
+	 * @return bool|string						The menu of the tabs.
 	 */
-	function tab_menu($tabs, $active, $handler = '', $params = [], $mod_selector = 'm')
+	function tab_menu(array $tabs, int|string $active, string $handler = '', array $params = [], string $mod_selector = 'm')
 	{
 		if ($tabs)
 		{
@@ -11574,12 +12806,9 @@ class Wacko
 		}
 
 		// assigned categories
-		foreach ($assigned as $key => &$val)
+		foreach ($assigned as $key => $val)
 		{
-			if (is_array($val))
-			{
-				$selected[$key] = $val['category_id'];
-			}
+			$selected[$key] = $val['category_id'];
 		}
 
 		// pre-selected categories
@@ -11590,10 +12819,7 @@ class Wacko
 
 		$checked = function ($category_id) use ($selected)
 		{
-			return
-				is_array($selected)
-					? (in_array($category_id, $selected) ? ' checked' : '')
-					: '';
+			return in_array($category_id, $selected) ? ' checked' : '';
 		};
 
 		// print categories list
@@ -11748,10 +12974,24 @@ class Wacko
 		}
 	}
 
-	function show_select_license($name, $license, $label = false): string
+	/**
+	 * The list of the licenses of the wiki.
+	 *
+	 * @param string	$name		The name of the field of the form.
+	 * @param string	$license	The license that is selected.
+	 * @param bool		$label		Whether the core shows the label of the field.
+	 *
+	 * @return string				The list of the licenses.
+	 */
+	function show_select_license(string $name, int|string $license, bool $label = false): string
 	{
 		$out		= '';
 		$licenses	= [];
+
+		// The id of the license is a number in the database and in the
+		// configuration of the wiki: the list of the licenses knows it as a
+		// text.
+		$license	= (string) $license;
 
 		if ($label)
 		{
@@ -11760,7 +13000,7 @@ class Wacko
 
 		$out .= '<select id="' . $name . '" name="' . $name . '">' . "\n";
 		$out .= '<option value="">--</option>' . "\n";
-		$licenses = $this->_t('LicenseArray');
+		$licenses = $this->_t_set('LicenseArray');
 
 		foreach ($licenses as $offset => $text)
 		{
@@ -11773,7 +13013,7 @@ class Wacko
 				($license == $offset
 					? 'selected '
 					: '') .
-				'>' . '[ ' . $this->_t('LicenseIds')[$offset][0] . ' ] ' . $text . "</option>\n";
+				'>' . '[ ' . $this->_t_set('LicenseIds')[$offset][0] . ' ] ' . $text . "</option>\n";
 		}
 
 		$out .= "</select>\n";
@@ -11801,7 +13041,7 @@ class Wacko
 
 		$out .= '<select id="' . $name . '" name="' . $name . '">' . "\n";
 
-		$languages	= $this->_t('LanguageArray');
+		$languages	= $this->_t_set('LanguageArray');
 		$langs		= $this->db->multilanguage
 						? $this->http->available_languages()
 						: [$this->db->language];
@@ -11816,73 +13056,91 @@ class Wacko
 		return $out;
 	}
 
-	function copy_to_clipboard()
+	/**
+	 * Add the script of the wiki that copies a text into the clipboard.
+	 */
+	function copy_to_clipboard(): void
 	{
 		$this->add_html('footer', '<script src="' . $this->db->base_path . 'js/utils/clipboard.js" defer></script>');
 	}
 
 	/**
+	 * The size of a file in a form that a visitor can read.
 	 *
-	 * @param int		$size
-	 * @param string	$prefix		'decimal' or 'binary'
+	 * @param int|string	$size		The size of the file in bytes.
+	 * @param string		$prefix		'decimal' or 'binary'
 	 * @param bool		$short
 	 * @param bool		$rounded
 	 * @param bool		$suffix
-	 * @param string	$norm
+	 * @param string		$norm		'bytes' or 'pixel'
 	 *
-	 * @return string|number
+	 * @return string		The size in a form that a visitor can read, the size
+	 *						itself when the size is not a number.
 	 */
-	function factor_multiples($size, $prefix = 'decimal', $short = true, $rounded = false, $suffix = true, $norm = 'bytes')
+	function factor_multiples(int|string $size, string $prefix = 'decimal', bool $short = true, bool $rounded = false, bool $suffix = true, string $norm = 'bytes'): string
 	{
-		if (is_numeric($size))
+		if (!is_numeric($size))
 		{
-			if ($prefix == 'decimal')
-			{
-				// decimal prefix
-				$factor	= 1000;
-				$norm	= match($norm) {
-					'bytes' => $this->_t('ByteDecimal'  . ($short ? 'Short' : 'Long')),
-					'pixel' => $this->_t('PixelDecimal' . ($short ? 'Short' : 'Long')),
-				};
-			}
-			else
-			{
-				// binary prefix
-				$factor	= 1024;
-				$norm	= $this->_t('ByteBinary' . ($short ? 'Short' : 'Long'));
-			}
-
-			$count	= 8;
-			$x		= 0;
-
-			while ($size >= $factor && $x < $count)
-			{
-				$size /= $factor;
-				$x++;
-			}
-
-			if ($rounded)
-			{
-				// for MiB and bigger use two decimal places
-				# $precision	= $x > 1 ? 2 : 0;
-				$precision	= 1;
-				$size		= $this->number_format($size, $precision);
-			}
-			else
-			{
-				$size		= $this->number_format($size, 2); #sprintf('%01.2f', $size);
-			}
-
-			if ($suffix)
-			{
-				$size		= $size . NBSP . $norm[$x];
-			}
-
-			return $size;
+			// The size is not a number: the core has no size to show, it
+			// answers with the size itself.
+			return (string) $size;
 		}
+
+		if ($prefix == 'decimal')
+		{
+			// decimal prefix
+			$factor	= 1000;
+			$norm	= match($norm) {
+				'pixel' => $this->_t_set('PixelDecimal' . ($short ? 'Short' : 'Long')),
+				default => $this->_t_set('ByteDecimal'  . ($short ? 'Short' : 'Long')),
+			};
+		}
+		else
+		{
+			// binary prefix
+			$factor	= 1024;
+			$norm	= $this->_t_set('ByteBinary' . ($short ? 'Short' : 'Long'));
+		}
+
+		$count	= 8;
+		$x		= 0;
+
+		while ($size >= $factor && $x < $count)
+		{
+			$size /= $factor;
+			$x++;
+		}
+
+		if ($rounded)
+		{
+			// for MiB and bigger use two decimal places
+			# $precision	= $x > 1 ? 2 : 0;
+			$precision	= 1;
+			$size		= $this->number_format((float) $size, $precision);
+		}
+		else
+		{
+			$size		= $this->number_format((float) $size, 2); #sprintf('%01.2f', $size);
+		}
+
+		if ($suffix)
+		{
+			$size		= $size . NBSP . $norm[$x];
+		}
+
+		return $size;
 	}
 
-	function multiples_factor($size, $prefix = 'decimal'): int
+	/**
+	 * The factor of a size.
+	 *
+	 * @param int|string	$size		The size in bytes.
+	 * @param string		$prefix		'decimal' or 'binary'
+	 *
+	 * @return int					The factor of the size, zero when the size is not
+	 * 									a number.
+	 */
+	function multiples_factor(int|string $size, string $prefix = 'decimal'): int
 	{
 		if (!is_numeric($size))
 		{
@@ -11908,17 +13166,46 @@ class Wacko
 		return $x;
 	}
 
-	function delta_formatted($size_delta): string
+	/**
+	 * The difference of the size of every version of a page to the size of
+	 * the version that came before it.
+	 *
+	 * @param list<array<string, mixed>>	$revisions	The versions of the page, the newest one first.
+	 *
+	 * @return array<int, int>							The difference of the size of every version.
+	 */
+	function revision_deltas(array $revisions): array
+	{
+		$parent_size	= 0;
+		$deltas			= [];
+
+		foreach (array_reverse($revisions) as $revision)
+		{
+			$deltas[(int) $revision['revision_id']]	= (int) $revision['page_size'] - $parent_size;
+			$parent_size								= (int) $revision['page_size'];
+		}
+
+		return $deltas;
+	}
+
+	/**
+	 * The difference of the sizes of two versions of a page.
+	 *
+	 * @param int|float	$size_delta	The difference of the sizes.
+	 *
+	 * @return string					The difference in a form that a visitor can read.
+	 */
+	function delta_formatted(int|float $size_delta): string
 	{
 		if ($size_delta > 0)
 		{
 			$diff_class = 'diff-pos';
-			$size_delta = '+' . $this->number_format($size_delta);
+			$size_delta = '+' . $this->number_format((float) $size_delta);
 		}
 		else if ($size_delta < 0)
 		{
 			$diff_class = 'diff-neg';
-			$size_delta = $this->number_format($size_delta);
+			$size_delta = $this->number_format((float) $size_delta);
 		}
 		else
 		{
@@ -11967,7 +13254,7 @@ class Wacko
 				return '<script' . $matches[1] . $this->db->csp_nonce . '>';
 			},
 			$html
-			);
+		) ?? $html;
 	}
 
 	// HANDLER HELPERS
@@ -12010,6 +13297,11 @@ class Wacko
 		$this->http->redirect($this->href($this->method));
 	}
 
+	/**
+	 * Send the visitor away from a page that it may not see.
+	 *
+	 * @param array<string, mixed>	$param	The parameters of the address.
+	 */
 	function show_must_go_on(array $param = []): void
 	{
 		$this->http->redirect($this->href('', '', $param));
@@ -12032,7 +13324,7 @@ class Wacko
 	{
 		if ($this->page && !$this->no_way_back && $this->tag != $this->db->root_page)
 		{
-			$this->sess->sticky_goback = $this->tag;
+			$this->sess->sticky_goback = (string) $this->tag;
 		}
 	}
 

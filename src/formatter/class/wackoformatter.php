@@ -9,13 +9,43 @@
 
 class WackoFormatter
 {
-	public $object;
-	public $page_id;
-	public $table_scope;
+	/**
+	 * The engine of the wiki.
+	 */
+	public Wacko $object;
+
+	/**
+	 * The id of the page that is rendered (or the hash of a page that does
+	 * not exist yet).
+	 */
+	public int|string|null $page_id = null;
+
+	/**
+	 * Whether the formatter reads a table.
+	 */
+	public bool $table_scope = false;
 	public int $old_indent_level	= 0;
+
+	/**
+	 * The tags that close the lists that are open.
+	 *
+	 * @var list<string>
+	 */
 	public array $indent_closers	= [];
 	public int $tdold_indent_level	= 0;
-	public array $auto_fn			= [];
+
+	/**
+	 * The automatic footnotes of the page.
+	 *
+	 * @var array{count: int, content: array<array-key, string>|null}
+	 */
+	public array $auto_fn			= ['count' => 0, 'content' => null];
+
+	/**
+	 * The tags that close the lists that are open in a table.
+	 *
+	 * @var list<string>
+	 */
 	public array $tdindent_closers	= [];
 	public bool $br					= true;
 	public bool $caption			= false;
@@ -26,8 +56,8 @@ class WackoFormatter
 	public string $MIDDLE_REGEX;
 	public string $PRE_REGEX;
 	public string $INTERWIKI_PATTERN;
-	private $tdold_indent_type;
-	private $old_indent_type;
+	private string|int|null $tdold_indent_type = null;
+	private string|int|null $old_indent_type = null;
 
 	/** Block-level HTML tags used to classify <# #> content. */
 	private const BLOCK_TAGS =
@@ -36,12 +66,18 @@ class WackoFormatter
 	private const HEADER_REGEX =
 		'\n[ \t]*(?<hdr_delim>={2,7})(?![=])(?<hdr_text>[^\n]*?)(?<![=])(?<hdr_close>={2,7})(?![=])(?=[ \t]*(?:\r?\n|$))';
 
+	/**
+	 * @var list<string>
+	 */
 	public array $colors			= [
 		'blue',
 		'green',
 		'red',
 		'yellow',
 	];
+	/**
+	 * @var list<string>
+	 */
 	public array $x11_colors		= [
 		'aliceblue', 'antiquewhite', 'aqua', 'aquamarine', 'azure', 'beige', 'bisque',
 		'black', 'blanchedalmond', 'blue', 'blueviolet', 'brown', 'burlywood', 'cadetblue',
@@ -68,7 +104,12 @@ class WackoFormatter
 		'xblue', 'xgreen', 'xred', // x-replacement for X11 colors to highlight text
 	];
 
-	function __construct( &$object )
+	/**
+	 * The constructor of the formatter.
+	 *
+	 * @param Wacko	$object	The engine of the wiki.
+	 */
+	function __construct(Wacko &$object)
 	{
 		$this->object = &$object;
 
@@ -214,7 +255,7 @@ class WackoFormatter
 	 */
 	private function classify_raw_html(string $html): string
 	{
-		$clean = preg_replace('/<!--.*?-->/s', '', $html);
+		$clean = (string) preg_replace('/<!--.*?-->/s', '', $html);
 
 		if (preg_match('/<(' . self::BLOCK_TAGS . ')(\s|>|\/)/i', $clean))
 		{
@@ -246,7 +287,7 @@ class WackoFormatter
 
 		for ($i = 0; $i < $c; $i++)
 		{
-			$result .= array_pop($closers);
+			$result .= (string) array_pop($closers);
 		}
 
 		if ($this->intable)
@@ -261,11 +302,16 @@ class WackoFormatter
 		return $result;
 	}
 
-	function wacko_preprocess($things)
+	/**
+	 * The first pass of the formatter of the wiki.
+	 *
+	 * @param array<int|string, string|null>	$things	The matches of the formatter.
+	 */
+	function wacko_preprocess(array $things): string
 	{
 		$formatter	= '';
 		$output		= '';
-		$thing		= $things[1];
+		$thing		= (string) ($things[1] ?? '');
 		$wacko		= &$this->object;
 		$callback	= [&$this, 'wacko_preprocess'];
 
@@ -274,7 +320,7 @@ class WackoFormatter
 		{
 			if ($thing[1] == '~')
 			{
-				return '~~' . $this->wacko_preprocess([0, mb_substr($thing, 2)]);
+				return '~~' . $this->wacko_preprocess(['', mb_substr($thing, 2)]);
 			}
 		}
 
@@ -344,6 +390,10 @@ class WackoFormatter
 			// check if a formatter has been specified
 			$code = $matches1[2] ?? $matches2[2];
 
+			// The formatter of the code always knows its parameters: the
+			// formatter of the wiki asks for a list.
+			$params = [];
+
 			if (preg_match('/^\(\s*(.*?)\)(.*)$/us', $code, $matches))
 			{
 				$code = $matches[2];
@@ -356,20 +406,23 @@ class WackoFormatter
 					if ($sep === false)
 					{
 						$formatter	= $matches[1];
-						$params		= [];
 					}
 					else
 					{
 						$formatter	= mb_substr($matches[1], 0, $sep);
 						$p			= ' ' . mb_substr($matches[1], $sep) . ' ';
-						$params		= [];
 						$c			= 0;
 
 						preg_match_all('/(([^\s=]+)(\s*=\s*((\"(.*?)\")|([^\"\s]+)))?)\s/u', $p, $matches, PREG_SET_ORDER);
 
 						foreach ($matches as $m)
 						{
-							$value			= isset($m[3]) && $m[3] ? ($m[5] ? $m[6] : $m[7]) : '1';
+							// The value of the parameter is either quoted ("...")
+							// or plain, the group of the plain value is not there
+							// when the quoted value is there.
+							$value			= isset($m[3]) && $m[3]
+								? (!empty($m[5]) ? ($m[6] ?? '') : ($m[7] ?? '1'))
+								: '1';
 							$params[$c]		= $value;
 							$params[$m[2]]	= $value;
 
@@ -428,9 +481,14 @@ class WackoFormatter
 		return $thing;
 	}
 
-	function wacko_middleprocess($things)
+	/**
+	 * The second pass of the formatter of the wiki.
+	 *
+	 * @param array<int|string, string|null>	$things	The matches of the formatter.
+	 */
+	function wacko_middleprocess(array $things): string
 	{
-		$thing		= $things[1];
+		$thing		= (string) ($things[1] ?? '');
 		$wacko		= &$this->object;
 		$callback	= [&$this, 'wacko_callback'];
 
@@ -438,7 +496,7 @@ class WackoFormatter
 		{
 			if ($thing[1] == '~')
 			{
-				return '~~' . $this->wacko_middleprocess( [0, mb_substr($thing, 2)] );
+				return '~~' . $this->wacko_middleprocess( ['', mb_substr($thing, 2)] );
 			}
 		}
 
@@ -451,11 +509,16 @@ class WackoFormatter
 		return $thing;
 	}
 
-	function wacko_callback($things)
+	/**
+	 * The third pass of the formatter of the wiki.
+	 *
+	 * @param array<int|string, string|null>	$things	The matches of the formatter.
+	 */
+	function wacko_callback(array $things): string
 	{
-		$result		= null;
+		$result		= '';
 		$li			= '';
-		$thing		= $things[1];
+		$thing		= (string) ($things[1] ?? '');
 		$wacko		= & $this->object;
 		$callback	= [&$this, 'wacko_callback'];
 
@@ -514,10 +577,11 @@ class WackoFormatter
 
 			if (isset($matches[1]))
 			{
-				[$attr, ]			= $this->table_attr($matches[1], 'table');
+				$table_attr	= $this->table_attr($matches[1], 'table');
+				$attr		= $table_attr[0] ?? [];
 			}
 
-			return '<table ' . implode('', $attr ?? []) . '>';
+			return '<table ' . implode('', $attr) . '>';
 		}
 		// table end
 		else if (($thing == '|#' || $thing == '||#') && $this->table_scope)
@@ -539,15 +603,16 @@ class WackoFormatter
 		{
 			if ($this->caption)
 			{
-				return; // there can be only one caption
+				return ''; // there can be only one caption
 			}
 
 			$this->caption	= true;
 			$attr			= [];
-			[$attr, $data]	= $this->table_attr($matches[1], 'caption');
+			$table_attr		= $this->table_attr($matches[1], 'caption');
+			$attr			= $table_attr[0] ?? [];
+			$data			= $table_attr[1] ?? $matches[1];
 
-			// FIXME: returns null when (attr) is missing for data
-			return "\t" . '<caption ' . implode('', $attr ?? []) . '>' . preg_replace_callback($this->LONG_REGEX, $callback, $data ?? $matches[1]) . '</caption>';
+			return "\t" . '<caption ' . implode('', $attr) . '>' . preg_replace_callback($this->LONG_REGEX, $callback, $data) . '</caption>';
 		}
 		// table head columns
 		else if (preg_match('/^\*\|(.*?)\|\*$/us', $thing, $matches) && $this->table_scope)
@@ -614,7 +679,7 @@ class WackoFormatter
 			if (isset($matches[3])
 				&& $color = in_array($matches[3], ($wacko->db->allow_x11colors ? $this->x11_colors : $this->colors)) ? $matches[3] : '')
 			{
-				return '<span class="cl-' . $color . '">' . preg_replace_callback($this->LONG_REGEX, $callback, $matches[4]) . '</span>';
+				return '<span class="cl-' . $color . '">' . preg_replace_callback($this->LONG_REGEX, $callback, $matches[4] ?? '') . '</span>';
 			}
 
 			return '<span class="cite">' . preg_replace_callback($this->LONG_REGEX, $callback, $matches[1]) . '</span>';
@@ -627,7 +692,7 @@ class WackoFormatter
 			if (isset($matches[3])
 				&& $color = in_array($matches[3], ($wacko->db->allow_x11colors ? $this->x11_colors : $this->colors)) ? $matches[3] : '')
 			{
-				return '<mark class="mark-' . $color . '">' . preg_replace_callback($this->LONG_REGEX, $callback, $matches[4]) . '</mark>';
+				return '<mark class="mark-' . $color . '">' . preg_replace_callback($this->LONG_REGEX, $callback, $matches[4] ?? '') . '</mark>';
 			}
 
 			return '<mark>' . preg_replace_callback($this->LONG_REGEX, $callback, $matches[1]) . '</mark>';
@@ -736,8 +801,8 @@ class WackoFormatter
 				// private indentation state is still active.
 				$result .= $this->indent_close();
 
-				$result = preg_replace('/^(?:<br>\s*)+/i', '', $result);
-				$result = preg_replace('/(?:<br>\s*)+$/i', '', $result);
+				$result = (string) preg_replace('/^(?:<br>\s*)+/i', '', $result);
+				$result = (string) preg_replace('/(?:<br>\s*)+$/i', '', $result);
 			}
 			finally
 			{
@@ -802,7 +867,8 @@ class WackoFormatter
 		else if (  preg_match('/^\(\?(.+?)(==|\|\|)(.*)\?\)$/u', $thing, $matches)
 				|| preg_match('/^\(\?(\S+)(\s+(.+))?\?\)$/u', $thing, $matches))
 		{
-			[, $def, , $text] = $matches;
+			$def	= $matches[1];
+			$text	= $matches[3] ?? '';
 
 			if ($def)
 			{
@@ -825,7 +891,7 @@ class WackoFormatter
 				|| preg_match('/^\[\[(\S+)(\s+(.+))?\]\]$/u', $thing, $matches)
 				|| preg_match('/^\(\((\S+)(\s+(.+))?\)\)$/u', $thing, $matches))
 		{
-			$url	= $matches[1] ?? '';
+			$url	= $matches[1];
 			$text	= $matches[3] ?? '';
 
 			if ($url)
@@ -904,10 +970,14 @@ class WackoFormatter
 				// forced links
 				else
 				{
-					if ($url != ($url = (preg_replace('/<!--markup:1:[\w]+-->|<!--markup:2:[\w]+-->|\[\[|\(\(/u', '', $url))))
+					$clean_url = (string) preg_replace('/<!--markup:1:[\w]+-->|<!--markup:2:[\w]+-->|\[\[|\(\(/u', '', $url);
+
+					if ($url != $clean_url)
 					{
 						$result	= '</span>';
 					}
+
+					$url	= $clean_url;
 
 					if ($url[0] == '(')
 					{
@@ -927,7 +997,7 @@ class WackoFormatter
 					}
 
 					$url	= str_replace(' ', '', $url);
-					$text	= preg_replace('/<!--markup:1:[\w]+-->|<!--markup:2:[\w]+-->|\[\[|\(\(/u', '', $text);
+					$text	= (string) preg_replace('/<!--markup:1:[\w]+-->|<!--markup:2:[\w]+-->|\[\[|\(\(/u', '', $text);
 
 					#Diag::dbg('GOLD', ' ::forced:: ' . $thing . ' => ' . $url . ' -> ' . $text);
 					// the link text is user input and must not be interpreted as HTML
@@ -1025,7 +1095,7 @@ class WackoFormatter
 			// get new indent level
 			if ($matches[2][0] == ' ')
 			{
-				$new_indent_level = mb_strlen($matches[2]) / 2;
+				$new_indent_level = (int) (mb_strlen($matches[2]) / 2);
 			}
 			else
 			{
@@ -1044,12 +1114,12 @@ class WackoFormatter
 			{
 				for ($i = 0; $i < $old_level - $new_indent_level; $i++)
 				{
-					$result .= array_pop($closers);
+					$result .= (string) array_pop($closers);
 				}
 			}
 			else if ($new_indent_level == $old_level && $old_type != $new_type)
 			{
-				$result .= array_pop($closers);
+				$result .= (string) array_pop($closers);
 				$result .= $opener;
 				$closers[] = $closer;
 			}
@@ -1139,16 +1209,21 @@ class WackoFormatter
 		return Ut::html($thing);
 	}
 
-	public function table_cols($string): string
+	/**
+	 * The columns of a table.
+	 *
+	 * @param string	$string	The text of the columns.
+	 */
+	public function table_cols(string $string): string
 	{
 		$tag		= 'col';
 		$output		= "\t" . '<colgroup>' . "\n";
 
 		$pattern	= '/\|/';
-		$result		= preg_split($pattern, $string, -1, PREG_SPLIT_DELIM_CAPTURE);
+		$result		= preg_split($pattern, $string, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
 
 		// remove empty values if any
-		$result		= array_filter($result, 'strlen');
+		$result		= array_filter($result, static fn (string $value): bool => strlen($value) > 0);
 
 		// rebuild into [key][delimiter, result]
 		$cols		= [];
@@ -1170,7 +1245,8 @@ class WackoFormatter
 		foreach ($cols as $col)
 		{
 			$attr		= [];
-			[$attr, ]	= $this->table_attr($col[1], $tag);
+			$table_attr	= $this->table_attr($col[1], $tag);
+			$attr		= $table_attr[0] ?? [];
 
 			if ($col[1][0] == "\n")
 			{
@@ -1181,7 +1257,7 @@ class WackoFormatter
 			"\t\t" .
 			'<' .
 				$tag .
-				implode('', $attr ?? []) .
+				implode('', $attr) .
 			'>' .
 			"\n";
 		}
@@ -1191,9 +1267,16 @@ class WackoFormatter
 		return $output;
 	}
 
-	public function table_rows($string, array $callback, int $header = 0): string
+	/**
+	 * The rows of a table.
+	 *
+	 * @param string											$string	The text of the rows.
+	 * @param callable(array<int|string, string|null>): string	$callback	The callback of the formatter.
+	 * @param int												$header	The kind of the row.
+	 */
+	public function table_rows(string $string, callable $callback, int $header = 0): string
 	{
-		$strip_delimiter = function ($string): string
+		$strip_delimiter = function (string $string): string
 		{
 			return str_replace("\u{2592}", '',
 				str_replace("\u{2592}" . "<br>\n", '',
@@ -1231,10 +1314,10 @@ class WackoFormatter
 
 		// ensures the ^ is not preceded or followed by another ^, matches only isolated ^ characters
 		$pattern	= '/((?<!\^)\^(?!\^)|\|)/';
-		$result		= preg_split($pattern, $string, -1, PREG_SPLIT_DELIM_CAPTURE);
+		$result		= preg_split($pattern, $string, -1, PREG_SPLIT_DELIM_CAPTURE) ?: [];
 
 		// remove empty values if any
-		$result		= array_filter($result, 'strlen');
+		$result		= array_filter($result, static fn (string $value): bool => strlen($value) > 0);
 
 		// rebuild into [key][delimiter, result]
 		$cells		= [];
@@ -1279,9 +1362,12 @@ class WackoFormatter
 				$tag = $i === 0 ? 'th' : 'td';
 			}
 
-			if ([$attr, $data] = $this->table_attr($cell[1], $tag))
+			$table_attr	= $this->table_attr($cell[1], $tag);
+
+			if ($table_attr !== null)
 			{
-				$cell[1]	= $data ?? '';
+				$attr		= $table_attr[0];
+				$cell[1]	= $table_attr[1];
 			}
 
 			if ($cell[1][0] == "\n")
@@ -1293,10 +1379,10 @@ class WackoFormatter
 				"\t\t" .
 				'<' .
 					$tag .
-					implode('', $attr ?? []) .
+					implode('', $attr) .
 				'>' .
 				$strip_delimiter(
-					preg_replace_callback($this->LONG_REGEX, $callback, "\u{2592}\n" . $cell[1]));
+					(string) preg_replace_callback($this->LONG_REGEX, $callback, "\u{2592}\n" . $cell[1]));
 
 			if ($i != $count)
 			{
@@ -1320,7 +1406,15 @@ class WackoFormatter
 		return $output;
 	}
 
-	public function table_attr(string $string, $tag = 'row'): ?array
+	/**
+	 * The attributes of an element of a table.
+	 *
+	 * @param string	$string	The text of the attributes.
+	 * @param string	$tag		The kind of the element.
+	 *
+	 * @return array{0: list<string>, 1: string}|null	The attributes and the rest of the text.
+	 */
+	public function table_attr(string $string, string $tag = 'row'): ?array
 	{
 		$wacko		= & $this->object;
 
@@ -1338,7 +1432,10 @@ class WackoFormatter
 
 			foreach ($param_matches as $pair)
 			{
-				$params[$pair[1]] = $pair[2] ?: $pair[3];;
+				// The value of the parameter is either quoted ("...") or plain,
+				// the group of the plain value is not there when the quoted
+				// value is there.
+				$params[$pair[1]] = ($pair[2] ?? '') ?: ($pair[3] ?? '');
 			}
 
 			// assign attributes
@@ -1446,10 +1543,10 @@ class WackoFormatter
 			// compile class
 			if ($class)
 			{
-				$attr[] = ' class="' . trim(implode('', $class ?? [])) . '"';
+				$attr[] = ' class="' . trim(implode('', $class)) . '"';
 			}
 
-			return [$attr, $matches[5] ?? ''];
+			return [$attr, $matches[5]];
 		}
 
 		return null;
@@ -1462,7 +1559,7 @@ class WackoFormatter
 		// #18 syntax support
 		if (preg_match('/^\#\d{1,3}$/u', $anchor))
 		{
-			$this->auto_fn['count'] = mb_substr($anchor, 1) - 1;
+			$this->auto_fn['count'] = (int) mb_substr($anchor, 1) - 1;
 		}
 
 		// validate and sanitize $anchor
@@ -1483,7 +1580,6 @@ class WackoFormatter
 		}
 		else
 		{
-			$this->auto_fn['count'] ??= 0;
 			$this->auto_fn['count']++;
 
 			$fn_count = $this->auto_fn['count'];
@@ -1491,8 +1587,8 @@ class WackoFormatter
 
 		if ($text)
 		{
-			$this->auto_fn['content'] ??= null;
-			$this->auto_fn['content'][$fn_count] = trim($text);
+			$this->auto_fn['content']	= $this->auto_fn['content'] ?? [];
+			$this->auto_fn['content'][$fn_count]	= trim($text);
 		}
 
 		// the denominator is restricted to "[\p{L}\d*†‡§‖¶]" (see above), escape it
@@ -1507,13 +1603,20 @@ class WackoFormatter
 			'</sup>';
 	}
 
-	public function headers(array $matches, $wacko, array $callback): string
+	/**
+	 * The headers of a page.
+	 *
+	 * @param array<int|string, string>						$matches	The matches of the header.
+	 * @param Wacko											$wacko	The engine of the wiki.
+	 * @param callable(array<int|string, string|null>): string	$callback	The callback of the formatter.
+	 */
+	public function headers(array $matches, Wacko $wacko, callable $callback): string
 	{
 		$h_level	= substr_count($matches[1], '=') - 1;
 		$result		= $this->indent_close();
 		$this->br	= false;
 		$wacko->header_count++;
-		$header_id	= 'h' . $this->page_id . '-' . $wacko->header_count;
+		$header_id	= 'h' . (string) $this->page_id . '-' . $wacko->header_count;
 
 		if ($wacko->db->section_edit
 			&& $h_level > 1
@@ -1561,7 +1664,7 @@ class WackoFormatter
 	 * ("#:~:text=from,to") may legitimately end with such characters.
 	 *
 	 * @param string $url
-	 * @return array [string $url, string $trailing]
+	 * @return array{0: string, 1: string} [string $url, string $trailing]
 	 */
 	private function split_url_punctuation(string $url): array
 	{
@@ -1622,7 +1725,7 @@ class WackoFormatter
 	 * Uses the URI extension (PHP 8.5) when it is available, otherwise parse_url().
 	 *
 	 * @param string $url
-	 * @return array|null
+	 * @return array{scheme?: string, host?: string, port?: int}|null
 	 */
 	private function url_parts(string $url): ?array
 	{

@@ -6,6 +6,12 @@ if (!defined('IN_WACKO'))
 }
 
 /**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ */
+
+/**
  * Dedicated CSRF / Nonce Refresh Handler
  * Uses GET + _csrf=1 to bypass normal POST token validation (like _autocomplete)
  */

@@ -1,4 +1,10 @@
 <?php
+/**
+ * The installer hands the configuration of the wiki over to the files that
+ * it includes.
+ *
+ * @var array<string, mixed>	$config
+ */
 
 /*
  WackoWiki MySQL Table Creation Script

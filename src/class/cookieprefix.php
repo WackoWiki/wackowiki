@@ -205,34 +205,30 @@ class CookiePrefix
 		}
 
 		// If we determined a prefix should be used, it should match
-		if ($prefix && $actual_prefix === $prefix)
+		if ($prefix)
 		{
-			return ['valid' => true, 'message' => 'Cookie prefix is valid'];
-		}
+			if ($actual_prefix === $prefix)
+			{
+				return ['valid' => true, 'message' => 'Cookie prefix is valid'];
+			}
 
-		// If no prefix should be used, there shouldn't be one
-		if (!$prefix && !$actual_prefix)
-		{
-			return ['valid' => true, 'message' => 'No prefix required or used'];
-		}
-
-		// Mismatch
-		if ($prefix && $actual_prefix !== $prefix)
-		{
+			// Mismatch
 			return [
 				'valid' => false,
 				'message' => "Expected prefix '$prefix' but got '$actual_prefix'"
 			];
 		}
 
-		if (!$prefix && $actual_prefix)
+		// If no prefix should be used, there shouldn't be one
+		if (!$actual_prefix)
 		{
-			return [
-				'valid' => false,
-				'message' => "Prefix '$actual_prefix' used but not allowed (not HTTPS)"
-			];
+			return ['valid' => true, 'message' => 'No prefix required or used'];
 		}
 
-		return ['valid' => false, 'message' => 'Unknown validation state'];
+		// The prefix is used but none is allowed
+		return [
+			'valid' => false,
+			'message' => "Prefix '$actual_prefix' used but not allowed (not HTTPS)"
+		];
 	}
 }

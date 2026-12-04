@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Shows a list of used categories and pages assigned to a selected category.
@@ -55,7 +62,7 @@ $category_link = function ($word, $category_id, $type_id, $list, $cluster = '', 
 $caption	??= 0;
 $help		??= 0;
 $ids		??= null;
-$lang		??= $this->page['page_lang'] ?? $this->page_lang ?? $this->user_lang;
+$lang		??= (string) ($this->page['page_lang'] ?? $this->page_lang);
 $list		??= 1;
 $nomark		??= 0;
 $page		??= '/';

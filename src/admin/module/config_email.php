@@ -17,10 +17,10 @@ $module['config_email'] = [
 
 ##########################################################
 
-function admin_config_email($engine, $module)
+function admin_config_email(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('EmaiSettingsInfo'); ?>
@@ -43,9 +43,9 @@ function admin_config_email($engine, $module)
 		}
 	};
 
-	$sanitize_name = function ($string) use ($engine)
+	$sanitize_name = function ($string)
 	{
-		return trim(preg_replace('/[\r\n]+/', '', $string));
+		return trim((string) preg_replace('/[\r\n]+/', '', $string));
 	};
 
 	// send test email

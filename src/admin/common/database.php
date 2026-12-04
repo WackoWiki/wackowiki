@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit('No direct script access allowed');
 }
 
+/**
+ * The panel of the administration runs in the scope of the engine of the
+ * wiki.
+ *
+ * @var Wacko $engine
+ */
+
 ########################################################
 ##   Common database backup variables and functions   ##
 ########################################################
@@ -155,7 +162,7 @@ else
 		'common variables: already defined.');
 }
 
-function ensure_dir($dir): void
+function ensure_dir(string $dir): void
 {
 	if (!is_dir($dir))
 	{
@@ -166,11 +173,11 @@ function ensure_dir($dir): void
 }
 
 // set backup directory
-function set_pack_dir($time): string
+function set_pack_dir(int $time): string
 {
 	// check dir name and create if not exists
 	$pack	= date('Y_md_His', $time);
-	$dir	= Ut::join_path(BACKUP_DIR, $pack);
+	$dir	= Ut::file_path(BACKUP_DIR, $pack);
 
 	clearstatcache();
 	ensure_dir($dir);
@@ -180,12 +187,12 @@ function set_pack_dir($time): string
 
 // TODO: modify and move to Ut class?
 // https://stackoverflow.com/a/21409562
-function get_directory_size($path)
+function get_directory_size(string $path): int
 {
 	$bytes_total	= 0;
 	$path			= realpath($path);
 
-	if ($path !== false && $path != '' && file_exists($path))
+	if ($path !== false && file_exists($path))
 	{
 		foreach(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS)) as $object)
 		{
@@ -197,13 +204,13 @@ function get_directory_size($path)
 }
 
 // delete backup pack from the server
-function remove_pack($pack)
+function remove_pack(string $pack, Wacko $engine): bool
 {
-	$pack_dir	= Ut::join_path(BACKUP_DIR, $pack);
-	$pack_file	= Ut::join_path(BACKUP_DIR, $pack . '.tar');
+	$pack_dir	= Ut::file_path(BACKUP_DIR, $pack);
+	$pack_file	= Ut::file_path(BACKUP_DIR, $pack . '.tar');
 
 	// read log
-	$text	= file_get_contents(Ut::join_path($pack_dir, BACKUP_FILE_LOG));
+	$text	= file_get_contents(Ut::file_path($pack_dir, BACKUP_FILE_LOG));
 	$log	= Ut::unserialize($text);
 
 	// get subdirs list (in reverse order)
@@ -215,7 +222,7 @@ function remove_pack($pack)
 	{
 		if ($subdir)
 		{
-			$dir = Ut::join_path($pack_dir, $subdir);
+			$dir = Ut::file_path($pack_dir, $subdir);
 			Ut::purge_directory($dir, 0, GLOB_ALL);
 			rmdir($dir);
 
@@ -223,7 +230,7 @@ function remove_pack($pack)
 			while (($i = strrpos($subdir, '/')) !== false)
 			{
 				$subdir = substr($subdir, 0, $i);
-				@rmdir(Ut::join_path($pack_dir, $subdir)); // @ - coz dir can be non-empty
+				@rmdir(Ut::file_path($pack_dir, $subdir)); // @ - coz dir can be non-empty
 			}
 		}
 	}
@@ -250,7 +257,7 @@ function remove_pack($pack)
 	return true;
 }
 
-function create_archive($pack)
+function create_archive(string $pack): bool
 {
 	try
 	{
@@ -258,8 +265,8 @@ function create_archive($pack)
 		ini_set('max_execution_time', '300');
 		ini_set('set_time_limit', '0');
 
-		$dir	= Ut::join_path(BACKUP_DIR, $pack);
-		$file	= Ut::join_path(BACKUP_DIR, $pack . '.tar');
+		$dir	= Ut::file_path(BACKUP_DIR, $pack);
+		$file	= Ut::file_path(BACKUP_DIR, $pack . '.tar');
 
 		$archive = new PharData($file);
 		$archive->buildFromDirectory($dir);
@@ -275,12 +282,12 @@ function create_archive($pack)
 	return true;
 }
 
-function extract_archive($pack)
+function extract_archive(string $pack): void
 {
 	try
 	{
-		$dir	= Ut::join_path(BACKUP_DIR, $pack);
-		$file	= Ut::join_path(BACKUP_DIR, $pack . '.tar');
+		$dir	= Ut::file_path(BACKUP_DIR, $pack);
+		$file	= Ut::file_path(BACKUP_DIR, $pack . '.tar');
 
 		$archive = new PharData($file);
 		$archive->extractTo($dir);
@@ -292,7 +299,7 @@ function extract_archive($pack)
 }
 
 // construct sql for table restoration
-function get_table($engine, $table, $drop = true): string
+function get_table(Wacko $engine, string $table, bool $drop = true): string
 {
 	/***************************************************************************
 	*	We will attempt to create a file based backup of all the data in the
@@ -407,9 +414,54 @@ function get_table($engine, $table, $drop = true): string
 	return $schema_create;
 }
 
-// extract and compress table dump into the out file
-// $tables var is a tables definition array
-function get_data($engine, $tables, $pack, $table, $root = ''): int
+/**
+ * The ids of the pages of a cluster.
+ *
+ * The backup of a cluster keeps the files of the pages of the cluster: the
+ * names of the files hold the id of their page. The ids of the pages are read
+ * once, the backup of the tables and the backup of the files use them.
+ *
+ * The state of the backup belongs to the panel of the administration, the
+ * engine of the wiki does not know it.
+ *
+ * @param Wacko  $engine The engine of the wiki.
+ * @param string $root   The name of the cluster.
+ *
+ * @return list<int> The ids of the pages of the cluster.
+ */
+function admin_cluster_page_ids(Wacko $engine, string $root): array
+{
+	static $cluster_pages = [];
+
+	if (!isset($cluster_pages[$root]))
+	{
+		$cluster_pages[$root] = [];
+
+		$pages = $engine->db->load_all(
+			'SELECT page_id ' .
+			'FROM ' . $engine->prefix . 'page ' .
+			'WHERE tag LIKE ' . $engine->db->q($root . '/%') . ' ' .
+				'OR tag = ' . $engine->db->q($root) . ' ');
+
+		foreach ($pages as $page)
+		{
+			$cluster_pages[$root][] = (int) $page['page_id'];
+		}
+	}
+
+	return $cluster_pages[$root];
+}
+
+/**
+ * Extract and compress table dump into the out file.
+ *
+ * @param Wacko                               $engine The engine of the wiki.
+ * @param array<string, array<string, mixed>> $tables The definition of the tables.
+ * @param string                              $pack   The name of the pack of the backup.
+ * @param string                              $table  The name of the table.
+ * @param string                              $root   The name of the cluster of the table.
+ */
+function get_data(Wacko $engine, array $tables, string $pack, string $table, string $root = ''): int
 {
 	$where = '';
 	$tweak = '';
@@ -419,42 +471,25 @@ function get_data($engine, $tables, $pack, $table, $root = ''): int
 	if ($root && $tables[$table]['where'])
 	{
 		// all cluster related page_id's
-		static $cluster_pages;
+		$page_ids = admin_cluster_page_ids($engine, $root);
 
-		// get array with cluster related page_id's
-		if (!isset($cluster_pages[$root]))
-		{
-			$_root = $root;
-			$pages = $engine->db->load_all(
-				'SELECT page_id ' .
-				'FROM ' . $engine->prefix . 'page ' .
-				'WHERE tag LIKE ' . $engine->db->q($_root . '/%') . ' ' .
-					'OR tag = ' . $engine->db->q($_root) . ' ');
-
-			foreach ($pages as $page)
-			{
-				if ($page != '')
-				{
-					$result	.= "'" . $page['page_id'] . "', ";
-
-					// we'll need this for backing up the related cluster files
-					$engine->cluster_pages[$root][]	= $page['page_id'];
-				}
-			}
-
-			$result					= mb_substr($result, 0, mb_strlen($result) - 2);
-			$cluster_pages[$root]	= $result;
-		}
+		// the ids of the pages of the cluster, quoted for the statement
+		$result = implode(', ', array_map(
+			static function (int $page_id): string {
+				return "'" . $page_id . "'";
+			},
+			$page_ids
+		));
 
 		if ($table != $engine->prefix . 'page')	// not page table
 		{
-			$where = "WHERE {$tables[$table]['where']} IN (" . $cluster_pages[$root] . ') ';
+			$where = "WHERE {$tables[$table]['where']} IN (" . $result . ') ';
 		}
 		else
 		{
 			$where = 'WHERE tag LIKE ' . $engine->db->q($root . '/%') . ' ' .
 						'OR tag = ' . $engine->db->q($root) . ' ' .
-						'OR comment_on_id IN (' . $cluster_pages[$root] . ') ';
+						'OR comment_on_id IN (' . $result . ') ';
 		}
 	}
 
@@ -469,7 +504,7 @@ function get_data($engine, $tables, $pack, $table, $root = ''): int
 
 	// check file existence
 	clearstatcache();
-	$file_name = Ut::join_path($pack, $table . BACKUP_FILE_DUMP_SUFFIX);
+	$file_name = Ut::file_path($pack, $table . BACKUP_FILE_DUMP_SUFFIX);
 
 	if (file_exists($file_name) === true)
 	{
@@ -478,6 +513,11 @@ function get_data($engine, $tables, $pack, $table, $root = ''): int
 
 	// open file with write access
 	$file = gzopen($file_name, 'ab' . BACKUP_COMPRESSION_RATE);
+
+	if ($file === false)
+	{
+		throw new RuntimeException('The dump of the table cannot be opened: ' . $file_name);
+	}
 
 	// read table data until it's exhausted
 	$r = 0;
@@ -528,8 +568,16 @@ function get_data($engine, $tables, $pack, $table, $root = ''): int
 	return $t;
 }
 
-// store compressed WackoWiki data files into the backup pack
-function get_files($engine, $directories, $pack, $dir, $root)
+/**
+ * Store compressed WackoWiki data files into the backup pack.
+ *
+ * @param Wacko       $engine      The engine of the wiki.
+ * @param list<string> $directories The directories of the files of the wiki.
+ * @param string      $pack        The name of the pack of the backup.
+ * @param string      $dir         The name of the directory.
+ * @param string      $root        The name of the cluster of the directory.
+ */
+function get_files(Wacko $engine, array $directories, string $pack, string $dir, string $root): int|false
 {
 	$cluster	= '';
 	$error		= '';
@@ -553,10 +601,10 @@ function get_files($engine, $directories, $pack, $dir, $root)
 	while (($offlen = strpos($dir, '/', $offset)) !== false)
 	{
 		$offset = $offlen + 1;
-		ensure_dir(Ut::join_path($pack, substr($dir, 0, $offlen)));
+		ensure_dir(Ut::file_path($pack, substr($dir, 0, $offlen)));
 	}
 
-	ensure_dir(Ut::join_path($pack, $dir));
+	ensure_dir(Ut::file_path($pack, $dir));
 
 	// open read (data) dir and run through all files
 	$t = 0;
@@ -568,14 +616,14 @@ function get_files($engine, $directories, $pack, $dir, $root)
 			// for cluster backup process only affected cluster files
 			if ($root && $cluster
 				&& (preg_match('/@((d*\d)+)@/sm', $file_name, $matches)
-					&& !in_array($matches[1], $engine->cluster_pages[$root]))
+					&& !in_array($matches[1], admin_cluster_page_ids($engine, $root)))
 			)
 			{
 				continue;
 			}
 
 			// subdirs skipped
-			$fullname = Ut::join_path($dir, $file_name);
+			$fullname = Ut::file_path($dir, $file_name);
 
 			if (!is_dir($fullname))
 			{
@@ -583,9 +631,24 @@ function get_files($engine, $directories, $pack, $dir, $root)
 				{
 					// open input and output files
 					$filep		= fopen($fullname, 'rb');
-					$packname	= Ut::join_path($pack, $dir, $file_name . BACKUP_FILE_GZIP_SUFFIX);
+					$packname	= Ut::file_path($pack, $dir, $file_name . BACKUP_FILE_GZIP_SUFFIX);
 					$filez		= gzopen($packname, 'ab' . BACKUP_COMPRESSION_RATE);
 					$r			= 0; // round number
+
+					if ($filep === false || $filez === false)
+					{
+						if ($filep !== false)
+						{
+							fclose($filep);
+						}
+
+						if ($filez !== false)
+						{
+							gzclose($filez);
+						}
+
+						throw new RuntimeException('The file of the backup cannot be opened: ' . $fullname);
+					}
 
 					// compress and write data
 					while ($data = fread($filep, BACKUP_MEMORY_STEP))
@@ -625,11 +688,18 @@ function get_files($engine, $directories, $pack, $dir, $root)
 }
 
 // restore tables structure
-function put_table($engine, $pack): int
+function put_table(Wacko $engine, string $pack): int
 {
 	// read sql data
-	$file	= Ut::join_path(BACKUP_DIR, $pack, BACKUP_FILE_STRUCTURE);
-	$sql	= explode(';', file_get_contents($file));
+	$file	= Ut::file_path(BACKUP_DIR, $pack, BACKUP_FILE_STRUCTURE);
+	$text	= file_get_contents($file);
+
+	if ($text === false)
+	{
+		throw new RuntimeException('The structure of the backup cannot be read: ' . $file);
+	}
+
+	$sql	= explode(';', $text);
 
 	array_pop($sql);
 
@@ -647,13 +717,18 @@ function put_table($engine, $pack): int
 
 // insert table dump into the database
 // $mode - sql instruction to be used (i.e. INSERT or REPLACE)
-function put_data($engine, $pack, $table, $mode): int
+function put_data(Wacko $engine, string $pack, string $table, string $mode): int
 {
 	$point		= 0;
 
 	// open table dump file with read access
-	$file_name	= Ut::join_path(BACKUP_DIR, $pack, $table . BACKUP_FILE_DUMP_SUFFIX);
+	$file_name	= Ut::file_path(BACKUP_DIR, $pack, $table . BACKUP_FILE_DUMP_SUFFIX);
 	$file		= gzopen($file_name, 'rb');
+
+	if ($file === false)
+	{
+		throw new RuntimeException('The dump of the table cannot be opened: ' . $file_name);
+	}
 
 	// read and process file in iterations to the end
 	$t			= 0;
@@ -663,7 +738,18 @@ function put_data($engine, $pack, $table, $mode): int
 		// determine length of the uncut data block
 		// and sum it to all bytes read previously
 		$clean = strrpos($data, "\n");
-		$point += $clean + 1;
+
+		if ($clean === false)
+		{
+			// the block of the file does not hold a cut row: it is the end
+			// of the dump, the rows of the block are read as they are
+			$clean = strlen($data);
+			$point += $clean;
+		}
+		else
+		{
+			$point += $clean + 1;
+		}
 
 		// okay, this is it
 		$data	= substr($data, 0, $clean);
@@ -722,7 +808,7 @@ function put_data($engine, $pack, $table, $mode): int
 	return $t;
 }
 
-function sqlite_backup($source_db_path, $backup_dir)
+function sqlite_backup(string $source_db_path, string $backup_dir): string
 {
 	// Validate source database
 	if (!file_exists($source_db_path))
@@ -733,7 +819,7 @@ function sqlite_backup($source_db_path, $backup_dir)
 	// Ensure backup directory exists
 	ensure_dir($backup_dir);
 
-	$backup_file = Ut::join_path($backup_dir, 'backup.db');
+	$backup_file = Ut::file_path($backup_dir, 'backup.db');
 
 	// Check if backup file already exists (shouldn't due to timestamp)
 	if (file_exists($backup_file))
@@ -742,12 +828,8 @@ function sqlite_backup($source_db_path, $backup_dir)
 	}
 
 	// Open connection to source database
+	// the constructor throws when the file cannot be opened
 	$db = new SQLite3($source_db_path, SQLITE3_OPEN_READONLY);
-
-	if (!$db)
-	{
-		throw new RuntimeException('Failed to open database: ' . $source_db_path);
-	}
 
 	// Execute VACUUM INTO command
 	$sql	= "VACUUM INTO '$backup_file'";
@@ -764,9 +846,9 @@ function sqlite_backup($source_db_path, $backup_dir)
 	return $backup_file;
 }
 
-function sqlite_restore($pack, $target_db_path)
+function sqlite_restore(string $pack, string $target_db_path): string
 {
-	$backup_file = Ut::join_path(BACKUP_DIR, $pack, 'backup.db');
+	$backup_file = Ut::file_path(BACKUP_DIR, $pack, 'backup.db');
 
 	if (!file_exists($backup_file))
 	{
@@ -791,14 +873,23 @@ function sqlite_restore($pack, $target_db_path)
 	return $backup_file;
 }
 
-// decompress files and restore them into the filesystem
-function put_files($pack, $dir, $keep = false)
+/**
+ * Decompress files and restore them into the filesystem.
+ *
+ * @param string $pack The name of the pack of the backup.
+ * @param string $dir  The name of the directory.
+ * @param bool   $keep Whether the files that are there are kept.
+ *
+ * @return array{0: int, 1: int}|false The number of the files that were restored
+ *                                  and the number of the files that were kept.
+ */
+function put_files(string $pack, string $dir, bool $keep = false): array|false
 {
 	$total		= [];
 	$total[0]	= 0;
 	$total[1]	= 0;
 
-	$pack_dir = Ut::join_path(BACKUP_DIR, $pack, $dir);
+	$pack_dir = Ut::file_path(BACKUP_DIR, $pack, $dir);
 
 	// restore files subdir or full path recursively if needed
 	$offset		= 0;
@@ -819,9 +910,9 @@ function put_files($pack, $dir, $keep = false)
 			$plainfile = mb_substr($file_name, 0, - (mb_strlen(BACKUP_FILE_GZIP_SUFFIX)));
 
 			// skip subdirs
-			if (!is_dir(Ut::join_path($pack_dir, $file_name)))
+			if (!is_dir(Ut::file_path($pack_dir, $file_name)))
 			{
-				$fullname = Ut::join_path($dir, $plainfile);
+				$fullname = Ut::file_path($dir, $plainfile);
 
 				// handle duplicates in target dir
 				if (file_exists($fullname))
@@ -840,9 +931,24 @@ function put_files($pack, $dir, $keep = false)
 				}
 
 				// open input and output files
-				$filez	= gzopen(Ut::join_path($pack_dir, $file_name), 'rb');
+				$filez	= gzopen(Ut::file_path($pack_dir, $file_name), 'rb');
 				$filep	= fopen($fullname, 'wb');
 				$r		= 0; // round number
+
+				if ($filez === false || $filep === false)
+				{
+					if ($filez !== false)
+					{
+						gzclose($filez);
+					}
+
+					if ($filep !== false)
+					{
+						fclose($filep);
+					}
+
+					throw new RuntimeException('The file of the backup cannot be opened: ' . $fullname);
+				}
 
 				// decompress and write data
 				while ($data = gzread($filez, BACKUP_MEMORY_STEP))
@@ -870,13 +976,13 @@ function put_files($pack, $dir, $keep = false)
 // draws a tick or cross next to a result
 // the name of the function has the prefix of the panel: the installer of the
 // wiki has a function of the same name with another signature
-function admin_output_image($engine, $ok): string
+function admin_output_image(Wacko $engine, bool $ok): string
 {
 	$text = $ok ? 'OK' : 'Problem';
 
 	return
 		'<img
-			src="' . $engine->db->base_path . Ut::join_path(IMAGE_DIR, 'spacer.png') . '"
+			src="' . $engine->db->base_path . Ut::file_path(IMAGE_DIR, 'spacer.png') . '"
 			width="20"
 			height="20"
 			alt="' . $text . '"

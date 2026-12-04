@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Outputs a list of pages that link to this one.
@@ -33,7 +40,7 @@ if ($help)
 	return;
 }
 
-$tag = $page ? $this->unwrap_link($page) : $this->tag;
+$tag = $page ? $this->unwrap_link($page) : (string) $this->tag;
 
 if (!$nomark)
 {
@@ -41,8 +48,18 @@ if (!$nomark)
 	$tpl->emark		= true;
 }
 
-if ([$pages, $pagination] = $this->load_pages_linking($tag, null, $max))
+// The size of the list is the size of the wiki when the visitor does not ask
+// for a size of his own.
+$max = $max !== null ? (int) $max : null;
+
+$linked	= $this->load_pages_linking($tag, '', $max);
+
+if ($linked)
 {
+	[$pages, $pagination] = $linked;
+
+	$page_ids = [];
+
 	foreach ($pages as $page)
 	{
 		$page_ids[] = (int) $page['page_id'];

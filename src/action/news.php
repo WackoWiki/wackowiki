@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Creates a news feed in a predefined news cluster.
@@ -24,6 +31,8 @@ EOD;
 
 if (!empty($this->db->news_cluster))
 {
+	$category_id	= 0;
+
 	if (isset($_GET['category_id']))
 	{
 		$mode			= 'category';
@@ -68,13 +77,17 @@ if (!empty($this->db->news_cluster))
 	if ($action === 'add_topic' && $access)
 	{
 		// checking user input
+		$error		= '';
+		$name		= '';
+		$namehead	= '';
+
 		if (isset($_POST['title']))
 		{
 			$name		= utf8_trim($_POST['title'], ". \t");
 			$namehead	= $name;
 			$name		= utf8_ucwords($name);
 			$this->sanitize_page_tag($name);
-			$name		= preg_replace('/[^- \\w]/u', '', $name);
+			$name		= preg_replace('/[^- \\w]/u', '', $name) ?? '';
 			$name		= str_replace([' ', "\t"], '', $name);
 
 			if ($name == '')
@@ -110,7 +123,7 @@ if (!empty($this->db->news_cluster))
 				default		=> '',
 			};
 
-			$this->http->redirect($this->href('edit', $news_cluster . '/' . $news_structure . $name, '', 1));
+			$this->http->redirect($this->href('edit', $news_cluster . '/' . $news_structure . $name, '', true));
 		}
 	}
 
@@ -127,6 +140,13 @@ if (!empty($this->db->news_cluster))
 
 	$order_by_mode =
 		'ORDER BY ' . $order_by . ' ';
+
+	// The mode of the list: an unknown mode and a mode without its date
+	// are the latest list.
+	if ($mode != 'category' && $mode != 'week' && !($mode == 'from' && $date))
+	{
+		$mode	= 'latest';
+	}
 
 	if ($mode == 'latest')
 	{
@@ -191,7 +211,7 @@ if (!empty($this->db->news_cluster))
 			$selector .
 			$order_by_mode;
 	}
-	else if ($mode == 'from' && $date)
+	else
 	{
 		$p_mode = ['mode' => 'week'];
 		$date	= $this->db->date($date);

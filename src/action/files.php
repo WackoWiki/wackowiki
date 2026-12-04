@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 // TODO:
 // - add option to filter by facets (user, language, category, type, type class, license)
 // - add reset button
@@ -221,7 +228,7 @@ if ($can_view)
 		'FROM ' . $prefix . 'file f ' .
 			'LEFT JOIN  ' . $prefix . 'page p ON (f.page_id = p.page_id) ' .
 			'INNER JOIN ' . $prefix . 'user u ON (f.user_id = u.user_id) ' .
-		$selector, true);
+		$selector, true) ?? [];
 
 	$pagination = $this->pagination($count['n'], $max, 'f',
 		  (!empty($params)			? $params								: [])
@@ -262,7 +269,7 @@ if ($can_view)
 		], true);
 
 		$object_ids[]												= $file['file_id'];
-		$this->file_cache[$file['page_id']][$file['file_name']]		= $file;
+		$this->cache_file($file);
 	}
 
 	$this->preload_categories($object_ids, OBJECT_FILE);
@@ -341,7 +348,7 @@ if ($can_view)
 			if ($this->db->multilanguage)
 			{
 				$langs		= $this->http->available_languages();
-				$languages	= $this->_t('LanguageArray');
+				$languages	= $this->_t_set('LanguageArray');
 
 				foreach ($langs as $_lang)
 				{
@@ -441,7 +448,7 @@ if ($can_view)
 			// create thumbnails for images with width > 500px
 			if ($this->db->create_thumbnail
 				&& $media
-				&& in_array($file['file_ext'], self::EXT['bitmap'])
+				&& in_array($file['file_ext'], Wacko::EXT['bitmap'])
 				&& $file['picture_w'] > 500)
 			{
 				$thumb = '?450';
@@ -451,7 +458,7 @@ if ($can_view)
 			$file_name	= $file['file_name'];
 			$shown_name	= Ut::shorten_string($file_name, $file_name_maxlen);
 			$text		= ($media
-							? ($file['picture_w'] || in_array($file['file_ext'], array_merge(self::EXT['audio'], self::EXT['bitmap'], self::EXT['drawing'], self::EXT['video']))
+							? ($file['picture_w'] || in_array($file['file_ext'], array_merge(Wacko::EXT['audio'], Wacko::EXT['bitmap'], Wacko::EXT['drawing'], Wacko::EXT['video']))
 								? ''					// parses image, audio and video links into their media tags
 								: $shown_name)			// shows file link
 							: $shown_name);

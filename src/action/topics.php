@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Shows forum topics list.
@@ -44,7 +51,7 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 		++$off;
 	}
 
-	$this->forum = $i - 1;
+	$this->forum = (bool) ($i - 1);
 
 	// load user data
 	$user = $this->get_user();
@@ -59,6 +66,9 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 	if (@$_POST['_action'] === 'add_topic' && $create_access)
 	{
 		$error	= '';
+
+		$topic_name	= '';
+		$page_title	= '';
 
 		if (isset($_POST['title']))
 		{
@@ -141,7 +151,7 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 		$selector;
 
 	// count topics and make pagination
-	$count		= $this->db->load_single($sql);
+	$count		= $this->db->load_single($sql) ?? [];
 	$pagination	= $this->pagination($count['n'], $this->db->forum_topics);
 
 	// make collector query
@@ -182,6 +192,8 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 				'AND p.deleted <> 1';
 
 		$comments = $this->db->load_all($sql_comments);
+
+		$topic_comments = [];
 
 		foreach ($comments as $comment)
 		{

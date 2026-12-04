@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Loads a random image.
@@ -63,7 +70,7 @@ $selector =
 $count = $this->db->load_single(
 	'SELECT COUNT(f.file_id) AS n ' .
 	'FROM ' . $prefix . 'file f ' .
-	$selector, true);
+	$selector, true) ?? [];
 
 if ($count['n'])
 {
@@ -74,7 +81,7 @@ if ($count['n'])
 			'INNER JOIN ' . $prefix . 'user u ON (f.user_id = u.user_id) ' .
 		$selector .
 		'LIMIT ' . Ut::rand(0, $count['n'] - 1) . ', 1'
-		, true);
+		, true) ?? [];
 
 	$path1	= 'file:/';
 

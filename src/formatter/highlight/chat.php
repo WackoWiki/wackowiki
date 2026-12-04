@@ -1,4 +1,19 @@
 <?php
+
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ * @var string                    $text
+ * @var array<string, mixed>      $options
+ */
+
+if (!defined('IN_WACKO'))
+{
+	exit;
+}
+
 /*
 	Chat highlighter
 	Supports various date-username-message chat log formats
@@ -18,7 +33,7 @@ $options['user']	??= 0;
 $text		= htmlspecialchars($text);
 
 // replace text links to HMTL
-$text		= preg_replace('/\b(https?|ftp|file|nntp|telnet):\/\/\S+/u', '<a href="\\0" target="_blank">\\0</a>', $text);
+$text		= preg_replace('/\b(https?|ftp|file|nntp|telnet):\/\/\S+/u', '<a href="\\0" target="_blank">\\0</a>', $text) ?? $text;
 $pattern	= '/^[\[\(]([^\r\n\]\)]*)[\]\)]\s*(&lt;)?([^:\&\r\n]*)(&gt;)?\s*:?((?:(?!^[\[\(]).*(?:\r?\n)*)*)/um';
 
 // split the $text into $matches: $1 - date, $3 - username, $5 - message
@@ -39,6 +54,7 @@ foreach($matches as $match)
 $type = match($options['type']){
 	'div'	=> 'd',
 	'table'	=> 't',
+	default	=> 'd',
 };
 
 $tpl->enter($type . '_n_');

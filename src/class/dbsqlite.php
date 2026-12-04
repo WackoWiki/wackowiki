@@ -5,12 +5,28 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The driver of the wiki for the databases of SQLite.
+ */
 class DbSqlite implements DbInterface
 {
 	private SQLite3 $dblink;
-	private $config;
-	private $result;
 
+	/**
+	 * The configuration of the site.
+	 *
+	 * @var Dbal
+	 */
+	private $config;
+
+	/**
+	 * The result of the query that is running.
+	 */
+	private mixed $result = null;
+
+	/**
+	 * @param Dbal	$config	The configuration of the site.
+	 */
 	function __construct(&$config)
 	{
 		$this->config = & $config;
@@ -50,7 +66,14 @@ class DbSqlite implements DbInterface
 		}
 	}
 
-	function query($query)
+	/**
+	 * Run a query of the database.
+	 *
+	 * @param string	$query	The query of the database.
+	 *
+	 * @return mixed	The result of the driver.
+	 */
+	function query(string $query): mixed
 	{
 		try
 		{
@@ -96,31 +119,42 @@ class DbSqlite implements DbInterface
 	 *
 	 * Unlike query(), this method never terminates the request. It is used
 	 * for optional cache metadata after a response has already been built.
+	 *
+	 * @param string	$query	The query of the database.
+	 *
+	 * @return mixed	The result of the driver.
 	 */
-	public function query_nonfatal($query)
+	public function query_nonfatal(string $query): mixed
 	{
 		return $this->dblink->query($query);
 	}
 
-	function quote($string): string
+	function quote(?string $string): string
 	{
 		$string ??= '';
 
 		return $this->dblink->escapeString($string);
 	}
 
-	function free_result($results)
+	function free_result(mixed $results): void
 	{
 		#$this->result->finalize(); // FIXME: fetchArray() The SQLite3Result object has not been correctly initialised or is already closed
 	}
 
-	function fetch_assoc($results)
+	/**
+	 * Read the next row of the result of a query.
+	 *
+	 * @param mixed	$results	The result of a query.
+	 *
+	 * @return array<string, mixed>|false	The row, false when the result has no more rows.
+	 */
+	function fetch_assoc(mixed $results): array|false
 	{
 		return $this->result->fetchArray(SQLITE3_ASSOC);
 	}
 
 	// $results only required for pdo
-	function affected_rows($results)
+	function affected_rows(mixed $results): int
 	{
 		return $this->dblink->changes();
 	}

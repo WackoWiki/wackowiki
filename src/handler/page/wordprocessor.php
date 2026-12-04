@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $this->ensure_page();
 
 if (!$this->has_access('read'))
@@ -38,7 +45,7 @@ if (@$this->sess->show_comments[$this->page['page_id']] || $this->forum)
 {
 	$tpl->enter('c_cmt_');
 
-	foreach ($this->load_comments($this->page['page_id']) as $comment)
+	foreach ($this->load_comments($this->page['page_id']) ?? [] as $comment)
 	{
 		if (!$comment['body_r'])
 		{

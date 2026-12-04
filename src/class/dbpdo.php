@@ -5,11 +5,23 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The driver of the wiki for the databases of PDO.
+ */
 class DbPDO implements DbInterface
 {
-	private $config;
 	private PDO $dblink;
 
+	/**
+	 * The configuration of the site.
+	 *
+	 * @var Dbal
+	 */
+	private $config;
+
+	/**
+	 * @param Dbal	$config	The configuration of the site.
+	 */
 	function __construct(&$config)
 	{
 		$this->config = & $config;
@@ -18,13 +30,15 @@ class DbPDO implements DbInterface
 		{
 			'mysql_pdo'		=> 'mysql',
 			'sqlite_pdo'	=> 'sqlite',
+			// The driver of the site is unknown: the class of the driver
+			// cannot be built.
+			default			=> die('Error loading WackoWiki DBAL: unknown database driver "' . $config->db_driver . '".'),
 		};
 
 		$dsn = $driver . ':';
 
 		$dsn .= match ($driver)
 		{
-			'pgsql'			=> 'host=' . $config->db_host . ';port=' . $config->db_port . ';dbname=' . $config->db_name,
 			'sqlite'		=> $config->db_name,
 			default			=> 'host=' . $config->db_host .
 							($config->db_port
@@ -41,32 +55,24 @@ class DbPDO implements DbInterface
 			0	=> [PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT],
 			1	=> [PDO::ATTR_ERRMODE => PDO::ERRMODE_WARNING],
 			2	=> [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
+			// The mode of the site is unknown: the driver reports nothing.
+			default	=> [PDO::ATTR_ERRMODE => PDO::ERRMODE_SILENT],
 		};
 
 		try
 		{
-			$this->dblink = new PDO(
-				$dsn,
-				$config->db_user,
-				$config->db_password,
-				$options);
+			$this->dblink = $this->connect($dsn, $config->db_user, $config->db_password, $options);
 
 			if ($driver == 'sqlite')
 			{
 				// PHP 8.4 replaced the method PDO::sqliteCreateFunction()
 				// with the method createFunction() of the class Pdo\Sqlite,
-				// PHP 8.5 removed the old one. A driver without the class
+				// PHP 8.5 deprecated the old one. A driver without the class
 				// has no function REGEXP, the queries that use it fail,
 				// the rest of the wiki works.
-				if (method_exists($this->dblink, 'createFunction'))
+				if ($this->dblink instanceof Pdo\Sqlite)
 				{
 					$this->dblink->createFunction('regexp', function($pattern, $value) {
-						return preg_match("@$pattern@iu", $value) ? 1 : 0;
-					});
-				}
-				else if (method_exists($this->dblink, 'sqliteCreateFunction'))
-				{
-					$this->dblink->sqliteCreateFunction('regexp', function($pattern, $value) {
 						return preg_match("@$pattern@iu", $value) ? 1 : 0;
 					});
 				}
@@ -77,7 +83,7 @@ class DbPDO implements DbInterface
 		{
 			if ($this->config->debug > 2)
 			{
-				die('PDO DSN Error: [' . $e->getCode() . '] ' . $e->getMessage());
+				die('Error opening database: [' . $e->getCode() . '] ' . $e->getMessage());
 			}
 			else
 			{
@@ -86,7 +92,31 @@ class DbPDO implements DbInterface
 		}
 	}
 
-	function query($query)
+	/**
+	 * The connection to the database.
+	 *
+	 * The driver of the database may answer with a subclass of PDO (the
+	 * class Pdo\Sqlite of PHP 8.4 for example): the method that registers
+	 * a function of the driver lives in that class.
+	 *
+	 * @param string		$dsn		The data source name of the database.
+	 * @param string|null	$user		The user of the database.
+	 * @param string|null	$password	The password of the user.
+	 * @param array<int, mixed>	$options	The options of the connection.
+	 */
+	private function connect(string $dsn, ?string $user, ?string $password, array $options): PDO
+	{
+		return new PDO($dsn, $user, $password, $options);
+	}
+
+	/**
+	 * Run a query of the database.
+	 *
+	 * @param string	$query	The query of the database.
+	 *
+	 * @return mixed	The result of the driver.
+	 */
+	function query(string $query): mixed
 	{
 		try
 		{
@@ -126,6 +156,7 @@ class DbPDO implements DbInterface
 
 		if ($this->config->debug > 2)
 		{
+			# $e->getTraceAsString()
 			die('Query failed: [' . $code . '] ' . $message . ' -> ' . $query);
 		}
 		else
@@ -136,13 +167,17 @@ class DbPDO implements DbInterface
 
 	/**
 	 * Execute a query and let the caller handle database errors.
+	 *
+	 * @param string	$query	The query of the database.
+	 *
+	 * @return mixed	The result of the driver.
 	 */
-	public function query_nonfatal($query)
+	public function query_nonfatal(string $query): mixed
 	{
 		return $this->dblink->query($query);
 	}
 
-	function quote($string): string
+	function quote(?string $string): string
 	{
 		$string ??= '';
 
@@ -157,17 +192,27 @@ class DbPDO implements DbInterface
 		};
 	}
 
-	function free_result($results)
+	function free_result(mixed $results): void
 	{
 		$results->closeCursor();
 	}
 
-	function fetch_assoc($results)
+	/**
+	 * Read the next row of the result of a query.
+	 *
+	 * @param mixed	$results	The result of a query.
+	 *
+	 * @return array<string, mixed>|false	The row, false when the result has no more rows.
+	 */
+	function fetch_assoc(mixed $results): array|false
 	{
-		return $results->fetch(PDO::FETCH_ASSOC);
+		$row = $results->fetch(PDO::FETCH_ASSOC);
+
+		// The driver answers with false when the result has no more rows.
+		return is_array($row) ? $row : false;
 	}
 
-	function affected_rows($results)
+	function affected_rows(mixed $results): int
 	{
 		return $results->rowCount();
 	}

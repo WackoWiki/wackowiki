@@ -5,7 +5,8 @@
 
 [ === DefaultHead === ]
 [ ''' h HtmlHead ''' ]
-<body>
+<body class="[ ' railsClass ' ]">
+[ ' stickyTree ' ]
 <div id="mainwrapper">
 <header[ ' dir ' ]>
 	<div id="header-main">

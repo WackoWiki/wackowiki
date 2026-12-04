@@ -5,11 +5,20 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $edit_note		= '';
 $error			= '';
 $minor_edit		= false;
 $reviewed		= 0;
 $title			= '';
+$_body			= '';
+$section_id		= 0;
 $is_comment		= isset($this->page['comment_on_id']) && $this->page['comment_on_id'];
 
 if ($this->has_access('read')
@@ -48,7 +57,7 @@ if ($this->has_access('read')
 	// is comment?
 	if ($is_comment)
 	{
-		$comment_on = $this->load_page('', $this->page['comment_on_id'], null, null, LOAD_META);
+		$comment_on = $this->load_page('', $this->page['comment_on_id'], null, null, LOAD_META) ?? [];
 
 		// formatter needs these values from parent page
 		$this->db->allow_rawhtml	= $comment_on['allow_rawhtml'];
@@ -64,7 +73,7 @@ if ($this->has_access('read')
 	}
 
 	// revision header
-	if (isset($this->page['latest']) && $this->page['latest'] == 0 && $this->page)
+	if (isset($this->page['latest']) && $this->page['latest'] == 0)
 	{
 		$message = Ut::perc_replace(
 			$this->_t('RevisionHint'),
@@ -96,7 +105,7 @@ if ($this->has_access('read')
 		$tpl->message = $this->show_message($message, 'notice', false);
 	}
 
-	if (isset($_POST))
+	if ($_POST)
 	{
 		// === AJAX LIVE PREVIEW (for WikiEdit side-by-side pane) ===
 		if (isset($_POST['ajax_preview']) && $_POST['ajax_preview'] === '1')
@@ -132,23 +141,14 @@ if ($this->has_access('read')
 		// Triggered when JS sends FormData with action=upload + $_FILES['file']
 		if (isset($_POST['action']) && $_POST['action'] === 'upload' && isset($_FILES['file']))
 		{
-			$file = $_FILES['file'];
+			// The file belongs to the handler of the upload: the handler knows
+			// the rights of the visitor, the types of the files and the quotas
+			// of the wiki. The handler answers with JSON when the request asks
+			// for it.
+			$_POST['upload'] = 1;
+			$_POST['ajax'] = 1;
 
-			// Use WackoWiki's built-in upload method (respects all permissions, file types, quotas, etc.)
-			$result = $this->upload_file(
-				$file,
-				$this->tag,                     // current page tag
-				$this->page['page_id'] ?? 0     // page_id (0 for new pages)
-			);
-
-			if ($result && !empty($result['filename']))
-			{
-				$this->http->json_response(['filename' => $result['filename']]);
-			}
-			else
-			{
-				$this->http->json_response(['error' => $result['error'] ?? 'Upload failed']);
-			}
+			$this->method('upload');
 
 			exit;
 		}
@@ -321,7 +321,7 @@ if ($this->has_access('read')
 	// is section?
 	if ($this->db->section_edit && isset($_GET['section']))
 	{
-		$section_id = (int) ($_GET['section'] ?? 0);
+		$section_id = (int) $_GET['section'];
 	}
 
 	// section header
@@ -339,11 +339,15 @@ if ($this->has_access('read')
 	if ($this->db->section_edit && isset($_GET['section']))
 	{
 		$section = $this->get_section($this->page['body'], $section_id);
-		$s_level = substr_count($section['h'], '=') - 1;
 
-		// assign section as page body
-		$this->page['body']		= $section['body'];
-		$this->page['title']	= $section['title'];
+		if ($section)
+		{
+			$s_level = substr_count((string) $section['h'], '=') - 1;
+
+			// assign section as page body
+			$this->page['body']		= $section['body'];
+			$this->page['title']	= $section['title'];
+		}
 	}
 
 	// fetch fields
@@ -377,7 +381,7 @@ if ($this->has_access('read')
 
 	if ($this->db->multilanguage)
 	{
-		$languages			= $this->_t('LanguageArray');
+		$languages			= $this->_t_set('LanguageArray');
 
 		$tpl->l_language	= $languages[$this->page_lang];
 		$tpl->l_lang		= $this->page_lang;
@@ -483,29 +487,27 @@ if ($this->has_access('read')
 		if ($user)
 		{
 			// minor edit
-			if ($this->page && $this->db->minor_edit)
+			if ($this->db->minor_edit)
 			{
 				$tpl->minor = true;
 			}
 
 			// reviewed
-			if ($this->page && $this->db->review && $this->is_reviewer())
+			if ($this->db->review && $this->is_reviewer())
 			{
 				$tpl->reviewed = true;
 			}
 
 			// publish anonymously
-			if (($this->page
-					&& $this->db->publish_anonymously
-					&& $this->has_access('write', '', GUEST))
-				|| (!$this->page && $this->has_access('create', '', GUEST)))
+			if ($this->db->publish_anonymously
+				&& $this->has_access('write', '', GUEST))
 			{
 				$tpl->a_pageid	= $this->page['page_id'];
 				$tpl->a_checked	= $this->get_user_setting('noid_pubs') ? ' checked' : '';
 			}
 
 			// watch a page
-			if ($this->page && !$this->is_watched)
+			if (!$this->is_watched)
 			{
 				$tpl->w_checked = $this->get_user_setting('send_watchmail') ? ' checked' : '';
 			}
@@ -532,7 +534,7 @@ if ($this->has_access('read')
 	}
 
 	$tpl->isRegisteredUser = $user ? 1 : 0;
-	$tpl->wikiedit = $this->db->base_path . Ut::join_path(IMAGE_DIR, 'wikiedit') . '/';
+	$tpl->wikiedit = $this->db->base_path . Ut::file_path(IMAGE_DIR, 'wikiedit') . '/';
 
 	$tpl->leave();
 }

@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 // redirect from comment page to the commented one
 if (isset($this->page['latest']) && $this->page['comment_on_id'] && !$this->page['deleted'])
 {
@@ -38,10 +45,14 @@ if ($this->has_access('read'))
 	}
 	else
 	{
+		// the latest version of the page: the page of the request itself
+		// when the visitor looks at the current version
+		$latest = $this->page;
+
 		if ($this->page['latest'] == 0)
 		{
 			// load also deleted pages
-			$latest = $this->load_page($this->tag, null, null, null, LOAD_ALL, true);
+			$latest = $this->load_page($this->tag, null, null, null, LOAD_ALL, true) ?? $this->page;
 		}
 
 		if ($this->page['deleted'] || !empty($latest['deleted']))
@@ -162,6 +173,7 @@ if ($this->has_access('read'))
 				// previous & next revision navigation
 				$revision_id	= $this->page['revision_id'];
 				$key			= array_search($revision_id, array_column($revisions, 'revision_id'));
+				$key			= $key === false? 0 : (int) $key;
 				$diffmode		= $this->db->default_diff_mode;
 
 				if (array_key_exists($key + 1, $revisions))
@@ -338,7 +350,7 @@ if ($this->method == 'show' && (isset($this->page['latest']) && $this->page['lat
 		if (    $this->db->footer_files == 1
 			|| ($this->db->footer_files == 2 && $this->get_user()))
 		{
-			include Ut::join_path(HANDLER_DIR, 'page/_files.php');
+			include Ut::file_path(HANDLER_DIR, 'page/_files.php');
 		}
 
 		// comments form output starts
@@ -346,7 +358,7 @@ if ($this->method == 'show' && (isset($this->page['latest']) && $this->page['lat
 			|| ($this->db->footer_comments == 2 && $this->get_user()) )
 			&& $this->user_allowed_comments())
 		{
-			include Ut::join_path(HANDLER_DIR, 'page/_comments.php');
+			include Ut::file_path(HANDLER_DIR, 'page/_comments.php');
 		}
 	}
 }

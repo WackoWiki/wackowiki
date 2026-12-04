@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 // set default comments page (0 - first | 1 - last)
 $comments_offset	= $this->get_user_setting('comments_offset') ?? $this->db->comments_offset;;
 
@@ -269,7 +276,7 @@ if ($this->has_access('read'))
 			}
 
 			$tpl->isRegisteredUser = $user ? 1 : 0;
-			$tpl->wikiedit = $this->db->base_path . Ut::join_path(IMAGE_DIR, 'wikiedit') . '/';
+			$tpl->wikiedit = $this->db->base_path . Ut::file_path(IMAGE_DIR, 'wikiedit') . '/';
 
 			$tpl->leave(); // end comment form
 		}

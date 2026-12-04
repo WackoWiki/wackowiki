@@ -5,11 +5,20 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 // TODO: exclude service and system pages
 //		either by user 'SYSTEM' or better via service: namespace
 $option = (int) ($_POST['option'] ?? 0);
 
 // process input
+$new_tag = '';
+
 if (isset($_POST['tag']) && $new_tag = utf8_trim($_POST['tag'], '.-/ '))
 {
 	// The cluster of the parent of the page: the pages of the wiki are
@@ -34,7 +43,7 @@ if (isset($_POST['tag']) && $new_tag = utf8_trim($_POST['tag'], '.-/ '))
 
 	$this->sanitize_page_tag($new_tag);
 
-	if (!preg_match('/^([' . self::PATTERN['TAG_P'] . ']+)$/u', $new_tag))
+	if (!preg_match('/^([' . Wacko::PATTERN['TAG_P'] . ']+)$/u', $new_tag))
 	{
 		$this->set_message($this->_t('InvalidWikiName'));
 	}
@@ -71,7 +80,7 @@ if (isset($_POST['tag']) && $new_tag = utf8_trim($_POST['tag'], '.-/ '))
 			$this->sess->title = $this->create_title_from_tag($title);
 
 			// str_replace: fixes newPage&amp;add=1
-			$this->http->redirect(str_replace('&amp;', '&', ($this->href('edit', $prefix . $new_tag, '', 1))));
+			$this->http->redirect(str_replace('&amp;', '&', ($this->href('edit', $prefix . $new_tag, '', true))));
 		}
 		else
 		{
@@ -87,7 +96,7 @@ if ($this->has_access('create', $this->get_page_id($this->tag)))
 	{
 		$tpl->p_f_base		= (mb_strlen($this->tag) > 50 ? '...' . mb_substr($this->tag, -50) : $this->tag);
 		$tpl->p_f_tag		= ($option === 1 ? $new_tag : '');
-		#$tpl->p_f_pattern	= self::PATTERN['TAG'] . '+';
+		#$tpl->p_f_pattern	= Wacko::PATTERN['TAG'] . '+';
 	}
 	else
 	{
@@ -105,7 +114,8 @@ else
 // create a peer-page, only inside a cluster
 if (mb_substr_count($this->tag, '/') > 0)
 {
-	$parent				= mb_substr($this->tag, 0, mb_strrpos($this->tag, '/'));
+	$pos				= mb_strrpos($this->tag, '/');
+	$parent				= mb_substr($this->tag, 0, $pos === false? 0 : $pos);
 
 	if ($this->has_access('create', $this->get_page_id($parent)))
 	{
@@ -114,7 +124,7 @@ if (mb_substr_count($this->tag, '/') > 0)
 		{
 			$tpl->c_f_base		= (mb_strlen($parent) > 50 ? '...' . mb_substr($parent, -50) : $parent);
 			$tpl->c_f_tag		= ($option === 2 ? $new_tag : '');
-			#$tpl->c_f_pattern	= self::PATTERN['TAG'] . '+';
+			#$tpl->c_f_pattern	= Wacko::PATTERN['TAG'] . '+';
 		}
 	}
 	else
@@ -126,4 +136,4 @@ if (mb_substr_count($this->tag, '/') > 0)
 
 // create a random page
 $tpl->tag	= ($option === 3 ? $new_tag : '');
-#$tpl->pattern		= self::PATTERN['TAG'] . '+';
+#$tpl->pattern		= Wacko::PATTERN['TAG'] . '+';

@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 // redirect to show method if hide_revisions is true
 if ($this->hide_revisions)
 {
@@ -43,13 +50,15 @@ if ($this->has_access('read'))
 	}
 
 	// load revisions for this page
-	if ([$revisions, $pagination] = $this->load_revisions($this->page['page_id'], $minor_edit, $show_deleted))
+	[$revisions, $pagination] = $this->load_revisions($this->page['page_id'], $minor_edit, $show_deleted);
+
+	if ($revisions)
 	{
 		$this->context[++$this->current_context] = '';
 
 		$user			= $this->get_user();
 		$default_mode	= $user['diff_mode'] ?? $this->db->default_diff_mode;
-		$diff_modes		= $this->_t('DiffMode');
+		$diff_modes		= $this->_t_set('DiffMode');
 		$diff_mode_list	= explode(',', $this->db->diff_modes);
 
 		foreach($diff_mode_list as $mode)
@@ -70,19 +79,8 @@ if ($this->has_access('read'))
 
 		$tpl->r_pagination_text = $pagination['text'];
 
-		$this->parent_size	= 0;
-
 		// get size diff to parent version
-		$r_revisions		= array_reverse($revisions);
-
-		foreach ($r_revisions as $r)
-		{
-			// page_size change
-			$size_delta			= $r['page_size'] - $this->parent_size;
-			$this->parent_size	= $r['page_size'];
-
-			$this->rev_delta[$r['revision_id']] = $size_delta;
-		}
+		$rev_delta	= $this->revision_deltas($revisions);
 
 		$tpl->enter('r_l_');
 
@@ -93,7 +91,7 @@ if ($this->has_access('read'))
 			$tpl->checkedB		= $num == 0 ? 'checked' : '';
 
 			// page_size change
-			$tpl->delta			= $this->delta_formatted($this->rev_delta[$page['revision_id']]);
+			$tpl->delta			= $this->delta_formatted($rev_delta[$page['revision_id']] ?? 0);
 			$tpl->size			= $this->factor_multiples($page['page_size'], 'binary', true, true);
 			$tpl->version		= $page['version_id'];
 			$tpl->href			= $this->href('', '', ['revision_id' => $page['revision_id']]);

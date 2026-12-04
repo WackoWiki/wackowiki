@@ -5,6 +5,12 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ */
+
 // redirect to show method if page don't exist
 if (!$this->page)
 {
@@ -23,7 +29,7 @@ if ($this->has_access('read'))
 		// comment header?
 		if ($this->page['comment_on_id'])
 		{
-			$comment_on = $this->load_page('', $this->page['comment_on_id'], null, null, LOAD_META);
+			$comment_on = $this->load_page('', $this->page['comment_on_id'], null, null, LOAD_META) ?? [];
 			$message = $this->msg_is_comment_on(
 				$comment_on['tag'],
 				$comment_on['title'],

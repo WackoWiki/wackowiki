@@ -1,5 +1,7 @@
 <?php
 
+/** @var bool $lock_file */
+
 if ($lock_file)
 {
 	if (!isset($error))

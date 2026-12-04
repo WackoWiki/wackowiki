@@ -5,6 +5,12 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ */
+
 if ($this->has_access('comment') && $this->has_access('read'))
 {
 	// Autocomplete endpoint
@@ -48,23 +54,14 @@ if ($this->has_access('comment') && $this->has_access('read'))
 	// Triggered when JS sends FormData with action=upload + $_FILES['file']
 	if (isset($_POST['action']) && $_POST['action'] === 'upload' && isset($_FILES['file']))
 	{
-		$file = $_FILES['file'];
+		// The file belongs to the handler of the upload: the handler knows
+		// the rights of the visitor, the types of the files and the quotas
+		// of the wiki. The handler answers with JSON when the request asks
+		// for it.
+		$_POST['upload'] = 1;
+		$_POST['ajax'] = 1;
 
-		// Use WackoWiki's built-in upload method (respects all permissions, file types, quotas, etc.)
-		$result = $this->upload_file(
-			$file,
-			$this->tag,                     // current page tag
-			$this->page['page_id'] ?? 0     // page_id (0 for new pages)
-			);
-
-		if ($result && !empty($result['filename']))
-		{
-			$this->http->json_response(['filename' => $result['filename']]);
-		}
-		else
-		{
-			$this->http->json_response(['error' => $result['error'] ?? 'Upload failed']);
-		}
+		$this->method('upload');
 
 		exit;
 	}
@@ -101,7 +98,7 @@ if ($this->has_access('comment') && $this->has_access('read'))
 		LIMIT 1'))
 	{
 		preg_match('/^Comment(\d+)$/', $latest_comment['tag'], $matches);
-		$num = $matches[1] + 1;
+		$num = isset($matches[1])? $matches[1] + 1 : 1;
 	}
 	else
 	{
@@ -196,6 +193,8 @@ if ($this->has_access('comment') && $this->has_access('read'))
 		$this->sess->comment_delay	= time();
 
 		// publish anonymously
+		$remember_name = null;
+
 		if ($noid_publication == $this->page['page_id'])
 		{
 			// undefine username

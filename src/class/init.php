@@ -38,7 +38,9 @@ ob_start();
 $_REQUEST = array_merge($_GET, $_POST);
 
 // install php class autoloader
-spl_autoload_register(function($name)
+$autoload_map = null;
+
+spl_autoload_register(function(string $name) use (&$autoload_map)
 {
 	// Composer Autoloader
 	if (file_exists(__DIR__ . '/../vendor/autoload.php'))
@@ -46,30 +48,47 @@ spl_autoload_register(function($name)
 		require_once __DIR__ . '/../vendor/autoload.php';
 	}
 
-	static $map;
-
-	if (!isset($map))
+	if ($autoload_map === null)
 	{
-		foreach (file(CONFIG_DIR . '/autoload.conf') as $line)
+		$autoload_map = [];
+
+		$autoload = file(CONFIG_DIR . '/autoload.conf');
+
+		// The wiki has no map of the classes: the classes of the wiki
+		// cannot be loaded.
+		if ($autoload === false)
+		{
+			return;
+		}
+
+		foreach ($autoload as $line)
 		{
 			if (($line = trim($line)) && ctype_alpha($line[0]))
 			{
-				$line = preg_split('/\s+/', $line);
-				$file = array_shift($line);
+				$parts = preg_split('/\s+/', $line);
 
-				if (file_exists($file))
+				if ($parts === false)
 				{
-					foreach ($line as $class)
-					{
-						$map[$class] = $file;
-					}
+					continue;
+				}
+
+				$file = array_shift($parts);
+
+				if (!file_exists($file))
+				{
+					continue;
+				}
+
+				foreach ($parts as $class)
+				{
+					$autoload_map[$class] = $file;
 				}
 			}
 		}
 	}
 
-	if (array_key_exists($name, $map))
+	if (array_key_exists($name, $autoload_map))
 	{
-		require_once $map[$name];
+		require_once $autoload_map[$name];
 	}
 });

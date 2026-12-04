@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 // allow only sane page - not comment or forum - in
 $this->ensure_page();
 
@@ -16,8 +23,7 @@ if (!($this->is_owner() || $this->is_admin()))
 
 $action			= $_POST['_action'] ?? null;
 // check if upload is allowed for user
-$upload_allowed	= (    $this->db->upload === true
-					|| $this->db->upload == 1
+$upload_allowed	= (    $this->db->upload == 1
 					|| ($this->db->upload && $this->is_admin())
 					|| $this->check_acl($this->get_user_name(), $this->db->upload));
 $prefix			= $this->prefix;
@@ -38,7 +44,7 @@ if ($action === 'set_permissions')
 		}
 		else
 		{
-			$new_owner = $this->load_user('', $user_id);
+			$new_owner = $this->load_user('', $user_id) ?? [];
 		}
 
 		if (!$new_owner)
@@ -46,16 +52,18 @@ if ($action === 'set_permissions')
 			$this->set_message(Ut::perc_replace($this->_t('AclNoNewOwner'), '<code>' . $user_id . '</code>'), 'error');
 			$this->reload_me();
 		}
-
-		// assigned as system page, forward message to Admin
-		if ($new_owner['user_name'] === 'System')
+		else
 		{
-			$new_owner['email']		= $this->db->admin_email;
-			$new_owner['user_lang']	= $this->db->language;
-		}
+			// assigned as system page, forward message to Admin
+			if ($new_owner['user_name'] === 'System')
+			{
+				$new_owner['email']		= $this->db->admin_email;
+				$new_owner['user_lang']	= $this->db->language;
+			}
 
-		// where we collect new pages for emailing to user
-		$new_owner['owned_page'] = '';
+			// where we collect new pages for emailing to user
+			$new_owner['owned_page'] = '';
+		}
 	}
 	else
 	{
@@ -172,14 +180,14 @@ if ($action === 'set_permissions')
 $page_id = $this->page['page_id'];
 
 // load acls
-$read_acl		= $this->load_acl($page_id, 'read',		1, 0);
-$write_acl		= $this->load_acl($page_id, 'write',	1, 0);
-$comment_acl	= $this->load_acl($page_id, 'comment',	1, 0);
-$create_acl		= $this->load_acl($page_id, 'create',	1, 0);
+$read_acl		= $this->load_acl($page_id, 'read',		true, false);
+$write_acl		= $this->load_acl($page_id, 'write',	true, false);
+$comment_acl	= $this->load_acl($page_id, 'comment',	true, false);
+$create_acl		= $this->load_acl($page_id, 'create',	true, false);
 
 if ($upload_allowed)
 {
-	$upload_acl	= $this->load_acl($page_id, 'upload',	1, 0);
+	$upload_acl	= $this->load_acl($page_id, 'upload',	true, false);
 }
 
 // show form

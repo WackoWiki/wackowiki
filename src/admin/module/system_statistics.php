@@ -17,10 +17,18 @@ $module['system_statistics'] = [
 
 ##########################################################
 
-function admin_system_statistics($engine, $module, $tables, $directories)
+/**
+ * The backup of the database of the wiki.
+ *
+ * @param Wacko                            $engine      The engine of the wiki.
+ * @param string                           $module      The name of the module of the panel.
+ * @param array<string, array<string, mixed>> $tables   The definition of the tables.
+ * @param list<string>                     $directories The directories of the files of the wiki.
+ */
+function admin_system_statistics(Wacko $engine, string $module, array $tables = [], array $directories = []): void
 {
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<br>
 	<?php echo $engine->_t('DbStatSection');?>
@@ -55,7 +63,7 @@ function admin_system_statistics($engine, $module, $tables, $directories)
 	{
 		if (file_exists($engine->db->db_name))
 		{
-			$db_size = filesize($engine->db->db_name);
+			$db_size = (int) filesize($engine->db->db_name);
 		}
 	}
 
@@ -69,14 +77,16 @@ function admin_system_statistics($engine, $module, $tables, $directories)
 				$safe_table = '"' . str_replace('"', '""', $table['name']) . '"';
 
 				// Count rows in the current table
-				$table['rows'] = $engine->db->load_single("SELECT COUNT(*) AS n FROM $safe_table")['n'];
+				$count_rows = $engine->db->load_single("SELECT COUNT(*) AS n FROM $safe_table");
+				$table['rows'] = (int) ($count_rows['n'] ?? 0);
 
 				$table['size'] = 0;
 
 				// SQLite compiled with SQLITE_ENABLE_DBSTAT_VTAB
 				if ($has_dbstat)
 				{
-					$table['size'] = $engine->db->load_single('SELECT SUM("pgsize") AS size FROM "dbstat" WHERE name=' . $safe_table)['size'];
+					$size_row = $engine->db->load_single('SELECT SUM("pgsize") AS size FROM "dbstat" WHERE name=' . $safe_table);
+					$table['size'] = (int) ($size_row['size'] ?? 0);
 				}
 
 				echo

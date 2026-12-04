@@ -17,10 +17,10 @@ $module['config_appearance'] = [
 
 ##########################################################
 
-function admin_config_appearance($engine, $module)
+function admin_config_appearance(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('AppearanceSettingsInfo');?>
@@ -51,7 +51,7 @@ function admin_config_appearance($engine, $module)
 		$yeah['favicon']	= $engine->db->site_favicon;
 		$yeah['logo']		= $engine->db->site_logo;
 
-		$file_name = Ut::join_path(IMAGE_DIR, $yeah[$file]);
+		$file_name = Ut::file_path(IMAGE_DIR, $yeah[$file]);
 
 		clearstatcache();
 
@@ -115,8 +115,15 @@ function admin_config_appearance($engine, $module)
 					$error = $engine->_t('UploadMaxSizeReached');
 				}
 
-				$size			= ['width' => 0, 'height' => 0];
 				$size			= Ut::get_image_dimensions($tmp_name);
+
+				// The file is not a picture that the wiki knows:
+				// the picture has no size then.
+				if ($size === false)
+				{
+					$size	= ['width' => 0, 'height' => 0];
+					$error	= $engine->_t('UploadNotAPicture');
+				}
 
 				if ($file == 'logo')
 				{
@@ -124,9 +131,9 @@ function admin_config_appearance($engine, $module)
 					$config['logo_height']			= (int) $size['height'];
 				}
 				else if ($file == 'favicon'
-					&& ($size[0] > 64 || $size[1] > 64))
+					&& ($size['width'] > 64 || $size['height'] > 64))
 				{
-					$error = $engine->_t('SiteFaviconTooBig') . ' <code>' . (int) $size[0] . ' × ' . (int) $size[1] . $engine->_t('UnitPixel') . '</code>';
+					$error = $engine->_t('SiteFaviconTooBig') . ' <code>' . (int) $size['width'] . ' × ' . (int) $size['height'] . $engine->_t('UnitPixel') . '</code>';
 				}
 
 				if (!$error)
@@ -142,17 +149,8 @@ function admin_config_appearance($engine, $module)
 
 					$result_name	= $file . '.' . $ext;
 
-					if ($file == 'logo')
-					{
-						$size			= [0, 0];
-						$size			= Ut::get_image_dimensions($tmp_name);
-
-						$config['logo_width']			= (int) $size['width'];
-						$config['logo_height']			= (int) $size['height'];
-					}
-
-					move_uploaded_file($tmp_name, Ut::join_path(IMAGE_DIR, $result_name));
-					chmod(Ut::join_path(IMAGE_DIR, $result_name), CHMOD_FILE);
+					move_uploaded_file($tmp_name, Ut::file_path(IMAGE_DIR, $result_name));
+					chmod(Ut::file_path(IMAGE_DIR, $result_name), CHMOD_FILE);
 
 					$config['site_' . $file]		= $result_name;
 
@@ -260,9 +258,9 @@ function admin_config_appearance($engine, $module)
 				<small><?php echo $engine->_t('SiteLogoInfo');?></small></label>
 			</td>
 			<td>
-			<?php if (file_exists(Ut::join_path(IMAGE_DIR, $engine->db->site_logo)) && $engine->db->site_logo)
+			<?php if (file_exists(Ut::file_path(IMAGE_DIR, $engine->db->site_logo)) && $engine->db->site_logo)
 			{?>
-				<img src="<?php echo Ut::join_path(IMAGE_DIR, $engine->db->site_logo); ?>" alt="" height="<?php echo $engine->db->logo_height; ?>" width="<?php echo $engine->db->logo_width; ?>"><br>
+				<img src="<?php echo Ut::file_path(IMAGE_DIR, $engine->db->site_logo); ?>" alt="" height="<?php echo $engine->db->logo_height; ?>" width="<?php echo $engine->db->logo_width; ?>"><br>
 				<button type="submit" id="remove_logo" name="remove_logo"><?php echo $engine->_t('Remove'); ?></button>
 			<?php }
 				// SVG format is intentionally excluded ?>
@@ -317,9 +315,9 @@ function admin_config_appearance($engine, $module)
 				<small><?php echo $engine->_t('SiteFaviconInfo');?></small></label>
 			</td>
 			<td>
-			<?php if (file_exists(Ut::join_path(IMAGE_DIR, $engine->db->site_favicon)) && $engine->db->site_favicon)
+			<?php if (file_exists(Ut::file_path(IMAGE_DIR, $engine->db->site_favicon)) && $engine->db->site_favicon)
 			{?>
-				<img src="<?php echo Ut::join_path(IMAGE_DIR, $engine->db->site_favicon); ?>" alt="Site Favicon" class="favicon"><br>
+				<img src="<?php echo Ut::file_path(IMAGE_DIR, $engine->db->site_favicon); ?>" alt="Site Favicon" class="favicon"><br>
 				<button type="submit" id="remove_favicon" name="remove_favicon"><?php echo $engine->_t('Remove'); ?></button>
 			<?php }?>
 				<input type="file" name="favicon" id="favicon_upload" accept=".gif, .ico, .jpg, .png, .svg, .webp, image/gif, image/x-icon, image/jpeg, image/png, image/svg+xml, image/webp">
@@ -373,7 +371,7 @@ function admin_config_appearance($engine, $module)
 			<?php
 				if (isset($engine->db->allow_themes))
 				{
-					$theme_list = explode(',', $engine->db->allow_themes);
+					$theme_list = explode(',', (string) $engine->db->allow_themes);
 				}
 				else
 				{

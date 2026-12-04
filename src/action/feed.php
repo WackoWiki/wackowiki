@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 //
 /* requires SimplePie: https://simplepie.org
 
@@ -86,7 +93,7 @@ else
 	$feed->set_feed_url($urlset);
 	// Set where the cache files should be stored. The directory of the
 	// constant may be an absolute path, the helper keeps it as it is.
-	$feed->set_cache_location(Ut::join_path(CACHE_FEED_DIR));
+	$feed->set_cache_location(Ut::file_path(CACHE_FEED_DIR));
 
 	// Make sure that we're sending the right character set headers, etc.
 	$feed->set_output_encoding('utf-8');
@@ -128,7 +135,7 @@ else
 
 				if ($title != '' && $count_feeds == 1)
 				{
-					$tpl->header	= $this->link($feed->get_permalink(), '', $title, '', false, true);
+					$tpl->header	= $this->link($feed->get_permalink() ?? '', '', $title, '', false, true);
 					$tpl->class		= $class;
 				}
 				if ($title != '' && $count_feeds > 1)
@@ -137,10 +144,10 @@ else
 				}
 				else if (!$title && $count_feeds == 1)
 				{
-					$tpl->header	= $this->link($feed->get_permalink(), '', $feed->get_title(), '', false, true);
+					$tpl->header	= $this->link($feed->get_permalink() ?? '', '', $feed->get_title() ?? '', '', false, true);
 					$tpl->class		= $class;
 				}
-				else if (!$title && $count_feeds > 1)
+				else if (!$title)
 				{
 					$tpl->header	= $this->_t('FeedMulti');
 				}
@@ -153,7 +160,7 @@ else
 				if ($title != '' && $count_feeds == 1)
 				{
 					$tpl->header	= $this->_t('FeedTitle');
-					$tpl->title		= $this->link($feed->get_permalink(), '', $title, '', false, true);
+					$tpl->title		= $this->link($feed->get_permalink() ?? '', '', $title, '', false, true);
 				}
 
 				if ($title != '' && $count_feeds > 1)
@@ -164,9 +171,9 @@ else
 				else if (!$title && $count_feeds == 1)
 				{
 					$tpl->header	= $this->_t('FeedTitle');
-					$tpl->title		= $this->link($feed->get_permalink(), '', $feed->get_title(), '', false, true);
+					$tpl->title		= $this->link($feed->get_permalink() ?? '', '', $feed->get_title() ?? '', '', false, true);
 				}
-				else if (!$title && $count_feeds > 1)
+				else if (!$title)
 				{
 					$tpl->header	= $this->_t('FeedMulti');
 				}
@@ -178,7 +185,7 @@ else
 		// we're using a parameter token here to sort out multiple instances
 		$param_token	= substr(hash('sha1', $url . $nomark . $time . $max), 0, 8);
 		$count			= $feed->get_item_quantity();
-		$pagination		= $this->pagination(($count ?? null), $max, 'p', $p_mode + ['#' => $param_token]);
+		$pagination		= $this->pagination($count, $max, 'p', $p_mode + ['#' => $param_token]);
 
 		if (!(int) $noxml && $count_feeds == 1)
 		{
@@ -210,7 +217,7 @@ else
 			}
 
 			// headline
-			$tpl->link		= $this->link($item->get_permalink(), '', $item->get_title(), '', false, true);
+			$tpl->link		= $this->link($item->get_permalink() ?? '', '', $item->get_title() ?? '', '', false, true);
 
 			if ($count_feeds > 1)
 			{
@@ -234,16 +241,16 @@ else
 
 			if ($enclosure = $item->get_enclosure())
 			{
-				if ($enclosure->get_link() && stristr($enclosure->get_type(), 'image/'))
+				if ($enclosure->get_link() && stristr((string) $enclosure->get_type(), 'image/'))
 				{
 					$tpl->e_img_link = $enclosure->get_link();
 				}
 				else if (!empty($enclosure->get_link()))
 				{
 					$e_href		= str_replace(' ', '%20', $enclosure->get_link());
-					$e_title	= basename(parse_url($enclosure->get_link(), PHP_URL_PATH));
+					$e_title	= basename((string) parse_url($enclosure->get_link(), PHP_URL_PATH));
 
-					$tpl->e_f_link = $this->link($e_href, '', $e_title, '', 0, 1);
+					$tpl->e_f_link = $this->link($e_href, '', $e_title, '', false, true);
 					$tpl->e_f_size = $enclosure->get_size();
 					$tpl->e_f_type = $enclosure->get_type();
 				}

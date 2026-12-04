@@ -1,4 +1,11 @@
 <?php
+/**
+ * The installer hands the configuration of the wiki and the connection to
+ * the database over to the files that it includes.
+ *
+ * @var array<string, mixed>	$config
+ * @var mixed					$dblink
+ */
 
 $config_db		= [];
 $config_insert	= '';
@@ -225,7 +232,8 @@ $config_db['username_chars_max']			= $config['username_chars_max'];
 $config_db['user_can_delete_account']		= $config['user_can_delete_account'];
 $config_db['users_page']					= $config['users_page'];
 $config_db['whatsnew_page']					= $config['whatsnew_page'];
-$config_db['wikiedit_toolbar']				= json_encode($config['wikiedit_toolbar']);
+$encoded_toolbar					= json_encode($config['wikiedit_toolbar']);
+$config_db['wikiedit_toolbar']				= $encoded_toolbar === false ? '{}' : $encoded_toolbar;
 $config_db['xml_changes_link']				= $config['xml_changes_link'];
 $config_db['xml_sitemap']					= $config['xml_sitemap'];
 $config_db['xml_sitemap_gz']				= $config['xml_sitemap_gz'];

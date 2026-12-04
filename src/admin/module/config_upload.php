@@ -17,7 +17,7 @@ $module['config_upload'] = [
 
 ##########################################################
 
-function admin_config_upload($engine, $module)
+function admin_config_upload(Wacko $engine, string $module): void
 {
 	$prefix		= $engine->prefix;
 
@@ -25,6 +25,9 @@ function admin_config_upload($engine, $module)
 		'SELECT group_name
 		FROM ' . $prefix . 'usergroup
 		ORDER BY group_name');
+
+	$_groups	= [];
+	$groups		= [];
 
 	foreach ($user_groups as $group)
 	{
@@ -37,7 +40,7 @@ function admin_config_upload($engine, $module)
 		];
 	}
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 		<br>
 	<p>
 		<?php echo $engine->_t('UploadSettingsInfo');?>
@@ -176,9 +179,9 @@ function admin_config_upload($engine, $module)
 					<input type="number" min="0" maxlength="15" size="8" id="upload_max_size" name="upload_max_size" value="<?php echo (int) $engine->factor_multiples((int) $engine->db->upload_max_size, 'binary', true, true, false);?>">
 					<?php $x = $engine->multiples_factor($engine->db->upload_max_size, 'binary'); ?>
 					<select name="upload_max_size_factor" id="upload_max_size_factor">
-						<option value="0" <?php echo ($x == 0 ? ' selected' : '');?> ><?php echo $engine->_t('ByteBinaryShort')[0];?></option>
-						<option value="1" <?php echo ($x == 1 ? ' selected' : '');?> ><?php echo $engine->_t('ByteBinaryShort')[1];?></option>
-						<option value="2" <?php echo ($x == 2 ? ' selected' : '');?> ><?php echo $engine->_t('ByteBinaryShort')[2];?></option>
+						<option value="0" <?php echo ($x == 0 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[0];?></option>
+						<option value="1" <?php echo ($x == 1 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[1];?></option>
+						<option value="2" <?php echo ($x == 2 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[2];?></option>
 					</select>
 				</td>
 			</tr>
@@ -199,10 +202,10 @@ function admin_config_upload($engine, $module)
 					<input type="number" min="0" maxlength="15" size="8" id="upload_quota" name="upload_quota" value="<?php echo (int) $engine->factor_multiples((int) $engine->db->upload_quota, 'binary', true, true, false);?>">
 					<?php $x = $engine->multiples_factor($engine->db->upload_quota, 'binary'); ?>
 					<select name="upload_quota_factor" id="upload_quota_factor">
-						<option value="0" <?php echo ($x == 0 ? ' selected' : '');?> ><?php echo $engine->_t('ByteBinaryShort')[0];?></option>
-						<option value="1" <?php echo ($x == 1 ? ' selected' : '');?> ><?php echo $engine->_t('ByteBinaryShort')[1];?></option>
-						<option value="2" <?php echo ($x == 2 ? ' selected' : '');?> ><?php echo $engine->_t('ByteBinaryShort')[2];?></option>
-						<option value="3" <?php echo ($x == 3 ? ' selected' : '');?> ><?php echo $engine->_t('ByteBinaryShort')[3];?></option>
+						<option value="0" <?php echo ($x == 0 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[0];?></option>
+						<option value="1" <?php echo ($x == 1 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[1];?></option>
+						<option value="2" <?php echo ($x == 2 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[2];?></option>
+						<option value="3" <?php echo ($x == 3 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[3];?></option>
 					</select>
 				</td>
 			</tr>
@@ -218,10 +221,10 @@ function admin_config_upload($engine, $module)
 					<input type="number" min="0" maxlength="15" size="8" id="upload_quota_per_user" name="upload_quota_per_user" value="<?php echo (int) $engine->factor_multiples((int) $engine->db->upload_quota_per_user, 'binary', true, true, false);?>">
 					<?php $x = $engine->multiples_factor($engine->db->upload_quota_per_user, 'binary'); ?>
 					<select name="upload_quota_per_user_factor" id="upload_quota_per_user_factor">
-						<option value="0" <?php echo ($x == 0 ? ' selected' : '');?> ><?php echo $engine->_t('ByteBinaryShort')[0];?></option>
-						<option value="1" <?php echo ($x == 1 ? ' selected' : '');?> ><?php echo $engine->_t('ByteBinaryShort')[1];?></option>
-						<option value="2" <?php echo ($x == 2 ? ' selected' : '');?> ><?php echo $engine->_t('ByteBinaryShort')[2];?></option>
-						<option value="3" <?php echo ($x == 3 ? ' selected' : '');?> ><?php echo $engine->_t('ByteBinaryShort')[3];?></option>
+						<option value="0" <?php echo ($x == 0 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[0];?></option>
+						<option value="1" <?php echo ($x == 1 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[1];?></option>
+						<option value="2" <?php echo ($x == 2 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[2];?></option>
+						<option value="3" <?php echo ($x == 3 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[3];?></option>
 					</select>
 				</td>
 			</tr>

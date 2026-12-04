@@ -115,7 +115,7 @@ function utf8_str_pad(string $input, int $length, string $pad_str = ' ', int $ty
 
 	if ($type == STR_PAD_LEFT)
 	{
-		$repeat_times = ceil($pad_len / $pad_strlen);
+		$repeat_times = (int) ceil($pad_len / $pad_strlen);
 
 		return mb_substr(str_repeat($pad_str, $repeat_times), 0, $pad_len) . $input;
 	}
@@ -123,10 +123,10 @@ function utf8_str_pad(string $input, int $length, string $pad_str = ' ', int $ty
 	if ($type == STR_PAD_BOTH)
 	{
 		$pad_len /= 2;
-		$pad_amount_left	= floor($pad_len);
-		$pad_amount_right	= ceil($pad_len);
-		$repeat_times_left	= ceil($pad_amount_left / $pad_strlen);
-		$repeat_times_right	= ceil($pad_amount_right / $pad_strlen);
+		$pad_amount_left	= (int) floor($pad_len);
+		$pad_amount_right	= (int) ceil($pad_len);
+		$repeat_times_left	= (int) ceil($pad_amount_left / $pad_strlen);
+		$repeat_times_right	= (int) ceil($pad_amount_right / $pad_strlen);
 
 		$padding_left		= mb_substr(str_repeat($pad_str, $repeat_times_left), 0, $pad_amount_left);
 		$padding_right	= mb_substr(str_repeat($pad_str, $repeat_times_right), 0, $pad_amount_right);
@@ -139,7 +139,7 @@ function utf8_str_pad(string $input, int $length, string $pad_str = ' ', int $ty
 		throw new ValueError('utf8_str_pad: Unknown padding type (' . $type . ')');
 	}
 
-	$repeat_times = ceil($pad_len / $pad_strlen);
+	$repeat_times = (int) ceil($pad_len / $pad_strlen);
 
 	return mb_substr($input . str_repeat($pad_str, $repeat_times), 0, $length);
 }
@@ -179,9 +179,12 @@ function utf8_ucfirst(string $str): string
 		case 1:
 			return mb_strtoupper($str);
 		default:
-			preg_match('/^(.)(.*)$/us', $str, $matches);
+			if (preg_match('/^(.)(.*)$/us', $str, $matches))
+			{
+				return mb_strtoupper($matches[1]) . $matches[2];
+			}
 
-			return mb_strtoupper($matches[1]) . $matches[2];
+			return mb_strtoupper($str);
 	}
 }
 
@@ -234,10 +237,12 @@ function utf8_substr_replace(string $str, string $repl, int $start, ?int $length
  * not a byte value and is therefore not counted.
  *
  * @see http://php.net/count_chars
+ *
+ * @return array<array-key, int>|string	The counts of the characters or the string of the characters.
  */
 function utf8_count_chars(string $string, int $mode = 0): array|string
 {
-	$result = array_fill(0, 256, 0);
+	$result = array_combine(range(0, 255), array_fill(0, 256, 0));
 
 	for ($i = 0, $size = mb_strlen($string); $i < $size; $i++)
 	{
@@ -250,10 +255,7 @@ function utf8_count_chars(string $string, int $mode = 0): array|string
 
 		$code = ord($char);
 
-		if ($code >= 0 && $code <= 255)
-		{
-			$result[$code]++;
-		}
+		$result[$code]++;
 	}
 
 	switch ($mode)
@@ -303,13 +305,14 @@ function utf8_count_chars(string $string, int $mode = 0): array|string
 	}
 
 	// change key names...
+	$chars = [];
+
 	foreach ($result as $key => $value)
 	{
-		$result[chr($key)] = $value;
-		unset($result[$key]);
+		$chars[chr($key)] = $value;
 	}
 
-	return $result;
+	return $chars;
 }
 
 /**
@@ -322,7 +325,7 @@ function utf8_count_chars(string $string, int $mode = 0): array|string
  */
 function utf8_word_count(string $string): int
 {
-	$string	= preg_replace('/[^\p{L}\p{Nd}\-_]+/u', '-', $string);
+	$string	= (string) preg_replace('/[^\p{L}\p{Nd}\-_]+/u', '-', $string);
 	$string	= trim($string, '_-');
 
 	if ($string === '')

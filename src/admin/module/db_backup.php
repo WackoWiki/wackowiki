@@ -17,7 +17,15 @@ $module['db_backup'] = [
 
 ##########################################################
 
-function admin_db_backup($engine, $module, $tables, $directories)
+/**
+ * The backup of the database of the wiki.
+ *
+ * @param Wacko                            $engine      The engine of the wiki.
+ * @param string                           $module      The name of the module of the panel.
+ * @param array<string, array<string, mixed>> $tables   The definition of the tables.
+ * @param list<string>                     $directories The directories of the files of the wiki.
+ */
+function admin_db_backup(Wacko $engine, string $module, array $tables = [], array $directories = []): void
 {
 	$scheme			= [];
 
@@ -34,7 +42,7 @@ function admin_db_backup($engine, $module, $tables, $directories)
 	if (isset($_GET['data'])		&& $_GET['data']		== 1)	{$scheme['data']		= 1;}
 	if (isset($_GET['files'])		&& $_GET['files']		== 1)	{$scheme['files']		= 1;}
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 <?php
 	if (isset($_POST['start']))
@@ -102,18 +110,18 @@ function admin_db_backup($engine, $module, $tables, $directories)
 					// check whether table data was backed up
 					if (in_array($table, $data) && !$root)
 					{
-						$drop = 1;
+						$drop = true;
 					}
 					else
 					{
-						$drop = 0;
+						$drop = false;
 					}
 
 					// force drop for tables w/o WHERE clause
 					if (in_array($table, $data)
 						&& $tables[$table]['where'] === false)
 					{
-						$drop = 1;
+						$drop = true;
 					}
 
 					// ...and for these specific tables
@@ -121,7 +129,7 @@ function admin_db_backup($engine, $module, $tables, $directories)
 					||  $table == $engine->prefix . 'log'
 					||  $table == $engine->prefix . 'referrer')
 					{
-						$drop = 1;
+						$drop = true;
 					}
 
 					$sql .= get_table($engine, $table, $drop) . "\n";
@@ -133,7 +141,7 @@ function admin_db_backup($engine, $module, $tables, $directories)
 			{
 				// check file existence
 				clearstatcache();
-				$file_name = Ut::join_path($pack, BACKUP_FILE_STRUCTURE);
+				$file_name = Ut::file_path($pack, BACKUP_FILE_STRUCTURE);
 
 				if (file_exists($file_name) === true)
 				{
@@ -142,6 +150,11 @@ function admin_db_backup($engine, $module, $tables, $directories)
 
 				// open file with write access
 				$file = fopen($file_name, 'w');
+
+				if ($file === false)
+				{
+					throw new RuntimeException('The structure of the backup cannot be opened: ' . $file_name);
+				}
 
 				// write data (strip last semicolon off the sql)
 				// and close file
@@ -153,7 +166,7 @@ function admin_db_backup($engine, $module, $tables, $directories)
 
 		// save backup log
 		clearstatcache();
-		$file_name = Ut::join_path($pack, BACKUP_FILE_LOG);
+		$file_name = Ut::file_path($pack, BACKUP_FILE_LOG);
 
 		if (file_exists($file_name) === true)
 		{
@@ -242,10 +255,10 @@ function admin_db_backup($engine, $module, $tables, $directories)
 				echo '<tr>' .
 						'<td class="label">' . $table['name'] . '</td>' .
 						'<td class="t-center">
-							<input type="checkbox" name="__str__' . $table['name'] . '" value="structure"' . ( isset($scheme['structure']) && $scheme['structure'] ? ' checked' : '') . $disabled . '>
+							<input type="checkbox" name="__str__' . $table['name'] . '" value="structure"' . ( isset($scheme['structure']) ? ' checked' : '') . $disabled . '>
 						</td>' .
 						'<td class="t-center">
-							<input type="checkbox" name="__dat__' . $table['name'] . '" value="data"' . ( $check === true && isset($scheme['data']) && $scheme['data'] ? ' checked' : '') . $disabled . '>
+							<input type="checkbox" name="__dat__' . $table['name'] . '" value="data"' . ( $check && isset($scheme['data']) ? ' checked' : '') . $disabled . '>
 						</td>' .
 					'</tr>' . "\n";
 			}
@@ -261,12 +274,6 @@ function admin_db_backup($engine, $module, $tables, $directories)
 			foreach ($directories as $dir)
 			{
 				$i++;
-				$check = false;
-
-				//if ($dir != (CACHE_FEED_DIR || CACHE_PAGE_DIR || CACHE_SQL_DIR || CACHE_TEMPLATE_DIR || THUMB_DIR || THUMB_LOCAL_DIR))
-				//{
-					$check = true;
-				//}
 
 				$dir = rtrim($dir, '/');
 
@@ -275,7 +282,7 @@ function admin_db_backup($engine, $module, $tables, $directories)
 							'<label for="dir_' . $i . '">' . $dir . '</label>' .
 						'</td>' .
 						'<td colspan="2" class="t-center">  ' .
-							'<input type="checkbox" id="dir_' . $i . '" name="__dir__' . $dir . '" value="files"' . ( $check === true && (isset($scheme['files']) && $scheme['files']) ? ' checked' : '') . '>' .
+							'<input type="checkbox" id="dir_' . $i . '" name="__dir__' . $dir . '" value="files"' . ( isset($scheme['files']) ? ' checked' : '') . '>' .
 						'</td>' .
 					'</tr>' . "\n";
 			}

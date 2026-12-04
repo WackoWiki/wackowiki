@@ -5,10 +5,8 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
-// DATABASE ABSTRACT LAYER
-
 /**
- * The abstract layer of the database of the wiki.
+ * The data layer of the wiki.
  *
  * The layer needs the configuration of the wiki: the class that extends it
  * (the class of the settings) hands the configuration over with the magic
@@ -23,17 +21,59 @@ if (!defined('IN_WACKO'))
  * @property int		$debug			The level of the diagnostics of the wiki.
  * @property bool	$cache_sql		The queries of the wiki are cached.
  * @property int		$cache_sql_ttl	The lifetime of a cached query in seconds.
+ * @property string	$db_host		The host of the database.
+ * @property string	$db_user		The user of the database.
+ * @property string	$db_password	The password of the user of the database.
+ * @property string	$db_name		The name of the database (the file of the database of SQLite).
+ * @property int		$db_port		The port of the database.
+ * @property string	$db_charset		The character set of the database.
+ * @property string	$table_prefix	The prefix of the tables of the database.
  */
 abstract class Dbal // need to be extended by Settings to be usable
 {
 	const SQL_DATE_FORMAT = 'Y-m-d H:i:s';
 	const SQL_DATE_NULL = '0000-00-00 00:00:00';
-	private $db = null;
-	private $result = null;
-	private $sqlfile;
-	public $query_time = 0;
-	public $query_log = [];
-	public $affected_rows;
+
+	/**
+	 * The configuration of the wiki.
+	 *
+	 * The keys of the configuration are the properties of the class, the
+	 * magic accessor hands them over.
+	 *
+	 * @var array<string, mixed>
+	 */
+	protected array $config = [];
+
+	/**
+	 * The driver of the database.
+	 */
+	private ?DbInterface $db = null;
+
+	/**
+	 * The file of the cache of the query that is running.
+	 */
+	private string $sqlfile = '';
+
+	/**
+	 * The time of the queries of the request in seconds.
+	 */
+	public float $query_time = 0;
+
+	/**
+	 * The log of the queries of the request.
+	 *
+	 * Every entry holds the query, the time of the query in seconds, the
+	 * number of the rows that the query changed and the trace of the call.
+	 *
+	 * @var list<array{string, float, int, string}>
+	 */
+	public array $query_log = [];
+
+	/**
+	 * The number of the rows that the last query changed, -1 when the query
+	 * failed.
+	 */
+	public int $affected_rows = 0;
 
 	function __construct()
 	{
@@ -55,28 +95,58 @@ abstract class Dbal // need to be extended by Settings to be usable
 
 			if ($sql_modes)
 			{
-				$this->db->query("SET SESSION sql_mode = '$sql_modes'");
+				$this->driver()->query("SET SESSION sql_mode = '$sql_modes'");
 			}
 
 			// Set database collation
 			if ($this->db_collation && !$this->is_sqlite)
 			{
-				$this->db->query("SET collation_connection = '$this->db_collation'");
+				$this->driver()->query("SET collation_connection = '$this->db_collation'");
 			}
 		}
 	}
 
-	function quote($string): string
+	/**
+	 * Read a key of the configuration of the wiki.
+	 *
+	 * The layer reads the configuration of the site with the keys of the
+	 * configuration as the properties of the class.
+	 *
+	 * @param string $name	The name of the key of the configuration.
+	 */
+	public function __get(string $name): mixed
 	{
-		return $this->db->quote($string);
+		// Missing config keys must not raise a notice (see e.g. 'csp_nonce')
+		return $this->config[$name] ?? null;
 	}
 
-	function q($data): string
+	/**
+	 * The driver of the database.
+	 *
+	 * The driver is built when the wiki boots. A wiki that is not installed
+	 * yet has no driver: the methods of the layer answer with an error then.
+	 */
+	private function driver(): DbInterface
+	{
+		if (!$this->db)
+		{
+			throw new RuntimeException('The wiki has no database driver.');
+		}
+
+		return $this->db;
+	}
+
+	function quote(?string $string): string
+	{
+		return $this->driver()->quote($string);
+	}
+
+	function q(?string $data): string
 	{
 		return "'" . $this->quote($data) . "'";
 	}
 
-	function date($t = null): string
+	function date(int|string|null $t = null): string
 	{
 		Ut::is_empty($t) && $t = time();
 		is_string($t) && $t = strtotime($t);
@@ -93,6 +163,12 @@ abstract class Dbal // need to be extended by Settings to be usable
 		};
 	}
 
+	/**
+	 * The SQL expression of a date that lies in the past.
+	 *
+	 * @param int		$value		The number of the units of the interval.
+	 * @param string	$interval	The unit of the interval: 'days' or 'seconds'.
+	 */
 	function date_sub(int $value, string $interval): string
 	{
 		if ($this->is_sqlite)
@@ -101,6 +177,7 @@ abstract class Dbal // need to be extended by Settings to be usable
 			{
 				'days'		=> "datetime('now', '-" . $value . " days')",
 				'seconds'	=> "datetime('now', '-" . $value . " seconds')",
+				default		=> throw new InvalidArgumentException('The interval of the date is unknown: ' . $interval),
 			};
 		}
 		else
@@ -109,6 +186,7 @@ abstract class Dbal // need to be extended by Settings to be usable
 			{
 				'days'		=> 'DATE_SUB(UTC_TIMESTAMP(), INTERVAL ' . $value . ' DAY)',
 				'seconds'	=> 'DATE_SUB(UTC_TIMESTAMP(), INTERVAL ' . $value . ' SECOND)',
+				default		=> throw new InvalidArgumentException('The interval of the date is unknown: ' . $interval),
 			};
 		}
 	}
@@ -156,12 +234,20 @@ abstract class Dbal // need to be extended by Settings to be usable
 			: 'YEAR(' . $column . ')';
 	}
 
-	function is_null_date($t): bool
+	function is_null_date(mixed $t): bool
 	{
 		return Ut::is_empty($t) || !$t || $t === self::SQL_DATE_NULL;
 	}
 
-	function sql_query($query, $debug = 0)
+	/**
+	 * Run a query of the database.
+	 *
+	 * @param string	$query	The query of the database.
+	 * @param int		$debug	Whether the query is written into the answer.
+	 *
+	 * @return mixed	The result of the driver.
+	 */
+	function sql_query(string $query, int $debug = 0): mixed
 	{
 		if ($debug)
 		{
@@ -171,9 +257,9 @@ abstract class Dbal // need to be extended by Settings to be usable
 		// The timer of the query is only read when the diagnostics are on.
 		$start = $this->debug >= 2 ? microtime(true) : 0;
 
-		$result = $this->db->query($query);
+		$result = $this->driver()->query($query);
 
-		$this->affected_rows = ($result !== false)? $this->db->affected_rows($result) : -1;
+		$this->affected_rows = ($result !== false)? $this->driver()->affected_rows($result) : -1;
 
 		if ($this->debug >= 2)
 		{
@@ -201,8 +287,13 @@ abstract class Dbal // need to be extended by Settings to be usable
 	 * locked. Response-cache metadata is written after the response body is
 	 * complete, so a transient lock must be reported to the caller instead
 	 * of replacing that completed response with a database error.
+	 *
+	 * @param string	$query	The query of the database.
+	 * @param int		$debug	Whether the query is written into the answer.
+	 *
+	 * @return mixed	The result of the driver.
 	 */
-	function sql_query_nonfatal($query, $debug = 0)
+	function sql_query_nonfatal(string $query, int $debug = 0): mixed
 	{
 		try {
 			if ($debug)
@@ -213,16 +304,18 @@ abstract class Dbal // need to be extended by Settings to be usable
 			// The timer of the query is only read when the diagnostics are on.
 			$start = $this->debug >= 2 ? microtime(true) : 0;
 
-			$result = method_exists($this->db, 'query_nonfatal')
-				? $this->db->query_nonfatal($query)
-				: $this->db->query($query);
+			$driver = $this->driver();
+
+			$result = method_exists($driver, 'query_nonfatal')
+				? $driver->query_nonfatal($query)
+				: $driver->query($query);
 
 			if ($result === false)
 			{
 				throw new RuntimeException('Database query failed.');
 			}
 
-			$this->affected_rows = $this->db->affected_rows($result);
+			$this->affected_rows = $this->driver()->affected_rows($result);
 
 			if ($this->debug >= 2)
 			{
@@ -251,7 +344,15 @@ abstract class Dbal // need to be extended by Settings to be usable
 		}
 	}
 
-	function load_all($query, $docache = false)
+	/**
+	 * The rows of a query of the database.
+	 *
+	 * @param string	$query	The query of the database.
+	 * @param bool	$docache	Whether the rows are read from the cache.
+	 *
+	 * @return list<array<string, mixed>>	The rows of the query.
+	 */
+	function load_all(string $query, bool $docache = false): array
 	{
 		// retrieving from cache
 		if ($this->cache_sql && $docache)
@@ -271,12 +372,12 @@ abstract class Dbal // need to be extended by Settings to be usable
 		// retrieving from db
 		if ($result = $this->sql_query($query))
 		{
-			while ($row = $this->db->fetch_assoc($result))
+			while ($row = $this->driver()->fetch_assoc($result))
 			{
 				$data[] = $row;
 			}
 
-			$this->db->free_result($result);
+			$this->driver()->free_result($result);
 		}
 
 		// saving to cache
@@ -288,7 +389,15 @@ abstract class Dbal // need to be extended by Settings to be usable
 		return $data;
 	}
 
-	function load_single($query, $docache = false)
+	/**
+	 * The first row of a query of the database.
+	 *
+	 * @param string	$query	The query of the database.
+	 * @param bool	$docache	Whether the row is read from the cache.
+	 *
+	 * @return array<string, mixed>|null	The row, null when the query has no rows.
+	 */
+	function load_single(string $query, bool $docache = false): ?array
 	{
 		if ($data = $this->load_all($query, $docache))
 		{
@@ -301,7 +410,15 @@ abstract class Dbal // need to be extended by Settings to be usable
 	// sql cache:
 
 	// retrieve and unserialize cached sql data if available
-	private function get_cache($query)
+	/**
+	 * The rows of a query in the cache of the wiki.
+	 *
+	 * @param string	$query	The query of the database.
+	 *
+	 * @return list<array<string, mixed>>|false	The rows, false when the cache does not
+	 *											hold the query.
+	 */
+	private function get_cache(string $query): array|false
 	{
 		// store data for oncoming put_cache
 		$this->sqlfile = $this->sql_cache_id($query);
@@ -324,7 +441,12 @@ abstract class Dbal // need to be extended by Settings to be usable
 						$this->affected_rows = @$data['affected_rows'];
 						unset($data['affected_rows']);
 
-						return $data;
+						// The cache holds the rows that the wiki has written: the
+						// name of every column of a row is the name of the column.
+						/** @var list<array<string, mixed>> $rows */
+						$rows = $data;
+
+						return $rows;
 					}
 				}
 			}
@@ -334,7 +456,12 @@ abstract class Dbal // need to be extended by Settings to be usable
 	}
 
 	// save serialized sql results
-	private function put_cache($data): void
+	/**
+	 * Write the rows of a query into the cache of the wiki.
+	 *
+	 * @param list<array<string, mixed>>	$data	The rows of the query.
+	 */
+	private function put_cache(array $data): void
 	{
 		$data['affected_rows'] = $this->affected_rows;
 		file_put_contents($this->sqlfile, Ut::serialize($data));
@@ -355,7 +482,12 @@ abstract class Dbal // need to be extended by Settings to be usable
 		}
 	}
 
-	private function sql_cache_id($query)
+	/**
+	 * The name of the file of the cache of a query.
+	 *
+	 * @param string	$query	The query of the database.
+	 */
+	private function sql_cache_id(string $query): string
 	{
 		// Remove extra whitespace while protecting quoted data
 		$query = preg_replace_callback('/(\s+)|(^[\s;]+|[\s;]+$)|\'(\\\\\'|\\\\\\\\|[^\'])*\'|"(\\\\"|\\\\\\\\|[^"])*"/',
@@ -372,31 +504,59 @@ abstract class Dbal // need to be extended by Settings to be usable
 				}
 
 				return $x[0];
-			}, $query);
+			}, $query) ?? $query;
 
-		return Ut::join_path(CACHE_SQL_DIR, Ut::http64_encode(hash('sha1', $query, true)));
+		$path = Ut::join_path(CACHE_SQL_DIR, Ut::http64_encode(hash('sha1', $query, true)));
+
+		// The name of the file is a hash: the path never leaves the root of
+		// the cache of the queries.
+		return $path === false ? CACHE_SQL_DIR : $path;
 	}
 
 	// low level stuff:
 	// used (exclusively, as of 20160705) by lib/bad_behaviour/bad-behaviour-wackowiki.php
-	function ll_query($query)
+	/**
+	 * Run a query of the database without the cache and without the timer.
+	 *
+	 * @param string	$query	The query of the database.
+	 *
+	 * @return mixed	The result of the driver.
+	 */
+	function ll_query(string $query): mixed
 	{
-		return $this->db->query($query);
+		return $this->driver()->query($query);
 	}
 
-	function free_result($results)
+	/**
+	 * Free the memory of the result of a query.
+	 *
+	 * @param mixed	$results	The result of a query.
+	 */
+	function free_result(mixed $results): void
 	{
-		return $this->db->free_result($results);
+		$this->driver()->free_result($results);
 	}
 
-	function fetch_assoc($results)
+	/**
+	 * Read the next row of the result of a query.
+	 *
+	 * @param mixed	$results	The result of a query.
+	 *
+	 * @return array<mixed>|false	The row, false when the result has no more rows.
+	 */
+	function fetch_assoc(mixed $results): array|false
 	{
-		return $this->db->fetch_assoc($results);
+		return $this->driver()->fetch_assoc($results);
 	}
 
-	function affected_rows($results)
+	/**
+	 * The number of the rows that the last query changed.
+	 *
+	 * @param mixed	$results	The result of a query.
+	 */
+	function affected_rows(mixed $results): int
 	{
-		return $this->db->affected_rows($results);
+		return $this->driver()->affected_rows($results);
 	}
 
 }

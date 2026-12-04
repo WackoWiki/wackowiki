@@ -16,7 +16,12 @@ const SQLITE_DB_FILE	= '.ht.sqlite';
 
 class Installer
 {
-	static function run(&$db)
+	/**
+	 * Run the installer of the wiki.
+	 *
+	 * @param Settings	$db	The configuration of the wiki.
+	 */
+	static function run(&$db): never
 	{
 		global $config, $base_path;
 		$config		= $db->steal_config();
@@ -40,6 +45,9 @@ class Installer
 			require CONFIG_DEFAULTS;
 
 			// Merge defaults, preserving existing values but adding new ones
+			// The file of the defaults of the wiki sets the variable of the
+			// defaults of the configuration.
+			/** @var array<string, mixed> $wacko_config_defaults */
 			$config = array_merge($wacko_config_defaults, $config);
 		}
 
@@ -50,7 +58,7 @@ class Installer
 		{
 			// read password from lockfile
 			$lines		= file(SETUP_LOCK);
-			$lock_pw	= trim($lines[0]);
+			$lock_pw	= is_array($lines) ? trim($lines[0] ?? '') : '';
 
 			if (isset($_POST['config']['auth']))
 			{

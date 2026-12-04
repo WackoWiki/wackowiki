@@ -1,13 +1,26 @@
 <?php
 
 /**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var string                    $text
+ * @var array<string, mixed>      $options
+ */
+
+if (!defined('IN_WACKO'))
+{
+	exit;
+}
+
+/**
  * Suppressed typografica in formatted text.
  */
 
 $typo = $this->db->typografica;
-$this->db->typografica = false;
+$this->db->typografica = 0;
 
-$result = include Ut::join_path(FORMATTER_DIR, 'wiki.php');
+$result = include Ut::file_path(FORMATTER_DIR, 'wiki.php');
 
 $this->db->typografica = $typo;
 

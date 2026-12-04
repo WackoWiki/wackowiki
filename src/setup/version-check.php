@@ -1,3 +1,14 @@
+<?php
+/**
+ * The installer hands the configuration of the wiki, the path of the wiki
+ * and the database over to the files that it includes.
+ *
+ * @var array<string, mixed>	$config
+ * @var array<string, mixed>	$config_parameters
+ * @var string					$base_path
+ * @var Settings				$db
+ */
+?>
 <form action="<?php echo Ut::html((string) $base_path) ?>?installAction=config-site" method="post" name="version_check">
 <?php
 write_config_hidden_nodes($config_parameters);
@@ -35,21 +46,16 @@ write_config_hidden_nodes($config_parameters);
 	{
 		if (in_array($config['db_driver'], ['sqlite', 'sqlite_pdo']))
 		{
-			$db_version		= $db->load_single('SELECT sqlite_version() AS version')['version'];
+			$db_version		= (string) ($db->load_single('SELECT sqlite_version() AS version')['version'] ?? '');
 			$db_type			= 'SQLite';
 			$min_db_version		= DB_MIN_VERSION['sqlite'];
 		}
 		else
 		{
 			// get MariaDB / mysql version
-			$_db_version		= $db->load_single('SELECT version() AS version')['version'];
+			$_db_version		= (string) ($db->load_single('SELECT version() AS version')['version'] ?? '');
 			$db_version			= explode('-', $_db_version, 2)[0];
-			$db_type			= (preg_match('/MariaDB/', $_db_version, $matches)
-				? 'MariaDB '
-				: 'MySQL ');
-			$min_db_version		= $db_type == 'MariaDB'
-				? DB_MIN_VERSION['mariadb']
-				: DB_MIN_VERSION['mysql'];
+			[$db_type, $min_db_version] = installer_database_type($_db_version);
 		}
 
 		$valid_db_version	= (bool) version_compare($db_version, $min_db_version, '>=');

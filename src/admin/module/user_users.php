@@ -85,7 +85,7 @@ final class UserUsersAdmin
 
 	/* ============================== entry =============================== */
 
-	public static function handle(object $engine, string $module): void
+	public static function handle(Wacko $engine, string $module): void
 	{
 		$selected_ids = self::collect_selected_ids();
 
@@ -96,7 +96,7 @@ final class UserUsersAdmin
 		self::dispatch_action($engine, $user, $user_id, $selected_ids);
 
 		// 2. render header
-		echo '<h1>' . $engine->_t($module)['title'] . '</h1>' . "\n";
+		echo '<h1>' . $engine->_t_set($module)['title'] . '</h1>' . "\n";
 		echo '<br>' . "\n";
 		echo '<p>' . $engine->_t('UsersInfo') . '</p>' . "\n";
 		echo '<br>' . "\n";
@@ -107,8 +107,18 @@ final class UserUsersAdmin
 
 	/* ============================ dispatchers ============================ */
 
+	/**
+	 * The action that the administrator has asked for.
+	 *
+	 * @param Wacko	$engine
+	 * @param array<string, mixed>|null	$user
+	 * @param int	$user_id
+	 * @param array<int, string>	$selected_ids
+	 *
+	 * @return void
+	 */
 	private static function dispatch_action(
-		object $engine,
+		Wacko $engine,
 		?array $user,
 		int    $user_id,
 		array  &$selected_ids
@@ -126,8 +136,19 @@ final class UserUsersAdmin
 			};
 	}
 
+	/**
+	 * The screen of the users of the wiki.
+	 *
+	 * @param Wacko	$engine
+	 * @param string	$module
+	 * @param array<string, mixed>|null	$user
+	 * @param int	$user_id
+	 * @param array<int, string>	$selected_ids
+	 *
+	 * @return void
+	 */
 	private static function dispatch_view(
-		object $engine,
+		Wacko $engine,
 		string $module,
 		?array $user,
 		int    $user_id,
@@ -147,6 +168,8 @@ final class UserUsersAdmin
 
 	/**
 	 * Merge checkbox-selected IDs from POST with the persisted set in $_REQUEST['ids'].
+	 *
+	 * @return array<int, string>	The ids of the users that the administrator has chosen.
 	 */
 	private static function collect_selected_ids(): array
 	{
@@ -204,7 +227,15 @@ final class UserUsersAdmin
 		return $set;
 	}
 
-	private static function load_user(object $engine, int $user_id): ?array
+	/**
+	 * The row of the user of the wiki.
+	 *
+	 * @param Wacko	$engine
+	 * @param int	$user_id
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function load_user(Wacko $engine, int $user_id): ?array
 	{
 		if ($user_id <= 0)
 		{
@@ -228,7 +259,7 @@ final class UserUsersAdmin
 	 * Validate credentials used by both create and reset_password flows.
 	 */
 	private static function validate_new_credentials(
-		object $engine,
+		Wacko $engine,
 		string $user_name,
 		string $email,
 		string $password,
@@ -276,7 +307,7 @@ final class UserUsersAdmin
 
 	/* ========================== action handlers ========================= */
 
-	private static function process_add(object $engine): void
+	private static function process_add(Wacko $engine): void
 	{
 		$user_name     = $engine->sanitize_username($_POST['user_name'] ?? '');
 		$real_name     = (string) $engine->sanitize_text_field($_POST['realname'] ?? '', true);
@@ -285,7 +316,7 @@ final class UserUsersAdmin
 		$conf_password = (string) ($_POST['conf_password'] ?? '');
 		$user_lang     = $engine->validate_language($_POST['user_lang'] ?? '');
 		$notify_signup = (int) ($_POST['notify_signup'] ?? 0);
-		$verify_email  = (int) ($_POST['verify_email'] ?? 0);
+		$verify_email  = (bool) ($_POST['verify_email'] ?? 0);
 		$enabled       = (int) ($_POST['enabled'] ?? 0);
 
 		$error = self::validate_new_credentials(
@@ -362,7 +393,16 @@ final class UserUsersAdmin
 		$engine->http->redirect($engine->href('', '', ['user_id' => $new_id]));
 	}
 
-	private static function process_edit(object $engine, ?array $user, int $user_id): void
+	/**
+	 * The change of the row of the user.
+	 *
+	 * @param Wacko	$engine
+	 * @param array<string, mixed>|null	$user
+	 * @param int	$user_id
+	 *
+	 * @return void
+	 */
+	private static function process_edit(Wacko $engine, ?array $user, int $user_id): void
 	{
 		if (!$user || $user_id <= 0)
 		{
@@ -424,7 +464,16 @@ final class UserUsersAdmin
 		$engine->http->redirect($engine->href('', '', ['user_id' => $user_id]));
 	}
 
-	private static function process_reset_password(object $engine, ?array $user, int $user_id): void
+	/**
+	 * The new password of the user.
+	 *
+	 * @param Wacko	$engine
+	 * @param array<string, mixed>|null	$user
+	 * @param int	$user_id
+	 *
+	 * @return void
+	 */
+	private static function process_reset_password(Wacko $engine, ?array $user, int $user_id): void
 	{
 		if (!$user || $user_id <= 0)
 		{
@@ -467,7 +516,15 @@ final class UserUsersAdmin
 		$engine->http->redirect($engine->href('', '', ['user_id' => $user_id]));
 	}
 
-	private static function process_confirm_email(object $engine, ?array $user): void
+	/**
+	 * The confirmation of the address of the user.
+	 *
+	 * @param Wacko	$engine
+	 * @param array<string, mixed>|null	$user
+	 *
+	 * @return void
+	 */
+	private static function process_confirm_email(Wacko $engine, ?array $user): void
 	{
 		if ($user)
 		{
@@ -475,7 +532,15 @@ final class UserUsersAdmin
 		}
 	}
 
-	private static function process_approve(object $engine, ?array $user): void
+	/**
+	 * The approval of the account of the user.
+	 *
+	 * @param Wacko	$engine
+	 * @param array<string, mixed>|null	$user
+	 *
+	 * @return void
+	 */
+	private static function process_approve(Wacko $engine, ?array $user): void
 	{
 		if ($user)
 		{
@@ -484,7 +549,15 @@ final class UserUsersAdmin
 		}
 	}
 
-	private static function process_delete(object $engine, array &$selected_ids): void
+	/**
+	 * The removal of the users that the administrator has chosen.
+	 *
+	 * @param Wacko	$engine
+	 * @param array<int, string>	$selected_ids
+	 *
+	 * @return void
+	 */
+	private static function process_delete(Wacko $engine, array &$selected_ids): void
 	{
 		if (!$selected_ids)
 		{
@@ -554,7 +627,7 @@ final class UserUsersAdmin
 
 	/* ============================== views =============================== */
 
-	private static function render_create_form(object $engine): void
+	private static function render_create_form(Wacko $engine): void
 	{
 		$user_name     = (string) ($_POST['user_name']     ?? '');
 		$real_name     = (string) ($_POST['realname']      ?? '');
@@ -662,7 +735,15 @@ final class UserUsersAdmin
 		echo $engine->form_close();
 	}
 
-	private static function render_edit_form(object $engine, array $user): void
+	/**
+	 * The form of the change of the user.
+	 *
+	 * @param Wacko	$engine
+	 * @param array<string, mixed>	$user
+	 *
+	 * @return void
+	 */
+	private static function render_edit_form(Wacko $engine, array $user): void
 	{
 		$min        = (int) $engine->db->username_chars_min;
 		$max        = (int) $engine->db->username_chars_max;
@@ -673,7 +754,7 @@ final class UserUsersAdmin
 		$email      = (string) ($_POST['email']          ?? $user['email']);
 		$user_lang  = (string) ($_POST['user_lang']      ?? $user['user_lang']);
 		$theme      = (string) ($_POST['theme']          ?? $user['theme']);
-		$enabled    = array_key_exists('enabled', $_POST ?? [])
+		$enabled    = array_key_exists('enabled', $_POST)
 			? (bool) ($_POST['enabled'] ?? 0)
 			: (bool) $user['enabled'];
 		$acc_status = (int) ($_POST['account_status']    ?? $user['account_status']);
@@ -754,7 +835,7 @@ final class UserUsersAdmin
 				</th>
 				<td>
 					<select id="account_status" name="account_status">
-						<?php foreach ($engine->_t('AccountStatusArray') as $offset => $status): ?>
+						<?php foreach ($engine->_t_set('AccountStatusArray') as $offset => $status): ?>
 							<option value="<?php echo (int) $offset; ?>"<?php echo $acc_status === (int) $offset ? ' selected' : ''; ?>>
 								<?php echo Ut::html($status); ?>
 							</option>
@@ -778,7 +859,15 @@ final class UserUsersAdmin
 		echo $engine->form_close();
 	}
 
-	private static function render_reset_password_form(object $engine, array $user): void
+	/**
+	 * The form of the new password of the user.
+	 *
+	 * @param Wacko	$engine
+	 * @param array<string, mixed>	$user
+	 *
+	 * @return void
+	 */
+	private static function render_reset_password_form(Wacko $engine, array $user): void
 	{
 		$pwd          = (int) $engine->db->pwd_min_chars;
 		$password     = (string) ($_POST['password']      ?? '');
@@ -832,7 +921,16 @@ final class UserUsersAdmin
 		echo $engine->form_close();
 	}
 
-	private static function render_delete_form(object $engine, ?array $user, array $selected_ids): void
+	/**
+	 * The form of the removal of the users.
+	 *
+	 * @param Wacko	$engine
+	 * @param array<string, mixed>|null	$user
+	 * @param array<int, string>	$selected_ids
+	 *
+	 * @return void
+	 */
+	private static function render_delete_form(Wacko $engine, ?array $user, array $selected_ids): void
 	{
 		$ids = $selected_ids;
 
@@ -885,9 +983,17 @@ final class UserUsersAdmin
 		echo $engine->form_close();
 	}
 
-	private static function render_user_view(object $engine, array $user): void
+	/**
+	 * The screen of the user.
+	 *
+	 * @param Wacko	$engine
+	 * @param array<string, mixed>	$user
+	 *
+	 * @return void
+	 */
+	private static function render_user_view(Wacko $engine, array $user): void
 	{
-		$status = $engine->_t('AccountStatusArray');
+		$status = $engine->_t_set('AccountStatusArray');
 
 		echo '<h2>' . Ut::html($user['user_name']) . '</h2>';
 		echo $engine->form_open('get_user');
@@ -942,7 +1048,16 @@ final class UserUsersAdmin
 		echo $engine->form_close();
 	}
 
-	private static function render_user_list(object $engine, string $module, array $selected_ids): void
+	/**
+	 * The list of the users of the wiki.
+	 *
+	 * @param Wacko	$engine
+	 * @param string	$module
+	 * @param array<int, string>	$selected_ids
+	 *
+	 * @return void
+	 */
+	private static function render_user_list(Wacko $engine, string $module, array $selected_ids): void
 	{
 		$order = (string) ($_GET['order'] ?? '');
 
@@ -1006,7 +1121,7 @@ final class UserUsersAdmin
 			. $pagination['limit']
 		);
 
-		$status_array = $engine->_t('AccountStatusArray');
+		$status_array = $engine->_t_set('AccountStatusArray');
 
 		// ---- search form ----
 		echo $engine->form_open('search_user', ['form_method' => 'get']);
@@ -1138,9 +1253,9 @@ final class UserUsersAdmin
 
 	/* ============================ UI fragments ========================== */
 
-	private static function render_language_options(object $engine, string $current): void
+	private static function render_language_options(Wacko $engine, string $current): void
 	{
-		$languages = (array) $engine->_t('LanguageArray');
+		$languages = (array) $engine->_t_set('LanguageArray');
 		$langs     = (array) $engine->http->available_languages();
 		$default   = (string) $engine->db->language;
 
@@ -1157,7 +1272,7 @@ final class UserUsersAdmin
 
 /* ============================== dispatcher ============================ */
 
-function admin_user_users($engine, $module)
+function admin_user_users(Wacko $engine, string $module): void
 {
 	UserUsersAdmin::handle($engine, $module);
 }

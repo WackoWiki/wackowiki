@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Displays a list of the most recently commented pages.
@@ -22,7 +29,7 @@ EOD;
 $load_commented = function ($tag, $limit, $deleted = false)
 {
 	$comments	= [];
-	$pagination	= [];
+	$pagination	= $this->pagination(0, $limit);
 	$prefix		= $this->prefix;
 
 	// going around the limitations of GROUP BY when used along with ORDER BY
@@ -46,12 +53,14 @@ $load_commented = function ($tag, $limit, $deleted = false)
 
 	if ($page_ids)
 	{
-		foreach ($page_ids as &$id)
+		$ids = [];
+
+		foreach ($page_ids as $row)
 		{
-			$id = (int) $id['page_id'];
+			$ids[] = (int) $row['page_id'];
 		}
 
-		$pagination = $this->pagination(count($page_ids), $limit);
+		$pagination = $this->pagination(count($ids), $limit);
 
 		// load complete comments
 		$comments = $this->db->load_all(
@@ -62,7 +71,7 @@ $load_commented = function ($tag, $limit, $deleted = false)
 				'INNER JOIN ' . $prefix . 'page b ON (a.comment_on_id = b.page_id) ' .
 				'LEFT JOIN ' . $prefix . 'user u ON (a.user_id = u.user_id) ' .
 				'LEFT JOIN ' . $prefix . 'user o ON (a.owner_id = o.user_id) ' .
-			'WHERE a.page_id IN (' . $this->ids_string($page_ids) . ') ' .
+			'WHERE a.page_id IN (' . $this->ids_string($ids) . ') ' .
 			'ORDER BY comment_time DESC ' .
 			$pagination['limit']);
 	}
@@ -91,80 +100,79 @@ if ($this->user_allowed_comments())
 	// process 'mark read'
 	$this->mark_read($user);
 
-	if ([$pages, $pagination] = $load_commented($tag, $max))
+	[$pages, $pagination] = $load_commented($tag, $max);
+
+	if ($pages)
 	{
-		if ($pages)
+		$page_ids	= [];
+
+		foreach ($pages as $page)
 		{
-			$page_ids	= [];
-
-			foreach ($pages as $page)
-			{
-				$page_ids[]	= $page['page_id'];
-				$page_ids[]	= $page['comment_on_id'];
-				$this->cache_page($page, true);
-				$this->page_id_cache[$page['tag']] = $page['page_id'];
-				$this->owner_id_cache[$page['comment_on_id']] = $page['page_owner_id'];
-			}
-
-			$this->preload_acl($page_ids);
-
-			if ($user)
-			{
-				$tpl->mark_href =  $this->href('', '', ['markread' => 1]);
-			}
-
-			if ($tag == '' && !(int) $noxml)
-			{
-				$tpl->xml_href = $this->get_xml_file('comments');
-			}
-
-			$tpl->pagination_text = $pagination['text'];
-
-			$curday = '';
-
-			$tpl->enter('page_');
-
-			foreach ($pages as $page)
-			{
-				if ($this->db->hide_locked)
-				{
-					$access = $this->has_access('read', $page['comment_on_id']);
-				}
-				else
-				{
-					$access = true;
-				}
-
-				if ($access)
-				{
-					$this->sql2datetime($page['comment_time'], $day, $time);
-
-					if ($day != $curday)
-					{
-						$tpl->day = $curday = $day;
-					}
-
-					$tpl->l_viewed	= (isset($user['last_mark'])
-										&& $page['comment_user_name'] != $user['user_name']
-										&& $page['comment_time'] > $user['last_mark'] ? ' class="viewed"' : '');
-
-					// print entry
-					$tpl->l_time = $time;
-					$tpl->l_page = ($title
-						? $this->link('/' . $page['comment_tag'], '', $page['page_title'], '', false, true, false)
-						: $this->link('/' . $page['comment_tag'], '', $page['comment_title'], $page['comment_on_tag'], false, false)
-					);
-
-					$tpl->l_user = $this->user_link($page['comment_owner_name'], true, false);
-				}
-			}
-
-			$tpl->leave();
+			$page_ids[]	= $page['page_id'];
+			$page_ids[]	= $page['comment_on_id'];
+			$this->cache_page($page, true);
+			$this->page_id_cache[$page['tag']] = $page['page_id'];
+			$this->owner_id_cache[$page['comment_on_id']] = $page['page_owner_id'];
 		}
-		else
+
+		$this->preload_acl($page_ids);
+
+		if ($user)
 		{
-			$tpl->nopages = true;
+			$tpl->mark_href =  $this->href('', '', ['markread' => 1]);
 		}
+
+		if ($tag == '' && !(int) $noxml)
+		{
+			$tpl->xml_href = $this->get_xml_file('comments');
+		}
+
+		$tpl->pagination_text = $pagination['text'];
+
+		$curday = '';
+
+		$tpl->enter('page_');
+
+		foreach ($pages as $page)
+		{
+			if ($this->db->hide_locked)
+			{
+				$access = $this->has_access('read', $page['comment_on_id']);
+			}
+			else
+			{
+				$access = true;
+			}
+
+			if ($access)
+			{
+				$this->sql2datetime($page['comment_time'], $day, $time);
+
+				if ($day != $curday)
+				{
+					$tpl->day = $curday = $day;
+				}
+
+				$tpl->l_viewed	= (isset($user['last_mark'])
+									&& $page['comment_user_name'] != $user['user_name']
+									&& $page['comment_time'] > $user['last_mark'] ? ' class="viewed"' : '');
+
+				// print entry
+				$tpl->l_time = $time;
+				$tpl->l_page = ($title
+					? $this->link('/' . $page['comment_tag'], '', $page['page_title'], '', false, true, false)
+					: $this->link('/' . $page['comment_tag'], '', $page['comment_title'], $page['comment_on_tag'], false, false)
+				);
+
+				$tpl->l_user = $this->user_link($page['comment_owner_name'], true, false);
+			}
+		}
+
+		$tpl->leave();
+	}
+	else
+	{
+		$tpl->nopages = true;
 	}
 }
 else

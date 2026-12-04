@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Displays a list of pages that belong to you, sortable by alphabet or modification date.
@@ -78,7 +85,7 @@ if ($user_id = $this->get_user_id())
 
 		$count	= $this->db->load_single(
 			'SELECT COUNT(page_id) AS n ' .
-			$selector, true);
+			$selector, true) ?? [];
 
 		$pagination = $this->pagination($count['n'], $max, 'p', $by('bycreation'));
 
@@ -132,7 +139,7 @@ if ($user_id = $this->get_user_id())
 
 		$count	= $this->db->load_single(
 			'SELECT COUNT( DISTINCT p.tag ) AS n ' .
-			$selector, true);
+			$selector, true) ?? [];
 
 		$pagination = $this->pagination($count['n'], $max, 'p', $by('bychange'));
 
@@ -184,7 +191,7 @@ if ($user_id = $this->get_user_id())
 
 		$count	= $this->db->load_single(
 			'SELECT COUNT(tag) AS n ' .
-			$selector, true);
+			$selector, true) ?? [];
 
 		$pagination = $this->pagination($count['n'], $max, 'p', $by(''));
 
@@ -204,7 +211,7 @@ if ($user_id = $this->get_user_id())
 
 				$first_char = mb_strtoupper(mb_substr($page['tag'], 0, 1));
 
-				if (!preg_match('/' . self::PATTERN['ALPHA'] . '/u', $first_char))
+				if (!preg_match('/' . Wacko::PATTERN['ALPHA'] . '/u', $first_char))
 				{
 					$first_char = '#';
 				}

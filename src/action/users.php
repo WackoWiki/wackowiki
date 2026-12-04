@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Shows list with registered users together with a quantity of pages belonging to them.
@@ -27,9 +34,9 @@ if ($help)
 }
 
 // action args:
-$group_id	= (int) @$group_id;
+$group_id	= (int) ($group_id ?? 0);
 $logged_in	= $this->get_user();
-$max		= (int) @$max;
+$max		= (int) ($max ?? 0);
 $prefix		= $this->prefix;
 $tab_mode	= $_GET['mode'] ?? '';
 
@@ -135,27 +142,20 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 			$tpl->user	= $user;
 
 			// usergroups
-			if (is_array($this->db->aliases))
-			{
-				// collecting usergroup names where user takes membership
-				$groups = [];
+			// collecting usergroup names where user takes membership
+			$groups = [];
 
-				foreach ($this->db->aliases as $group_name => $group_str)
+			foreach ($this->db->aliases as $group_name => $group_str)
+			{
+				$group_users = explode('\n', $group_str);
+
+				if (in_array($user['user_name'], $group_users))
 				{
-					$group_users = explode('\n', $group_str);
-
-					if (in_array($user['user_name'], $group_users))
-					{
-						$groups[] = $this->group_link($group_name, true, false);
-					}
+					$groups[] = $this->group_link($group_name, true, false);
 				}
+			}
 
-				$tpl->userGroups_list = implode(', ', $groups);
-			}
-			else
-			{
-				$tpl->userGroups_na = true;
-			}
+			$tpl->userGroups_list = implode(', ', $groups);
 
 			$allow_intercom = ($this->db->enable_email
 				&& $logged_in && $user['email']
@@ -263,7 +263,7 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 					// decompose reply referrer
 					if ($ref0 = @$_GET['ref'])
 					{
-						$ref0 = @gzinflate(Ut::http64_decode($ref0)); // suppress ALL errors on parsing user supplied data!
+						$ref0 = @gzinflate((string) Ut::http64_decode($ref0)); // suppress ALL errors on parsing user supplied data!
 
 						if ($ref0 && str_contains($ref0, '@@'))
 						{
@@ -570,7 +570,7 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 									$on_tag		= $file['file_on_page'];
 									$on_page	= $this->_t('To') . ' ' .
 												  $this->link('/' . $file['file_on_page'], '', $file['file_on_title'], '', false, true) .
-												  ' ' . NBSP . NBSP . '<span title="' . $this->_t('Cluster') . '">→ ' . $sub_tag[0];
+												  ' ' . NBSP . NBSP . '<span title="' . $this->_t('Cluster') . '">→ ' . ($sub_tag[0] ?? '');
 								}
 								else
 								{
@@ -679,7 +679,7 @@ else
 	$count = $this->db->load_single(
 		'SELECT COUNT(u.user_name) AS n ' .
 		'FROM ' . $prefix . 'user u ' .
-		$sql_where, true);
+		$sql_where, true) ?? [];
 
 	$tpl->enter('l_');
 
@@ -720,9 +720,9 @@ else
 		$tpl->s_what	= $this->_t($text);
 		$order			= 'desc';
 
-		if (@$params['sort'] == $sort)
+		if (($params['sort'] ?? '') == $sort)
 		{
-			$order = match ($params['order']){
+			$order = match ($params['order'] ?? ''){
 				'asc'		=> 'desc',
 				default		=> 'asc',
 			};

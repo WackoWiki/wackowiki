@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 /*
 	https://creativecommons.org/choose/
 	https://en.wikipedia.org/wiki/Creative_Commons_license
@@ -65,11 +72,11 @@ if (empty($license) && !isset($license_id) && $this->db->enable_license)
 if ($license || $license_id)
 {
 	// id => [abbrivation, meta_id, url]
-	$licenses = $this->_t('LicenseIds');
+	$licenses = $this->_t_set('LicenseIds');
 
 	// get translation arrays
-	$meta		= $this->_t('LicenseMeta');
-	$text		= $this->_t('LicenseArray');
+	$meta		= $this->_t_set('LicenseMeta');
+	$text		= $this->_t_set('LicenseArray');
 
 	$tpl->enter('l_');
 

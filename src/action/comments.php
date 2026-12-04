@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Displays a list of recent comments.
@@ -21,7 +28,8 @@ EOD;
 
 $load_recent_comments = function ($tag, $limit, $deleted = false)
 {
-	$pagination	= [];
+	$pagination	= $this->pagination(0, $limit);
+	$comments	= [];
 	$prefix		= $this->prefix;
 
 	$selector =
@@ -39,7 +47,7 @@ $load_recent_comments = function ($tag, $limit, $deleted = false)
 		'FROM ' . $prefix . 'page a ' .
 			'INNER JOIN ' . $prefix . 'page b ON (a.comment_on_id = b.page_id) ' .
 		$selector
-		, true);
+		, true) ?? [];
 
 	if ((int) $count['n'])
 	{
@@ -54,9 +62,9 @@ $load_recent_comments = function ($tag, $limit, $deleted = false)
 			$selector .
 			'ORDER BY a.modified DESC ' .
 			$pagination['limit']);
-
-		return [$comments, $pagination];
 	}
+
+	return [$comments, $pagination];
 };
 
 // set defaults
@@ -77,7 +85,9 @@ $user	= $this->get_user();
 
 if ($this->user_allowed_comments())
 {
-	if ([$comments, $pagination] = $load_recent_comments($tag, $max))
+	[$comments, $pagination] = $load_recent_comments($tag, $max);
+
+	if ($comments)
 	{
 		$page_ids	= [];
 

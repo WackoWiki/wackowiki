@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var string                    $text
+ * @var array<string, mixed>      $options
+ */
+
 if (!defined('IN_WACKO'))
 {
 	exit;
@@ -8,10 +16,10 @@ if (!defined('IN_WACKO'))
 if ($text == '') return;
 
 // remove indent tabs
-$text = preg_replace('/\n\\t+/u', "\n", $text);
+$text = preg_replace('/\n\\t+/u', "\n", $text) ?? $text;
 
 // remove extra blank lines
-$text = preg_replace('/(?:\\n){2,}/u', "\n", $text);
+$text = preg_replace('/(?:\\n){2,}/u', "\n", $text) ?? $text;
 
 // remove tags <br>
 $text = str_replace('<br>', "\n", $text);
@@ -39,17 +47,17 @@ if (isset($options['text_html']))
 					return $m[2] . ' (' . $m[1] . ')';
 		},
 		$text
-		);
+		) ?? $text;
 }
 
 // sanitizing remaining tags
-$text = preg_replace('/<\/?[a-z][a-z\d]*[^<>]*?>|<!--.*?-->/u', '', $text);
+$text = preg_replace('/<\/?[a-z][a-z\d]*[^<>]*?>|<!--.*?-->/u', '', $text) ?? $text;
 
 // convert html-entities in plain text
 $text = html_entity_decode($text, ENT_COMPAT | ENT_HTML5, HTML_ENTITIES_CHARSET);
 
 // break up long lines
-$text = utf8_wordwrap($text, 74, "\n", 1);
+$text = utf8_wordwrap($text, 74, "\n", true);
 
 // last filter
 $text = trim($text);

@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 // Import the PHPDiff class into the global namespace
 use jblond\ {
 	Diff,
@@ -173,7 +180,7 @@ if ($page_a && $page_b
 
 		$params = ['a' => $a, 'b' => $b];
 
-		$diff_modes		= $this->_t('DiffMode');
+		$diff_modes		= $this->_t_set('DiffMode');
 		$diff_mode_list	= explode(',', $this->db->diff_modes);
 
 		foreach($diff_mode_list as $mode)
@@ -212,7 +219,7 @@ if ($page_a && $page_b
 					? $tpl->added_email		= true
 					: $tpl->added_browser	= true;
 				$tpl->added_diff = $source
-					? '<pre>' . utf8_wordwrap(Ut::html(implode("\n", $added)), 70, "\n", 1) . '</pre>'
+					? '<pre>' . utf8_wordwrap(Ut::html(implode("\n", $added)), 70, "\n", true) . '</pre>'
 					: $this->format(implode("\n", $added), 'wiki', ['post_wacko' => true]);
 			}
 
@@ -286,18 +293,18 @@ if ($page_a && $page_b
 					switch ($letter)
 					{
 						case 'a':
-							$resync_left	= $argument[0];
-							$resync_right	= $argument[2] - 1;
+							$resync_left	= (int) $argument[0];
+							$resync_right	= (int) $argument[2] - 1;
 							break;
 
 						case 'd':
-							$resync_left	= $argument[0] - 1;
-							$resync_right	= $argument[2];
+							$resync_left	= (int) $argument[0] - 1;
+							$resync_right	= (int) $argument[2];
 							break;
 
 						case 'c':
-							$resync_left	= $argument[0] - 1;
-							$resync_right	= $argument[2] - 1;
+							$resync_left	= (int) $argument[0] - 1;
+							$resync_right	= (int) $argument[2] - 1;
 							break;
 					}
 
@@ -310,7 +317,7 @@ if ($page_a && $page_b
 						$side_a->copy_whitespace($output);
 						$output .= '<!--markup:1:begin-->';
 						$side_a->copy_word($output);
-						$side_a->copy_until_ordinal($argument[1], $output);
+						$side_a->copy_until_ordinal((int) $argument[1], $output);
 						$output .= '<!--markup:1:end-->';
 					}
 
@@ -320,7 +327,7 @@ if ($page_a && $page_b
 						$side_b->copy_whitespace($output);
 						$output .= '<!--markup:2:begin-->';
 						$side_b->copy_word($output);
-						$side_b->copy_until_ordinal($argument[3], $output);
+						$side_b->copy_until_ordinal((int) $argument[3], $output);
 						$output .= '<!--markup:2:end-->';
 					}
 				}

@@ -17,10 +17,10 @@ $module['config_security'] = [
 
 ##########################################################
 
-function admin_config_security($engine, $module)
+function admin_config_security(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('SecuritySettingsInfo');?>
@@ -310,7 +310,7 @@ function admin_config_security($engine, $module)
 				<td>
 					<select id="csp" name="csp">
 						<?php
-						$csp_modes = $engine->_t('PolicyModes');
+						$csp_modes = $engine->_t_set('PolicyModes');
 
 						foreach ($csp_modes as $mode => $csp_mode)
 						{
@@ -328,9 +328,10 @@ function admin_config_security($engine, $module)
 					{
 						1 => 'csp.conf',
 						2 => 'csp_custom.conf',
+						default => 'csp.conf',
 					};
 
-					$file_path	= Ut::join_path(CONFIG_DIR, $file_name);
+					$file_path	= Ut::file_path(CONFIG_DIR, $file_name);
 					$csp_header	= file_get_contents($file_path);
 
 					?>
@@ -357,7 +358,7 @@ function admin_config_security($engine, $module)
 				<td>
 					<select id="permissions_policy" name="permissions_policy">
 						<?php
-						$pp_modes = $engine->_t('PolicyModes');
+						$pp_modes = $engine->_t_set('PolicyModes');
 
 						foreach ($pp_modes as $mode => $pp_mode)
 						{
@@ -375,9 +376,10 @@ function admin_config_security($engine, $module)
 					{
 						1 => 'permissions_policy.conf',
 						2 => 'permissions_policy_custom.conf',
+						default => 'permissions_policy.conf',
 					};
 
-					$file_path	= Ut::join_path(CONFIG_DIR, $file_name);
+					$file_path	= Ut::file_path(CONFIG_DIR, $file_name);
 					$pp_header	= file_get_contents($file_path);
 
 					?>
@@ -404,7 +406,7 @@ function admin_config_security($engine, $module)
 				<td>
 					<select id="referrer_policy" name="referrer_policy">
 						<?php
-						$referrer_modes = $engine->_t('ReferrerPolicyModes');
+						$referrer_modes = $engine->_t_set('ReferrerPolicyModes');
 
 						foreach ($referrer_modes as $mode => $referrer_mode)
 						{
@@ -451,7 +453,7 @@ function admin_config_security($engine, $module)
 				<td>
 					<select id="pwd_char_classes" name="pwd_char_classes">
 					<?php
-						$pwd_char_classes = $engine->_t('PwdCharClasses');
+						$pwd_char_classes = $engine->_t_set('PwdCharClasses');
 
 						foreach ($pwd_char_classes as $mode => $pwd_char_class)
 						{
@@ -471,7 +473,7 @@ function admin_config_security($engine, $module)
 				<td>
 					<select id="pwd_unlike_login" name="pwd_unlike_login">
 					<?php
-						$pwd_unlikes = $engine->_t('PwdUnlikes');
+						$pwd_unlikes = $engine->_t_set('PwdUnlikes');
 
 						foreach ($pwd_unlikes as $mode => $pwd_unlike)
 						{

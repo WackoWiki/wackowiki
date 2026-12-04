@@ -1,3 +1,12 @@
+<?php
+/**
+ * The installer hands the configuration of the wiki and the path of the wiki
+ * over to the files that it includes.
+ *
+ * @var array<string, mixed>	$config
+ * @var string					$base_path
+ */
+?>
 <form action="<?php echo Ut::html((string) $base_path) ?>?installAction=version-check" method="post" name="set_language">
 <?php
 if (isset($config['auth']))
@@ -59,8 +68,8 @@ $n = 1;
 echo '<br><ul class="checkbox_input column-4">' . "\n";
 
 // available languages
-$language_array = _t('LanguageArray');
-$language_array = is_array($language_array) ? $language_array : [];
+$language_array = _t_set('LanguageArray');
+$language_array = _t_set('LanguageArray');
 
 foreach ($language_array as $key => $value)
 {

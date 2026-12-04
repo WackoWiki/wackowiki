@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Outputs a list of lost pages (those pages that do not have any links to them) for some cluster.
@@ -21,7 +28,8 @@ EOD;
 
 $load_orphaned_pages = function ($tag, $limit, $deleted = false)
 {
-	$pagination	= [];
+	$pagination	= $this->pagination(0, $limit);
+	$orphaned	= [];
 	$pref		= $this->prefix;
 
 	$selector =
@@ -51,9 +59,9 @@ $load_orphaned_pages = function ($tag, $limit, $deleted = false)
 			$selector .
 			'ORDER BY tag COLLATE ' . $this->db->collate() . ' ' .
 			$pagination['limit']);
-
-		return [$orphaned, $pagination];
 	}
+
+	return [$orphaned, $pagination];
 };
 
 // set defaults
@@ -71,32 +79,31 @@ $tag	= $page ? $this->unwrap_link($page) : $this->tag;
 
 $user	= $this->get_user();
 
-if ([$pages, $pagination] = $load_orphaned_pages($tag, $max))
+[$pages, $pagination] = $load_orphaned_pages($tag, $max);
+
+if ($pages)
 {
-	if (is_array($pages))
+	$page_ids = [];
+
+	foreach ($pages as $page)
 	{
-		$page_ids = [];
+		$page_ids[] = (int) $page['page_id'];
 
-		foreach ($pages as $page)
+		$this->page_id_cache[$page['tag']] = $page['page_id'];
+		$this->cache_page($page, true);
+	}
+
+	// cache acls
+	$this->preload_acl($page_ids);
+
+	$tpl->pagination_text	= $pagination['text'];
+	$tpl->offset			= ($pagination['offset'] + 1);
+
+	foreach ($pages as $page)
+	{
+		if (!$this->db->hide_locked || $this->has_access('read', $page['page_id']))
 		{
-			$page_ids[] = (int) $page['page_id'];
-
-			$this->page_id_cache[$page['tag']] = $page['page_id'];
-			$this->cache_page($page, true);
-		}
-
-		// cache acls
-		$this->preload_acl($page_ids);
-
-		$tpl->pagination_text	= $pagination['text'];
-		$tpl->offset			= ($pagination['offset'] + 1);
-
-		foreach ($pages as $page)
-		{
-			if (!$this->db->hide_locked || $this->has_access('read', $page['page_id']))
-			{
-				$tpl->l_link = $this->link('/' . $page['tag'], '', '', '', false);
-			}
+			$tpl->l_link = $this->link('/' . $page['tag'], '', '', '', false);
 		}
 	}
 }

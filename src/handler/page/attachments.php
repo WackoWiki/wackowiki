@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $this->ensure_page(true);
 
 
@@ -34,9 +41,9 @@ if ($this->has_access('read')
 	$lang			= $this->known_language($lang) ? $lang : '';
 	$order			= in_array($order, ['ext', 'name', 'size', 'time']) ? $order : 'name';
 
-	$p_dir			= $dir		? ['dir'	=> $dir]	: [];
+	$p_dir			= ['dir'	=> $dir];
 	$p_lang			= $lang		? ['lang'	=> $lang]	: [];
-	$p_order		= $order	? ['order'	=> $order]	: [];
+	$p_order		= ['order'	=> $order];
 	$p_phrase		= $phrase	? ['phrase'	=> $phrase]	: [];
 
 	$tpl->enter('a_');

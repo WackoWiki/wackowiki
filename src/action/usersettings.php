@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Displays the settings page for registered users and the registration page for guests.
@@ -56,7 +63,7 @@ else if (@$_GET['action'] === 'logout')
 else if ($user = $this->get_user())
 {
 	$email_changed	= false;
-	$user			= $this->load_user('', $user['user_id']);
+	$user			= $this->load_user('', $user['user_id']) ?? [];
 	$action			= $_POST['_action'] ?? null;
 	$real_name		= $this->sanitize_text_field(($_POST['real_name'] ?? ''), true);
 	$email			= $_POST['email'] ?? '';
@@ -119,9 +126,9 @@ else if ($user = $this->get_user())
 	if ($action == 'user_settings_editor')
 	{
 		// the data is passed as a JSON string
-		$toolbar		= json_decode($_POST['wikiedit_toolbar']?? [], true);
-		[$toolbar, ]	= $this->validate_toolbar($toolbar);
-		$toolbar		= json_encode($toolbar);
+		$toolbar		= json_decode((string) ($_POST['wikiedit_toolbar'] ?? ''), true);
+		[$toolbar, ]	= $this->validate_toolbar(is_array($toolbar)? $toolbar : []);
+		$toolbar		= json_encode($toolbar) ?: '';
 
 		$sql =
 		'doubleclick_edit	= ' . (int) isset($_POST['doubleclick_edit']) . ', ' .
@@ -190,8 +197,11 @@ else if ($user = $this->get_user())
 	// reload user data
 	if ($sql || $resend_code)
 	{
-		$user = $this->load_user('', $user['user_id']);
+		$user = $this->load_user('', $user['user_id']) ?? [];
 		$this->set_user($user);
+		// the date pattern of the visitor follows the preference that the
+		// visitor has stored (the form of the general tab may change it)
+		$preference = (string) ($user['date_preference'] ?? '');
 		$this->sess->date_pattern[$this->user_lang] = $this->available_date_formats()[$preference] ?? $this->db->date_format;
 
 		$this->set_message($this->_t('UserSettingsStored', @$_POST['user_lang']), 'success');
@@ -294,14 +304,14 @@ else if ($user = $this->get_user())
 		}
 
 		$default_mode		= $user['diff_mode'] ?: $this->db->default_diff_mode;
-		$diff_modes			= $this->_t('DiffMode');
+		$diff_modes			= $this->_t_set('DiffMode');
 		$diff_mode_list		= explode(',', $this->db->diff_modes);
 
 		foreach($diff_mode_list as $mode)
 		{
 			$tpl->o_id		= $mode;
 			$tpl->o_mode	= $diff_modes[$mode];
-			$tpl->o_sel		= (int) (isset($mode) && $default_mode == $mode);
+			$tpl->o_sel		= (int) ($default_mode == $mode);
 		}
 
 		$tpl->leave();
@@ -316,7 +326,7 @@ else if ($user = $this->get_user())
 			'SELECT email_confirm ' .
 			'FROM ' . $this->prefix . 'user ' .
 			'WHERE user_id = ' . (int) $user['user_id'] . ' ' .
-			'LIMIT 1');
+			'LIMIT 1') ?? [];
 
 		$tpl->user			= $user; // array
 		$tpl->userlink		= $this->user_link($user['user_name'], true, false);
@@ -349,7 +359,7 @@ else if ($user = $this->get_user())
 		foreach ($themes as $theme)
 		{
 			$tpl->t_theme	= $theme;
-			$tpl->t_sel		= (int) (isset($a_theme) && $a_theme == $theme);
+			$tpl->t_sel		= (int) ($a_theme == $theme);
 		}
 
 		$tpl->modeoffset	= $user['color_scheme'];
@@ -359,7 +369,7 @@ else if ($user = $this->get_user())
 		foreach ($this->timezone_list() as $offset => $timezone)
 		{
 			$tpl->z_timezone	= $timezone;
-			$tpl->z_sel			= (int) (isset($a_zone) && $a_zone == $offset);
+			$tpl->z_sel			= (int) ($a_zone == $offset);
 			$tpl->z_offset		= $offset;
 		}
 
@@ -369,7 +379,7 @@ else if ($user = $this->get_user())
 		foreach ($date_formats as $offset => $date_format)
 		{
 			$tpl->df_format		= '[' . $date_format . '] ' . $offset;
-			$tpl->df_sel		= (int) (isset($a_date_preference) && $a_date_preference == $offset);
+			$tpl->df_sel		= (int) ($a_date_preference == $offset);
 			$tpl->df_offset		= $offset;
 		}
 
@@ -390,9 +400,9 @@ else if ($user = $this->get_user())
 
 		$tpl->userpage		= $this->href('', ($this->db->users_page . '/' . $user['user_name']));
 		$tpl->quota			= $this->factor_multiples($upload_quota, 'binary', true, true);
-		$tpl->pages			= $this->href('', $this->db->users_page, 'profile=' . $user['user_name'], '', 'pages');
-		$tpl->comments		= $this->href('', $this->db->users_page, 'profile=' . $user['user_name'], '', 'comments');
-		$tpl->uploads		= $this->href('', $this->db->users_page, 'profile=' . $user['user_name'], '', 'uploads');
+		$tpl->pages			= $this->href('', $this->db->users_page, 'profile=' . $user['user_name'], false, 'pages');
+		$tpl->comments		= $this->href('', $this->db->users_page, 'profile=' . $user['user_name'], false, 'comments');
+		$tpl->uploads		= $this->href('', $this->db->users_page, 'profile=' . $user['user_name'], false, 'uploads');
 
 		$tpl->leave();
 	}

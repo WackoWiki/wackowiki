@@ -1,4 +1,12 @@
 <?php
+/**
+ * The installer hands the configuration of the wiki and the path of the wiki
+ * over to the files that it includes.
+ *
+ * @var array<string, mixed>	$config
+ * @var string					$base_path
+ * @var array<string, mixed>	$config_parameters
+ */
 
 // config values
 if (in_array($config['db_driver'] ?? '', ['mysqli', 'mysql_pdo']) && empty($config['db_port']))

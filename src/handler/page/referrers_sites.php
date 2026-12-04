@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $this->ensure_page(true); // allow forums
 
 if ((  $this->db->enable_referrers == 0)
@@ -67,8 +74,9 @@ if ($referrers)
 
 	foreach ($referrers as $ref)
 	{
-		$url = parse_url($ref['referrer']);
-		$url = $url['host']? strtolower(preg_replace('/^www\./Ui', '', $url['host'])) : $unknown;
+		$url	= parse_url($ref['referrer']);
+		$host	= is_array($url)? (string) ($url['host'] ?? '') : '';
+		$url	= $host? strtolower((string) preg_replace('/^www\./Ui', '', $host)) : $unknown;
 
 		if (isset($referrer_sites[$url]))
 		{

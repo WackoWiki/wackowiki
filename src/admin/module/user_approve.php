@@ -17,7 +17,7 @@ $module['user_approve'] = [
 
 ##########################################################
 
-function admin_user_approve($engine, $module)
+function admin_user_approve(Wacko $engine, string $module): void
 {
 	$where			= '';
 	$order			= '';
@@ -25,7 +25,7 @@ function admin_user_approve($engine, $module)
 	$error			= '';
 	$prefix			= $engine->prefix;
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('UserApproveInfo'); ?>
@@ -108,13 +108,17 @@ function admin_user_approve($engine, $module)
 	}
 
 	// approve user
-	if (isset($_GET['approve']) && $user_id )
+	// The account of the request is the account that the administrator
+	// has chosen in the list of the pending registrations.
+	$approve_id = isset($_GET['approve']) ? (int) ($_GET['user_id'] ?? '') : 0;
+
+	if ($approve_id)
 	{
 		$user = $engine->db->load_single(
 			'SELECT u.user_id, u.user_name, u.real_name, u.email, s.theme, s.user_lang, u.enabled, u.account_status ' .
 			'FROM ' . $prefix . 'user u ' .
 				'LEFT JOIN ' . $prefix . 'user_setting s ON (u.user_id = s.user_id) ' .
-			'WHERE u.user_id = ' . (int) $user_id . ' ' .
+			'WHERE u.user_id = ' . (int) $approve_id . ' ' .
 				'AND u.account_type = 0 ' .
 			'LIMIT 1');
 
@@ -136,7 +140,7 @@ function admin_user_approve($engine, $module)
 		else if ($_GET['approve'] == 2)
 		{
 			// deny registration
-			$engine->set_account_status($user_id, 2);
+			$engine->set_account_status($approve_id, 2);
 
 			$engine->show_message($engine->_t('RegistrationDenied'));
 			$engine->log(4, Ut::perc_replace($engine->_t('LogUserBlocked', SYSTEM_LANG), $user['user_name']));
@@ -147,15 +151,23 @@ function admin_user_approve($engine, $module)
 	{
 		// The administrator has to choose the accounts: without a choice
 		// there is nothing to approve.
-		if (!array_filter($set) && empty($user_id))
+		// The list of the chosen accounts holds the ids of the accounts
+		// that the administrator has marked: the list is empty when the
+		// choice is empty.
+		$chosen_accounts	= array_filter($set);
+
+		if (!$chosen_accounts)
 		{
-			$error = $engine->_t('ApproveNotExists');
-			$engine->show_message($error);
+			if (!$user_id)
+			{
+				$error = $engine->_t('ApproveNotExists');
+				$engine->show_message($error);
+			}
 		}
 
-		if (!$error || !empty($user_id))
+		if (!$error)
 		{
-			if (!empty($user_id))
+			if ($user_id)
 			{
 				$set[]	= (int) $user_id;
 				$set	= array_unique($set);
@@ -249,7 +261,7 @@ function admin_user_approve($engine, $module)
 	// entries to display
 	$limit = 100;
 
-	$status = $engine->_t('AccountStatusArray');
+	$status = $engine->_t_set('AccountStatusArray');
 
 	// collecting data
 	// The count has to see the same rows as the list below it: the
@@ -258,23 +270,21 @@ function admin_user_approve($engine, $module)
 		'SELECT COUNT(user_name) AS n ' .
 		'FROM ' . $prefix . 'user u ' .
 			'LEFT JOIN ' . $prefix . 'user_setting s ON (u.user_id = s.user_id) ' .
-		($where ?: '') .
-		($where ? 'AND ' : 'WHERE ') .
-			'u.account_type = 0 ' .
+		$where .
+			'AND u.account_type = 0 ' .
 			'AND u.user_name <> ' . $engine->db->q($engine->db->admin_name) . ' '
 		);
 
 	$order_pagination	= !empty($_order) ? ['order' => Ut::html($_order)] : [];
 
-	$pagination			= $engine->pagination($count['n'], $limit, 'p', ['mode' => $module] + $order_pagination  + ['account_status' => (int) $account_status], '', 'admin.php');
+	$pagination			= $engine->pagination($count['n'] ?? 0, $limit, 'p', ['mode' => $module] + $order_pagination  + ['account_status' => (int) $account_status], '', 'admin.php');
 
 	$users = $engine->db->load_all(
 		'SELECT u.user_id, u.user_name, u.email, u.user_ip, u.signup_time, u.enabled, u.account_status, s.user_lang ' .
 		'FROM ' . $prefix . 'user u ' .
 			'LEFT JOIN ' . $prefix . 'user_setting s ON (u.user_id = s.user_id) ' .
-		($where ?: '') .
-		($where ? 'AND ' : 'WHERE ') .
-			'u.account_type = 0 ' .
+		$where .
+			'AND u.account_type = 0 ' .
 			'AND u.user_name <> ' . $engine->db->q($engine->db->admin_name) . ' ' .
 		'ORDER BY ' . $order .
 		$pagination['limit']);
@@ -323,8 +333,8 @@ function admin_user_approve($engine, $module)
 	echo '<span class="right">' . $search . '</span><br>';
 	echo $filter_status;
 
-	$approve_icon	= '<img src="' . $engine->db->base_path . Ut::join_path(IMAGE_DIR, 'spacer.png') . '" title="' . $engine->_t('Approve') . '" alt="' . $engine->_t('Approve') . '" class="btn-approve">';
-	$deny_icon		= '<img src="' . $engine->db->base_path . Ut::join_path(IMAGE_DIR, 'spacer.png') . '" title="' . $engine->_t('Deny') . '" alt="' . $engine->_t('Deny') . '" class="btn-deny">';
+	$approve_icon	= '<img src="' . $engine->db->base_path . Ut::file_path(IMAGE_DIR, 'spacer.png') . '" title="' . $engine->_t('Approve') . '" alt="' . $engine->_t('Approve') . '" class="btn-approve">';
+	$deny_icon		= '<img src="' . $engine->db->base_path . Ut::file_path(IMAGE_DIR, 'spacer.png') . '" title="' . $engine->_t('Deny') . '" alt="' . $engine->_t('Deny') . '" class="btn-deny">';
 
 	# echo $control_buttons;
 	echo '<br>';
@@ -376,7 +386,7 @@ function admin_user_approve($engine, $module)
 					(($account_status > 0) || $account_status == -1
 						? '<a href="' . $engine->href('', '', ['approve' => 1, 'user_id' => $row['user_id']]) . '">' . $approve_icon . $engine->_t('Approve') . '</a>'
 						: '') .
-					(($account_status < 2) || $account_status == -1
+					(($account_status < 2)
 						? '<a href="' . $engine->href('', '', ['approve' => 2, 'user_id' => $row['user_id']]) . '">' . $deny_icon . $engine->_t('Deny') . '</a>'
 						: '') .
 				'</td>' .

@@ -17,10 +17,10 @@ $module['config_syndication'] = [
 
 ##########################################################
 
-function admin_config_syndication($engine, $module)
+function admin_config_syndication(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('SyndicationSettingsInfo');?>
@@ -90,7 +90,7 @@ function admin_config_syndication($engine, $module)
 				<td>
 					<select id="xml_changes_link" name="xml_changes_link">
 					<?php
-						$link_modes = $engine->_t('XmlChangeLinkMode');
+						$link_modes = $engine->_t_set('XmlChangeLinkMode');
 
 						foreach ($link_modes as $mode => $link_mode)
 						{
@@ -137,7 +137,7 @@ function admin_config_syndication($engine, $module)
 				<td class="label">
 					<label for="xml_sitemap"><strong><?php echo $engine->_t('XmlSitemap');?></strong><br>
 					<small><?php echo Ut::perc_replace($engine->_t('XmlSitemapInfo'), '<code>' . SITEMAP_XML . '</code>');?><br>
-					<code>Sitemap: <?php echo $engine->db->base_url . Ut::join_path(XML_DIR, SITEMAP_XML) . ($engine->db->xml_sitemap_gz ? '.gz' : '');?></code></small></label>
+					<code>Sitemap: <?php echo $engine->db->base_url . Ut::file_path(XML_DIR, SITEMAP_XML) . ($engine->db->xml_sitemap_gz ? '.gz' : '');?></code></small></label>
 				</td>
 				<td>
 					<input type="checkbox" id="xml_sitemap" name="xml_sitemap" value="1"<?php echo ($engine->db->xml_sitemap ? ' checked' : '');?>>

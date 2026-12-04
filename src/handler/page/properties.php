@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $this->ensure_page();
 
 $tpl->head = Ut::perc_replace($this->_t('PropertiesFor'), $this->compose_link_to_page($this->tag, '', ''));
@@ -140,7 +147,7 @@ else
 			$clang = $this->db->language;
 		}
 
-		$languages = $this->_t('LanguageArray');
+		$languages = $this->_t_set('LanguageArray');
 
 		foreach ($langs as $lang)
 		{
@@ -160,9 +167,9 @@ else
 
 		if ($this->db->enable_license && $this->db->allow_license_per_page)
 		{
-			foreach ($this->_t('LicenseArray') as $offset => $license)
+			foreach ($this->_t_set('LicenseArray') as $offset => $license)
 			{
-				$tpl->licenses_o_license	= '[' . $this->_t('LicenseIds')[$offset][0] . '] ' . $license;
+				$tpl->licenses_o_license	= '[' . $this->_t_set('LicenseIds')[$offset][0] . '] ' . $license;
 				$tpl->licenses_o_id			= $offset;
 				$tpl->licenses_o_sel		= (int) (isset($this->page['license_id']) && $this->page['license_id'] == $offset);
 			}
@@ -187,7 +194,7 @@ $watchers = $this->db->load_single(
 		'SELECT COUNT(page_id) AS n ' .
 		'FROM ' . $this->prefix . 'watch ' .
 		"WHERE page_id = {$this->page['page_id']} " .
-		'LIMIT 1', true);
+		'LIMIT 1', true) ?? [];
 
 $tpl->wat_number	= $watchers['n'];
 
