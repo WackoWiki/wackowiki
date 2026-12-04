@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 /*
  Page Index Action
  */
@@ -58,7 +65,7 @@ if ($lang && !$this->known_language($lang))
 
 $tag		= $this->unwrap_link($page);
 $title		= (int) $title;
-$_alnum		= '/' . self::PATTERN['ALPHANUM'] . '/uS';
+$_alnum		= '/' . Wacko::PATTERN['ALPHANUM'] . '/uS';
 
 $get_letter	= function ($ch) use (&$_alnum) // hope "it" will cache compiled regex
 {

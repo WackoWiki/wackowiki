@@ -1,40 +1,72 @@
 <?php
 
 // setup header
-function write_config_hidden_nodes($config_parameters, $show = true)
+/**
+ * The hidden fields of the configuration of the installer.
+ *
+ * @param mixed	$config_parameters	The values of the configuration.
+ * @param bool	$show				Whether the fields are shown or answered.
+ *
+ * @return string|null	The fields of the configuration, nothing when they are shown.
+ */
+function write_config_hidden_nodes(mixed $config_parameters, bool $show = true): ?string
 {
-	if (is_array($config_parameters))
+	if (!is_array($config_parameters))
 	{
-		$nodes = '';
-
-		foreach ($config_parameters as $key => $value)
-		{
-			if (is_array($value))
-			{
-				$value = implode(',', $value);
-			}
-
-			$nodes .= "\t" . '<input type="hidden" name="config[' . Ut::html((string) $key) . ']" value="' . Ut::html((string) $value) . '">' . "\n";
-		}
-
-		if ($show)
-		{
-			echo $nodes;
-		}
-		else
-		{
-			return $nodes;
-		}
+		return null;
 	}
+
+	$nodes = '';
+
+	foreach ($config_parameters as $key => $value)
+	{
+		if (is_array($value))
+		{
+			$value = implode(',', $value);
+		}
+
+		$nodes .= "\t" . '<input type="hidden" name="config[' . Ut::html((string) $key) . ']" value="' . Ut::html((string) $value) . '">' . "\n";
+	}
+
+	if ($show)
+	{
+		echo $nodes;
+
+		return null;
+	}
+
+	return $nodes;
 }
 
-function output_error($error_text = '')
+function output_error(string $error_text = ''): void
 {
 	echo '<ul class="install_error"><li>' . $error_text . '</li></ul>' . "\n";
 }
 
+/**
+ * The name of the database of the wiki and the version that the wiki needs.
+ *
+ * The server of the database reports its version with the name of the
+ * database in it: a server of MariaDB reports a version like
+ * "10.6.17-MariaDB-1:10.6.17+maria~ubu2204". The name of the database
+ * decides the version that the wiki needs: the two databases do not have
+ * the same history.
+ *
+ * @param string $version The version that the server of the database reports.
+ *
+ * @return array{0: string, 1: string}	The name of the database and the version that it needs.
+ */
+function installer_database_type(string $version): array
+{
+	$is_mariadb = (bool) preg_match('/MariaDB/', $version);
+
+	return $is_mariadb
+		? ['MariaDB', DB_MIN_VERSION['mariadb']]
+		: ['MySQL', DB_MIN_VERSION['mysql']];
+}
+
 // Draws a tick or cross next to a result
-function output_image($ok): string
+function output_image(bool $ok): string
 {
 	global $base_path;
 
@@ -44,10 +76,10 @@ function output_image($ok): string
 }
 
 // negotiate language with user's browser
-function user_agent_language()
+function user_agent_language(): string
 {
 	global $config;
-	$lang = $config['language'];
+	$lang = (string) $config['language'];
 
 	if (isset($_SERVER['HTTP_ACCEPT_LANGUAGE']))
 	{
@@ -90,6 +122,11 @@ function user_agent_language()
 
 // TODO: similar function in Http class
 // site config
+/**
+ * The languages of the wiki.
+ *
+ * @return list<string>	The names of the languages.
+ */
 function available_languages(): array
 {
 	$lang_list = [];
@@ -116,7 +153,14 @@ function available_languages(): array
 	return $lang_list;
 }
 
-function set_language($iso): array
+/**
+ * The messages of the installer in the language of the visitor.
+ *
+ * @param mixed	$iso	The name of the language.
+ *
+ * @return array<string, array<string, mixed>>	The messages of the languages.
+ */
+function set_language(mixed $iso): array
 {
 	// The message files are read into the scope of this function, every
 	// call gets its own copy. A second call has to return the messages of
@@ -150,14 +194,27 @@ function set_language($iso): array
 	return $x;
 }
 
-function _t($name): array|string
+/**
+ * The message of the installer in the language of the visitor.
+ *
+ * The message sets of the installer (the list of the languages, the default
+ * pages of the wiki) are not messages: they are read with _t_set().
+ *
+ * @param string $name The name of the message.
+ *
+ * @return string The message of the installer, an empty string when the
+ *                installer knows no message of that name.
+ */
+function _t(string $name): string
 {
 	global $config, $translation;
 	$lang = $config['language'];
 
 	if (isset($translation[$lang][$name]))
 	{
-		return $translation[$lang][$name];
+		$text = $translation[$lang][$name];
+
+		return is_string($text) ? $text : '';
 	}
 
 	// fall back to English
@@ -165,15 +222,48 @@ function _t($name): array|string
 	{
 		if (isset($translation['en'][$name]))
 		{
-			return $translation['en'][$name];
+			$text = $translation['en'][$name];
+
+			return is_string($text) ? $text : '';
 		}
 	}
 
 	return '';
 }
 
+/**
+ * The message set of the installer in the language of the visitor.
+ *
+ * @param string $name The name of the message set.
+ *
+ * @return array<string, mixed> The message set of the installer, an empty
+ *                             array when the installer knows no message set
+ *                             of that name.
+ */
+function _t_set(string $name): array
+{
+	global $config, $translation;
+	$lang = $config['language'];
+
+	if (isset($translation[$lang][$name]) && is_array($translation[$lang][$name]))
+	{
+		return $translation[$lang][$name];
+	}
+
+	// fall back to English
+	if ($lang != 'en')
+	{
+		if (isset($translation['en'][$name]) && is_array($translation['en'][$name]))
+		{
+			return $translation['en'][$name];
+		}
+	}
+
+	return [];
+}
+
 // TODO: same function as in wacko class
-function sanitize_page_tag(&$tag, $normalize = false)
+function sanitize_page_tag(string &$tag, bool $normalize = false): void
 {
 	if (!$tag)
 	{
@@ -181,16 +271,21 @@ function sanitize_page_tag(&$tag, $normalize = false)
 	}
 
 	// normalizing tag name
-	$tag = Ut::normalize($tag);
+	$normalized	= Ut::normalize($tag);
+	$tag			= $normalized === false ? '' : $normalized;
 
 	// remove invalid characters
-	$tag = preg_replace('/[^\p{L}\p{M}\p{Nd}\.\-\/]/u', '', $tag);
+	$tag = (string) preg_replace('/[^\p{L}\p{M}\p{Nd}\.\-\/]/u', '', $tag);
 
 	// remove starting/trailing slashes, spaces, and minimize multi-slashes
-	$tag = preg_replace_callback('#^/+|/+$|(/{2,})|\s+#u',
-		function ($x)
+	$tag = (string) preg_replace_callback('#^/+|/+$|(/{2,})|\s+#u',
+		function (array $x): string
 		{
-			return @$x[1]? '/' : '';
+			// The group of the match holds the slashes that are in the
+			// middle of the name: they become one slash. The other
+			// matches (the slashes at the beginning, at the end and
+			// the spaces) disappear.
+			return isset($x[1])? '/' : '';
 		}, $tag);
 
 	$cluster = [];
@@ -202,8 +297,8 @@ function sanitize_page_tag(&$tag, $normalize = false)
 		$string = utf8_trim($string, '.-');
 
 		// remove multi full stop and hyphen-minus
-		$string = preg_replace('/(-{2,})/u', '-', $string);
-		$string = preg_replace('/(\.{2,})/u', '.', $string);
+		$string = (string) preg_replace('/(-{2,})/u', '-', $string);
+		$string = (string) preg_replace('/(\.{2,})/u', '.', $string);
 
 		// remove consecutive occurences (.- / -.)
 		$string = str_replace(['.-', '-.'], '', $string);
@@ -301,16 +396,16 @@ function install_driver_detail(): string
 			break;
 
 		default:
-			if (!method_exists($dblink, 'errorInfo'))
+			if (!$dblink instanceof PDO)
 			{
 				break;
 			}
 
 			$info = $dblink->errorInfo();
 
-			if (is_array($info) && ($info[0] ?? '00000') !== '00000' && ($info[0] ?? '') !== '')
+			if ($info[0] !== '00000' && $info[0] !== '')
 			{
-				$raw = trim(($info[0] ?? '') . ' ' . ($info[1] ?? '') . ' ' . ($info[2] ?? ''));
+				$raw = trim($info[0] . ' ' . ($info[1] ?? '') . ' ' . ($info[2] ?? ''));
 			}
 			break;
 	}
@@ -407,7 +502,7 @@ function install_fail_fast_locks(): void
 	}
 }
 
-function test($text, $condition, $error_text = ''): bool
+function test(string $text, bool $condition, string $error_text = ''): bool
 {
 	install_step(trim(strip_tags((string) $text)));
 	echo '<li>' . $text . '   ' . output_image($condition);
@@ -463,32 +558,32 @@ function install_run_statement(string $text, string $query, string $error_text, 
 	install_flush();
 }
 
-function test_mysqli($text, $query, $error_text = '')
+function test_mysqli(string $text, string $query, string $error_text = ''): void
 {
 	global $dblink;
 
-	install_run_statement($text, (string) $query, (string) $error_text,
+	install_run_statement($text, $query, $error_text,
 		static fn () => mysqli_query($dblink, $query));
 }
 
-function test_sqlite($text, $query, $error_text = '')
+function test_sqlite(string $text, string $query, string $error_text = ''): void
 {
 	global $dblink;
 
-	install_run_statement($text, (string) $query, (string) $error_text,
+	install_run_statement($text, $query, $error_text,
 		static fn () => $dblink->exec($query));
 }
 
-function test_pdo($text, $query, $error_text = '')
+function test_pdo(string $text, string $query, string $error_text = ''): void
 {
 	global $dblink;
 
-	install_run_statement($text, (string) $query, (string) $error_text,
+	install_run_statement($text, $query, $error_text,
 		static fn () => $dblink->exec($query));
 }
 
 // default: mysql_pdo -> Manually string quoting since pdo::quote is double escaping single quotes which is causing chaos
-function _q($string): string
+function _q(?string $string): string
 {
 	$string ??= '';
 	global $config_global, $dblink_global;
@@ -502,6 +597,12 @@ function _q($string): string
 }
 
 // write config
+/**
+ * The text of the configuration file of the wiki.
+ *
+ * @param array<string|int, mixed>	$arr	The values of the configuration.
+ * @param string						$name	The name of the group of the values.
+ */
 function array_to_str(array $arr, string $name = ''): string
 {
 	// The nested array keeps the path of its parents, otherwise the value
@@ -563,7 +664,7 @@ function utc_dt(): string
  * SQLite functions
  */
 
-function check_sqlite_name($name): bool
+function check_sqlite_name(mixed $name): bool
 {
 	if (!is_string($name) || !preg_match('~\A[^\x00]*\.(?:db|sdb|sqlite)\z~', $name))
 	{
@@ -573,7 +674,14 @@ function check_sqlite_name($name): bool
 	return true;
 }
 
-function check_data_dir($dir): array
+/**
+ * The directory of the database of SQLite.
+ *
+ * @param string	$dir	The name of the directory.
+ *
+ * @return array{0: bool, 1: string}	Whether the directory may be used and the reason when it may not.
+ */
+function check_data_dir(string $dir): array
 {
 	if (is_dir($dir))
 	{
@@ -607,6 +715,13 @@ function check_data_dir($dir): array
 	return [true, ''];
 }
 
+/**
+ * The file of the database of SQLite.
+ *
+ * @param string	$file	The name of the file.
+ *
+ * @return array{0: bool, 1: string}	Whether the file may be used and the reason when it may not.
+ */
 function create_db_file(string $file): array
 {
 	if (file_exists($file))
@@ -633,7 +748,14 @@ function create_db_file(string $file): array
 	return [true, ''];
 }
 
-function create_data_dir($dir): array
+/**
+ * The directory of the data of the wiki.
+ *
+ * @param string	$dir	The name of the directory.
+ *
+ * @return array{0: bool, 1: string}	Whether the directory may be used and the reason when it may not.
+ */
+function create_data_dir(string $dir): array
 {
 	if (!is_dir($dir))
 	{
@@ -666,6 +788,11 @@ function get_webserver_primary_group(): ?string
 	return posix_getpwuid($gid)['name'] ?? null;
 }
 
+/**
+ * The paths of the database of SQLite that the installer offers.
+ *
+ * @return list<string>	The paths of the database.
+ */
 function select_sqlite_db_path(): array
 {
 	/*
@@ -679,20 +806,21 @@ function select_sqlite_db_path(): array
 	 */
 
 	// [0] set default for SQLite
-	$db_path[] = Ut::join_path(DATA_DIR, SQLITE_DB_FILE);
+	$db_path[] = (string) Ut::join_path(DATA_DIR, SQLITE_DB_FILE);
 
 	if ($_SERVER['DOCUMENT_ROOT'])
 	{
 		// [1] web root parent/data/
-		$db_path[] = Ut::join_path(dirname($_SERVER['DOCUMENT_ROOT']), 'data', SQLITE_DB_FILE);
+		$db_path[] = (string) Ut::join_path(dirname($_SERVER['DOCUMENT_ROOT']), 'data', SQLITE_DB_FILE);
 	}
 
 	// [2] OS-specific safe fallbacks outside project
-	$db_path[] = match (PHP_OS_FAMILY)
+	$db_path[] = (string) match (PHP_OS_FAMILY)
 	{
-		'Windows'	=> Ut::join_path(getenv('APPDATA'),	APP_NAME,SQLITE_DB_FILE),
+		'Windows'	=> Ut::join_path((string) getenv('APPDATA'),	APP_NAME,SQLITE_DB_FILE),
 		'Linux'		=> Ut::join_path('/var/lib',		APP_NAME,SQLITE_DB_FILE),
 		'Darwin'	=> Ut::join_path('/Users/Shared',	APP_NAME,SQLITE_DB_FILE),
+		default		=> Ut::join_path('/var/lib',		APP_NAME,SQLITE_DB_FILE),
 	};
 
 	$web_roots		= ['public', 'public_html', 'www', 'web', 'htdocs'];
@@ -702,16 +830,16 @@ function select_sqlite_db_path(): array
 	if (in_array($root_basename, $web_roots))
 	{
 		$parent_dir	= dirname(__DIR__);
-		$db_path[]	= Ut::join_path($parent_dir, 'data', SQLITE_DB_FILE);
+		$db_path[]	= (string) Ut::join_path($parent_dir, 'data', SQLITE_DB_FILE);
 	}
 
 	// [4] fallback parent directory
-	$db_path[] = Ut::join_path(dirname(__DIR__, 2), 'data', SQLITE_DB_FILE);
+	$db_path[] = (string) Ut::join_path(dirname(__DIR__, 2), 'data', SQLITE_DB_FILE);
 
 	return $db_path;
 }
 
-function generate_secure_token(#[\SensitiveParameter] $secret): string
+function generate_secure_token(#[\SensitiveParameter] string $secret): string
 {
 	$expires_in		= 600;
 	$time			= time();
@@ -728,7 +856,15 @@ function generate_secure_token(#[\SensitiveParameter] $secret): string
 	return base64_encode($payload . '|' . $hmac);
 }
 
-function validate_token(#[\SensitiveParameter] $value, #[\SensitiveParameter] $secret)
+/**
+ * The token of the installer, when it is the token that the installer made.
+ *
+ * @param string	$value	The token of the visitor.
+ * @param string	$secret	The secret of the wiki.
+ *
+ * @return array{issued_at: int, expires_at: int, token: string}|false	The token of the installer.
+ */
+function validate_token(#[\SensitiveParameter] string $value, #[\SensitiveParameter] string $secret): array|false
 {
 	$data = base64_decode((string) $value, true);
 
@@ -769,11 +905,11 @@ function validate_token(#[\SensitiveParameter] $value, #[\SensitiveParameter] $s
 	];
 }
 
-function empty_file($file_name)
+function empty_file(string $file_name): bool
 {
 	if (file_exists($file_name))
 	{
-		$content = trim(file_get_contents($file_name));
+		$content = trim((string) file_get_contents($file_name));
 
 		if (empty($content))
 		{

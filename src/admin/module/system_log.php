@@ -17,7 +17,7 @@ $module['system_log'] = [
 
 ##########################################################
 
-function admin_system_log($engine, $module)
+function admin_system_log(Wacko $engine, string $module): void
 {
 	if (isset($_POST['reset']))
 	{
@@ -339,7 +339,7 @@ function admin_system_log($engine, $module)
 	# 9. RENDER
 	# ============================================================
 
-	echo '<h1>' . $engine->_t($module)['title'] . '</h1>' . "\n";
+	echo '<h1>' . $engine->_t_set($module)['title'] . '</h1>' . "\n";
 
 	admin_log_render_stats($engine, $stats_by_level, $total);
 	admin_log_render_chips($engine, $filter_desc, $pagination_args);
@@ -380,12 +380,13 @@ function admin_system_log($engine, $module)
  * deletes the rows cannot name the table twice ("DELETE FROM log l"), so
  * the clause of such a statement names the columns without the table.
  *
+ * @param Wacko                 $engine The engine of the wiki.
  * @param array<string, mixed> $f      The values of the filter.
  * @param string                $prefix The name of the table in the clause.
  *
  * @return array{0: string, 1: array<int, string>} The clause and the description.
  */
-function admin_log_build_where($engine, array $f, string $prefix = 'l'): array
+function admin_log_build_where(Wacko $engine, array $f, string $prefix = 'l'): array
 {
 	$where	= [];
 	$desc	= [];
@@ -406,7 +407,7 @@ function admin_log_build_where($engine, array $f, string $prefix = 'l'): array
 
 		$where[] = $column . 'level ' . $op . ' ' . $level;
 
-		$label	= $engine->_t('LogLevels')[$level] ?? 'Level ' . $level;
+		$label	= $engine->_t_set('LogLevels')[$level] ?? 'Level ' . $level;
 		$mod	= match ($op) {
 			'<='	=> '≤',
 			'>='	=> '≥',
@@ -489,6 +490,13 @@ function admin_log_build_where($engine, array $f, string $prefix = 'l'): array
  * (time_desc), so the user always has a way to return to the default
  * without getting stuck in a cycle.
  */
+/**
+ * The order of the rows that the header of the table links to.
+ *
+ * @param string $current_order The order that the table shows.
+ *
+ * @return array<string, string> The order of every column.
+ */
 function admin_log_sort_toggles(string $current_order): array
 {
 	$toggle = [];
@@ -514,7 +522,14 @@ function admin_log_sort_toggles(string $current_order): array
 }
 
 
-function admin_log_detect_columns($engine): array
+/**
+ * The columns of the table of the log.
+ *
+ * @param Wacko $engine The engine of the wiki.
+ *
+ * @return array<string, bool> The columns that the table of the log holds.
+ */
+function admin_log_detect_columns(Wacko $engine): array
 {
 	return [
 		'log_type'		=> false,
@@ -525,7 +540,12 @@ function admin_log_detect_columns($engine): array
 	];
 }
 
-function admin_log_build_select($engine): string
+/**
+ * The columns of the query of the log.
+ *
+ * @param Wacko $engine The engine of the wiki.
+ */
+function admin_log_build_select(Wacko $engine): string
 {
 	return 'SELECT '
 		. 'l.log_id, '
@@ -537,9 +557,16 @@ function admin_log_build_select($engine): string
 							. 'u.user_name ';
 }
 
-function admin_log_render_stats($engine, array $stats_by_level, int $total): void
+/**
+ * The statistics of the log.
+ *
+ * @param Wacko              $engine        The engine of the wiki.
+ * @param array<int, int>    $stats_by_level The number of the rows of every level.
+ * @param int                $total         The number of the rows of the log.
+ */
+function admin_log_render_stats(Wacko $engine, array $stats_by_level, int $total): void
 {
-	$labels	= $engine->_t('LogLevels');
+	$labels	= $engine->_t_set('LogLevels');
 	$icons	= [
 		1 => 'icon-error',
 		2 => 'icon-error',
@@ -578,7 +605,14 @@ function admin_log_render_stats($engine, array $stats_by_level, int $total): voi
 	echo '</div>' . "\n";
 }
 
-function admin_log_render_chips($engine, array $filter_desc, array $base_args): void
+/**
+ * The chips that name the filter of the log.
+ *
+ * @param Wacko                 $engine      The engine of the wiki.
+ * @param array<int, string>    $filter_desc The description of the filter.
+ * @param array<string, mixed>  $base_args   The arguments of the addresses.
+ */
+function admin_log_render_chips(Wacko $engine, array $filter_desc, array $base_args): void
 {
 	if (!$filter_desc)
 	{
@@ -605,10 +639,19 @@ function admin_log_render_chips($engine, array $filter_desc, array $base_args): 
 	'</a>' . "\n";
 }
 
-function admin_log_render_filter_form($engine, $module, array $f, array $available, bool $advanced = false): void
+/**
+ * The form of the filter of the log.
+ *
+ * @param Wacko                $engine    The engine of the wiki.
+ * @param string               $module    The name of the module of the panel.
+ * @param array<string, mixed> $f         The values of the filter.
+ * @param array<string, bool>  $available The columns of the table of the log.
+ * @param bool                 $advanced  Whether the filter is shown in full.
+ */
+function admin_log_render_filter_form(Wacko $engine, string $module, array $f, array $available, bool $advanced = false): void
 {
-	$log_filters	= $engine->_t('LogLevelFilters');
-	$log_levels		= $engine->_t('LogLevels');
+	$log_filters	= $engine->_t_set('LogLevelFilters');
+	$log_levels		= $engine->_t_set('LogLevels');
 
 	echo '<div class="syslog-filter">' . "\n";
 	echo $engine->form_open('logfilter', [
@@ -683,7 +726,20 @@ function admin_log_render_filter_form($engine, $module, array $f, array $availab
 	echo $engine->form_close();
 }
 
-function admin_log_render_table($engine, array $log, array $available, string $_order, array $toggle, array $base_args, $module, int $current_expand, bool $mark_all = false): void
+/**
+ * The table of the rows of the log.
+ *
+ * @param Wacko                $engine        The engine of the wiki.
+ * @param array<int, mixed>    $log           The rows of the log.
+ * @param array<string, bool>  $available     The columns of the table of the log.
+ * @param string               $_order        The order that the table shows.
+ * @param array<string, string> $toggle       The order of every column.
+ * @param array<string, mixed> $base_args     The arguments of the addresses.
+ * @param string               $module        The name of the module of the panel.
+ * @param int                  $current_expand The row that is shown in full.
+ * @param bool                 $mark_all      Whether every row is checked.
+ */
+function admin_log_render_table(Wacko $engine, array $log, array $available, string $_order, array $toggle, array $base_args, string $module, int $current_expand, bool $mark_all = false): void
 {
 	echo '<table class="syslog formation lined">' . "\n";
 	echo '<thead><tr>';
@@ -717,13 +773,14 @@ function admin_log_render_table($engine, array $log, array $available, string $_
 			. 'aria-label="' . Ut::html($toggle_title) . '">'
 				. $toggle_label . '</a></th>';
 
-				$sort_link = function ($col, $label) use ($engine, $base_args, $toggle, $_order) {
+				$sort_link = function (string $col, string $label) use ($engine, $base_args, $toggle, $_order): string {
 					$current = match ($col) {
 						'time'	=> in_array($_order, ['time_asc', 'time_desc'], true) ? $_order : null,
 						'level'	=> in_array($_order, ['level_asc', 'level_desc'], true) ? $_order : null,
 						'user'	=> $_order === 'user_asc' ? $_order : null,
 						'type'	=> $_order === 'type_asc' ? $_order : null,
 						'id'	=> $_order === 'id_desc' ? $_order : null,
+						default	=> null,
 					};
 					$indicator = '';
 					if ($current)
@@ -764,14 +821,14 @@ function admin_log_render_table($engine, array $log, array $available, string $_
 					$iso		= $ts ? date('c', $ts) : '';
 
 					$level_html = match ($lvl) {
-						1		=> '<strong class="log-level badge-critical">' . Ut::html($engine->_t('LogLevels')[1]) . '</strong>',
-						2		=> '<span class="log-level badge-high">' . Ut::html($engine->_t('LogLevels')[2]) . '</span>',
-						3		=> '<strong class="log-level badge-warning">' . Ut::html($engine->_t('LogLevels')[3]) . '</strong>',
-						4		=> '<span class="log-level badge-notice">' . Ut::html($engine->_t('LogLevels')[4]) . '</span>',
-						5		=> '<small class="log-level badge-info">' . Ut::html($engine->_t('LogLevels')[5]) . '</small>',
-						6		=> '<small class="log-level badge-debug">' . Ut::html($engine->_t('LogLevels')[6]) . '</small>',
-						7		=> '<small class="log-level badge-trace grey">' . Ut::html($engine->_t('LogLevels')[7]) . '</small>',
-						default	=> '<small>' . Ut::html($engine->_t('LogLevels')[$lvl] ?? '?') . '</small>',
+						1		=> '<strong class="log-level badge-critical">' . Ut::html($engine->_t_set('LogLevels')[1]) . '</strong>',
+						2		=> '<span class="log-level badge-high">' . Ut::html($engine->_t_set('LogLevels')[2]) . '</span>',
+						3		=> '<strong class="log-level badge-warning">' . Ut::html($engine->_t_set('LogLevels')[3]) . '</strong>',
+						4		=> '<span class="log-level badge-notice">' . Ut::html($engine->_t_set('LogLevels')[4]) . '</span>',
+						5		=> '<small class="log-level badge-info">' . Ut::html($engine->_t_set('LogLevels')[5]) . '</small>',
+						6		=> '<small class="log-level badge-debug">' . Ut::html($engine->_t_set('LogLevels')[6]) . '</small>',
+						7		=> '<small class="log-level badge-trace grey">' . Ut::html($engine->_t_set('LogLevels')[7]) . '</small>',
+						default	=> '<small>' . Ut::html($engine->_t_set('LogLevels')[$lvl] ?? '?') . '</small>',
 					};
 
 					$type_html = '';
@@ -909,7 +966,13 @@ function admin_log_render_table($engine, array $log, array $available, string $_
 				echo '</tbody></table>' . "\n";
 }
 
-function admin_log_render_actions_bar($engine, array $base_args): void
+/**
+ * The bar of the actions of the table of the log.
+ *
+ * @param Wacko               $engine    The engine of the wiki.
+ * @param array<string, mixed> $base_args The arguments of the addresses.
+ */
+function admin_log_render_actions_bar(Wacko $engine, array $base_args): void
 {
 	echo '<div class="syslog-actions">' . "\n";
 
@@ -931,7 +994,14 @@ function admin_log_render_actions_bar($engine, array $base_args): void
 					echo '</div>' . "\n";
 }
 
-function admin_log_render_purge_section($engine, int $total, array $preserve_post): void
+/**
+ * The section that purges the log.
+ *
+ * @param Wacko               $engine         The engine of the wiki.
+ * @param int                 $total          The number of the rows of the log.
+ * @param array<string, mixed> $preserve_post The values of the request.
+ */
+function admin_log_render_purge_section(Wacko $engine, int $total, array $preserve_post): void
 {
 	$warning = Ut::perc_replace($engine->_t('LogPurgeWarning'), $total);
 
@@ -962,7 +1032,13 @@ function admin_log_render_purge_section($engine, int $total, array $preserve_pos
 	echo '</div></details>' . "\n";
 }
 
-function admin_log_export($engine, string $format): void
+/**
+ * The export of the rows of the log.
+ *
+ * @param Wacko  $engine The engine of the wiki.
+ * @param string $format The format of the export: 'csv' or 'json'.
+ */
+function admin_log_export(Wacko $engine, string $format): void
 {
 	$filter_input = [
 		'level'		=> (int) ($_GET['level'] ?? 0),
@@ -1001,7 +1077,7 @@ function admin_log_export($engine, string $format): void
 	if ($format === 'json')
 	{
 		$out = array_map(function ($r) use ($engine) {
-			$r['level_label']	= $engine->_t('LogLevels')[(int) $r['level']] ?? '';
+			$r['level_label']	= $engine->_t_set('LogLevels')[(int) $r['level']] ?? '';
 			$r['message']		= strip_tags((string) $r['message']);
 			return $r;
 		}, $rows);
@@ -1014,6 +1090,13 @@ function admin_log_export($engine, string $format): void
 	}
 
 	$out = fopen('php://output', 'w');
+
+	if ($out === false)
+	{
+		// The output of the request cannot be written: the export ends here.
+		return;
+	}
+
 	fwrite($out, "\xEF\xBB\xBF");
 
 	$headers = ['log_id', 'log_time', 'level', 'level_label', 'user_id', 'user_name', 'ip', 'message'];
@@ -1025,7 +1108,7 @@ function admin_log_export($engine, string $format): void
 			$r['log_id'],
 			$r['log_time'],
 			$r['level'],
-			$engine->_t('LogLevels')[(int) $r['level']] ?? '',
+			$engine->_t_set('LogLevels')[(int) $r['level']] ?? '',
 			$r['user_id'],
 			$r['user_name'] ?? '',
 			$r['ip'],

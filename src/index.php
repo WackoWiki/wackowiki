@@ -42,6 +42,8 @@ if (isset($route['session']))
 	$http->session($route['session']);
 }
 
+$engine = null;
+
 if (isset($route['engine']))
 {
 	$engine = new Wacko($db, $http);
@@ -68,14 +70,24 @@ switch ($route['route'])
 
 	case 'freecap':
 		$http->no_cache();
-		$sess = & $http->sess;
+		$sess = $http->sess;
+
+		if (!$sess instanceof Session)
+		{
+			// The captcha of the wiki needs the session of the visitor.
+			$http->terminate();
+
+			// The request ends here.
+			exit;
+		}
+
 		$adapter = new \FreeCap\SessionAdapter($sess);
 
 		$custom_config = [];
 		$captcha = new \FreeCap\FreeCap($adapter, $custom_config);
-		$captcha->render();
 
-		$http->terminate();
+		// The captcha of the wiki ends the request.
+		$captcha->render();
 
 	case 'admin':
 		// admin pages are personalized: never cache them
@@ -85,6 +97,15 @@ switch ($route['route'])
 		break;
 
 	case 'wacko':
+		if (!$engine instanceof Wacko)
+		{
+			// The route of the wiki always builds the engine of the wiki.
+			$http->terminate();
+
+			// The request ends here.
+			exit;
+		}
+
 		// Resolve the identity BEFORE the cache lookup, so that "remember me" /
 		// soft-login can never receive an anonymous cached page.
 		$engine->authenticate();
@@ -118,7 +139,7 @@ switch ($route['route'])
 // objects of the request from here, it does not reach into the scope of the
 // wiki. The worker owns the engine now, the request must not keep it alive:
 // the worker releases it before it measures the answer.
-$finalizer = new ResponseFinalizer($db, $http, $engine ?? null, (string) getcwd());
+$finalizer = new ResponseFinalizer($db, $http, $engine, (string) getcwd());
 
 $engine = null;
 

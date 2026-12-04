@@ -17,7 +17,7 @@ $module['config_filter'] = [
 
 ##########################################################
 
-function admin_config_filter($engine, $module)
+function admin_config_filter(Wacko $engine, string $module): void
 {
 	/*
 	TODO:
@@ -27,7 +27,7 @@ function admin_config_filter($engine, $module)
 	4) add option to select where the filter is applied: edit, tags, registration, referrers
 	*/
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('FilterSettingsInfo');?>
@@ -35,7 +35,7 @@ function admin_config_filter($engine, $module)
 	<br>
 <?php
 	$action = $_POST['_action'] ?? null;
-	$file_name = Ut::join_path(CONFIG_DIR, 'antispam.conf');
+	$file_name = Ut::file_path(CONFIG_DIR, 'antispam.conf');
 
 	// update settings
 	if ($action == 'filter')

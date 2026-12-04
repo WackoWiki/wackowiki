@@ -16,7 +16,7 @@
  * is the class that extends this one, it holds the methods that this class
  * calls.
  *
- * @property array		$sticky__log		The log of the regenerations of the session.
+ * @property list<array{int, string}|string>	$sticky__log		The log of the regenerations of the session.
  * @property array<string, int>	$sticky__ip		The addresses of the visitor of the session.
  * @property array<string, int>	$sticky__flash	The flash data of the session: the name of the value and its lifetime.
  * @property int		$sticky__created	The time of the creation of the session.
@@ -27,8 +27,56 @@
  * @property string	$__user_agent	The user agent of the visitor of the session.
  * @property bool	$__user_tls		The visitor of the session came through TLS.
  * @property string	$__user_ip		The address of the visitor of the session.
- * @property array<string, int>	$__nonces		The nonces of the session: the index of the nonce and the time of its expiry.
- * @property array		$saved_diag_log	The diagnostics of the wiki that the session carries to the next request.
+ * @property array<string, int|float>	$__nonces		The nonces of the session: the index of the nonce and the time of its expiry.
+ * @property list<mixed>	$saved_diag_log	The diagnostics of the wiki that the session carries to the next request.
+ * @property array<string, string>	$available_languages	The languages of the wiki.
+ * @property array<string, string>	$httpbl		The answers of the lists of the addresses that the library of the bad behaviour reads: the address and the answer.
+ * @property array<string, string>	$date_pattern	The patterns of the dates of the wiki, by the language of the visitor.
+ * @property array<string, mixed>	$guest_profile	The settings of the guest of the wiki.
+ * @property array<string, string>|null	$interwiki_conf	The addresses of the wikis of the interwiki map.
+ * @property list<array{string, string}>	$sticky_messages	The messages of the wiki that the visitor has not seen yet.
+ * @property int		$sticky_login	The number of the failed attempts to log in.
+ * @property int		$admin_it_is	Whether the visitor of the request is an administrator of the wiki.
+ * @property string	$sticky_goback	The name of the page that the visitor wants to go back to.
+ * @property int		$xml_sitemap_update	Whether the index of the sitemap of the wiki is stale.
+ * @property bool	$menu_default	Whether the menu of the visitor is the default menu of the wiki.
+ * @property string	$menu_lang	The language of the menu of the visitor.
+ * @property list<int>	$menu_page_id	The ids of the pages of the menu of the visitor.
+ * @property list<mixed>	$menu	The menu of the visitor.
+ * @property array<int, bool|null>	$show_comments	Whether the visitor wants to see the comments of a page.
+ * @property array<string, mixed>|null	$user_profile	The profile of the visitor of the request.
+ * @property list<array{int, string, string}>	$user_trail	The pages that the visitor has visited.
+ * @property int		$ap_created		The time of the creation of the session of the panel of the administration.
+ * @property int		$ap_last_activity	The time of the last activity of the session of the panel of the administration.
+ * @property int		$ap_failed_login_count	The number of the failed logins of the panel of the administration.
+ * @property array<string, array{order: int, cat: string, status: bool}>	$ap_module	The menu of the panel of the administration.
+ * @property string	$body		The body of the page that the visitor writes.
+ * @property string	$title		The title of the page that the visitor writes.
+ * @property string	$preview		The body of the page that the visitor previews.
+ * @property int		$comment_delay	The time of the last comment of the visitor.
+ * @property string	$freecap_old_title	The title of the comment that the captcha holds.
+ * @property string	$freecap_old_comment	The body of the comment that the captcha holds.
+ * @property string	$login_username	The name of the user that the visitor wrote in the form of the login.
+ * @property int		$login_captcha	Whether the login of the visitor needs the captcha.
+ * @property string	$r_user_name	The name of the user that the visitor wrote in the form of the registration.
+ * @property string	$r_email		The address of the visitor that wrote in the form of the registration.
+ * @property int		$registration_delay	The time of the last registration of the visitor.
+ * @property string	$pi_for		The page that the index of the pages shows.
+ * @property string	$pi_lang		The language of the index of the pages.
+ * @property int		$pi_title		Whether the index of the pages shows the titles of the pages.
+ * @property int		$pi_time		The time when the index of the pages may be shown again.
+ * @property array<string, mixed>|null	$pi_letters	The letters of the index of the pages.
+ * @property list<int>	$replace_set		The pages that the search and replace has chosen.
+ * @property list<int>	$replace_unset	The pages that the search and replace has dropped.
+ * @property int		$resync_limit	The number of the pages that the resynchronization handles.
+ * @property int|null	$resync_batch	The batch of the resynchronization.
+ * @property int|null	$resync_counter	The number of the pages that the resynchronization has handled.
+ * @property string|null	$resync_links	The log of the resynchronization.
+ * @property int		$intercom_delay	The time of the last message of the visitor to another user.
+ * @property array<int, bool|null>	$show_files	Whether the visitor wants to see the files of a page.
+ * @property int		$php_version	Whether the version of PHP is shown in the header of the wiki.
+ * @property int|null	$sticky_login_count	The number of the failed logins of the visitor.
+ * @property string	$cf_cache_limiter	The cache limiter of the session of the visitor.
  *
  * @method bool		store_open(string $prefix)
  * @method bool		store_close()
@@ -36,18 +84,20 @@
  * @method string|false	store_read(string $id, bool $create = false)
  * @method bool		store_write(string $id, string $text)
  * @method int		store_gc()
+ *
+ * @extends ArrayObject<string, mixed>
  */
 abstract class Session extends ArrayObject // for concretization extend by some SessionStoreInterface'd class
 {
 	private bool	$active					= false;
 	private int		$regenerated			= 0;
 	private string	$name					= '';		// NB [0-9a-zA-Z]+ -- should be short and descriptive (i.e. for users with enabled cookie warnings)
-	private $id								= null;		// NB [0-9a-zA-Z,-]+
-	private			$user_agent;
-	private			$message				= null;
+	private ?string	$id						= null;		// NB [0-9a-zA-Z,-]+
+	private string	$user_agent				= '';
+	private ?string	$message				= null;
 
-	public			$cf_ip;								// set by http class... STS must decide on bad coupling between session & http class
-	public			$cf_tls;							// if !isset - must not act on these values (i.e. from freecap)
+	public ?string	$cf_ip					= null;		// set by http class... STS must decide on bad coupling between session & http class
+	public ?bool	$cf_tls					= null;		// if !isset - must not act on these values (i.e. from freecap)
 
 	public int		$cf_static				= 0;		// for use in e.g. captcha: do no regenerations
 	public string	$cf_secret				= 'adyaiD9+255JeiskPybgisby'; // just for lulz. supply from above!
@@ -71,7 +121,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 	public bool		$cf_enable_cookie_prefix = true;	// RFC 6265bis cookie prefixes (__Host-, __Secure-)
 	public string	$cf_referer_check		= '';
 	public string	$cf_cache_limiter		= 'none';
-	public			$cf_cache_expire		= 180*60;	// ttl for cached session pages in seconds
+	public int		$cf_cache_expire		= 180*60;	// ttl for cached session pages in seconds
 	public int		$cf_cache_mtime			= 0;		// should be set before start() for cache limiters
 
 
@@ -82,6 +132,12 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 
 		$ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
 
+		if (!is_string($ua))
+		{
+			// The agent of the visitor is a text.
+			$ua = '';
+		}
+
 		if (str_contains($ua, 'Trident'))
 		{
 			// microsoft changing ua string anytime
@@ -91,9 +147,59 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		$this->user_agent = $ua;
 	}
 
-	public function toArray()
+	/**
+	 * The data of the session.
+	 *
+	 * @return array<string, mixed>	The values of the session, by their name.
+	 */
+	public function toArray(): array
 	{
 		return $this->getArrayCopy();
+	}
+
+	/**
+	 * The value of the session that has the name.
+	 *
+	 * The data of the session lives in the array of the object: the property
+	 * of the session is the accessor of the array. The class declares the
+	 * accessors so that the analyser knows the values of the session.
+	 *
+	 * @param string	$name	The name of the value.
+	 */
+	public function __get(string $name): mixed
+	{
+		return $this[$name] ?? null;
+	}
+
+	/**
+	 * The value of the session that has the name.
+	 *
+	 * @param string	$name	The name of the value.
+	 * @param mixed	$value	The value.
+	 */
+	public function __set(string $name, mixed $value): void
+	{
+		$this[$name] = $value;
+	}
+
+	/**
+	 * Whether the session has a value that has the name.
+	 *
+	 * @param string	$name	The name of the value.
+	 */
+	public function __isset(string $name): bool
+	{
+		return isset($this[$name]);
+	}
+
+	/**
+	 * Forget the value of the session that has the name.
+	 *
+	 * @param string	$name	The name of the value.
+	 */
+	public function __unset(string $name): void
+	{
+		unset($this[$name]);
 	}
 
 	/**
@@ -124,7 +230,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 
 	// replace the current session id with a newly generated
 	// one, create and lock new file, and keep the current session information
-	protected function regenerate_id($delete_old = false, $message = ''): bool
+	protected function regenerate_id(bool $delete_old = false, string $message = ''): bool
 	{
 		if (headers_sent($file, $line))
 		{
@@ -176,12 +282,12 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 			// and pray so it will stop.. ;)
 			do
 			{
-				$this->set_new_id();
+				$id = $this->set_new_id();
 			}
-			while ($this->store_read($this->id) !== false);
+			while ($this->store_read($id) !== false);
 
 			// create & lock new jar
-			if ($this->store_read($this->id, true) !== '')
+			if ($this->store_read($id, true) !== '')
 			{
 				// error!
 			}
@@ -195,7 +301,17 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		return false;
 	}
 
-	public function start($name = null, $id = null): bool
+	/**
+	 * Start the session of the visitor.
+	 *
+	 * The id of the session comes from the caller of the wiki or from the
+	 * cookie of the visitor: a visitor can send anything as the value of a
+	 * cookie, the id of a session is always a text.
+	 *
+	 * @param string|null	$name	The name of the session.
+	 * @param mixed		$id		The id of the session.
+	 */
+	public function start(?string $name = null, mixed $id = null): bool
 	{
 		if ($this->active)
 		{
@@ -206,7 +322,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		if ($name || !$this->name)
 		{
 			// filter name
-			$name = preg_replace('/[^a-zA-Z\d_\-]+/', '', (string) $name);
+			$name = preg_replace('/[^a-zA-Z\d_\-]+/', '', $name ?? '') ?? '';
 
 			if (!$name || ctype_digit($name))
 			{
@@ -224,6 +340,13 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 			$id = null;
 		}
 
+		// The id of a session is a text: a visitor can send anything as the
+		// value of a cookie.
+		if ($id !== null && !is_string($id))
+		{
+			$id = null;
+		}
+
 		if ($id && !$this->store_validate_id($id))
 		{
 			$id = null;
@@ -231,15 +354,18 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 
 		$this->store_open($this->name);
 
-		if (!$id || ($text = $this->store_read($id)) === false || !($data = Ut::unserialize($text)))
+		$text = $id ? $this->store_read($id) : false;
+		$data = ($text !== false) ? Ut::unserialize($text) : false;
+
+		if (!$id || $text === false || !$data)
 		{
 			// here we generate new session id for utterly new, or stale/evil id offered by client
 			// (or file error, per se)
-			$this->set_new_id();
+			$new_id = $this->set_new_id();
 			$this->regenerated = 2;
 
 			// create & lock new jar
-			if ($this->store_read($this->id, true) !== '')
+			if ($this->store_read($new_id, true) !== '')
 			{
 				// error!
 			}
@@ -254,11 +380,12 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 
 			if (!$id_from_cookie)
 			{
-				$this->send_cookie($this->name, $this->id);
+				$this->send_cookie($this->name, $id);
 			}
 		}
 
-		$this->exchangeArray($data);
+		$this->exchangeArray($this->session_data($data));
+
 		$this->active = true;
 
 		$this->cache_limiter(); // TODO - why it is in the session?
@@ -326,7 +453,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 			{
 				$this->message = $message;
 				# Ut::dbg($destroy, $message);
-				$this->regenerate_id($destroy, $message);
+				$this->regenerate_id((bool) $destroy, $message);
 
 				if ($destroy == 2)
 				{
@@ -340,7 +467,38 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		return $this->active;
 	}
 
-	private function populate()
+	/**
+	 * The data of the session, as the store of the wiki holds it.
+	 *
+	 * The data of a session is a map of texts: the name of a value and the
+	 * value itself. A store that holds something else does not hold a
+	 * session.
+	 *
+	 * @param mixed	$data	The data of the session.
+	 *
+	 * @return array<string, mixed>	The data of the session.
+	 */
+	private function session_data(mixed $data): array
+	{
+		if (!is_array($data))
+		{
+			return [];
+		}
+
+		$session = [];
+
+		foreach ($data as $key => $value)
+		{
+			if (is_string($key))
+			{
+				$session[$key] = $value;
+			}
+		}
+
+		return $session;
+	}
+
+	private function populate(): void
 	{
 		$this->prevent_replay();
 
@@ -357,7 +515,10 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		}
 	}
 
-	public function message()
+	/**
+	 * The message of the session: why the session was regenerated.
+	 */
+	public function message(): ?string
 	{
 		return $this->message;
 	}
@@ -367,7 +528,12 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		return $this->active;
 	}
 
-	public function id()
+	/**
+	 * The id of the session.
+	 *
+	 * The session has no id before it is started.
+	 */
+	public function id(): ?string
 	{
 		return $this->id;
 	}
@@ -377,13 +543,25 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		return $this->name;
 	}
 
-	private function write_session()
+	private function write_session(): void
 	{
 		$this->__updated = time();
-		$this->store_write($this->id, Ut::serialize($this->toArray()));
+
+		if ($this->id !== null)
+		{
+			$this->store_write($this->id, Ut::serialize($this->toArray()));
+		}
 	}
 
 	// write session data, end session
+	/**
+	 * Write the data of the session and end the session.
+	 *
+	 * The method has no return type: a class that extends the session may
+	 * override it (the worker of the end of the request does).
+	 *
+	 * @return void
+	 */
 	public function write_close()
 	{
 		if ($this->active)
@@ -398,14 +576,26 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 	// our little flash data toolkit
 	// set variable which can be available in this and NEXT session(s)
 	// and then automagically purged
-	public function set_flash($name, $value, $lifetime = 2)
+	/**
+	 * Put a value into the session, the value is gone in the next request.
+	 *
+	 * @param string	$name		The name of the value.
+	 * @param mixed	$value		The value.
+	 * @param int		$lifetime	The number of the requests the value lives.
+	 */
+	public function set_flash(string $name, mixed $value, int $lifetime = 2): void
 	{
 		$this[$name] = $value;
 		$this->sticky__flash[$name] = $lifetime;
 	}
 
 	// shutdown-registered worker
-	public function terminator($cwd)
+	/**
+	 * The worker that closes the session at the end of the request.
+	 *
+	 * @param string	$cwd	The directory of the wiki.
+	 */
+	public function terminator(string $cwd): void
 	{
 		// expire flashdata
 		if (isset($this->sticky__flash))
@@ -441,7 +631,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		}
 	}
 
-	private function prevent_replay()
+	private function prevent_replay(): void
 	{
 		if ($this->cf_prevent_replay)
 		{
@@ -450,12 +640,26 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		}
 	}
 
-	private static function nonce_index($action, $code): string
+	/**
+	 * The index of a nonce of the session.
+	 *
+	 * @param string		$action	The action the nonce belongs to.
+	 * @param string|null	$code	The code of the nonce.
+	 */
+	private static function nonce_index(string $action, ?string $code): string
 	{
 		return $action . '.' . substr(base64_encode(hash('sha1', (string) $code, true)), 1, 11);
 	}
 
-	public function create_nonce($action, $expires = null): string
+	/**
+	 * Create a nonce that protects a form of the wiki.
+	 *
+	 * @param string	$action	The action the nonce belongs to.
+	 * @param int|null	$expires	The time of the expiry of the nonce, the
+	 *							lifetime of the nonces of the wiki when it is
+	 *							not known.
+	 */
+	public function create_nonce(string $action, ?int $expires = null): string
 	{
 		$code = Ut::random_token(11);
 		$this->__nonces[self::nonce_index($action, $code)] = time() + ($expires ?: $this->cf_nonce_lifetime);
@@ -463,7 +667,20 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		return $code;
 	}
 
-	public function verify_nonce($action, $code, $protect = 0)
+	/**
+	 * Check a nonce of the wiki.
+	 *
+	 * The answer is false when the nonce is unknown or expired, true when
+	 * the nonce was accepted and -1 when a protected nonce was used twice.
+	 *
+	 * @param string		$action	The action the nonce belongs to.
+	 * @param string|null	$code	The code of the nonce.
+	 * @param int			$protect	The number of the seconds a protected
+	 *								nonce lives.
+	 *
+	 * @return bool|int	The answer of the check.
+	 */
+	public function verify_nonce(string $action, ?string $code, int $protect = 0): bool|int
 	{
 		# Ut::dbg('???', $action, $code);
 		if (!isset($this->__nonces) || !($nonces = $this->__nonces))
@@ -513,7 +730,15 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		return Ut::random_token(21);
 	}
 
-	protected function store_validate_id($id)
+	/**
+	 * Check the id of a session.
+	 *
+	 * A visitor can send a cookie with an array as its value, the id of
+	 * a session is always a string.
+	 *
+	 * @param mixed	$id	The id of the session.
+	 */
+	protected function store_validate_id(mixed $id): bool
 	{
 		// A visitor can send a cookie with an array as its value, the id of
 		// a session is always a string.
@@ -521,7 +746,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 	}
 
 	// clean vars on hard reset, leave sticky_ vars in place
-	private function clean_vars()
+	private function clean_vars(): void
 	{
 		foreach ($this->toArray() as $var => $val) // do not optimize toArray - php likes it this way
 		{
@@ -532,7 +757,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		}
 	}
 
-	private function cache_limiter()
+	private function cache_limiter(): void
 	{
 		if (!headers_sent())
 		{
@@ -572,10 +797,19 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		}
 	}
 
-	private function set_new_id()
+	/**
+	 * Give the session a new id.
+	 *
+	 * @return string	The new id of the session.
+	 */
+	private function set_new_id(): string
 	{
-		$this->id = $this->store_generate_id();
-		$this->send_cookie($this->name, $this->id);
+		$id = $this->store_generate_id();
+
+		$this->id = $id;
+		$this->send_cookie($this->name, $id);
+
+		return $id;
 	}
 
 	/**
@@ -587,9 +821,9 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 	 * 3. Try alternative prefixes (migration scenarios)
 	 *
 	 * @param string $name Cookie name (without prefix)
-	 * @return mixed Cookie value or null
+	 * @return string|null Cookie value or null
 	 */
-	function get_cookie($name)
+	public function get_cookie(string $name): ?string
 	{
 		$base_name = $this->cf_cookie_prefix . $name;
 
@@ -613,14 +847,27 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 	 *
 	 * A visitor can send a cookie with an array as its value, the value of a
 	 * cookie of the wiki is always a string.
+	 *
+	 * @param mixed	$value	The value of the cookie of the visitor.
+	 *
+	 * @return string|null	The value of the cookie, null when the visitor
+	 *						sent no cookie or a cookie that is not a text.
 	 */
-	private function cookie_value($value)
+	private function cookie_value(mixed $value): ?string
 	{
-		return is_scalar($value)? $value : null;
+		return is_scalar($value)? (string) $value : null;
 	}
 
 	// persistent: false, or number of days (0 for config default's days)
-	function set_cookie($name, $value, $persistent = false)
+	/**
+	 * Put a cookie into the answer of the wiki.
+	 *
+	 * @param string		$name		The name of the cookie.
+	 * @param string		$value		The value of the cookie.
+	 * @param int|bool	$persistent	False, or the number of the days the
+	 *									cookie of the session lives.
+	 */
+	public function set_cookie(string $name, string $value, int|bool $persistent = false): void
 	{
 		$name = $this->cf_cookie_prefix . $name;
 		$expires = (($persistent !== false && $this->cf_cookie_persistent !== false)? ($persistent ?: $this->cf_cookie_persistent) * DAYSECS + time() : 0);
@@ -644,7 +891,12 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		}
 	}
 
-	function delete_cookie($name)
+	/**
+	 * Remove a cookie of the wiki from the answer.
+	 *
+	 * @param string	$name	The name of the cookie.
+	 */
+	public function delete_cookie(string $name): void
 	{
 		$name = $this->cf_cookie_prefix . $name;
 
@@ -665,32 +917,60 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		$this->unsetcookie($name);
 	}
 
-	protected function send_cookie($name, $value)
+	/**
+	 * Send a cookie of the wiki to the visitor.
+	 *
+	 * @param string	$name	The name of the cookie.
+	 * @param string	$value	The value of the cookie.
+	 */
+	protected function send_cookie(string $name, string $value): void
 	{
 		$expires = ($this->cf_cookie_lifetime > 0? time() + $this->cf_cookie_lifetime : 0);
 		$this->setcookie($this->cf_cookie_prefix . $name, $value, $expires);
 	}
 
 	// just sugar
-	public function unsetcookie($name)
+	/**
+	 * Remove a cookie of the wiki from the browser of the visitor.
+	 *
+	 * @param string	$name	The name of the cookie.
+	 */
+	public function unsetcookie(string $name): void
 	{
 		$this->setcookie($name);
 	}
 
-	public function setcookie($name, $value = null, $expires = 0, $path = null, $domain = null, $secure = null, $httponly = null, $samesite = null)
+	/**
+	 * Put a cookie into the answer of the wiki.
+	 *
+	 * @param string		$name		The name of the cookie.
+	 * @param string|null	$value		The value of the cookie, null removes
+	 *									the cookie.
+	 * @param int			$expires	The time of the expiry of the cookie.
+	 * @param string|null	$path		The path of the cookie.
+	 * @param string|null	$domain	The domain of the cookie.
+	 * @param bool|null	$secure	Whether the cookie is sent over a secure
+	 *								connection only.
+	 * @param bool|null	$httponly	Whether the cookie is accessible
+	 *								through the HTTP protocol only.
+	 * @param string|null	$samesite	The policy of the cross site requests.
+	 *
+	 * @return bool	Whether the cookie was put into the answer.
+	 */
+	public function setcookie(string $name, ?string $value = null, int $expires = 0, ?string $path = null, ?string $domain = null, ?bool $secure = null, ?bool $httponly = null, ?string $samesite = null): bool
 	{
 		if (headers_sent($file, $line))
 		{
 			trigger_error("cannot place session cookie $name=$value due to $file:$line", E_USER_WARNING);
 			# Ut::dbg("session setcookie $name failed by $file:$line");
-			return;
+			return false;
 		}
 
-		isset($path)		|| $path		= $this->cf_cookie_path;
-		isset($domain)		|| $domain		= $this->cf_cookie_domain;
-		isset($secure)		|| $secure		= $this->cf_cookie_secure;
-		isset($httponly)	|| $httponly	= $this->cf_cookie_httponly;
-		isset($samesite)	|| $samesite	= $this->cf_cookie_samesite;
+		$path		= $path		?? $this->cf_cookie_path;
+		$domain		= $domain	?? $this->cf_cookie_domain;
+		$secure		= $secure	?? $this->cf_cookie_secure;
+		$httponly	= $httponly	?? $this->cf_cookie_httponly;
+		$samesite	= $samesite	?? $this->cf_cookie_samesite;
 
 		// Apply RFC 6265bis cookie prefixes if feature enabled
 		// This is the single point where prefixes are applied to outgoing cookies
@@ -753,8 +1033,10 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 	 *
 	 * The list of the headers of the response is a list of lines, not a
 	 * list of names and values.
+	 *
+	 * @param string	$cookie	The name of the cookie.
 	 */
-	private function remove_cookie($cookie)
+	private function remove_cookie(string $cookie): void
 	{
 		if (headers_sent())
 		{
@@ -823,6 +1105,8 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 
 	/**
 	 * The headers of the response.
+	 *
+	 * @return list<string>	The lines of the headers of the response.
 	 */
 	protected function ww_response_headers(): array
 	{

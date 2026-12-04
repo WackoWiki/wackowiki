@@ -5,6 +5,12 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ */
+
 $info = <<<EOD
 Description:
 	Upgrade helper routines.
@@ -61,7 +67,7 @@ if ($this->is_admin())
 		echo '<button type="submit" class="btn btn-primary" name="set_missing_permissions">' .  $this->_t('UpdateButton') . '</button>';
 		echo $this->form_close();
 	}
-	else if (isset($_POST['set_missing_permissions']))
+	else
 	{
 		$pages = $this->db->load_all(
 			"SELECT
@@ -86,11 +92,11 @@ if ($this->is_admin())
 			{
 				$acl	= [];
 				// load acls
-				$acl['read']	= $this->load_acl($page['page_id'], 'read',		1, 0);
-				$acl['write']	= $this->load_acl($page['page_id'], 'write',	1, 0);
-				$acl['comment']	= $this->load_acl($page['page_id'], 'comment',	1, 0);
-				$acl['create']	= $this->load_acl($page['page_id'], 'create',	1, 0);
-				$acl['upload']	= $this->load_acl($page['page_id'], 'upload',	1, 0);
+				$acl['read']	= $this->load_acl($page['page_id'], 'read',		true, false);
+				$acl['write']	= $this->load_acl($page['page_id'], 'write',	true, false);
+				$acl['comment']	= $this->load_acl($page['page_id'], 'comment',	true, false);
+				$acl['create']	= $this->load_acl($page['page_id'], 'create',	true, false);
+				$acl['upload']	= $this->load_acl($page['page_id'], 'upload',	true, false);
 
 				// saving acls
 				$this->save_acl($page['page_id'], 'read',		$acl['read']['list']);
@@ -154,14 +160,14 @@ if ($this->is_admin())
 
 		foreach ($files as $file)
 		{
-			$file_path = Ut::join_path(
+			$file_path = Ut::file_path(
 					($file['page_id']? UPLOAD_LOCAL_DIR : UPLOAD_GLOBAL_DIR),
 					($file['page_id']
 						? '@' . $file['page_id'] . '@'
 						: '') .
 					$file['file_name']);
 
-			$mime_type = mime_content_type($file_path);
+			$mime_type = mime_content_type($file_path) ?: '';
 
 			if (isset($_POST['set_mime_type']))
 			{
@@ -231,7 +237,7 @@ if ($this->is_admin())
 		{
 			if (isset($_POST['set_file_hash']))
 			{
-				$file_path = Ut::join_path(
+				$file_path = Ut::file_path(
 					($file['page_id']? UPLOAD_LOCAL_DIR : UPLOAD_GLOBAL_DIR),
 					($file['page_id']
 						? '@' . $file['page_id'] . '@'
@@ -239,6 +245,12 @@ if ($this->is_admin())
 					$file['file_name']);
 
 				$file_hash = sha1_file($file_path);
+
+				if ($file_hash === false)
+				{
+					// the file cannot be read: its hash stays as it is
+					continue;
+				}
 
 				// update database with the new file hash
 				$this->db->sql_query(

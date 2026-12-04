@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 /*
 	https://creativecommons.org/choose/
 	https://en.wikipedia.org/wiki/Creative_Commons_license
@@ -169,6 +176,8 @@ else
 
 			// writing output author strings. while we're doing so
 			// let's place guest entry at the bottom of the list
+			$all_authors = [];
+
 			foreach ($authors as $i => $author)
 			{
 				if ($author['name'] != GUEST)

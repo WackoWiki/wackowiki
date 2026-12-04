@@ -4,6 +4,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 // redirect to show method if hide_revisions is true
 if ($this->hide_revisions)
 {
@@ -17,12 +24,14 @@ header('Content-type: text/xml; charset=utf-8');
 $tpl->tag		= $this->tag;
 $tpl->date		= date('r');
 $tpl->lang		= $this->page_lang;
-$tpl->logo		= Ut::join_path(IMAGE_DIR, $this->db->site_logo);
+$tpl->logo		= Ut::file_path(IMAGE_DIR, $this->db->site_logo);
 
 if ($this->has_access('read'))
 {
 	// load revisions for this page except minor edits
-	if ([$revisions, $pagination] = $this->load_revisions($this->page['page_id'], true))
+	[$revisions, $pagination] = $this->load_revisions($this->page['page_id'], true);
+
+	if ($revisions)
 	{
 		$max				= 10;
 		$c					= 0;
@@ -48,10 +57,10 @@ if ($this->has_access('read'))
 				$tpl->perma		= $this->href('', $etag);
 
 				// get diff
-				$diff			= $this->include_buffered('page/diff.php', 'oops', '', HANDLER_DIR);
+				$diff			= (string) $this->include_buffered('page/diff.php', 'oops', '', HANDLER_DIR);
 
 				// remove diff type navigation
-				$diff			= preg_replace('/(<!--nomail-->.*?<!--\/nomail-->)/us', '', $diff);
+				$diff			= preg_replace('/(<!--nomail-->.*?<!--\/nomail-->)/us', '', $diff) ?? '';
 
 				$tpl->diff		= str_replace(']]>', ']]&gt;', $diff);
 				$tpl->date		= date ('r', strtotime ($date));

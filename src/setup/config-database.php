@@ -1,3 +1,14 @@
+<?php
+/**
+ * The installer hands the configuration of the wiki, the path of the wiki
+ * and the separator of the installer over to the files that it includes.
+ *
+ * @var array<string, mixed>	$config
+ * @var array<string, mixed>	$config_parameters
+ * @var string					$base_path
+ * @var string					$separator
+ */
+?>
 <form action="<?php echo Ut::html((string) $base_path) ?>?installAction=install-database" method="post" name="config_database"
 	data-msg-no-driver="<?php echo Ut::html((string) install_label('ErrorNoDbDriverSelected', 'Please select a database driver.')) ?>"
 	data-msg-confirm-delete="<?php echo Ut::html((string) install_label('ConfirmTableDeletion', 'Do you really want to delete all existing tables?')) ?>">
@@ -10,10 +21,8 @@ echo '   <input type="hidden" name="password" value="' . Ut::html($_POST['passwo
 if (   !extension_loaded('mysqli')
 	&& !extension_loaded('sqlite3')
 	&& (!extension_loaded('pdo')
-		|| (extension_loaded('pdo')
-			&& (	!extension_loaded('pdo_mysql')
-				&&	!extension_loaded('pdo_sqlite'))
-			)
+		|| (	!extension_loaded('pdo_mysql')
+			&&	!extension_loaded('pdo_sqlite'))
 		)
 	)
 {
@@ -198,10 +207,12 @@ if (!in_array($config['db_driver'], ['sqlite', 'sqlite_pdo']))
 			$engines	= [];
 			$engines[]	= ['mysql_innodb', 'InnoDB', 'InnoDB (' . _t('Recommended') . ')'];	// default
 
-			foreach ($engines as $k => $engine)
+			foreach ($engines as $engine)
 			{
+				// The list holds one engine: it is the engine of the wiki and
+				// the radio button of it is the one that is checked.
 				echo '<li>
-							<input type="radio" id="db_engine_' . $engine[0] . '" name="config[db_engine]" value="' . $engine[1] . '" ' . ($k == 0 ? 'checked' : '') . '>
+							<input type="radio" id="db_engine_' . $engine[0] . '" name="config[db_engine]" value="' . $engine[1] . '" checked>
 							<label for="db_engine_' . $engine[0] . '">' . $engine[2] . "</label>
 						</li>\n";
 			}

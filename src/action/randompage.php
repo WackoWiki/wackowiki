@@ -5,6 +5,12 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ */
+
 $info = <<<EOD
 Description:
 	Loads a random page.
@@ -55,7 +61,7 @@ $query =
 
 $count = $this->db->load_single(
 	'SELECT COUNT(p.tag) AS n ' .
-	$query, true);
+	$query, true) ?? [];
 
 if ($count['n'] > 0)
 {
@@ -63,12 +69,12 @@ if ($count['n'] > 0)
 		'SELECT p.tag ' .
 		$query .
 		'LIMIT ' . Ut::rand(0, $count['n'] - 1) . ', 1'
-		, true);
+		, true) ?? [];
 }
 
 if (empty($result))
 {
-	$result['tag'] = $this->db->root_page;
+	$result = ['tag' => $this->db->root_page];
 }
 
 if (isset($test) || $this->get_user_setting('dont_redirect') || @$_POST['redirect'] == 'no')

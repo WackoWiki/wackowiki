@@ -17,10 +17,10 @@ $module['config_system'] = [
 
 ##########################################################
 
-function admin_config_system($engine, $module)
+function admin_config_system(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<p>
 			<?php echo $engine->_t('SystemSettingsInfo');?>
@@ -76,7 +76,7 @@ function admin_config_system($engine, $module)
 				<td>
 					<select id="debug_mode" name="debug">
 					<?php
-						$debug_modes = $engine->_t('DebugModes');
+						$debug_modes = $engine->_t_set('DebugModes');
 
 						foreach ($debug_modes as $mode => $debug_mode)
 						{
@@ -174,7 +174,7 @@ function admin_config_system($engine, $module)
 				<td>
 					<select id="log_level" name="log_level">
 					<?php
-						$log_thresholds = $engine->_t('LogThresholds');
+						$log_thresholds = $engine->_t_set('LogThresholds');
 
 						foreach ($log_thresholds as $mode => $log_threshold)
 						{
@@ -195,7 +195,7 @@ function admin_config_system($engine, $module)
 				<td>
 					<select id="log_default_show" name="log_default_show">
 					<?php
-						$log_modes = $engine->_t('LogModes');
+						$log_modes = $engine->_t_set('LogModes');
 
 						foreach ($log_modes as $mode => $log_mode)
 						{
@@ -286,7 +286,7 @@ function admin_config_system($engine, $module)
 				<td>
 					<select id="session_store" name="session_store">
 					<?php
-						$store_modes = $engine->_t('SessionModes');
+						$store_modes = $engine->_t_set('SessionModes');
 
 						foreach ($store_modes as $mode => $store_mode)
 						{

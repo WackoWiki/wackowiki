@@ -6,18 +6,45 @@ class SessionDbalStore extends Session
 	public string	$cf_dbal_table_name		= 'sessions_pool';
 	public int		$cf_dbal_lock_timeout	= 60;
 
-	private 		$db;
-	private bool	$created	= false;
-	private 		$lock		= null;
-	private 		$id;
+	/**
+	 * The data layer of the wiki.
+	 *
+	 * The store of the sessions talks to the database of the wiki with the
+	 * data layer of the wiki: the wiki hands its own settings over.
+	 *
+	 * @var Dbal
+	 */
+	private $db;
 
+	private bool	$created	= false;
+
+	/**
+	 * The name of the lock of the session in the database.
+	 */
+	private ?string	$lock		= null;
+
+	/**
+	 * The hash of the id of the session: the name of the row of the session.
+	 */
+	private ?string	$id		= null;
+
+	/**
+	 * The store of the sessions in the database.
+	 *
+	 * @param Dbal	$db	The data layer of the wiki.
+	 */
 	public function __construct(&$db)
 	{
 		parent::__construct();
 		$this->db = & $db;
 	}
 
-	protected function store_open($prefix): bool
+	/**
+	 * Create the table of the sessions.
+	 *
+	 * @param string	$prefix	The name of the sessions of the store.
+	 */
+	protected function store_open(string $prefix): bool
 	{
 		if (!$this->created)
 		{
@@ -46,6 +73,9 @@ class SessionDbalStore extends Session
 		return true;
 	}
 
+	/**
+	 * Release the lock of the session.
+	 */
 	protected function store_close(): bool
 	{
 		if ($this->lock)
@@ -59,6 +89,9 @@ class SessionDbalStore extends Session
 		return true;
 	}
 
+	/**
+	 * Destroy the row of the session.
+	 */
 	protected function store_destroy(): bool
 	{
 		// The id of the row is the hash of the id of the session, it is
@@ -71,7 +104,17 @@ class SessionDbalStore extends Session
 		return true;
 	}
 
-	protected function store_read($id, $create = false)
+	/**
+	 * Read the data of the session.
+	 *
+	 * @param string	$id		The id of the session.
+	 * @param bool	$create	Whether the row of the session is answered when
+	 *						the store does not hold the session.
+	 *
+	 * @return string|false	The data of the session, false when the store
+	 *						does not hold the session.
+	 */
+	protected function store_read(string $id, bool $create = false): string|false
 	{
 		if (!$this->lock($id))
 		{
@@ -89,10 +132,23 @@ class SessionDbalStore extends Session
 			LIMIT 1
 		');
 
-		return $res? $res['session_data'] : ($create? '' : false);
+		if (!$res)
+		{
+			return $create? '' : false;
+		}
+
+		$data = $res['session_data'] ?? null;
+
+		return is_string($data)? $data : ($create? '' : false);
 	}
 
-	protected function store_write($id, $text): bool
+	/**
+	 * Write the data of the session.
+	 *
+	 * @param string	$id		The id of the session.
+	 * @param string	$text	The data of the session.
+	 */
+	protected function store_write(string $id, string $text): bool
 	{
 		if (!$this->lock($id))
 		{
@@ -138,7 +194,10 @@ class SessionDbalStore extends Session
 		return true;
 	}
 
-	protected function store_gc()
+	/**
+	 * Remove the rows of the sessions that are too old.
+	 */
+	protected function store_gc(): int
 	{
 		$this->db->sql_query('
 			DELETE FROM
@@ -152,7 +211,17 @@ class SessionDbalStore extends Session
 		return $this->db->affected_rows;
 	}
 
-	private function lock(&$id): bool
+	/**
+	 * Lock the row of the session.
+	 *
+	 * The name of the row of the session is the hash of the id of the
+	 * session: the caller gets the name of the row instead of the id of the
+	 * session.
+	 *
+	 * @param string	$id	The id of the session, the name of the row of
+	 *						the session when the row is locked.
+	 */
+	private function lock(string &$id): bool
 	{
 		// The row of the session is the hash of the id of the session, the
 		// secret of the wiki is not part of the name of the row.
@@ -184,7 +253,7 @@ class SessionDbalStore extends Session
 
 		$res = $this->db->load_single('SELECT GET_LOCK(' . $lock . ', ' . $this->cf_dbal_lock_timeout . ') AS q');
 
-		if (@$res['q'] == 1)
+		if ($res && @$res['q'] == 1)
 		{
 			$this->lock	= $lock;
 			$this->id	= $id;

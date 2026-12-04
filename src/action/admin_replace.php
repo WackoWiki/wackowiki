@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 /*
 	[A] search & replace form
 	[B] target matches selection form
@@ -34,13 +41,16 @@ EOD;
 // functions
 $search_text = function ($target, $tag, $use_regex, $limit, $filter = [], $deleted = false)
 {
-	$category_ids	= null;
-	$lang			= null;
-	$comments		= null;
-	$pages			= null;
-	$titles			= null;
+	/**
+	 * @var array{category_ids?: list<string>, comments?: bool, lang?: string, pages?: bool, titles?: bool} $filter
+	 */
+	$category_ids	= $filter['category_ids'] ?? null;
+	$lang			= $filter['lang'] ?? null;
+	$comments		= $filter['comments'] ?? null;
+	$pages			= $filter['pages'] ?? null;
+	$titles			= $filter['titles'] ?? null;
 	$prefix			= $this->prefix;
-	extract($filter, EXTR_IF_EXISTS);
+	$match			= '';
 
 	// choose match scope
 	if (($pages || $comments) && $titles)
@@ -111,7 +121,7 @@ $search_text = function ($target, $tag, $use_regex, $limit, $filter = [], $delet
 	$count = $this->db->load_single(
 		'SELECT COUNT(a.page_id) AS n ' .
 		'FROM ' . $prefix . 'page a ' .
-		$selector, true);
+		$selector, true) ?? [];
 
 	$pagination = $this->pagination($count['n'], $limit);
 
@@ -174,9 +184,9 @@ $space_to_nbsp = function ($message)
 {
 	$msg = Ut::html($message);
 
-	$msg = preg_replace('/^ /m',	NBSP . ' ', $msg);
-	$msg = preg_replace('/ $/m',	' ' . NBSP, $msg);
-	$msg = preg_replace('/ {2}/',	NBSP . ' ', $msg);
+	$msg = preg_replace('/^ /m',	NBSP . ' ', $msg) ?? $msg;
+	$msg = preg_replace('/ $/m',	' ' . NBSP, $msg) ?? $msg;
+	$msg = preg_replace('/ {2}/',	NBSP . ' ', $msg) ?? $msg;
 
 	return $msg;
 };
@@ -326,7 +336,7 @@ $extract_context = function ($text, $target, $use_regex = false, $padding = 40) 
 		$context			.= $space_to_nbsp($context_before);
 		$snippet			=  $space_to_nbsp(substr($text, $index, $len));
 
-		$context			.= preg_replace($target_str, '<code>\0</code>', $snippet);
+		$context			.= preg_replace($target_str, '<code>\0</code>', $snippet) ?? '';
 		$context			.= $space_to_nbsp($context_after);
 	}
 
@@ -373,7 +383,7 @@ $search_form = function (array $o) use ($tpl)
 
 		if ($this->db->multilanguage)
 		{
-			$languages			= $this->_t('LanguageArray');
+			$languages			= $this->_t_set('LanguageArray');
 			$langs				= $this->http->available_languages();
 			$tpl->l_selected	= $o['lang'] ? null : ' selected';
 
@@ -431,8 +441,10 @@ $select_form = function ($pages, $pagination, $tcount, $max, array $o) use ($tpl
 	{
 		$tpl->warning_msg = $this->_t('ReplaceTextBlankWarning');
 	}
-	else if ([ , , $rcount] = $search_text($o['replacement'], $o['tag'], $o['use_regex'], $max, $o['filter']))
+	else
 	{
+		[, , $rcount] = $search_text($o['replacement'], $o['tag'], $o['use_regex'], $max, $o['filter']);
+
 		if ($rcount > 0)
 		{
 			$tpl->warning_msg = Ut::perc_replace(
@@ -445,6 +457,8 @@ $select_form = function ($pages, $pagination, $tcount, $max, array $o) use ($tpl
 	$tpl->offset		= $pagination['offset'] + 1;
 
 	$tpl->enter('l_');
+
+	$n	= 0;
 
 	foreach ($pages as $n => $p)
 	{
@@ -646,13 +660,13 @@ if ($action == 'replace_text')
 		}
 
 		// for next batch, keep excluded ids and ignore them (does not scale)
-		$this->sess->replace_unset	= array_unique(array_diff($this->sess->replace_set, $set));
+		$this->sess->replace_unset	= array_values(array_unique(array_diff($this->sess->replace_set, $set)));
 
 		if ($count = count($set))
 		{
 			foreach ($set as $page_id)
 			{
-				$p = $this->load_page('', $page_id);
+				$p = $this->load_page('', $page_id) ?? [];
 
 				// TODO: add error message if replace_text returns false and continue if neighter page nor title is true, default
 				if ($edit_pages || $edit_comments)
@@ -697,7 +711,9 @@ if ($action == 'select_pages')
 {
 	$error = null;
 
-	if (!$edit_pages && !$edit_comments && !$edit_titles)
+	$edit_something	= $edit_pages || $edit_comments || $edit_titles;
+
+	if (!$edit_something)
 	{
 		$error = ['ReplaceTextNoOption', 'hint'];
 	}
@@ -726,8 +742,7 @@ if ($action == 'select_pages')
 		}
 		else
 		{
-			if (  (($edit_pages || $edit_comments)
-				|| ($edit_pages || $edit_comments) && $edit_titles))
+			if ($edit_pages || $edit_comments)
 			{
 				$msg = 'ReplaceTextNoMatch';
 			}

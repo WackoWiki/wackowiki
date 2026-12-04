@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 /*
 	the source text will be shown with exception to those fragments which are hidden by formatters %%(comment)..%%
 */
@@ -27,7 +34,7 @@ if ($this->has_access('read')
 	// is comment?
 	if ($this->page['comment_on_id'])
 	{
-		$comment_on = $this->load_page('', $this->page['comment_on_id'], null, null, LOAD_META);
+		$comment_on = $this->load_page('', $this->page['comment_on_id'], null, null, LOAD_META) ?? [];
 
 		// comment header
 		$message = $this->msg_is_comment_on(

@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Displays change password forms: password change and forgotten password reset.
@@ -51,6 +58,7 @@ else
 }
 
 $action = $_POST['_action'] ?? null;
+$error	= '';
 
 // both change password forms processed here: usual password change, and forgotten password reset
 if ($action === 'change_password' && $user)
@@ -159,7 +167,7 @@ if ($user)
 	{
 		$is_admin = true;
 	}
-	else if (isset($this->db->groups['Admins']) && is_array($this->db->groups['Admins']))
+	else if (isset($this->db->groups['Admins']))
 	{
 		if (in_array($user['user_id'], $this->db->groups['Admins']))
 		{
@@ -192,7 +200,7 @@ else
 {
 	// b. reset forgotten password
 	$tpl->f_form			= $this->href();
-	$tpl->f_pattern			= self::PATTERN['USER_NAME'];
+	$tpl->f_pattern			= Wacko::PATTERN['USER_NAME'];
 	$tpl->f_only			=
 		Ut::perc_replace($this->_t($this->db->disable_wikiname? 'NameAlphanumOnly' : 'NameCamelCaseOnly'),
 			$this->db->username_chars_min,

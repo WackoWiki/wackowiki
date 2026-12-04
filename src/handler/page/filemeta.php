@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 /* TODO:
  - move all non GUI code in attachment and upload class
  - thumbnails
@@ -49,9 +56,11 @@ $meta_navigation = function ($can_upload)
 		 "</ul>\n";
 };
 
-$format_desc = function($text, $lang)
+$format_desc = function (?string $text, ?string $lang): string
 {
-	return $this->format($text, 'typografica', ['lang' => $lang]);
+	// The caption of a file may be empty: the column of the database holds
+	// nothing then. The formatter of the wiki renders a text.
+	return $this->format((string) $text, 'typografica', ['lang' => (string) $lang]);
 };
 
 $clean_text = function ($string)
@@ -113,7 +122,7 @@ if ($action && !empty($file))
 			$caption		= $clean_text((string) $_POST['caption']);
 			$author			= $this->sanitize_text_field(mb_substr($_POST['author'], 0, 250), true);
 			$source			= $this->sanitize_text_field(mb_substr($_POST['source'], 0, 250), true);
-			$source_url		= filter_var($_POST['source_url'], FILTER_VALIDATE_URL);
+			$source_url		= filter_var($_POST['source_url'], FILTER_VALIDATE_URL) ?: '';
 			$license_id		= (int) ($_POST['license'] ?? 0);
 			$file_lang		= $this->validate_language($_POST['file_lang'] ?? $file['file_lang']);
 
@@ -202,7 +211,7 @@ else if ($mode && !empty($file))
 	else
 	{
 		$path	= 'file:/';
-		$href	= $this->db->base_path . Ut::join_path(UPLOAD_GLOBAL_DIR, $file['file_name']);
+		$href	= $this->db->base_path . Ut::file_path(UPLOAD_GLOBAL_DIR, $file['file_name']);
 	}
 
 	$file_tag = $path . $file['file_name'];
@@ -217,13 +226,13 @@ else if ($mode && !empty($file))
 			$tpl->link			= $this->link($file_tag, '', Ut::shorten_string($file['file_name']));
 
 			// show image
-			if (in_array($file['file_ext'], array_merge(self::EXT['bitmap'], self::EXT['drawing'])))
+			if (in_array($file['file_ext'], array_merge(Wacko::EXT['bitmap'], Wacko::EXT['drawing'])))
 			{
 				$tpl->i_href		= $href;
 				$tpl->i_image		= $this->link($file_tag, '', '', '', false, false, false, false);
 			}
 			// show audio & video
-			else if (in_array($file['file_ext'], array_merge(self::EXT['audio'], self::EXT['video'])))
+			else if (in_array($file['file_ext'], array_merge(Wacko::EXT['audio'], Wacko::EXT['video'])))
 			{
 				$tpl->m_image		= $this->link($file_tag, '', '', '', false, false, false, false);
 			}

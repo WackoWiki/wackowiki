@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Uploads files to global or local namespace.
@@ -43,6 +50,7 @@ if ($global)
 $accept_types = function($types)
 {
 	$accept_types = array_map('trim', explode(',', $types));
+	$result		= [];
 
 	foreach($accept_types as $type)
 	{
@@ -59,7 +67,7 @@ $accept_types = function($types)
 if ($this->can_upload(true))
 {
 	$this->add_html('footer', '<script src="' . $this->db->base_path . 'js/core/helpers.js" defer></script>');
-	$this->add_html('footer', '<script src="' . $this->db->base_path . Ut::join_path('js/lang/', 'wikiedit.' . $this->user_lang . '.js') . '" defer></script>');
+	$this->add_html('footer', '<script src="' . $this->db->base_path . Ut::file_path('js/lang/', 'wikiedit.' . $this->user_lang . '.js') . '" defer></script>');
 	$this->add_html('footer', '<script src="' . $this->db->base_path . 'js/components/upload.js" defer></script>');
 
 	$tpl->enter('u_');
@@ -90,7 +98,7 @@ if ($this->can_upload(true))
 
 	if ($this->db->upload_images_only && !$this->is_admin())
 	{
-		$allowed_types = implode(', ', self::EXT['bitmap']);
+		$allowed_types = implode(', ', Wacko::EXT['bitmap']);
 	}
 
 	if ($allowed_types)

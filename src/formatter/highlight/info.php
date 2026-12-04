@@ -1,5 +1,19 @@
 <?php
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ * @var string                    $text
+ * @var array<string, mixed>      $options
+ */
+
+if (!defined('IN_WACKO'))
+{
+	exit;
+}
+
 /*
 	%%(info
 		[type="default | error | example | important | note | question | quote | success | warning"]
@@ -35,4 +49,4 @@ if ($options['icon'])
 
 $tpl->style		= 'info';
 $tpl->t_title	= $options['title'] ?? null;
-$tpl->include	= include Ut::join_path(FORMATTER_DIR, 'wiki.php');
+$tpl->include	= include Ut::file_path(FORMATTER_DIR, 'wiki.php');

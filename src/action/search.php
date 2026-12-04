@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 // TODO:
 // - too much loose ends, read thoroughly and refactor
 // - search also for attachments
@@ -35,16 +42,12 @@ EOD;
 
 $full_text_search = function ($phrase, $tag, $limit, $scope, $filter = [], $deleted = false)
 {
-	$category_id	= null;
-	$lang			= null;
 	$prefix			= $this->prefix;
 
 	// The filter of the search holds the category and the language of the
 	// visitor: the values of the filter must not be lost.
-	extract($filter, EXTR_IF_EXISTS);
-
-	$category_id	= (int) ($category_id ?? 0);
-	$lang			= (string) ($lang ?? '');
+	$category_id	= (int) ($filter['category_id'] ?? 0);
+	$lang			= (string) ($filter['lang'] ?? '');
 
 	// Escape the phrase for FTS5 MATCH: wrap in double quotes and escape internal quotes
 	$fts_phrase = '"' . str_replace('"', '""', $phrase) . '"';
@@ -105,7 +108,7 @@ $full_text_search = function ($phrase, $tag, $limit, $scope, $filter = [], $dele
 	$count = $this->db->load_single(
 		'SELECT COUNT(a.page_id) AS n ' .
 		'FROM ' . $prefix . 'page a ' .
-		$selector, true);
+		$selector, true) ?? [];
 
 	$pagination = $this->pagination($count['n'], $limit, 'p', ['phrase' => $phrase]
 		+ (!empty($lang)			? ['lang'			=> $lang]			: []));
@@ -146,16 +149,12 @@ $full_text_search = function ($phrase, $tag, $limit, $scope, $filter = [], $dele
 
 $tag_search = function ($phrase, $tag, $limit, $scope, $filter = [], $deleted = false)
 {
-	$category_id	= null;
-	$lang			= null;
 	$prefix			= $this->prefix;
 
 	// The filter of the search holds the category and the language of the
 	// visitor: the values of the filter must not be lost.
-	extract($filter, EXTR_IF_EXISTS);
-
-	$category_id	= (int) ($category_id ?? 0);
-	$lang			= (string) ($lang ?? '');
+	$category_id	= (int) ($filter['category_id'] ?? 0);
+	$lang			= (string) ($filter['lang'] ?? '');
 
 	$selector =
 		($category_id
@@ -189,7 +188,7 @@ $tag_search = function ($phrase, $tag, $limit, $scope, $filter = [], $deleted = 
 	$count = $this->db->load_single(
 		'SELECT COUNT(a.page_id) AS n ' .
 		'FROM ' . $prefix . 'page a ' .
-		$selector, true);
+		$selector, true) ?? [];
 
 	$pagination = $this->pagination($count['n'], $limit, 'p', ['phrase' => $phrase, 'topic' => 'on', 'lang' => $lang]);
 
@@ -218,6 +217,13 @@ $get_context = function($phrase, $string, $position, $padding, $hellip = true)
 					? 0
 					: mb_strpos($string, ' ', $_start);
 
+	if ($start === false)
+	{
+		// there is no space after the phrase: the context starts at the
+		// beginning of the text
+		$start = 0;
+	}
+
 	$_length	= (mb_strlen($phrase) + $padding * 2);
 
 	// get endpoint
@@ -225,6 +231,12 @@ $get_context = function($phrase, $string, $position, $padding, $hellip = true)
 	$end		= $_end > $clength
 					? $clength
 					: mb_strpos($string, ' ', $_end);
+
+	if ($end === false)
+	{
+		// there is no space after the context: the context ends with the text
+		$end = $clength;
+	}
 
 	$length		= $end - $start;
 	$context	= mb_substr($string, $start, $length);
@@ -286,7 +298,15 @@ $preview_text = function ($text, $limit, $hellip = true)
 	else
 	{
 		$length		= mb_strpos($text, ' ', $limit);
-		$_hellip	= $hellip ? ($length < $limit ? ' ... ' : '') : '';
+		$cut		= $length === false;
+
+		if ($cut)
+		{
+			// there is no space after the limit: the text is cut at its end
+			$length = mb_strlen($text);
+		}
+
+		$_hellip	= $hellip ? ($cut ? ' ... ' : '') : '';
 
 		return mb_substr($text, 0, $length) . $_hellip;
 	}
@@ -298,7 +318,7 @@ $highlight_terms = function ($text, $words)
 	$boundaries		= '[\\p{Z}\\p{P}\\p{C}]';
 	$text			= Ut::html($text);
 	$words			= trim($words);
-	$words_array	= explode(' ', $words);
+	$words_array	= array_values(array_filter(explode(' ', $words), fn ($word) => $word !== ''));
 
 	if ($words_array)
 	{
@@ -311,7 +331,7 @@ $highlight_terms = function ($text, $words)
 			$word	= preg_quote($word, '/');
 
 			$pattern	= "/$pat_pre(" . $word . ")$pat_post/ui";
-			$text		= preg_replace($pattern, "\\1<mark class='highlight'>\\2</mark>\\3", $text);
+			$text		= preg_replace($pattern, "\\1<mark class='highlight'>\\2</mark>\\3", $text) ?? $text;
 		}
 	}
 
@@ -323,7 +343,7 @@ $highlight_simple = function ($text, $words)
 	$hl_words		= [];
 	$text			= Ut::html($text);
 	$words			= trim($words);
-	$words_array	= explode(' ', $words);
+	$words_array	= array_values(array_filter(explode(' ', $words), fn ($word) => $word !== ''));
 
 	if ($words_array)
 	{
@@ -414,7 +434,7 @@ if ($form)
 
 		if ($this->db->multilanguage)
 		{
-			$languages	= $this->_t('LanguageArray');
+			$languages	= $this->_t_set('LanguageArray');
 			$langs		= $this->http->available_languages();
 			$tpl->options_l_selected = $lang ? null : ' selected';
 

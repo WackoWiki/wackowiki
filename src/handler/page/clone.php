@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $tpl->headLink = $this->compose_link_to_page($this->tag, '', '');
 
 // ensure that's not forum or comment
@@ -32,7 +39,7 @@ if (@$_POST['_action'] === 'clone_page')
 
 	if (isset($_POST['edit_note']))
 	{
-		$edit_note = $_POST['edit_note'];
+		$edit_note = (string) $_POST['edit_note'];
 	}
 
 	$jump = $to;
@@ -55,7 +62,8 @@ if (@$_POST['_action'] === 'clone_page')
 				'OR tag = ' . $this->db->q($from) . ') ' .
 				'AND comment_on_id = 0');
 
-		$slashes	= (int) @utf8_count_chars($from, 1)['/']; // @ to return 0 when no slashes used
+		$char_counts	= utf8_count_chars($from, 1);
+		$slashes		= (int) ($char_counts['/'] ?? 0);
 		$work		= [];
 
 		foreach ($pages as $page)
@@ -63,8 +71,16 @@ if (@$_POST['_action'] === 'clone_page')
 			// rebase page to cloned root
 			$src = $page['tag'];
 
-			for ($pos = 0, $i = $slashes; ($pos = mb_strpos($src, '/', $pos)) !== false && $i--; ++$pos);
-			$dst = $to . ($pos? mb_substr($src, $pos) : '');
+			// the position of the root of the page in the source
+			$pos = 0;
+			$i = $slashes;
+
+			while (($found = mb_strpos($src, '/', $pos)) !== false && $i--)
+			{
+				$pos = $found + 1;
+			}
+
+			$dst = $to . ($found !== false? mb_substr($src, $found) : '');
 
 			if ($this->load_page($dst, 0, null, LOAD_CACHE, LOAD_META))
 			{
@@ -83,7 +99,7 @@ if (@$_POST['_action'] === 'clone_page')
 
 				continue;
 			}
-			else if (!$this->has_access('create', null, '', 1, $dst))
+			else if (!$this->has_access('create', null, '', true, $dst))
 			{
 				$log->err_a_error = Ut::perc_replace($this->_t('CloneCannotCreate'), '<strong>' . $this->compose_link_to_page($dst, '', '') . '</strong>');
 			}
@@ -99,7 +115,7 @@ if (@$_POST['_action'] === 'clone_page')
 
 		foreach ($work as $src => $dst)
 		{
-			$this->clone_page($src, $dst, '', $edit_note);
+			$this->clone_page($src, $dst, $edit_note);
 			$this->log(4, Ut::perc_replace($this->_t('LogClonedPage', SYSTEM_LANG), $src, $dst));
 			$log->log_l_message = Ut::perc_replace($this->_t('PageCloned'), $this->link('/' . $dst));
 		}
@@ -124,7 +140,7 @@ if ($this->check_acl($this->get_user_name(), $this->db->rename_global_acl))
 		'SELECT COUNT(*) AS n ' .
 		'FROM ' . $this->prefix . 'page ' .
 		'WHERE (tag LIKE ' . $this->db->q($from . '/%') . ') ' .
-			'AND comment_on_id = 0');
+			'AND comment_on_id = 0') ?? [];
 
 	if ((int) $klusterwerks['n'])
 	{

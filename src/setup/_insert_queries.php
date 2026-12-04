@@ -1,4 +1,72 @@
 <?php
+/**
+ * The tables of the database and the queries of the installation live in the
+ * files of the database: the installer hands them over to this file.
+ *
+ * @var string	$tbl_acl_drop
+ * @var string	$tbl_auth_token_drop
+ * @var string	$tbl_cache_drop
+ * @var string	$tbl_category_drop
+ * @var string	$tbl_category_assignment_drop
+ * @var string	$tbl_config_drop
+ * @var string	$tbl_external_link_drop
+ * @var string	$tbl_file_drop
+ * @var string	$tbl_file_link_drop
+ * @var string	$tbl_log_drop
+ * @var string	$tbl_menu_drop
+ * @var string	$tbl_page_drop
+ * @var string	$tbl_page_fts_drop
+ * @var string	$tbl_page_link_drop
+ * @var string	$tbl_referrer_drop
+ * @var string	$tbl_revision_drop
+ * @var string	$tbl_user_drop
+ * @var string	$tbl_user_setting_drop
+ * @var string	$tbl_usergroup_drop
+ * @var string	$tbl_usergroup_member_drop
+ * @var string	$tbl_watch_drop
+ * @var string	$tbl_word_drop
+ * @var string	$tbl_acl
+ * @var string	$tbl_auth_token
+ * @var string	$tbl_cache
+ * @var string	$tbl_category
+ * @var string	$tbl_category_assignment
+ * @var string	$tbl_config
+ * @var string	$tbl_external_link
+ * @var string	$tbl_file
+ * @var string	$tbl_file_link
+ * @var string	$tbl_log
+ * @var string	$tbl_menu
+ * @var string	$tbl_page
+ * @var string	$tbl_page_link
+ * @var string	$tbl_referrer
+ * @var string	$tbl_revision
+ * @var string	$tbl_user
+ * @var string	$tbl_user_setting
+ * @var string	$tbl_usergroup
+ * @var string	$tbl_usergroup_member
+ * @var string	$tbl_watch
+ * @var string	$tbl_word
+ * @var string	$insert_user_system
+ * @var string	$insert_user_deleted
+ * @var string	$insert_admin
+ * @var string	$insert_admin_setting
+ * @var string	$insert_admin_group
+ * @var string	$insert_admin_group_member
+ * @var string	$insert_moderator_group
+ * @var string	$insert_reviewer_group
+ * @var string	$delete_bb_r6_2_0
+ * @var string	$update_config_r6_3_0
+ * @var string	$update_page_r6_x_0
+ * @var string	$alter_user_setting_r6_2_1
+ * @var string	$alter_user_setting_r6_2_2
+ * @var string	$alter_user_setting_r6_2_3
+ * @var string	$alter_user_setting_r6_2_4
+ * @var string	$alter_user_setting_r6_2_5
+ * @var string	$alter_user_setting_r6_2_6
+ * @var string	$alter_user_setting_r6_2_7
+ * @var string	$alter_user_setting_r6_2_8
+ * @var string	$alter_user_setting_r6_2_9
+ */
 
 // Install Query Arrays
 

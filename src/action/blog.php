@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Creates a blog in the namespace of your choice.
@@ -38,6 +45,8 @@ $error		= '';
 
 if (!empty($tag))
 {
+	$category_id	= 0;
+
 	if (isset($_GET['category_id']))
 	{
 		$mode			= 'category';
@@ -72,13 +81,16 @@ if (!empty($tag))
 	if ($action === 'add_topic' && $access)
 	{
 		// checking user input
+		$name		= '';
+		$namehead	= '';
+
 		if (isset($_POST['title']))
 		{
 			$name		= utf8_trim($_POST['title'], ". \t");
 			$namehead	= $name;
 			$name		= utf8_ucwords($name);
 			$this->sanitize_page_tag($name);
-			$name		= preg_replace('/[^- \\w]/u', '', $name);
+			$name		= preg_replace('/[^- \\w]/u', '', $name) ?? '';
 			$name		= str_replace([' ', "\t"], '', $name);
 
 			if ($name == '')
@@ -106,7 +118,7 @@ if (!empty($tag))
 			$this->sess->body	= $template;
 			$this->sess->title	= $namehead;
 
-			$this->http->redirect($this->href('edit', $tag . '/' . $name, '', 1));
+			$this->http->redirect($this->href('edit', $tag . '/' . $name, '', true));
 		}
 	}
 
@@ -123,6 +135,13 @@ if (!empty($tag))
 
 	$order_by_mode =
 		'ORDER BY ' . $order_by . ' ';
+
+	// The mode of the list: an unknown mode and a mode without its date
+	// are the latest list.
+	if ($mode != 'category' && $mode != 'week' && !($mode == 'from' && $date))
+	{
+		$mode	= 'latest';
+	}
 
 	if ($mode == 'latest')
 	{
@@ -187,7 +206,7 @@ if (!empty($tag))
 			$selector .
 			$order_by_mode;
 	}
-	else if ($mode == 'from' && $date)
+	else
 	{
 		$p_mode = ['mode' => 'week'];
 		$date	= $this->db->date($date);

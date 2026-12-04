@@ -47,6 +47,9 @@ node_modules/
 /src/vendor/
 /composer.phar
 
+# PHPUnit
+/.phpunit.cache/
+
 # Eclipse IDE
 .buildpath
 .project

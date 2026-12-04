@@ -5,6 +5,12 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ */
+
 // only claim ownership if this page has no owner, and if user is logged in.
 if ($this->page && !$this->page['owner_id'] && $this->get_user() && !$this->page['comment_on_id'])
 {

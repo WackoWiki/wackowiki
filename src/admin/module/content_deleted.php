@@ -17,10 +17,10 @@ $module['content_deleted'] = [
 
 ##########################################################
 
-function admin_content_deleted($engine, $module)
+function admin_content_deleted(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('DeletedObjectsInfo');?>
@@ -59,7 +59,7 @@ function admin_content_deleted($engine, $module)
 			$engine->delete_pages([$page_id]);
 			$engine->delete_acls([$page_id], true);
 			// page_id -> tag -> page_id (really)
-			$tag = $engine->get_page_tag($page_id);
+			$tag = (string) $engine->get_page_tag($page_id);
 			$engine->remove_revisions($tag, false, true);
 			$engine->remove_files_perpage($tag, false, true);
 		}
@@ -92,6 +92,11 @@ function admin_content_deleted($engine, $module)
 		}
 	}
 
+	$pages		= [];
+	$files		= [];
+	$revisions	= [];
+	$pagination	= [];
+
 	if ($type == OBJECT_FILE)
 	{
 		[$files, $pagination]		= $engine->load_deleted_files(50, false);
@@ -123,9 +128,9 @@ function admin_content_deleted($engine, $module)
 			'FROM ' . $engine->prefix . 'file ' .
 			'WHERE deleted = 1 LIMIT 1');
 
-		$results[] = [$engine->href('', '', ['type' => OBJECT_PAGE]),		$engine->_t('UsersPages'),		$count_pages['n']];
-		$results[] = [$engine->href('', '', ['type' => OBJECT_REVISION]),	$engine->_t('UsersRevisions'),	$count_revisions['n']];
-		$results[] = [$engine->href('', '', ['type' => OBJECT_FILE]),		$engine->_t('Files'),			$count_files['n']];
+		$results[] = [$engine->href('', '', ['type' => OBJECT_PAGE]),		$engine->_t('UsersPages'),		$count_pages['n'] ?? 0];
+		$results[] = [$engine->href('', '', ['type' => OBJECT_REVISION]),	$engine->_t('UsersRevisions'),	$count_revisions['n'] ?? 0];
+		$results[] = [$engine->href('', '', ['type' => OBJECT_FILE]),		$engine->_t('Files'),			$count_files['n'] ?? 0];
 		?>
 		<table class="formation">
 			<colgroup>
@@ -224,7 +229,7 @@ function admin_content_deleted($engine, $module)
 						' [ <a href="' . $engine->href('', '', ['action' => 'delete', 'page_id' => $revision['page_id'], 'revision_id' => $revision['revision_id'], 'type' => OBJECT_REVISION]) . '">' . $engine->_t('DeleteButton') . '</a> ]' .
 						# ' [ <a href="' . $engine->href('', '', ['action' => 'archive', 'page_id' => $revision['page_id'], 'revision_id' => $revision['revision_id'], 'type' => OBJECT_REVISION]) . '">' . $engine->_t('ArchiveButton') . '</a> ]' .
 						' [ <a href="' . $engine->href('', '', ['action' => 'restore', 'page_id' => $revision['page_id'], 'revision_id' => $revision['revision_id'], 'type' => OBJECT_REVISION]) . '">' . $engine->_t('RestoreButton') . '</a> ]</small> ' .
-						$engine->compose_link_to_page($revision['tag'], '', '', $revision['title'], '', ['revision_id' => $revision['revision_id']]) . ' (' . $engine->_t('Version') . ' <strong>' . $revision['version_id'] . '</strong>)' .
+						$engine->compose_link_to_page($revision['tag'], '', '', $revision['title'], false, ['revision_id' => $revision['revision_id']]) . ' (' . $engine->_t('Version') . ' <strong>' . $revision['version_id'] . '</strong>)' .
 					'</td>' .
 				"</tr>\n";
 		}

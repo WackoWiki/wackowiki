@@ -17,10 +17,10 @@ $module['messages'] = [
 
 ##########################################################
 
-function admin_messages($engine, $module)
+function admin_messages(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('SystemMessageInfo');?>

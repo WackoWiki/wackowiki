@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Generates the hash for a new recovery_password.
@@ -35,7 +42,7 @@ if ($this->is_admin())
 	if ($action === 'generate_hash')
 	{
 		// passing vars from user input
-		$user_name			= $this->get_user_name();
+		$user_name			= $this->get_user_name() ?? '';
 		$tpl->password		=
 		$password			= $_POST['recovery_password'];
 		$tpl->confpassword	=

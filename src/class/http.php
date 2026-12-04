@@ -88,29 +88,53 @@ class Http implements ResponseLayer
 		511	=> 'Network Authentication Required',
 	];
 
-	public			$tls_session;
-	public			$request_uri;				// normalized REQUEST_URI - e.g. 'PageOfNoReturn/show?a=1'
-	public			$ip;
-	public			$sess;						// class Session
-	private			$db;
-	private			$tls_mark;					// tls mark cookie name
-	private			$page;
-	public			$method;					// for finalize & diag..
-	private			$hash;
-	private			$query;
-	private			$lang;
-	private			$file;
-	private			$no_cache		= 0;		// for CSP nonces
-	private			$caching		= 0;
+	public bool	$tls_session		= false;
+	public string	$request_uri		= '';		// normalized REQUEST_URI - e.g. 'PageOfNoReturn/show?a=1'
+	public string	$ip				= '';
+
+	/**
+	 * The session of the visitor.
+	 *
+	 * The session is built by the response layer when the request needs it.
+	 * The property carries no native type: the tests of the wiki put their
+	 * own double of the session in it.
+	 *
+	 * @var Session|null
+	 */
+	public            $sess           = null;
+
+	/**
+	 * The configuration of the wiki.
+	 *
+	 * The property carries no native type: the tests of the wiki put their
+	 * own double of the configuration in it.
+	 *
+	 * @var Settings
+	 */
+	private            $db;
+
+	private string    $tls_mark       = '';        // tls mark cookie name
+	private string    $page           = '';
+	public ?string	$method		= null;		// for finalize & diag..
+	private string    $hash           = '';
+	private string    $query          = '';
+	private string    $lang           = '';
+	private string    $file           = '';
+	private int        $no_cache       = 0;        // for CSP nonces
+	private bool	$caching		= false;
 	private bool	$security_headers_sent	= false;
 	private bool	$cache_hit				= false;
 	private bool	$cache_checked			= false;
-	private bool	$cache_body_served		= false;
 	private bool	$cache_body_complete		= false;
 	private ?string	$pending_etag			= null;
 	private bool	$finalized				= false;
 	private int		$output_buffer_level;
 
+	/**
+	 * The response layer of the wiki.
+	 *
+	 * @param Settings   $db The configuration of the wiki.
+	 */
 	public function __construct(&$db)
 	{
 		$this->db			= & $db;
@@ -133,17 +157,45 @@ class Http implements ResponseLayer
 		}
 	}
 
+	/**
+	 * The value of a key of the configuration of the wiki.
+	 *
+	 * The keys of the configuration that the list of the properties of the
+	 * settings of the wiki does not hold are read by their name.
+	 *
+	 * @param string    $key The name of the key.
+	 *
+	 * @return mixed   The value of the key.
+	 */
+	private function config(string $key): mixed
+	{
+		return $this->db->{$key};
+	}
+
+	/**
+	 * The value of a key of the configuration of the wiki.
+	 *
+	 * @param string    $key     The name of the key.
+	 * @param mixed     $value   The value of the key.
+	 */
+	private function set_config(string $key, mixed $value): void
+	{
+		$this->db->{$key} = $value;
+	}
+
 	public function secure_base_url(): void
 	{
-		if (!isset($this->db->open_url) && $this->db->tls)
+		$open_url = $this->config('open_url');
+
+		if ($open_url === null && $this->db->tls)
 		{
-			$this->db->open_url		= $this->db->base_url;
+			$this->set_config('open_url', $this->db->base_url);
 			$this->db->base_url		= str_replace('http://', 'https://', $this->db->base_url);
 			$this->db->rebase_url();
 		}
 	}
 
-	public function ensure_tls($url): void
+	public function ensure_tls(string $url): void
 	{
 		if (($this->db->tls_implicit || $this->db->tls) && !$this->tls_session)
 		{
@@ -158,13 +210,13 @@ class Http implements ResponseLayer
 	}
 
 	// Get page content from cache
-	private function load_page(&$timestamp)
+	private function load_page(?int &$timestamp): string|false
 	{
 		$this->lang					= $this->user_agent_language();
 
 		// store data for save_page()
 		[$this->page, $this->hash]	= $this->normalize_page($this->page);
-		$this->file					= $this->construct_id($this->page, $this->method, $this->query, $this->lang);
+		$this->file					= $this->construct_id($this->page, $this->method ?? '', $this->query, $this->lang);
 
 		clearstatcache();
 
@@ -212,7 +264,7 @@ class Http implements ResponseLayer
 	}
 
 	// Store page content to cache
-	private function save_page($data): void
+	private function save_page(string $data): void
 	{
 		$query =
 			'INSERT INTO ' . $this->db->table_prefix . 'cache (' .
@@ -232,18 +284,11 @@ class Http implements ResponseLayer
 		// is temporarily locked, no cache file is left behind that could later
 		// be served without being invalidated. The metadata row is harmless
 		// when the subsequent file publication fails.
-		if (method_exists($this->db, 'sql_query_nonfatal'))
-		{
-			$result = $this->db->sql_query_nonfatal($query);
+		$result = $this->db->sql_query_nonfatal($query);
 
-			if ($result === false)
-			{
-				throw new RuntimeException('Unable to record the response cache metadata');
-			}
-		}
-		else
+		if ($result === false)
 		{
-			$this->db->sql_query($query);
+			throw new RuntimeException('Unable to record the response cache metadata');
 		}
 
 		$temp = $this->file . '.tmp.' . getmypid() . '.' . bin2hex(random_bytes(6));
@@ -286,7 +331,7 @@ class Http implements ResponseLayer
 	}
 
 	// Invalidate the page cache
-	public function invalidate_page($page): int
+	public function invalidate_page(string $page): int
 	{
 		$n = 0;
 
@@ -328,7 +373,14 @@ class Http implements ResponseLayer
 		return $n;
 	}
 
-	private function normalize_page($page): array
+	/**
+	 * The name of the page and the hash of the name.
+	 *
+	 * @param string    $page The name of the page.
+	 *
+	 * @return array{string, string} The name of the page and the hash of the name.
+	 */
+	private function normalize_page(string $page): array
 	{
 		$page = str_replace(['\\', "'", '_'], '', $page);
 
@@ -359,9 +411,9 @@ class Http implements ResponseLayer
 		return (string) $value;
 	}
 
-	private function construct_id($page, $method, $query, $lang)
+	private function construct_id(string $page, string $method, string $query, string $lang): string
 	{
-		return Ut::join_path(CACHE_PAGE_DIR, Ut::http64_encode(hash('sha1', ($page . '_' . $method . '_' . $query . '_' . $lang), true)));
+		return Ut::file_path(CACHE_PAGE_DIR, Ut::http64_encode(hash('sha1', ($page . '_' . $method . '_' . $query . '_' . $lang), true)));
 	}
 
 	// Check http-request. May be, output cached version.
@@ -438,7 +490,7 @@ class Http implements ResponseLayer
 
 			// HTTP header with right Charset settings
 			// TODO: other than .html?
-			if (str_ends_with($this->method, '.xml'))
+			if (str_ends_with($this->method ?? '', '.xml'))
 			{
 				$this->ww_set_response_header('Content-Type', 'text/xml; charset=utf-8');
 			}
@@ -459,13 +511,12 @@ class Http implements ResponseLayer
 			// the suffix from the worker of the end of the request.
 			echo $cached_page;
 			$this->cache_body_complete = $cache_body_complete;
-			$this->cache_body_served = true;
 		}
 
 		return true;
 	}
 
-	public function check_cache($page, $method): void
+	public function check_cache(string $page, string $method): void
 	{
 		$this->method	= $method;
 		$this->cache_checked = true;
@@ -493,8 +544,8 @@ class Http implements ResponseLayer
 	/**
 	 * Return whether the cache lookup selected a cached representation.
 	 *
-	 * A conditional HIT is represented by a bodyless 304 response, so this is
-	 * deliberately separate from cache_body_served.
+	 * A conditional HIT is represented by a bodyless 304 response: the flag
+	 * of the hit says nothing about the body of the answer.
 	 */
 	public function is_cache_hit(): bool
 	{
@@ -561,22 +612,34 @@ class Http implements ResponseLayer
 		}
 	}
 
-	public function session($route): void
+	/**
+	 * The session of the visitor.
+	 *
+	 * The route of the request tells the session what it has to do: the
+	 * requests of the captcha and of the files do not regenerate the id of
+	 * the session.
+	 *
+	 * @param int|string  $route The route of the request.
+	 */
+	public function session(int|string $route): void
 	{
-		if ($this->db->session_store == 1)
+		$session_store = $this->config('session_store');
+
+		if ($session_store == 1)
 		{
 			$sess = new SessionFileStore();
 			$sess->cf_file_path = CACHE_SESSION_DIR;
 		}
 		else
 		{
-			$sess = new SessionDbalStore($this->db);
+			$db = $this->db;
+			$sess = new SessionDbalStore($db);
 			$sess->cf_dbal_table_name = $this->db->table_prefix . 'session';
 		}
 
 		$sess->cf_secret				= $this->db->system_seed_hash;
 		$sess->cf_cookie_prefix			= $this->db->cookie_prefix;
-		$sess->cf_cookie_persistent		= ($this->db->allow_persistent_cookie? $this->db->session_length : false);
+		$sess->cf_cookie_persistent		= ($this->config('allow_persistent_cookie')? $this->db->session_length : false);
 		$sess->cf_cookie_path			= $this->db->cookie_path;
 		$sess->cf_cookie_secure			= ($this->db->tls && $this->tls_session);
 		$sess->cf_cookie_httponly		= true;
@@ -586,7 +649,7 @@ class Http implements ResponseLayer
 		$sess->cf_tls					= $this->tls_session;
 
 		// for freecap, /file method and alike - do not play in NoReplay & do no simple id regen
-		if ($route & 2)
+		if ((int) $route & 2)
 		{
 			$sess->cf_static			= 1;
 			$sess->cf_prevent_replay	= 0;
@@ -598,7 +661,7 @@ class Http implements ResponseLayer
 		if (isset($sess['saved_diag_log']))
 		{
 			// recover old dbg messages saved by self::redirect()
-			Diag::$log = array_merge($sess['saved_diag_log'], Diag::$log);
+			Diag::$log = array_merge(self::diag_log($sess['saved_diag_log']), Diag::$log);
 		}
 
 		// if we are in tls-secured session - leave a mark so unsecure sessions do upgrade and find our session!
@@ -607,6 +670,38 @@ class Http implements ResponseLayer
 			// we need to set custom NOT SECURE cookie for tls upgrade mark
 			$sess->setcookie($this->tls_mark, 'on', 0, null, null, false);
 		}
+	}
+
+	/**
+	 * The diagnostics of the wiki that the session of the visitor carries.
+	 *
+	 * @param mixed   $log The value of the session.
+	 *
+	 * @return list<array{float, int, string, string}> The diagnostics of the wiki.
+	 */
+	private static function diag_log(mixed $log): array
+	{
+		$entries = [];
+
+		if (!is_array($log))
+		{
+			return $entries;
+		}
+
+		foreach ($log as $entry)
+		{
+			if (is_array($entry)
+				&& isset($entry[0], $entry[1], $entry[2], $entry[3])
+				&& is_float($entry[0])
+				&& is_int($entry[1])
+				&& is_string($entry[2])
+				&& is_string($entry[3]))
+			{
+				$entries[] = [$entry[0], $entry[1], $entry[2], $entry[3]];
+			}
+		}
+
+		return $entries;
 	}
 
 	// Set security headers (frame busting, clickjacking/XSS/CSRF protection)
@@ -627,7 +722,7 @@ class Http implements ResponseLayer
 			$this->db->csp_nonce = '';
 		}
 
-		if ($this->db->enable_security_headers && !headers_sent())
+		if ($this->config('enable_security_headers') && !headers_sent())
 		{
 			// Send the full header set only once per request. The $update mode is
 			// still allowed to refresh the CSP header (e.g. when no_cache() turns
@@ -638,11 +733,13 @@ class Http implements ResponseLayer
 			}
 
 			// 1. Content-Security-Policy: https://www.w3.org/TR/CSP3/
-			if ($this->db->csp)
+			$csp = $this->config('csp');
+
+			if ($csp)
 			{
 				// An unknown mode falls back to the policy of the wiki, a
 				// mode that is not known must not end the request.
-				$file_name = match ((int) $this->db->csp)
+				$file_name = match (is_numeric($csp) ? (int) $csp : 0)
 				{
 					2 => 'csp_custom.conf',
 					default => 'csp.conf',
@@ -681,10 +778,12 @@ class Http implements ResponseLayer
 			}
 
 			// 2. Permissions-Policy: https://www.w3.org/TR/permissions-policy/
-			if ($this->db->permissions_policy)
+			$permissions_policy = $this->config('permissions_policy');
+
+			if ($permissions_policy)
 			{
 				// An unknown mode falls back to the policy of the wiki.
-				$file_name = match ((int) $this->db->permissions_policy)
+				$file_name = match (is_numeric($permissions_policy) ? (int) $permissions_policy : 0)
 				{
 					2 => 'permissions_policy_custom.conf',
 					default => 'permissions_policy.conf',
@@ -695,7 +794,9 @@ class Http implements ResponseLayer
 			}
 
 			// 3. Referrer-Policy: https://www.w3.org/TR/referrer-policy/
-			if ($this->db->referrer_policy)
+			$referrer_policy = $this->config('referrer_policy');
+
+			if ($referrer_policy)
 			{
 				static $policy = [
 					0	=> '',
@@ -709,7 +810,7 @@ class Http implements ResponseLayer
 					8	=> 'unsafe-url'
 				];
 
-				$value = $policy[$this->db->referrer_policy] ?? '';
+				$value = $policy[is_numeric($referrer_policy) ? (int) $referrer_policy : 0] ?? '';
 
 				// A mode that is not known has no policy, an empty header
 				// would only confuse the browser.
@@ -738,9 +839,9 @@ class Http implements ResponseLayer
 	}
 
 	// TODO: cache, validate, strip possible comments
-	function get_header_conf($file_name)
+	function get_header_conf(string $file_name): string
 	{
-		$csp_config		= @file_get_contents(Ut::join_path(CONFIG_DIR, $file_name));
+		$csp_config		= @file_get_contents(Ut::file_path(CONFIG_DIR, $file_name));
 
 		// A configuration file that is not there is a mistake of the
 		// administrator, the request goes on without the header.
@@ -756,13 +857,13 @@ class Http implements ResponseLayer
 	}
 
 	/**
-	* Immediate redirect to the specified URL
-	* note - even though it's output as an HTTP Header, Wacko's output-buffering means that this
-	* function still works anywhere in a page
-	*
-	* @param string $url Target URL
-	*/
-	function redirect($url, $permanent = false): void
+	 * Immediate redirect to the specified URL
+	 * note - even though it's output as an HTTP Header, Wacko's output-buffering means that this
+	 * function still works anywhere in a page
+	 *
+	 * @param string $url Target URL
+	 */
+	function redirect(string $url, bool $permanent = false): void
 	{
 		if (!headers_sent())
 		{
@@ -796,7 +897,7 @@ class Http implements ResponseLayer
 	 *
 	 * @param bool $client_only - Disables only client-side caching. Optional, default is TRUE
 	 */
-	function no_cache($client_only = true): void
+	function no_cache(bool $client_only = true): void
 	{
 		// disable browser cache for page
 		if (!headers_sent())
@@ -808,7 +909,7 @@ class Http implements ResponseLayer
 		// disable server cache for page
 		if (!$client_only)
 		{
-			$this->caching = 0;
+			$this->caching = false;
 
 			// CSP nonces
 			$this->no_cache = 1;
@@ -853,7 +954,7 @@ class Http implements ResponseLayer
 	 */
 	public function is_xml_response(): bool
 	{
-		return isset($this->method) && str_contains((string) $this->method, '.xml');
+		return isset($this->method) && str_contains($this->method, '.xml');
 	}
 
 	/**
@@ -1071,6 +1172,8 @@ class Http implements ResponseLayer
 
 	/**
 	 * Return the response headers queued by the SAPI.
+	 *
+	 * @return list<string> The headers of the answer.
 	 */
 	protected function ww_response_headers(): array
 	{
@@ -1120,7 +1223,7 @@ class Http implements ResponseLayer
 	{
 		$code = http_response_code();
 
-		return $code === false ? 200 : $code;
+		return is_int($code) ? $code : 200;
 	}
 
 	/**
@@ -1280,7 +1383,6 @@ class Http implements ResponseLayer
 			|| ($status >= 300 && $status < 400)
 			|| $status === 204
 			|| $status === 205
-			|| $status === 304
 		);
 	}
 
@@ -1293,7 +1395,7 @@ class Http implements ResponseLayer
 	}
 
 	// negotiate language with user's browser
-	function user_agent_language()
+	function user_agent_language(): string
 	{
 		$lang = $this->db->language;
 
@@ -1337,17 +1439,17 @@ class Http implements ResponseLayer
 	}
 
 	/**
-	* Get array of available resource translations
-	*
-	* @param bool $subset, true for allowed_languages only
-	*
-	* @return array Array of language codes
-	*/
-	function available_languages($subset = true): array
+	 * Get array of available resource translations
+	 *
+	 * @param bool $subset, true for allowed_languages only
+	 *
+	 * @return array<string, string> Array of language codes
+	 */
+	function available_languages(bool $subset = true): array
 	{
-		$lang_list = &$this->sess->available_languages;
+		$lang_list = $this->session_languages();
 
-		if (!isset($lang_list))
+		if (!isset($lang_list[0], $lang_list[1]))
 		{
 			$list = [];
 
@@ -1359,9 +1461,15 @@ class Http implements ResponseLayer
 			}
 
 			ksort($list, SORT_STRING);
-			$lang_list[false] = $list;
 
-			if (($allow = preg_split('/[\s,]+/', $this->db->allowed_languages, -1, PREG_SPLIT_NO_EMPTY)) && $allow[0])
+			$all = $list;
+
+			$allowed_languages = $this->config('allowed_languages');
+			$allow = is_string($allowed_languages)
+				? preg_split('/[\s,]+/', $allowed_languages, -1, PREG_SPLIT_NO_EMPTY)
+				: false;
+
+			if ($allow && $allow[0])
 			{
 				// system language is always allowed
 				if (!in_array($this->db->language, $allow))
@@ -1377,18 +1485,76 @@ class Http implements ResponseLayer
 				die('WackoWiki system language is unavailable');
 			}
 
-			$lang_list[true] = $list;
+			$lang_list = [0 => $all, 1 => $list];
+
+			if ($this->sess !== null)
+			{
+				$this->sess['available_languages'] = $lang_list;
+			}
 		}
 
-		return $lang_list[(bool) $subset];
+		return $lang_list[(int) $subset] ?? [];
 	}
 
-	private function real_ip()
+	/**
+	 * The languages of the wiki that the session of the visitor carries.
+	 *
+	 * The session holds the list of all the languages of the wiki (the key
+	 * 0) and the list of the languages that the wiki allows (the key 1).
+	 *
+	 * @return array<int, array<string, string>> The lists of the languages.
+	 */
+	private function session_languages(): array
 	{
-		$proxy_addresses			= $this->db->reverse_proxy_addresses ?? '';
-		$proxy_header				= $this->db->reverse_proxy_header ?? '';
+		// The session of the visitor may not carry the list of the languages
+		// yet: the offset is asked for only when it is there.
+		if ($this->sess === null || !isset($this->sess['available_languages']))
+		{
+			return [];
+		}
 
-		$reverse_proxy_addresses	= preg_split('/[\s,]+/', $proxy_addresses, -1, PREG_SPLIT_NO_EMPTY);
+		$saved = $this->sess['available_languages'];
+
+		if (!is_array($saved))
+		{
+			return [];
+		}
+
+		$languages = [];
+
+		foreach ($saved as $key => $list)
+		{
+			if (!is_int($key) || !is_array($list))
+			{
+				continue;
+			}
+
+			foreach ($list as $code => $name)
+			{
+				if (is_string($code) && is_string($name))
+				{
+					$languages[$key][$code] = $name;
+				}
+			}
+		}
+
+		return $languages;
+	}
+
+	/**
+	 * The address of the visitor.
+	 *
+	 * @return string   The address of the visitor.
+	 */
+	private function real_ip(): string
+	{
+		$proxy_addresses			= $this->config('reverse_proxy_addresses');
+		$proxy_header				= $this->config('reverse_proxy_header');
+
+		$proxy_addresses			= is_string($proxy_addresses) ? $proxy_addresses : '';
+		$proxy_header				= is_string($proxy_header) ? $proxy_header : '';
+
+		$reverse_proxy_addresses	= preg_split('/[\s,]+/', $proxy_addresses, -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
 		$x = trim($proxy_header);
 		$x || $x = 'X-Forwarded-For';
@@ -1396,15 +1562,15 @@ class Http implements ResponseLayer
 
 		foreach (['HTTP_X_CLUSTER_CLIENT_IP', $reverse_proxy_header, 'HTTP_CLIENT_IP', 'HTTP_X_REMOTE_ADDR', 'REMOTE_ADDR'] as $ip)
 		{
-			if (isset($_SERVER[$ip]))
+			if (isset($_SERVER[$ip]) && is_string($_SERVER[$ip]))
 			{
-				$ips = preg_split('/[\s,]+/', $_SERVER[$ip], -1, PREG_SPLIT_NO_EMPTY);
+				$ips = preg_split('/[\s,]+/', $_SERVER[$ip], -1, PREG_SPLIT_NO_EMPTY) ?: [];
 				$ips = array_diff($ips, $reverse_proxy_addresses);
 				// The keys of the addresses are not consecutive after the
 				// filter, the first address of the list is not necessarily
 				// the one with the key 0.
-				$ips = array_values(array_filter($ips, function($ip){
-					return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
+				$ips = array_values(array_filter($ips, function (string $ip): bool {
+					return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
 				}));
 
 				if ($ips)
@@ -1444,18 +1610,20 @@ class Http implements ResponseLayer
 	 */
 	private function trusted_reverse_proxy(): bool
 	{
+		$proxy_addresses = $this->config('reverse_proxy_addresses');
 		$addresses = preg_split(
 			'/[\s,]+/',
-			(string) ($this->db->reverse_proxy_addresses ?? ''),
+			is_string($proxy_addresses) ? $proxy_addresses : '',
 			-1,
 			PREG_SPLIT_NO_EMPTY
-		);
-		$remote_address = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+		) ?: [];
+		$remote_address = $_SERVER['REMOTE_ADDR'] ?? '';
+		$remote_address = is_string($remote_address) ? $remote_address : '';
 
 		return $remote_address !== '' && in_array($remote_address, $addresses, true);
 	}
 
-	function status($code): void
+	function status(int $code): void
 	{
 		$text = self::STATUS_TEXT;
 
@@ -1467,14 +1635,22 @@ class Http implements ResponseLayer
 		$this->ww_set_response_status((int) $code, $text[$code]);
 	}
 
-	function mime_types()
+	/**
+	 * The types of the files of the wiki.
+	 *
+	 * The types are read from the file of the configuration of the wiki and
+	 * they are cached in the cache of the configuration.
+	 *
+	 * @return array<string, string> The type of a file, by the name of its extension.
+	 */
+	function mime_types(): array
 	{
-		static $types;
+		static $types = null;
 
-		if (!isset($types))
+		if ($types === null)
 		{
-			$conf_file	= Ut::join_path(CONFIG_DIR, 'mime.types');
-			$cache_file	= Ut::join_path(CACHE_CONFIG_DIR, 'mime.types');
+			$conf_file	= Ut::file_path(CONFIG_DIR, 'mime.types');
+			$cache_file	= Ut::file_path(CACHE_CONFIG_DIR, 'mime.types');
 
 			clearstatcache();
 
@@ -1483,17 +1659,21 @@ class Http implements ResponseLayer
 				die($conf_file . ' not found');
 			}
 
+			$types = [];
+
 			// do not read stale or non-writable cachefile
-			if (!((@filemtime($cache_file) >= $conftime)
+			if ((@filemtime($cache_file) >= $conftime)
 				&& is_writable($cache_file)
 				&& ($text = file_get_contents($cache_file))
-				&& ($types = Ut::unserialize($text))))
+				&& is_array($cached = Ut::unserialize($text)))
 			{
-				$types = [];
-
-				foreach (file($conf_file) as $line)
+				$types = self::mime_types_of($cached);
+			}
+			else
+			{
+				foreach (file($conf_file) ?: [] as $line)
 				{
-					$line = preg_split('/\s+/', $line, -1, PREG_SPLIT_NO_EMPTY);
+					$line = preg_split('/\s+/', $line, -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
 					if (count($line) > 1 && ctype_alpha($line[0][0]))
 					{
@@ -1517,7 +1697,36 @@ class Http implements ResponseLayer
 		return $types;
 	}
 
-	function mime_type($path)
+	/**
+	 * The types of the files of the wiki, by the name of their extension.
+	 *
+	 * @param array<mixed>   $types The types of the files.
+	 *
+	 * @return array<string, string> The type of a file, by the name of its extension.
+	 */
+	private static function mime_types_of(array $types): array
+	{
+		$list = [];
+
+		foreach ($types as $extension => $type)
+		{
+			if (is_string($extension) && is_string($type))
+			{
+				$list[$extension] = $type;
+			}
+		}
+
+		return $list;
+	}
+
+	/**
+	 * The type of a file of the wiki.
+	 *
+	 * @param string    $path The path of the file.
+	 *
+	 * @return string   The type of the file.
+	 */
+	function mime_type(string $path): string
 	{
 		$types	= $this->mime_types();
 		$ext	= pathinfo($path, PATHINFO_EXTENSION);
@@ -1525,7 +1734,17 @@ class Http implements ResponseLayer
 		return $types[$ext] ?? 'application/octet-stream';
 	}
 
-	public function sendfile($path, $filename = null, $age = null): void
+	/**
+	 * Send a file of the wiki to the visitor.
+	 *
+	 * The path of the file can also be the code of an error: the answer of
+	 * the wiki is then the file of the error.
+	 *
+	 * @param int|string|false  $path     The path of the file or the code of the error.
+	 * @param string|null       $filename The name of the file in the answer.
+	 * @param int|null          $age      The lifetime of the file in the cache of the browser.
+	 */
+	public function sendfile(int|string|false $path, ?string $filename = null, ?int $age = null): void
 	{
 		// Static responses replace the regular response headers, but session
 		// cookies must survive header_remove().
@@ -1550,26 +1769,41 @@ class Http implements ResponseLayer
 		isset($this->sess)  &&  $this->sess->write_close();
 
 		// allow to be called sendfile(404)
-		if ($code = (defined('HTTP_' . $path)? $path : $this->sendfile0($path, $filename, $age)))
+		$code = defined('HTTP_' . $path)? (int) $path : $this->sendfile0((string) $path, $filename, $age);
+
+		if ($code)
 		{
 			$this->status($code);
 
-			if (defined('HTTP_' . $code) && $this->sendfile0(constant('HTTP_' . $code), null, -1))
+			$error_file = defined('HTTP_' . $code)? constant('HTTP_' . $code) : false;
+
+			if (is_string($error_file) && $this->sendfile0($error_file, null, -1))
 			{
 				echo ($code == 404)? 'File not found' : 'File access prohibited';
 			}
 		}
 	}
 
-	private function sendfile0($path, $filename = null, $age = 31)
+	/**
+	 * Send a file of the wiki to the visitor.
+	 *
+	 * @param string        $path     The path of the file.
+	 * @param string|null   $filename The name of the file in the answer.
+	 * @param int|null      $age      The lifetime of the file in the cache of the browser.
+	 *
+	 * @return int|null     The code of the error, null when the file was sent.
+	 */
+	private function sendfile0(string $path, ?string $filename = null, ?int $age = 31): ?int
 	{
 		clearstatcache();
-		$path = realpath($path);
+		$real_path = realpath($path);
 
-		if (!@file_exists($path))
+		if ($real_path === false || !@file_exists($real_path))
 		{
 			return 404;
 		}
+
+		$path = $real_path;
 
 		// A file of zero bytes is a file, it is not a file that is not
 		// allowed to be read.
@@ -1585,7 +1819,7 @@ class Http implements ResponseLayer
 			return 403;
 		}
 
-		if ($age > 0)
+		if ($age !== null && $age > 0)
 		{
 			$age = (int)($age * DAYSECS);
 			$this->ww_set_response_header('Cache-Control', 'max-age=' . $age);
@@ -1598,7 +1832,7 @@ class Http implements ResponseLayer
 		$from = 0;
 		$to = $size;
 
-		if ($age >= 0)
+		if ($age === null || $age >= 0)
 		{
 			$this->ww_set_response_header('Last-Modified', Ut::http_date($mtime));
 
@@ -1607,7 +1841,7 @@ class Http implements ResponseLayer
 				# Ut::dbg('not modified');
 				$this->add_vary('Accept-Encoding');
 				$this->status(304);
-				return;
+				return null;
 			}
 
 			if (isset($_SERVER['HTTP_RANGE']))
@@ -1620,7 +1854,7 @@ class Http implements ResponseLayer
 				{
 					$this->status(416);
 					$this->ww_set_response_header('Content-Range', 'bytes */' . $size); // Required in 416.
-					return;
+					return null;
 				}
 
 				if ($m[1] === '')
@@ -1690,7 +1924,7 @@ class Http implements ResponseLayer
 				}
 			}
 
-			return;
+			return null;
 		}
 
 		ob_implicit_flush(true);
@@ -1704,6 +1938,12 @@ class Http implements ResponseLayer
 		else
 		{
 			$fp = fopen($path, 'rb');
+
+			if ($fp === false)
+			{
+				return null;
+			}
+
 			fseek($fp, $from);
 
 			if ($to == $size)
@@ -1719,7 +1959,7 @@ class Http implements ResponseLayer
 				{
 					$part = fread($fp, (($size < $piece)? $size : $piece));
 
-					if (!($len = strlen($part)))
+					if ($part === false || !($len = strlen($part)))
 					{
 						break; // error
 					}
@@ -1731,22 +1971,59 @@ class Http implements ResponseLayer
 
 			fclose($fp);
 		}
+
+		return null;
 	}
 
 	// saved snippet from stackoverflow, to clean up names from php "translations"
 	// $_POST   = parse_str(file_get_contents('php://input'));
 	// $_GET    = parse_str($_SERVER['QUERY_STRING']);
 	// $_COOKIE = parse_str($_SERVER['HTTP_COOKIE']);
-	function parse_str($str): array
+	/**
+	 * The parameters of a query string, with the names of the parameters decoded.
+	 *
+	 * The names of the parameters are encoded before they are parsed, the
+	 * names of the answer are the names of the request.
+	 *
+	 * @param string    $str The query string.
+	 *
+	 * @return array<string, mixed> The parameters of the query string, by their name.
+	 */
+	function parse_str(string $str): array
 	{
-		$str = preg_replace_callback('/(^|(?<=&))[^=[&]+/', function($key) { return bin2hex(urldecode($key[0])); }, $str);
-		parse_str($str, $post);
+		$encoded = preg_replace_callback('/(^|(?<=&))[^=[&]+/', function ($key) {
+			return bin2hex(urldecode($key[0]));
+		}, $str);
 
-		return array_combine(array_map('hex2bin', array_keys($post)), $post);
+		if ($encoded === null)
+		{
+			return [];
+		}
+
+		parse_str($encoded, $post);
+
+		$params = [];
+
+		foreach ($post as $key => $value)
+		{
+			$name = hex2bin((string) $key);
+
+			if ($name !== false)
+			{
+				$params[$name] = $value;
+			}
+		}
+
+		return $params;
 	}
 
 	// remove base_url's base from REQUEST_URI
-	private function request_uri()
+	/**
+	 * The address of the request, without the path of the wiki.
+	 *
+	 * @return string   The address of the request.
+	 */
+	private function request_uri(): string
 	{
 		$base = parse_url($this->db->base_url);
 		// A wiki that is installed in the root of its host has no path in
@@ -1774,11 +2051,19 @@ class Http implements ResponseLayer
 		return $path;
 	}
 
-	private function cut_prefix($prefix, $path)
+	/**
+	 * The path of the request without the path of the wiki.
+	 *
+	 * @param string    $prefix The path of the wiki.
+	 * @param string    $path   The path of the request.
+	 *
+	 * @return string   The path of the request without the path of the wiki.
+	 */
+	private function cut_prefix(string $prefix, string $path): string
 	{
 		if (($n = strlen($prefix)) && !strncasecmp($path, $prefix, $n) && (!isset($path[$n]) || $path[$n] == '/'))
 		{
-			$path = (string) substr($path, $n + 1);
+			$path = substr($path, $n + 1);
 		}
 
 		return $path;
@@ -1815,7 +2100,20 @@ class Http implements ResponseLayer
 		{
 			if (isset($_SERVER['HTTP_ACCEPT_ENCODING']) && str_contains($_SERVER['HTTP_ACCEPT_ENCODING'], $x))
 			{
-				$text = gzencode(ob_get_contents(), 4);
+				$body = ob_get_contents();
+
+				if ($body === false)
+				{
+					break;
+				}
+
+				$text = gzencode($body, 4);
+
+				if ($text === false)
+				{
+					break;
+				}
+
 				ob_end_clean();
 
 				$this->ww_set_response_header('Content-Encoding', $x);

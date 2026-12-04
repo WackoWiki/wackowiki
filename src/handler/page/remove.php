@@ -5,8 +5,15 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $comment_on_id	= 0;
-$message		= null;
+$message		= [];
 
 // obviously do not allow to remove non-existent pages
 if (!$this->page)
@@ -37,9 +44,11 @@ if ($this->is_admin()
 	$dontkeep		= (isset($_POST['dontkeep']) && $this->is_admin());
 	$cluster		= (bool) ($_POST['cluster'] ?? false);
 
+	$revision = [];
+
 	if ($revision_id)
 	{
-		$revision		= $this->load_page('', $this->page['page_id'], $revision_id);
+		$revision		= $this->load_page('', $this->page['page_id'], $revision_id) ?? [];
 
 		// The version does not exist (or it is deleted): there is nothing
 		// to remove, the visitor goes back to the page.
@@ -52,7 +61,7 @@ if ($this->is_admin()
 	if ($this->page['comment_on_id'])
 	{
 		$comment_on_id	= $this->page['comment_on_id'];
-		$comment_on		= $this->load_page('', $this->page['comment_on_id'], null, null, LOAD_META);
+		$comment_on		= $this->load_page('', $this->page['comment_on_id'], null, null, LOAD_META) ?? [];
 	}
 
 	if ($action === 'remove_revision')
@@ -158,7 +167,7 @@ if ($this->is_admin()
 		{
 			$this->remove_referrers				($this->tag, true);
 			$this->remove_links					($this->tag, true);
-			$this->remove_category_assignments	($this->tag, true);
+			$this->remove_page_categories		($this->tag, true);
 			$this->remove_acls					($this->tag, true);
 			$this->remove_menu_items			($this->tag, true);
 			$this->remove_watches				($this->tag, true);

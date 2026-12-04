@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 /*
  What's New Action
 
@@ -158,8 +165,7 @@ if ($pages = array_merge($pages1, $pages2, $comments, $files))
 		$tpl->xml_href = $this->get_xml_file('changes');
 	}
 
-	$pagination	= $this->pagination(count($pages), @$max, 'n',
-		(!empty($mode)		? [$mod_selector	=> $mode]	: []), '');
+	$pagination	= $this->pagination(count($pages), $max, 'n', [$mod_selector => $mode], '');
 	$pages		= array_slice($pages, $pagination['offset'], $pagination['perpage']);
 
 	$curday			= '';
@@ -213,7 +219,7 @@ if ($pages = array_merge($pages1, $pages2, $comments, $files))
 		{
 			foreach ($files as $file)
 			{
-				$this->file_cache[$file['page_id']][$file['file_name']] = $file;
+				$this->cache_file($file);
 			}
 		}
 	}
@@ -246,9 +252,11 @@ if ($pages = array_merge($pages1, $pages2, $comments, $files))
 
 		preg_match('/^[^\/]+/u', $page_tag, $sub_tag);
 
-		if ($sub_tag[0] != $page_tag)
+		$cluster = $sub_tag[0] ?? '';
+
+		if ($cluster != $page_tag)
 		{
-			return $sub_tag[0];
+			return $cluster;
 		}
 	};
 

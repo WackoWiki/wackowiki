@@ -17,12 +17,12 @@ $module['maint_resync'] = [
 
 ##########################################################
 
-function admin_maint_resync($engine, $module)
+function admin_maint_resync(Wacko $engine, string $module): void
 {
 	$prefix		= $engine->prefix;
 	$batches	= [10, 20, 30, 50, 100, 200, 300, 500];
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 <?php
 	if (isset($_REQUEST['start']))
@@ -237,7 +237,7 @@ function admin_maint_resync($engine, $module)
 			{
 				foreach ($files as $file)
 				{
-					$file_path = Ut::join_path(
+					$file_path = Ut::file_path(
 						($file['page_id']? UPLOAD_LOCAL_DIR : UPLOAD_GLOBAL_DIR),
 						($file['page_id']
 							? '@' . $file['page_id'] . '@'
@@ -245,6 +245,13 @@ function admin_maint_resync($engine, $module)
 						$file['file_name']);
 
 					$file_hash = sha1_file($file_path);
+
+					// The file of the database may be gone: the hash of a
+					// file that is not there is the hash of nothing.
+					if ($file_hash === false)
+					{
+						continue;
+					}
 
 					// update database with the new file hash
 					$engine->db->sql_query(
@@ -259,7 +266,7 @@ function admin_maint_resync($engine, $module)
 		}
 		else if ($action == 'rssfeeds')
 		{
-			$engine->module	= null;
+			$engine->module	= '';
 
 			// write feeds
 			$xml = new Feed($engine);
@@ -318,7 +325,7 @@ function admin_maint_resync($engine, $module)
 
 			if (isset($_POST['page_limit']))
 			{
-				$page_limit					= (int) ($_POST['page_limit'] ?? 30);
+				$page_limit					= (int) $_POST['page_limit'];
 				$engine->sess->resync_limit	= (in_array($page_limit, $batches)) ? $page_limit : 30;
 			}
 
@@ -339,7 +346,7 @@ function admin_maint_resync($engine, $module)
 
 			if (isset($_REQUEST['i']))
 			{
-				$i		= (int) ($_REQUEST['i'] ?? 0);
+				$i		= (int) $_REQUEST['i'];
 			}
 			else
 			{
@@ -505,7 +512,7 @@ if ($engine->db->xml_sitemap)
 	<p><?php echo $engine->_t('XmlSiteMapInfo');?><br>
 		<?php echo Ut::perc_replace($engine->_t('XmlSiteMapPeriod'),
 				'<strong>' . $engine->db->xml_sitemap_time . '</strong>',
-				'<a href="' . $engine->db->base_url . Ut::join_path(XML_DIR, SITEMAP_XML) . ($engine->db->xml_sitemap_gz ? '.gz' : '') . '" title="' . $engine->_t('XmlSiteMapView') . '" target="_blank" rel="noopener">' .
+				'<a href="' . $engine->db->base_url . Ut::file_path(XML_DIR, SITEMAP_XML) . ($engine->db->xml_sitemap_gz ? '.gz' : '') . '" title="' . $engine->_t('XmlSiteMapView') . '" target="_blank" rel="noopener">' .
 					$engine->date_format(($engine->db->maint_last_xml_sitemap - $engine->db->xml_sitemap_time * DAYSECS), 'y-MM-dd HH:mm:ss') .
 				'</a>'); ?>
 	</p>

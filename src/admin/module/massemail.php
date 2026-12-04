@@ -17,11 +17,11 @@ $module['massemail'] = [
 
 ##########################################################
 
-function admin_massemail($engine, $module)
+function admin_massemail(Wacko $engine, string $module): void
 {
 	$prefix		= $engine->prefix;
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('MassemailInfo');?>

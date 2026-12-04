@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Shows the registration form and performs the entire registration.
@@ -132,7 +139,7 @@ if (@$_POST['_action'] === 'register'
 				'SELECT user_id ' .
 				'FROM ' . $this->prefix . 'user ' .
 				'WHERE user_name = ' . $this->db->q($user_name) . ' ' .
-				'LIMIT 1');
+				'LIMIT 1') ?? [];
 
 			$user_id = $_user_id['user_id'];
 
@@ -262,7 +269,7 @@ else
 
 	if ($this->db->multilanguage)
 	{
-		$languages	= $this->_t('LanguageArray');
+		$languages	= $this->_t_set('LanguageArray');
 		$sel		= $this->http->user_agent_language();
 
 		foreach ($this->http->available_languages() as $lang)
@@ -275,7 +282,7 @@ else
 
 	$tpl->autocomplete	= $this->form_autocomplete_off();
 	$tpl->username		= $user_name;
-	$tpl->pattern		= self::PATTERN['USER_NAME'];
+	$tpl->pattern		= Wacko::PATTERN['USER_NAME'];
 	$tpl->password 		= $password;
 	$tpl->confpassword	= $conf_password;
 	$tpl->only			=

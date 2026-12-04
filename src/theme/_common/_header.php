@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 // HTTP header with right charset settings
 header('Content-Type: text/html; charset=utf-8');
 header_remove('X-Powered-By');
@@ -40,7 +47,7 @@ if ($this->has_access('read'))
 
 if ($this->db->allow_x11colors)
 {
-	$tpl->x11_colors = $this->db->base_path . Ut::join_path(THEME_DIR, '_common/X11colors.css');
+	$tpl->x11_colors = $this->db->base_path . Ut::file_path(THEME_DIR, '_common/X11colors.css');
 }
 
 $tpl->favicon = $this->get_favicon();
@@ -99,7 +106,7 @@ if ($u_doubleclick
 	$tpl->doubleclick_href = $this->href('edit');
 }
 
-$tpl->mode = match ((int) @$user['color_scheme']){
+$tpl->mode = match ((int) ($user['color_scheme'] ?? 0)){
 	1		=> 'light',
 	2		=> 'dark',
 	default	=> 'auto',

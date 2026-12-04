@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Outputs a list of the most visited pages.
@@ -94,7 +101,7 @@ $sql	=
 // we're using a parameter token here to sort out multiple instances (must be unique and static)
 $param_token	= substr(hash('sha1', $anchor . $page . $nomark . $lang . $max), 0, 8);
 
-$count			= $this->db->load_single($sql_count, true);
+$count			= $this->db->load_single($sql_count, true) ?? [];
 $pagination		= $this->pagination($count['n'], $max, 'm', ['#' => $param_token]);
 $pages			= $this->db->load_all($sql . $pagination['limit'], true);
 

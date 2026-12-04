@@ -9,6 +9,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 // user lang dir
 if ($this->get_direction($this->page_lang) != $this->user_lang_dir)
 {

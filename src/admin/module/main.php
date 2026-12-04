@@ -17,7 +17,7 @@ $module['main'] = [
 
 ##########################################################
 
-function admin_main($engine, $module)
+function admin_main(Wacko $engine, string $module): void
 {
 	$action = $_POST['_action'] ?? null;
 
@@ -38,7 +38,7 @@ function admin_main($engine, $module)
 		# $engine->db->invalidate_sql_cache();
 	}
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<p><?php echo $engine->_t('MainNote');?></p>
 	<br>

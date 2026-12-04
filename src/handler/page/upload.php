@@ -17,6 +17,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 // Import the svgSanitize class into the global namespace
 use enshrined\svgSanitize\Sanitizer;
 
@@ -37,6 +44,8 @@ $is_global		= null;
 $is_image		= false;
 $prefix			= $this->prefix;
 $ajax			= isset($_POST['ajax']);
+$file			= [];
+$file_size		= 0;
 
 $this->ensure_page(true);
 
@@ -65,29 +74,39 @@ $can_replace = function($file_name, $page_id, $user)
 	return $result;
 };
 
-$sanitize_filename = function($name)
+$sanitize_filename = function (string $name): string
 {
 	// prepare for translit
 	$name	= str_replace(['@', '%20', '+'], '_', $name);
-	$name	= preg_replace('/[\r\n\t ]+/u', '_', $name);
+	$name	= preg_replace('/[\r\n\t ]+/u', '_', $name) ?? $name;
 
 	// remove multi full stop, spacing underscore and hyphen-minus
-	$name	= preg_replace('/(-{2,})/u', '-', $name);
-	$name	= preg_replace('/(_{2,})/u', '_', $name);
-	$name	= preg_replace('/(\.{2,})/u', '.', $name);
+	$name	= preg_replace('/(-{2,})/u', '-', $name) ?? $name;
+	$name	= preg_replace('/(_{2,})/u', '_', $name) ?? $name;
+	$name	= preg_replace('/(\.{2,})/u', '.', $name) ?? $name;
 
 	// remove consecutive occurrences (.- / -.)
 	$name	= str_replace(['.-', '-.'], '', $name);
 	$name	= utf8_trim($name, ' .-_');
 
-	$name	= Ut::normalize($name);
-	$name	= preg_replace('/[^' . self::PATTERN['ALPHANUM_P'] . '\.]/u', '', $name);
+	// The normalizer does not answer when the name is not a text: the name
+	// of the file is empty then.
+	$normalized	= Ut::normalize($name);
+	$name		= $normalized === false ? '' : $normalized;
+	$name		= preg_replace('/[^' . Wacko::PATTERN['ALPHANUM_P'] . '\.]/u', '', $name) ?? '';
 
 	// file name transliteration
 	if ($this->db->upload_translit)
 	{
-		$t_name	= Ut::translit($name, $this->db->upload_translit_lower);
-		$t_name	= preg_replace('/[^' . self::PATTERN['ALPHANUM_P'] . '\.]/u', '', $t_name);
+		$t_name	= Ut::translit($name, (bool) $this->db->upload_translit_lower);
+
+		if ($t_name === false)
+		{
+			// the transliteration did not work: the name stays as it is
+			$t_name = $name;
+		}
+
+		$t_name	= preg_replace('/[^' . Wacko::PATTERN['ALPHANUM_P'] . '\.]/u', '', $t_name) ?? '';
 	}
 	else
 	{
@@ -139,6 +158,12 @@ $sanitize_svg = function($svg_file)
 
 	$dirty_svg = file_get_contents($svg_file);
 
+	if ($dirty_svg === false)
+	{
+		// The file is not there: there is nothing to clean.
+		return '';
+	}
+
 	return $sanitizer->sanitize($dirty_svg);
 };
 
@@ -147,20 +172,20 @@ if (isset($_POST['upload']) & $can_upload)
 {
 	// PROCESS FILE UPLOAD
 
-	$user		= $this->get_user();
+	$user		= $this->get_user() ?? [];
 
 	// TODO: set user used_quota in user table (?)
 	$user_files	= $this->db->load_single(
 		'SELECT SUM(file_size) AS used_user_quota ' .
 		'FROM ' . $prefix . 'file ' .
 		'WHERE user_id = ' . (int) $user['user_id'] . ' ' .
-		'LIMIT 1');
+		'LIMIT 1') ?? [];
 
 	// TODO: set used_quota in config table (?)
 	$files		= $this->db->load_single(
 		'SELECT SUM(file_size) AS used_quota ' .
 		'FROM ' . $prefix . 'file ' .
-		'LIMIT 1');
+		'LIMIT 1') ?? [];
 
 	// Checks
 
@@ -176,7 +201,7 @@ if (isset($_POST['upload']) & $can_upload)
 			// check out $data
 			$orig_name	= basename($_FILES['file']['name']);
 			$tmp_name	= $_FILES['file']['tmp_name'];
-			$mime_type	= mime_content_type($tmp_name);
+			$mime_type	= mime_content_type($tmp_name) ?: '';
 
 			// check file extension
 			$_data		= explode('.', $orig_name);
@@ -185,7 +210,7 @@ if (isset($_POST['upload']) & $can_upload)
 
 			$ext		= mb_strtolower($ext);
 
-			if (in_array($ext, self::EXT['bitmap']))
+			if (in_array($ext, Wacko::EXT['bitmap']))
 			{
 				$is_image = true;
 			}
@@ -193,7 +218,7 @@ if (isset($_POST['upload']) & $can_upload)
 			// user given file name
 			$dest_name	= (string) ($_POST['file_dest_name'] ?? null);
 
-			if ($dest_name && $dest_name != '')
+			if ($dest_name)
 			{
 				$name	= basename($dest_name);
 			}
@@ -299,7 +324,13 @@ if (isset($_POST['upload']) & $can_upload)
 
 						if ($is_image)
 						{
-							$size	= Ut::get_image_dimensions($tmp_name);
+							$dimensions	= Ut::get_image_dimensions($tmp_name);
+
+							// The file is not a picture that the wiki knows:
+							// the picture has no size then.
+							$size	= $dimensions === false
+								? ['width' => 0, 'height' => 0]
+								: $dimensions;
 						}
 
 						if ($this->db->upload_images_only
@@ -340,7 +371,7 @@ if (isset($_POST['upload']) & $can_upload)
 						// F. check for upload only images and forbidden MIME types
 						if (!$forbid)
 						{
-							$safe_file	= Ut::join_path($dir, $result_name);
+							$safe_file	= Ut::file_path($dir, $result_name);
 
 							if ($this->db->svg_sanitizer
 								&& ($ext == 'svg' || $mime_type == 'image/svg+xml'))
@@ -376,7 +407,7 @@ if (isset($_POST['upload']) & $can_upload)
 							$page_id		= $is_global ? 0 : $this->page['page_id'];
 
 							// replace option: keep old data if new entry is empty
-							$description	= mb_substr(($_POST['file_description'] ?? ''), 0, 250);
+							$description	= mb_substr((string) ($_POST['file_description'] ?? ''), 0, 250);
 							$description	= $this->sanitize_text_field((string) $description, true);
 
 							if ($replace)
@@ -428,7 +459,7 @@ if (isset($_POST['upload']) & $can_upload)
 								'WHERE ' .
 									'file_name		= ' . $this->db->q($file_name) . ' AND ' .
 									'page_id		= ' . (int) $page_id . ' ' .
-								'LIMIT 1');
+								'LIMIT 1') ?? [];
 
 							if (!$is_duplicate && !$ajax)
 							{
@@ -545,7 +576,7 @@ if (isset($_POST['upload']) && $ajax)
 			'filename'   => $file_name,   // adjust variable names to your code
 			'file_size'  => $file_size,
 			'file_id'    => (int) $file['file_id'],
-			'new_nonce'  => $new_nonce ?? null,   // if you regenerate nonce
+			'new_nonce'  => $new_nonce,   // if you regenerate nonce
 			'success'    => true,
 			#'message'    => $message
 			// you can also add 'message' => $this->get_message() if you collect them
@@ -557,7 +588,7 @@ if (isset($_POST['upload']) && $ajax)
 	{
 		// Debug output so we can see exactly what failed
 		$this->http->json_response([
-			'error'     => $error ?? 'Upload failed (unknown reason)',
+			'error'     => $error,
 			'fs_name'   => $fs_name ?? 'undefined',
 			'ext'       => $ext ?? 'undefined',
 			'post'      => $_POST,

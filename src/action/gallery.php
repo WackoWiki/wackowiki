@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 /* gallery action:
  *
  * https://wackowiki.org/doc/Dev/PatchesHacks/Gallery
@@ -77,7 +84,6 @@ $file_id		= (int) ($_GET['file_id'] ?? null);
 $files			= [];
 $limit			= (int) $max;
 $images_row		= (int) $perrow;
-$imgclass		= '';
 $thumb_width	= (int) $this->db->max_thumb_width;
 
 // we're using a parameter token here to sort out multiple instances
@@ -124,6 +130,8 @@ $order_by		= match($order) {
 // do we allow to see?
 if (!$global)
 {
+	$page_id			= 0;
+
 	if ($page == '')
 	{
 		$tag				= $this->tag;
@@ -180,7 +188,7 @@ if ($can_view)
 	// load only image files -> AND f.picture_w <> 0
 	$count = $this->db->load_single(
 		'SELECT COUNT(f.file_id) AS n ' .
-		$selector, true);
+		$selector, true) ?? [];
 
 	$pagination = $this->pagination($count['n'], $limit, $param_token);
 
@@ -225,7 +233,7 @@ if ($can_view)
 
 			foreach ($files as $file)
 			{
-				$this->file_cache[$file['page_id']][$file['file_name']] = $file;
+				$this->cache_file($file);
 
 				$file_name			= $file['file_name'];
 				$width				= '';
@@ -234,6 +242,8 @@ if ($can_view)
 				// calculate relative height
 				[$width, $height]	= $this->calc_img_size($thumb_width, $thumb_width, $file['picture_w'], $file['picture_h']);
 				$tbn_name			= $this->thumb_name($file['file_name'], $width, $height, $file['file_ext']);
+
+				$file_caption		= '';
 
 				if ($caption == 1)
 				{
@@ -250,15 +260,15 @@ if ($can_view)
 				// check for upload location: global / per page
 				if ($file['page_id'] == '0')
 				{
-					$src_path		= Ut::join_path(UPLOAD_GLOBAL_DIR, $file_name);
-					$tbn_path		= Ut::join_path(THUMB_DIR, $tbn_name);
+					$src_path		= Ut::file_path(UPLOAD_GLOBAL_DIR, $file_name);
+					$tbn_path		= Ut::file_path(THUMB_DIR, $tbn_name);
 					$tbn_src		= $this->db->base_path . $tbn_path;
 					$url			= $this->db->base_path . $src_path;
 				}
 				else
 				{
-					$src_path		= Ut::join_path(UPLOAD_LOCAL_DIR, '@' . $file_page['page_id'] . '@' . $file_name);
-					$tbn_path		= Ut::join_path(THUMB_LOCAL_DIR,  '@' . $file_page['page_id'] . '@' . $tbn_name);
+					$src_path		= Ut::file_path(UPLOAD_LOCAL_DIR, '@' . $file_page['page_id'] . '@' . $file_name);
+					$tbn_path		= Ut::file_path(THUMB_LOCAL_DIR,  '@' . $file_page['page_id'] . '@' . $tbn_name);
 					$tbn_src		= $this->href('file', $source_page_tag, ['get' => $file_name, 'tbn' => $width . 'x' . $height]);
 					$url			= $this->href('file', $source_page_tag, ['get' => $file_name]);
 				}
@@ -267,7 +277,7 @@ if ($can_view)
 					'loading="lazy" ' .
 					($file['file_description'] ? 'alt="' . $file_description . '" title="' . $file_description . '"' : '') .
 					' width="' . $width . '" height="' . $height . '" ' .
-					($imgclass ? 'class="' . $imgclass . '"' : '') . '>';
+					'>';
 
 				// check for missing source image, we can't trust db record
 				if (!file_exists($tbn_path) && file_exists($src_path))
@@ -333,12 +343,25 @@ if ($can_view)
 	else
 	{
 		// selected image
-		$key		= array_search($file_id, array_column($files, 'file_id'));
-		$file		= $files[$key];
+		$file		= null;
+		$key		= null;
 
-		if ($file)
+		foreach ($files as $index => $candidate)
+		{
+			if ($candidate['file_id'] == $file_id)
+			{
+				$file	= $candidate;
+				$key	= $index;
+
+				break;
+			}
+		}
+
+		if ($file && $key !== null)
 		{
 			$tpl->enter('item_');
+
+			$file_caption	= '';
 
 			if ($caption == 1)
 			{

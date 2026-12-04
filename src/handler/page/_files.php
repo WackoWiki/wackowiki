@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 if ($this->has_access('read'))
 {
 	// 'show files' status are stored in session
@@ -39,8 +46,7 @@ if ($this->has_access('read'))
 
 		// display form
 		if ($registered
-			&& (   $this->db->upload === true
-				|| $this->db->upload == 1
+			&& (   $this->db->upload == 1
 				|| ($this->db->upload && $this->is_admin())
 				|| $this->check_acl($user_name, $this->db->upload)
 				)
@@ -57,8 +63,7 @@ if ($this->has_access('read'))
 		{
 			case 0:
 				if ($this->get_user()
-					&& (   $this->db->upload === true
-						|| $this->db->upload == 1
+					&& (   $this->db->upload == 1
 						|| ($this->db->upload && $this->is_admin())
 						|| $this->check_acl($user_name, $this->db->upload)
 						)

@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 // {{filelinks [page="PageName"] [max=Number] [nomark=1] [title=0]}}
 
 $info = <<<EOD
@@ -43,8 +50,14 @@ if ($file_id)
 		$tpl->emark		= true;
 	}
 
-	if ([$pages, $pagination] = $this->load_file_links($file_id, null, $max, $params))
+	$linked	= $this->load_file_links($file_id, null, $max, $params);
+
+	if ($linked)
 	{
+		[$pages, $pagination] = $linked;
+
+		$page_ids = [];
+
 		foreach ($pages as $page)
 		{
 			$page_ids[] = (int) $page['page_id'];

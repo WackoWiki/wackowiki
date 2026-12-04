@@ -14,10 +14,18 @@ use PHPMailer\ {
 class Email
 {
 	// VARIABLES
-	public $engine;
+
+	/**
+	 * The engine of the wiki.
+	 */
+	public Wacko $engine;
 
 	// CONSTRUCTOR
-	function __construct(&$engine)
+
+	/**
+	 * @param Wacko	$engine	The engine of the wiki.
+	 */
+	function __construct(Wacko &$engine)
 	{
 		$this->engine = & $engine;
 		$this->engine->load_translation($this->engine->db->language);
@@ -30,7 +38,18 @@ class Email
 	// $subject, $message	- self-explaining
 	// $email_from			- place specific address into the 'From:' field
 	// $xtra_headers		- (array) insert additional mail headers
-	function send_mail($email_to, $name_to, $subject, $body, $email_from = '', $xtra_headers = []): void
+
+	/**
+	 * Send a mail to a recipient.
+	 *
+	 * @param string				$email_to		The address of the recipient.
+	 * @param string				$name_to		The name of the recipient.
+	 * @param string				$subject		The subject of the mail.
+	 * @param string				$body			The text of the mail.
+	 * @param string|null			$email_from	The address that the mail comes from.
+	 * @param array<string, string>	$xtra_headers	The headers of the mail.
+	 */
+	function send_mail(string $email_to, string $name_to, string $subject, string $body, ?string $email_from = '', array $xtra_headers = []): void
 	{
 		if (!$this->engine->db->enable_email || ( !$email_to || !$subject || !$body) )
 		{
@@ -39,23 +58,34 @@ class Email
 
 		if (!$email_from)
 		{
-			$email_from = $this->engine->db->noreply_email;
+			$email_from = $this->engine->db->get_string('noreply_email');
 		}
 
-		$name_from		= $this->engine->db->email_from;
+		$name_from		= $this->engine->db->get_string('email_from');
 
 		// use PHPMailer class
 		$this->php_mailer($email_to, $name_to, $email_from, $name_from, $subject, $body, $xtra_headers);
 	}
 
-	function php_mailer($email_to, $name_to, $email_from, $name_from, $subject, $body, $xtra_headers = ''): bool
+	/**
+	 * Hand the mail to the mail server.
+	 *
+	 * @param string						$email_to		The address of the recipient.
+	 * @param string						$name_to		The name of the recipient.
+	 * @param string						$email_from	The address that the mail comes from.
+	 * @param string						$name_from	The name that the mail comes from.
+	 * @param string						$subject		The subject of the mail.
+	 * @param string						$body			The text of the mail.
+	 * @param array<string, string>|string	$xtra_headers	The headers of the mail.
+	 */
+	function php_mailer(string $email_to, string $name_to, string $email_from, string $name_from, string $subject, string $body, array|string $xtra_headers = ''): bool
 	{
 		$mail = new PHPMailer(true); // the true param means it will throw exceptions on errors, which we need to catch
 
 		$mail->setLanguage($this->engine->db->language, 'language/');
 
 		// Select the method to send mail
-		switch ($this->engine->db->phpmailer_method)
+		switch ($this->engine->db->get_string('phpmailer_method'))
 		{
 			case 'mail':
 				$mail->isMail();
@@ -77,40 +107,46 @@ class Email
 				// 2 = client and server messages
 				# $mail->SMTPDebug	= 2;	// enables SMTP debug information (for testing)
 
-				if (!Ut::is_blank($this->engine->db->smtp_username))
+				$smtp_username = $this->engine->db->get_string('smtp_username');
+
+				if (!Ut::is_blank($smtp_username))
 				{
 					// Use SMTP Authentication
 					$mail->SMTPAuth = true;
-					$mail->Username = $this->engine->db->smtp_username;
-					$mail->Password = $this->engine->db->smtp_password;
+					$mail->Username = $smtp_username;
+					$mail->Password = $this->engine->db->get_string('smtp_password');
 				}
 
-				if (!Ut::is_blank($this->engine->db->smtp_connection_mode))
+				$smtp_connection_mode = $this->engine->db->get_string('smtp_connection_mode');
+
+				if (!Ut::is_blank($smtp_connection_mode))
 				{
-					$mail->SMTPSecure = $this->engine->db->smtp_connection_mode;
+					$mail->SMTPSecure = $smtp_connection_mode;
 				}
 
-				if ($this->engine->db->smtp_auto_tls)
+				if ($this->engine->db->get_int('smtp_auto_tls'))
 				{
 					$mail->SMTPAutoTLS = true;
 				}
 
-				$mail->Port = $this->engine->db->smtp_port;
+				$mail->Port = $this->engine->db->get_int('smtp_port');
 
 				break;
 		}
 
 		try
 		{
-			$mail->Host			= $this->engine->db->smtp_host;			// SMTP server
+			$mail->Host			= $this->engine->db->get_string('smtp_host');		// SMTP server
 
 			$mail->addCustomHeader('X-Wacko: ' . $this->engine->db->base_url);
 			$mail->addCustomHeader('Auto-Submitted: auto-generated');	// RFC3834
 			$mail->addCustomHeader('X-Auto-Response-Suppress: All');	// Microsoft Exchange
 
-			if(!empty($this->engine->db->abuse_email))
+			$abuse_email = $this->engine->db->get_string('abuse_email');
+
+			if (!empty($abuse_email))
 			{
-				$mail->Sender		= $this->engine->db->abuse_email;	// 'return-path' header
+				$mail->Sender		= $abuse_email;	// 'return-path' header
 			}
 
 			# $mail->addReplyTo('name@example.com', 'First Last');		//
@@ -121,13 +157,13 @@ class Email
 			$mail->isHTML(false);										// set email format to plain
 			$mail->ContentType	= 'text/plain';
 			$mail->WordWrap		= 80;
-			$mail->Priority		= $this->engine->db->email_priority;	// Urgent = 1, Not Urgent = 5, Disable = 0
+			$mail->Priority		= $this->engine->db->get_int('email_priority');	// Urgent = 1, Not Urgent = 5, Disable = 0
 			$mail->CharSet		= 'utf-8';
 
 			$mail->Subject		= $subject;
 			$mail->Body			= $body;
 
-			if (isset($xtra_headers) && is_array($xtra_headers))
+			if (is_array($xtra_headers))
 			{
 				foreach ($xtra_headers as $key => $value)
 				{
@@ -155,4 +191,5 @@ class Email
 
 		return $send_ok;
 	}
+
 }

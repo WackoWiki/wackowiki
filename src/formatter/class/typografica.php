@@ -10,8 +10,18 @@ https://wackowiki.org/doc/Dev/Projects/Typografica
 
 class Typografica
 {
+	/**
+	 * The options of the formatter.
+	 *
+	 * @var array<string, mixed>
+	 */
 	private $options;
 
+	/**
+	 * The engine of the wiki.
+	 *
+	 * @var Wacko
+	 */
 	public $wacko;
 	public bool $skip_tags	= true;
 	public string $indent1	= 'image/spacer.png" width=25 height=1 border=0 alt="">'; // <->
@@ -21,6 +31,11 @@ class Typografica
 	public string $mark2	= '{:typo:markup:2:}';
 	public bool $de_nobr	= true;
 
+	/**
+	 * The masks of the phone numbers and the replacements of the masks.
+	 *
+	 * @var array{list<string>, list<string>}
+	 */
 	public array $phonemasks	= [
 		[
 			'/(\d{4})\-(\d{2})\-(\d{2}) (\d{2}):(\d{2}):(\d{2})/',
@@ -51,9 +66,25 @@ class Typografica
 	];
 
 	// contains some Russian abbreviations, also see below
+	/**
+	 * The abbreviations that are glued to the word that follows them.
+	 *
+	 * @var list<string>
+	 */
 	public array $glueleft	= ['рис\.', 'табл\.', 'см\.', 'им\.', 'ул\.', 'пер\.', 'кв\.', 'офис', 'оф\.', 'г\.'];
+
+	/**
+	 * The abbreviations that are glued to the word that precedes them.
+	 *
+	 * @var list<string>
+	 */
 	public array $glueright	= ['руб\.', 'коп\.', 'у\.е\.', 'мин\.'];
 
+	/**
+	 * The rules of the typography of the wiki.
+	 *
+	 * @var array<string, int|bool>
+	 */
 	public array $settings	= [
 		'inches'	=> 1, // convert inches into &quot;
 		'apostroph'	=> 0, // apostrophe converter
@@ -75,6 +106,10 @@ class Typografica
 		'html'		=> 0  // HTML tags ban
 	];
 
+	/**
+	 * @param Wacko				$wacko	The engine of the wiki.
+	 * @param array<string, mixed>	$options	The options of the formatter.
+	 */
 	function __construct(&$wacko, &$options)
 	{
 		$this->options	= &$options;
@@ -85,7 +120,14 @@ class Typografica
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////
-	function correct($data)
+	/**
+	 * Apply the rules of the typography of the wiki to a text.
+	 *
+	 * @param string	$data	The text that the rules are applied to.
+	 *
+	 * @return string			The text with the rules of the typography.
+	 */
+	function correct(string $data): string
 	{
 		// -2. ignoring a (or next?) regexp
 		$ignored = [];
@@ -93,7 +135,7 @@ class Typografica
 			$data = preg_replace_callback($this->ignore, function($m) use (&$ignored) {
 				$ignored[] = $m[0];
 				return $this->mark2;
-			}, $data);
+			}, $data) ?? '';
 		}
 
 		// -1. HTML tags ban
@@ -137,14 +179,14 @@ class Typografica
 				}
 				$tags[] = $tag;
 				return $this->mark1;
-			}, $data);
+			}, $data) ?? '';
 		}
 
 		// 1. Commas and spaces
 		if ($this->settings['spacing'])
 		{
-			$data = preg_replace('/(\s*)([,]*)/ui', "\\2\\1", $data);
-			$data = preg_replace('/(\s*)([\.?!]*)(\s*\p{Lu})/u', "\\2\\1\\3", $data);
+			$data = preg_replace('/(\s*)([,]*)/ui', "\\2\\1", $data) ?? '';
+			$data = preg_replace('/(\s*)([\.?!]*)(\s*\p{Lu})/u', "\\2\\1\\3", $data) ?? '';
 		}
 
 		// 2. Special characters
@@ -155,29 +197,29 @@ class Typografica
 		{
 			$data = ' ' . $data . ' ';
 			// Single pass for 1-2 letter words
-			$data = preg_replace('/(\s+)(\p{L}{1,2})(\s+)([^\s$])/ui', "\\1\\2\u{00A0}\\4", $data);
+			$data = preg_replace('/(\s+)(\p{L}{1,2})(\s+)([^\s$])/ui', "\\1\\2\u{00A0}\\4", $data) ?? '';
 			// Single pass for 3-letter words
-			$data = preg_replace('/(\s+)(\p{L}{3})(\s+)([^\s$])/ui', "\\1\\2\u{00A0}\\4", $data);
+			$data = preg_replace('/(\s+)(\p{L}{3})(\s+)([^\s$])/ui', "\\1\\2\u{00A0}\\4", $data) ?? '';
 
 			// Combined left glue patterns
 			if (!empty($this->glueleft))
 			{
 				$pattern = '/(\s+)(' . implode('|', $this->glueleft) . ')(\s+)/ui';
-				$data = preg_replace($pattern, "\\1\\2\u{00A0}", $data);
+				$data = preg_replace($pattern, "\\1\\2\u{00A0}", $data) ?? '';
 			}
 
 			// Combined right glue patterns
 			if (!empty($this->glueright))
 			{
 				$pattern = '/(\s+)(' . implode('|', $this->glueright) . ')(\s+)/ui';
-				$data = preg_replace($pattern, "\u{00A0}\\2\\3", $data);
+				$data = preg_replace($pattern, "\u{00A0}\\2\\3", $data) ?? '';
 			}
 		}
 
 		// 4. Sticking flippers together. Psaw! Concatenation of hyphens
 		if ($this->settings['dashglue'])
 		{
-			$data = preg_replace('/([\p{L}\d]+(\-[\p{L}\d]+)+)/ui', "<nobr>\\1</nobr>", $data);
+			$data = preg_replace('/([\p{L}\d]+(\-[\p{L}\d]+)+)/ui', "<nobr>\\1</nobr>", $data) ?? '';
 		}
 
 		// 5. Macros
@@ -189,7 +231,7 @@ class Typografica
 			$idx = 0;
 			$data = preg_replace_callback('/' . preg_quote($this->mark1, '/') . '/', function() use (&$tags, &$idx) {
 				return $tags[$idx++];
-			}, $data);
+			}, $data) ?? '';
 		}
 
 		// INFINITY-2. inserting ignored regexp back using callback
@@ -198,7 +240,7 @@ class Typografica
 			$idx = 0;
 			$data = preg_replace_callback('/' . preg_quote($this->mark2, '/') . '/', function() use (&$ignored, &$idx) {
 				return $ignored[$idx++];
-			}, $data);
+			}, $data) ?? '';
 		}
 
 		// ooh, finished
@@ -207,26 +249,34 @@ class Typografica
 			$data = str_replace('<nobr>', '<span class="nobr">', str_replace('</nobr>', '</span>', $data));
 		}
 
-		return preg_replace('/^(\s)+/u', '',  preg_replace('/(\s)+$/u', '', $data));
+		$data = preg_replace('/(\s)+$/u', '', $data) ?? '';
+		$data = preg_replace('/^(\s)+/u', '', $data) ?? '';
+
+		return $data;
 	}
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-	// -----------------------------------------------------------------------------------
-	// Checks only special characters
-	function replace_specials($data)
+	/**
+	 * Replace the special characters of a text.
+	 *
+	 * @param string	$data	The text that the characters are replaced in.
+	 *
+	 * @return string			The text with the replaced characters.
+	 */
+	function replace_specials(string $data): string
 	{
 		$mark = $this->mark1 . '|' . $this->mark2;
 
 		// 0. inches with digits
 		if ($this->settings['inches'])
 		{
-			$data = preg_replace('/(?<=\s)(\d{1,2}([\.,]\d{1,2})?)\"/ui', '\\1"', $data);	// \u{0022}
+			$data = preg_replace('/(?<=\s)(\d{1,2}([\.,]\d{1,2})?)\"/ui', '\\1"', $data) ?? '';	// \u{0022}
 		}
 
 		// 0a. apostroph
 		if ($this->settings['apostroph'])
 		{
-			$data = preg_replace("/([\s\"][~\d’'\p{L}\-:\/\.]+)'([~єЄіІїЇаАеЕиИоОуУюЮяЯ][~\d’'\p{L}\-:\/\.]+[\s\.,:;\)<=\"])/ui", "\\1’\\2", $data );
+			$data = preg_replace("/([\s\"][~\d’'\p{L}\-:\/\.]+)'([~єЄіІїЇаАеЕиИоОуУюЮяЯ][~\d’'\p{L}\-:\/\.]+[\s\.,:;\)<=\"])/ui", "\\1’\\2", $data ) ?? '';
 		}
 
 		// 1. English quotes: (\p{Latin} and English only)
@@ -239,8 +289,8 @@ class Typografica
 			while ($_data != $data)
 			{
 				$_data	= $data;
-				$data	= preg_replace("/(^|\s|" . $mark . "|>)\"((" . $mark . ")*[\p{Latin}\d\'\!\s\.\?\,\-\&\;\:\_]+([\"”]))/ui",						"\\1“\\2", $data);	// \u{201C} <Left Double Quotation Mark>
-				$data	= preg_replace("/(“([\p{Latin}\d\'\!\s\.\?\,\-\&\;\:\_]*(" . $mark . ")*).*[\p{Latin}\d][\?\.\!\,]*(" . $mark . ")*)\"/ui",		"\\1”",    $data);	// \u{201D} <Right Double Quotation Mark>
+				$data	= preg_replace("/(^|\s|" . $mark . "|>)\"((" . $mark . ")*[\p{Latin}\d\'\!\s\.\?\,\-\&\;\:\_]+([\"”]))/ui",						"\\1“\\2", $data) ?? '';	// \u{201C} <Left Double Quotation Mark>
+				$data	= preg_replace("/(“([\p{Latin}\d\'\!\s\.\?\,\-\&\;\:\_]*(" . $mark . ")*).*[\p{Latin}\d][\?\.\!\,]*(" . $mark . ")*)\"/ui",		"\\1”",    $data) ?? '';	// \u{201D} <Right Double Quotation Mark>
 			}
 		}
 
@@ -248,41 +298,41 @@ class Typografica
 		if ($this->settings['laquo'])
 		{
 			$data	= str_replace('""', '&quot;&quot;', $data);
-			$data	= preg_replace("/(^|\s|" . $mark . "|>|\()\"((" . $mark . ")*[~\p{L}\d\-:\/\.])/ui",					"\\1«\\2", $data);
-			$data	= preg_replace("/(^|\s|" . $mark . "|>|\()\"((" . $mark . "|\/\u{00A0}|\/|\!)*[~\p{L}\d\-:\/\.])/ui",	"\\1«\\2", $data);
+			$data	= preg_replace("/(^|\s|" . $mark . "|>|\()\"((" . $mark . ")*[~\p{L}\d\-:\/\.])/ui",					"\\1«\\2", $data) ?? '';
+			$data	= preg_replace("/(^|\s|" . $mark . "|>|\()\"((" . $mark . "|\/\u{00A0}|\/|\!)*[~\p{L}\d\-:\/\.])/ui",	"\\1«\\2", $data) ?? '';
 			$_data	= '""';
 
 			while ($_data != $data)
 			{
 				$_data	= $data;
-				$data	= preg_replace("/(«([^\"]*)[\p{L}\d\.\-:\/](" . $mark . ")*)\"/usi",					"\\1»", $data);
-				$data	= preg_replace("/(«([^\"]*)[\p{L}\d\.\-:\/](" . $mark . ")*\?(" . $mark . ")*)\"/usi",	"\\1»", $data);
-				$data	= preg_replace("/(«([^\"]*)[\p{L}\d\.\-:\/](" . $mark . "|\/|\!)*)\"/usi",				"\\1»", $data);
+				$data	= preg_replace("/(«([^\"]*)[\p{L}\d\.\-:\/](" . $mark . ")*)\"/usi",					"\\1»", $data) ?? '';
+				$data	= preg_replace("/(«([^\"]*)[\p{L}\d\.\-:\/](" . $mark . ")*\?(" . $mark . ")*)\"/usi",	"\\1»", $data) ?? '';
+				$data	= preg_replace("/(«([^\"]*)[\p{L}\d\.\-:\/](" . $mark . "|\/|\!)*)\"/usi",				"\\1»", $data) ?? '';
 			}
 		}
 
 		// 2a. angle and English quotes together
 		if (($this->settings['quotes']) && (($this->settings['laquo'])))
 		{
-			$data = preg_replace("/(“(([\p{L}\d'!\.?,\-&;:]|\s|" . $mark . ")*)«(.*)»)»/ui", "\\1”", $data);
+			$data = preg_replace("/(“(([\p{L}\d'!\.?,\-&;:]|\s|" . $mark . ")*)«(.*)»)»/ui", "\\1”", $data) ?? '';
 		}
 
 		// 3. dash
 		if ($this->settings['dash'])
 		{
-			$data = preg_replace('/(\s|;)\-(\s)/ui', "\\1–\\2", $data);			// \u{2013}
+			$data = preg_replace('/(\s|;)\-(\s)/ui', "\\1–\\2", $data) ?? '';			// \u{2013}
 		}
 
 		// 3a. long dash
 		if ($this->settings['emdash'])
 		{
-			$data = preg_replace('/(\s|;)\-\-(\s)/ui', "\\1—\\2", $data);		// \u{2014}
+			$data = preg_replace('/(\s|;)\-\-(\s)/ui', "\\1—\\2", $data) ?? '';		// \u{2014}
 		}
 
 		// 4. (c)
 		if ($this->settings['(c)'])
 		{
-			$data = preg_replace('/\([cCсС]\)/ui', '©', $data);					// \u{00A9}
+			$data = preg_replace('/\([cCсС]\)/ui', '©', $data) ?? '';					// \u{00A9}
 		}
 
 		// 4a. (r)
@@ -294,7 +344,7 @@ class Typografica
 		// 4b. (tm)
 		if ($this->settings['(tm)'])
 		{
-			$data = preg_replace('/\(tm\)|\(тм\)/ui', '™', $data);				// \u{2122}
+			$data = preg_replace('/\(tm\)|\(тм\)/ui', '™', $data) ?? '';				// \u{2122}
 		}
 
 		// 4c. (p)
@@ -312,9 +362,9 @@ class Typografica
 		// 5a. 12°C
 		if ($this->settings['degrees'])
 		{
-			$data = preg_replace('/-(\d)+\^([FCСK])/u',		"-\\1°\\2",	$data);	// \u{00B0} Degree Sign
-			$data = preg_replace('/\+(\d)+\^([FCСK])/u',	"+\\1°\\2",	$data);	// \u{00B0}
-			$data = preg_replace('/\^([FCСK])/u',			"°\\1",		$data);	// \u{00B0}
+			$data = preg_replace('/-(\d)+\^([FCСK])/u',		"-\\1°\\2",	$data) ?? '';	// \u{00B0} Degree Sign
+			$data = preg_replace('/\+(\d)+\^([FCСK])/u',	"+\\1°\\2",	$data) ?? '';	// \u{00B0}
+			$data = preg_replace('/\^([FCСK])/u',			"°\\1",		$data) ?? '';	// \u{00B0}
 		}
 
 		// 6. phones
@@ -322,16 +372,21 @@ class Typografica
 		{
 			foreach ($this->phonemasks[0] as $i => $v)
 			{
-				$data = preg_replace($v, $this->phonemasks[1][$i], $data);
+				$data = preg_replace($v, $this->phonemasks[1][$i], $data) ?? '';
 			}
 		}
 
 		return $data;
 	}
 
-	// -----------------------------------------------------------------------------------
-	// Checks only macros
-	function replace_macros($data)
+	/**
+	 * Replace the macros of a text.
+	 *
+	 * @param string	$data	The text that the macros are replaced in.
+	 *
+	 * @return string			The text with the replaced macros.
+	 */
+	function replace_macros(string $data): string
 	{
 		// 1. Paragraph indent (indented line)
 		if ($this->settings['[--]'])

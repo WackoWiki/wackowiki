@@ -17,10 +17,18 @@ $module['db_restore'] = [
 
 ##########################################################
 
-function admin_db_restore($engine, $module, $tables, $directories)
+/**
+ * The backup of the database of the wiki.
+ *
+ * @param Wacko                            $engine      The engine of the wiki.
+ * @param string                           $module      The name of the module of the panel.
+ * @param array<string, array<string, mixed>> $tables   The definition of the tables.
+ * @param list<string>                     $directories The directories of the files of the wiki.
+ */
+function admin_db_restore(Wacko $engine, string $module, array $tables = [], array $directories = []): void
 {
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 <?php
 	$logs			= [];
@@ -174,7 +182,7 @@ function admin_db_restore($engine, $module, $tables, $directories)
 		&& (isset($_POST['backup_id']) && $_POST['backup_id']))
 	{
 		// read backup log
-		$text				= file_get_contents(Ut::join_path(BACKUP_DIR, $backup_id, BACKUP_FILE_LOG));
+		$text				= file_get_contents(Ut::file_path(BACKUP_DIR, $backup_id, BACKUP_FILE_LOG));
 		$log				= Ut::unserialize($text);
 		$log['pack']		= $backup_id;
 		$log['db_engine']	??= 'InnoDB';
@@ -307,7 +315,7 @@ function admin_db_restore($engine, $module, $tables, $directories)
 				if ($log['structure'])
 				{
 					$results .= $engine->_t('RunSqlQueries') . "\n\n";
-					$results .= file_get_contents(Ut::join_path(BACKUP_DIR, $pack, BACKUP_FILE_STRUCTURE)) . "\n\n";
+					$results .= file_get_contents(Ut::file_path(BACKUP_DIR, $pack, BACKUP_FILE_STRUCTURE)) . "\n\n";
 
 					// run
 					$total = put_table($engine, $pack);
@@ -330,7 +338,7 @@ function admin_db_restore($engine, $module, $tables, $directories)
 					// sql mode
 					if		(!$log['cluster'])	$mode = 'INSERT';
 					else if	($ikeys === true)	$mode = 'INSERT IGNORE';
-					else if	(!$ikeys)			$mode = 'REPLACE';
+					else					$mode = 'REPLACE';
 
 					$results .= $engine->_t('ProcessTablesDump') . "\n" .
 						'(' . $engine->_t('Instruction') . ' ' . $mode . '):' . "\n\n";
@@ -374,8 +382,7 @@ function admin_db_restore($engine, $module, $tables, $directories)
 				$list = explode(';', $log['files']);
 
 				// rewrite mode
-				if ($ifiles === true)	$keep = 1;
-				else					$keep = 0;
+				$keep = $ifiles === true;
 
 				$results .= $engine->_t('DecompressAndStore') . "\n" .
 					'(' . $engine->_t('HomonymicFiles') . ': ' .
@@ -399,10 +406,10 @@ function admin_db_restore($engine, $module, $tables, $directories)
 					$results .= "\t" . date('H:i:s') . ' - ' . $sub_dir . "\n" .
 						"\t" . '––––––––––––––––––––––––––' . "\n";
 
-					$total		= put_files($pack, $sub_dir, $keep);
+					$total		= put_files($pack, $sub_dir, $keep) ?: [0, 0];
 
-					$overall[0]	+= $total[0] ?? null;
-					$overall[1]	+= $total[1] ?? null;
+					$overall[0]	+= $total[0];
+					$overall[1]	+= $total[1];
 
 					$results .=
 						"\t\t" . $engine->_t('RestoreFile') . ' ' .		(int) array_sum($total) . "\n" .
@@ -466,11 +473,11 @@ function admin_db_restore($engine, $module, $tables, $directories)
 		// archive backup
 		if (isset($_POST['archive']) && isset($_POST['backup_id']) && $backup_id)
 		{
-			$file = Ut::join_path(BACKUP_DIR, $backup_id . '.tar');
+			$file = Ut::file_path(BACKUP_DIR, $backup_id . '.tar');
 
 			if (!is_file($file))
 			{
-				create_archive($backup_id);
+				create_archive((string) $backup_id);
 
 				$engine->log(4, Ut::perc_replace($engine->_t('LogBackupArchived', SYSTEM_LANG), $backup_id));
 				$engine->show_message(
@@ -495,7 +502,7 @@ function admin_db_restore($engine, $module, $tables, $directories)
 		{
 			if ($backup_id)
 			{
-				remove_pack($backup_id);
+				remove_pack((string) $backup_id, $engine);
 
 				$engine->log(1, Ut::perc_replace($engine->_t('LogRemovedBackup', SYSTEM_LANG), $backup_id));
 				$engine->show_message($engine->_t('BackupRemoved'), 'success');
@@ -534,11 +541,11 @@ function admin_db_restore($engine, $module, $tables, $directories)
 			{
 				while (false !== ($pack_dir = readdir($dh)))
 				{
-					$file = Ut::join_path(BACKUP_DIR, $pack_dir, BACKUP_FILE_LOG);
+					$file = Ut::file_path(BACKUP_DIR, $pack_dir, BACKUP_FILE_LOG);
 
 					// we only need subdirs with appropriate name length
 					// and with backup register contained within
-					if (is_dir(Ut::join_path(BACKUP_DIR, $pack_dir)) === true
+					if (is_dir(Ut::file_path(BACKUP_DIR, $pack_dir)) === true
 						#&& strlen($pack_dir) == 16)
 						&& file_exists($file) === true)
 					{

@@ -9,21 +9,63 @@ if (!defined('IN_WACKO'))
 // Import the Hashids class into the global namespace
 use Hashids\Hashids;
 
+/**
+ * The router of the addresses of the wiki.
+ *
+ * The router turns the address of the request into the pair of page and
+ * method that the wiki runs. The rules of the router live in the file
+ * src/config/router.conf: they are read once and then cached.
+ *
+ * @phpstan-type RouterAction array{string, string|int, string, string, string|int}
+ * @phpstan-type RouterRule array{?string, list<RouterAction>, int}
+ * @phpstan-type RouterConfig list<RouterRule>
+ * @phpstan-type RouterEnv array<string, array<string|int, mixed>>
+ */
 class UriRouter
 {
 	const CODE_VERSION	= 2; // to not read incompatible cached data
 	const GLOBALS		= ['G' => '_GET', 'P' => '_POST', 'S' => '_SERVER'];
-	private $config		= [];
+
+	/**
+	 * The rules of the router.
+	 *
+	 * @var RouterConfig
+	 */
+	private array $config		= [];
+
+	/**
+	 * The configuration of the wiki.
+	 *
+	 * The property carries no native type: the tests of the wiki put their
+	 * own double of the configuration in it.
+	 *
+	 * @var Settings
+	 */
 	private $db;
+
+	/**
+	 * The response layer of the wiki.
+	 *
+	 * The property carries no native type: the tests of the wiki put their
+	 * own double of the response layer in it.
+	 *
+	 * @var Http
+	 */
 	private $http;
 
+	/**
+	 * The router of the addresses of the wiki.
+	 *
+	 * @param Settings	$db		The configuration of the wiki.
+	 * @param Http		$http	The response layer of the wiki.
+	 */
 	public function __construct(&$db, &$http)
 	{
 		$this->db	= & $db;
 		$this->http	= & $http;
 
-		$conf_file	= Ut::join_path(CONFIG_DIR, 'router.conf');
-		$cache_file	= Ut::join_path(CACHE_CONFIG_DIR, 'router.conf');
+		$conf_file	= Ut::file_path(CONFIG_DIR, 'router.conf');
+		$cache_file	= Ut::file_path(CACHE_CONFIG_DIR, 'router.conf');
 
 		clearstatcache();
 
@@ -32,12 +74,9 @@ class UriRouter
 			$this->aband($conf_file . ' not found');
 		}
 
-		// do not read stale or non-writable cachefile
-		if (!((@filemtime($cache_file) >= $conftime)
-			&& is_writable($cache_file)
-			&& ($text = file_get_contents($cache_file))
-			&& ($this->config = Ut::unserialize($text))
-			&& array_shift($this->config) == self::CODE_VERSION))
+		$config = $this->cached_config($cache_file, $conftime);
+
+		if ($config === null)
 		{
 			// gather all method handlers available for {method} macro
 			$methods = [];
@@ -49,17 +88,30 @@ class UriRouter
 
 			# Ut::dbg('methods', $methods);
 
-			$this->config = $this->read_config($conf_file, ['method' => implode('|', $methods)]);
+			$config = $this->read_config($conf_file, ['method' => implode('|', $methods)]);
 
 			// cache to file
-			$text = Ut::serialize(array_merge([self::CODE_VERSION], $this->config));
+			$text = Ut::serialize(array_merge([self::CODE_VERSION], $config));
 			// unable to write cache file considered are 'turn config caching off' feature
 			@file_put_contents($cache_file, $text);
 			@chmod($cache_file, CHMOD_SAFE);
 		}
+
+		$this->config = $config;
 	}
 
-	public function run($vars = [])
+	/**
+	 * The rules of the router, applied to the request.
+	 *
+	 * The variables of the router are the ones that the rules of the router
+	 * build: the rules may change the superglobals of the request, the
+	 * changes are written back when the routing succeeds.
+	 *
+	 * @param array<string, mixed>	$vars	The variables of the router.
+	 *
+	 * @return array<string, mixed>	The variables of the router.
+	 */
+	public function run(array $vars = []): array
 	{
 		// predefined vars
 		$vars['_uri']		= explode('?', $this->http->request_uri)[0];
@@ -69,25 +121,32 @@ class UriRouter
 		$vars['_ip']		= $this->http->ip;
 
 		// populate router's environment
-		$env = ['vars' => $vars, 'changed' => []];
-
-		foreach (self::GLOBALS as $varname)
-		{
-			$env[$varname] = $GLOBALS[$varname]; // $$varname don't work for _GET & others...
-		}
+		$env = [
+			'vars'		=> $vars,
+			'_GET'		=> $_GET,
+			'_POST'		=> $_POST,
+			'_SERVER'	=> $_SERVER,
+		];
 
 		# Ut::dbg(array_diff_key($env, ['_SERVER' => 0]));
-		$this->route($env);
+		$changed = $this->route($env);
 		# Ut::dbg('->', array_diff_key($env, ['_SERVER' => 0]));
 
-		$vars = $env['vars'];
+		// the variables of the router are named: their names are the keys of
+		// the environment that holds them
+		$vars = [];
 
-		if ($vars['_ok'])
+		foreach ($env['vars'] as $name => $value)
+		{
+			$vars[(string) $name] = $value;
+		}
+
+		if ($vars['_ok'] ?? false)
 		{
 			// backpatch changes into http superglobals
-			foreach ($env['changed'] as $varname => $patch)
+			foreach ($changed as $varname => $patch)
 			{
-				if (in_array($varname, self::GLOBALS))
+				if (in_array($varname, self::GLOBALS, true))
 				{
 					foreach ($patch as $varidx => $val)
 					{
@@ -108,9 +167,122 @@ class UriRouter
 		return $vars;
 	}
 
-	private function route(&$env)
+	/**
+	 * The rules of the router, as they were cached.
+	 *
+	 * The file of the cache is a file of the disk: its content is not
+	 * trusted, it is checked before it is used.
+	 *
+	 * @param string	$cache_file	The file of the cache of the rules.
+	 * @param int		$conftime		The time of the file of the configuration.
+	 *
+	 * @return RouterConfig|null	The rules of the router, null when the cache cannot be used.
+	 */
+	private function cached_config(string $cache_file, int $conftime): ?array
+	{
+		// do not read stale or non-writable cachefile
+		if (@filemtime($cache_file) < $conftime
+			|| !is_writable($cache_file)
+			|| !($text = file_get_contents($cache_file)))
+		{
+			return null;
+		}
+
+		$cached = Ut::unserialize($text);
+
+		if (!is_array($cached))
+		{
+			return null;
+		}
+
+		$version = array_shift($cached);
+
+		if ($version != self::CODE_VERSION)
+		{
+			return null;
+		}
+
+		return self::valid_config($cached);
+	}
+
+	/**
+	 * The rules of the router, as they were read from the cache.
+	 *
+	 * @param array<mixed>	$cached	The rules of the cache.
+	 *
+	 * @return RouterConfig|null	The rules of the router, null when the cache does not hold rules.
+	 */
+	private static function valid_config(array $cached): ?array
+	{
+		$config = [];
+
+		foreach ($cached as $rule)
+		{
+			if (!is_array($rule) || count($rule) !== 3)
+			{
+				return null;
+			}
+
+			$regex		= $rule[0] ?? null;
+			$actions	= $rule[1] ?? null;
+			$lineno		= $rule[2] ?? null;
+
+			if ($regex !== null && !is_string($regex))
+			{
+				return null;
+			}
+
+			if (!is_int($lineno) || !is_array($actions))
+			{
+				return null;
+			}
+
+			$list = [];
+
+			foreach ($actions as $action)
+			{
+				if (!is_array($action) || count($action) !== 5)
+				{
+					return null;
+				}
+
+				$varname	= $action[0] ?? null;
+				$varidx		= $action[1] ?? null;
+				$func		= $action[2] ?? null;
+				$op			= $action[3] ?? null;
+				$val		= $action[4] ?? null;
+
+				if (!is_string($varname) || !is_string($func) || !is_string($op)
+					|| !(is_int($varidx) || is_string($varidx))
+					|| !(is_int($val) || is_string($val)))
+				{
+					return null;
+				}
+
+				$list[] = [$varname, $varidx, $func, $op, $val];
+			}
+
+			$config[] = [$regex, $list, $lineno];
+		}
+
+		return $config;
+	}
+
+	/**
+	 * The rules of the router, applied to the environment of the request.
+	 *
+	 * The rules are applied one after the other: the rule that matches and
+	 * that does not fail wins. A rule that fails leaves the environment of
+	 * the request as it was before the rule.
+	 *
+	 * @param RouterEnv	$env	The environment of the request.
+	 *
+	 * @return array<string, array<string|int, mixed>> The changes of the superglobals of the request.
+	 */
+	private function route(array &$env): array
 	{
 		$match = 0;
+		$changed = [];
 
 		foreach ($this->config as $line)
 		{
@@ -118,7 +290,7 @@ class UriRouter
 
 			$err = -1;
 
-			if ($regex? ($err = preg_match($regex, $env['vars']['_uri'], $match)) : $match)
+			if ($regex? ($err = preg_match($regex, self::request_uri($env), $match)) : $match)
 			{
 				if ($err == 1)
 				{
@@ -126,15 +298,17 @@ class UriRouter
 				}
 
 				$backtrack = $env;
+				$backtrack_changed = $changed;
 				$env['sub'] = [];
+				$failed = false;
 
-				foreach ($env['match'] as $var => $val)
+				foreach ($env['match'] ?? [] as $var => $val)
 				{
 					if (preg_match('#\D#', (string) $var))
 					{
-						[$varname, $varidx] = $this->parse_var($var);
+						[$varname, $varidx] = $this->parse_var((string) $var);
 						$env[$varname][$varidx] = $val;
-						$env['changed'][$varname][$varidx] = $val;
+						$changed[$varname][$varidx] = $val;
 					}
 				}
 
@@ -152,35 +326,47 @@ class UriRouter
 					if ($op == '-') // unset
 					{
 						unset($env[$varname][$varidx]);
-						$env['changed'][$varname][$varidx] = null;
+						$changed[$varname][$varidx] = null;
 						continue;
 					}
 
 					// substitute vars into value
 					if (str_contains((string) $val, '$'))
 					{
-						$val = preg_replace_callback('#@?(\$[a-j\d])|@?\$\{([\w&]+)\}|\$\$|\$\@#',
-							function ($x) use (&$env)
+						$value = preg_replace_callback('#@?(\$[a-j\d])|@?\$\{([\w&]+)\}|\$\$|\$\@#',
+							function ($x) use (&$env, &$failed)
 							{
 								if ($x[0] == '$$' || $x[0] == '$@')
 								{
 									return $x[0][1];
 								}
 
-								[$varname, $varidx] = $this->parse_var((@$x[1] !== '')? $x[1] : $x[2]);
+								$first = $x[1] ?? '';
+								$name = ($first !== '')? $first : ($x[2] ?? '');
+
+								[$varname, $varidx] = $this->parse_var($name);
 
 								if (isset($env[$varname][$varidx]))
 								{
-									return $env[$varname][$varidx];
+									return (string) $env[$varname][$varidx];
 								}
 
-								return ($x[0][0] == '@')? '' : ($env = 0);
-							}, $val);
+								if ($x[0][0] == '@')
+								{
+									return '';
+								}
 
-						if (!$env)
+								$failed = true;
+
+								return '';
+							}, (string) $val);
+
+						if ($failed)
 						{
 							break; // substitution failed - unset var used
 						}
+
+						$val = $value ?? '';
 					}
 
 					// assignments
@@ -194,14 +380,14 @@ class UriRouter
 
 						$val = match ($func)
 						{
-							'tolower'	=> strtolower($val),
-							'toupper'	=> strtoupper($val),
+							'tolower'	=> strtolower((string) $val),
+							'toupper'	=> strtoupper((string) $val),
 							'int'		=> (int)$val,
 							default		=> $val,
 						};
 
 						$env[$varname][$varidx] = $val;
-						$env['changed'][$varname][$varidx] = $val;
+						$changed[$varname][$varidx] = $val;
 						continue;
 					}
 
@@ -212,7 +398,7 @@ class UriRouter
 					}
 					else
 					{
-						$env = 0;
+						$failed = true;
 						break;	// fail - unset var
 					}
 
@@ -234,24 +420,27 @@ class UriRouter
 
 						case '~':
 						case '!~':
-							$exp = explode(':', $val, 2);
+							$exp = explode(':', (string) $val, 2);
+							$match2 = [];
 
 							if ($exp[0] == 'hashid')
 							{
 								static $hashids;
-								$seed = $this->db->hashid_seed;
+								$seed = $this->config('hashid_seed');
+								$seed = is_string($seed) ? $seed : '';
 
 								if (!isset($hashids))
 								{
 									$hashids = new Hashids($seed);
 								}
 
-								$ids = $hashids->decode(preg_replace('#[^a-zA-Z\d]+#', '', $var));
+								$ids = $hashids->decode(preg_replace('#[^a-zA-Z\d]+#', '', (string) $var) ?? '');
 
 								if (($n = count($ids)) == (int) ($exp[1] ?? 0) + 1)
 								{
 									$match2 = array_slice($ids, 0, $n - 1);
 									$hash = ($n == 2)? $ids[0] . $seed : implode($seed, $match2);
+									$cksum = 0;
 									sscanf(hash('sha1', $hash), '%7x', $cksum);
 
 									if ($ids[$n - 1] == $cksum)
@@ -262,7 +451,7 @@ class UriRouter
 							}
 							else
 							{
-								$ok = preg_match($val, $var, $match2);
+								$ok = preg_match((string) $val, (string) $var, $match2);
 							}
 
 							if ($ok && $op == '~')
@@ -300,20 +489,21 @@ class UriRouter
 
 					if (!$ok)
 					{
-						$env = 0;
+						$failed = true;
 						break;
 					}
 				}
 
-				if (!$env)
+				if ($failed)
 				{
 					$env = $backtrack; // failed rule
+					$changed = $backtrack_changed;
 				}
-				else if (@$env['vars']['_ok'])
+				else if ($env['vars']['_ok'] ?? false)
 				{
-					return;
+					return $changed;
 				}
-				else if (@$env['vars']['_next'])
+				else if ($env['vars']['_next'] ?? false)
 				{
 					$env['vars']['_next'] = 0;
 					$match = 0;
@@ -330,13 +520,53 @@ class UriRouter
 		}
 
 		$env['vars']['_ok'] = false;
+
+		return $changed;
 	}
 
-	private function read_config($file, $re_place): array
+	/**
+	 * The address of the request that the rules of the router match.
+	 *
+	 * @param RouterEnv	$env	The environment of the request.
+	 *
+	 * @return string	The address of the request.
+	 */
+	private static function request_uri(array $env): string
+	{
+		$uri = $env['vars']['_uri'] ?? '';
+
+		return is_string($uri) ? $uri : '';
+	}
+
+	/**
+	 * The value of a key of the configuration of the wiki.
+	 *
+	 * The keys of the configuration that the list of the properties of the
+	 * settings of the wiki does not hold are read by their name.
+	 *
+	 * @param string	$key	The name of the key.
+	 *
+	 * @return mixed	The value of the key.
+	 */
+	private function config(string $key): mixed
+	{
+		return $this->db->{$key};
+	}
+
+	/**
+	 * The rules of the router, as they are written in the file of the configuration.
+	 *
+	 * @param string					$file		The file of the configuration of the router.
+	 * @param array<string, string>	$re_place	The macros of the rules.
+	 *
+	 * @return RouterConfig	The rules of the router.
+	 */
+	private function read_config(string $file, array $re_place): array
 	{
 		$lineno = 0;
+		$config = [];
 
-		foreach (file($file) as $line)
+		foreach (file($file) ?: [] as $line)
 		{
 			$prefix = $file . ':' . ++$lineno . ': ';
 
@@ -347,7 +577,7 @@ class UriRouter
 				continue;
 			}
 
-			$line = preg_split('/[\s]+/', $line); // line started with \s is continuation
+			$line = preg_split('/[\s]+/', $line) ?: [];
 
 			// remove //-comments
 			$nf = count($line);
@@ -361,7 +591,7 @@ class UriRouter
 			}
 
 			// remove trailing empty field
-			while ($nf && !$line[$nf - 1])
+			while ($nf && !($line[$nf - 1] ?? ''))
 			{
 				--$nf;
 			}
@@ -372,12 +602,16 @@ class UriRouter
 				$regex = preg_replace_callback('#\{((\w+?)[:=])?([^}\d]*)\}#',
 					function ($x) use (&$re_place)
 					{
-						if ($repl = @$re_place[strtolower($x[3])])
+						$key = strtolower($x[3]);
+						$repl = isset($re_place[$key])? $re_place[$key] : '';
+
+						if ($repl !== '')
 						{
 							return '(' . (empty($x[2])? '' : '?P<' . $x[2] . '>') . $repl . ')';
 						}
+
 						return $x[0];
-					}, $line[0]);
+					}, $line[0] ?? '');
 
 				// check main regex for validity
 				if ($regex && @preg_match($regex, '') === false)
@@ -389,13 +623,25 @@ class UriRouter
 				$actions = [];
 				foreach (array_slice($line, 1, $nf - 1) as &$one)
 				{
-					if (!preg_match('#^(\$[a-j\d]|[\w&]+)(:(\w+))?(\?=?|==?|![~=]?|[<>]=|[-=~<>])(.*)$#', $one, $match) ||
-						(($match[2] == '!' || $match[2] == '-' || $match[2] == '?') && $match[3] !== ''))
+					if (!preg_match('#^(\$[a-j\d]|[\w&]+)(:(\w+))?(\?=?|==?|![~=]?|[<>]=|[-=~<>])(.*)$#', $one, $match))
 					{
 						$this->aband($prefix . 'invalid action "' . $one . '"');
 					}
 
-					[$dummy, $var, $dummy2, $func, $op, $val] = $match;
+					$var = $match[1];
+					$func = $match[3];
+					$op = $match[4];
+					$val = $match[5];
+
+					// the operators that ask for the absence of a variable do not
+					// take a function
+					if ($match[2] == '!' || $match[2] == '-' || $match[2] == '?')
+					{
+						if ($match[3] !== '')
+						{
+							$this->aband($prefix . 'invalid action "' . $one . '"');
+						}
+					}
 
 					if (($op == '~' || $op == '!~')
 						&& !(preg_match('/^(hashid:[1-9])$/', $val) || @preg_match($val, '') !== false))
@@ -412,12 +658,13 @@ class UriRouter
 
 					$actions[] = [$varname, $varidx, $func, $op, $val];
 				}
+				unset($one);
 
 				$config[] = [$regex, $actions, $lineno];
 			}
 		}
 
-		if (!isset($config))
+		if (!$config)
 		{
 			$this->aband($file . ': empty config');
 		}
@@ -430,20 +677,31 @@ class UriRouter
 		return $config;
 	}
 
-	private function parse_var($var): array
+	/**
+	 * The name of the variable of a rule and the name of its key.
+	 *
+	 * @param string	$var	The name of the variable, as it is written in the rule.
+	 *
+	 * @return array{string, string|int}	The name of the variable and the name of its key.
+	 */
+	private function parse_var(string $var): array
 	{
-		if ($var[0] == '$' && ctype_digit($var[1]))
+		$first = $var[0] ?? '';
+		$second = $var[1] ?? '';
+
+		if ($first == '$' && ctype_digit($second))
 		{
-			$varidx = (int) $var[1];
+			$varidx = (int) $second;
 			$varname = 'match';
 		}
-		else if ($var[0] == '$')
+		else if ($first == '$')
 		{
-			$varidx = ord($var[1]) - ord('a');
+			$varidx = ord($second) - ord('a');
 			$varname = 'sub'; // submatch
 		}
-		else if ($varname = @self::GLOBALS[$var[0]])
+		else if (isset(self::GLOBALS[$first]))
 		{
+			$varname = self::GLOBALS[$first];
 			$varidx = substr($var, 1);	 // _GET/etc vars
 		}
 		else

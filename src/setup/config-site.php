@@ -1,11 +1,20 @@
 <?php
+/**
+ * The installer hands the configuration of the wiki, the path of the wiki
+ * and the separator of the installer over to the files that it includes.
+ *
+ * @var array<string, mixed>	$config
+ * @var array<string, mixed>	$config_parameters
+ * @var string					$base_path
+ * @var string					$separator
+ */
 $msg_pwd_short	= _t('ErrorAdminPasswordShort');
-$msg_pwd_short	= (is_string($msg_pwd_short) && $msg_pwd_short !== '')
+$msg_pwd_short	= ($msg_pwd_short !== '')
 					? Ut::perc_replace($msg_pwd_short, (int) $config['pwd_admin_min_chars'])
 					: 'The password must be at least ' . (int) $config['pwd_admin_min_chars'] . ' characters long.';
 
 $msg_pwd_mismatch	= _t('ErrorAdminPasswordMismatch');
-$msg_pwd_mismatch	= (is_string($msg_pwd_mismatch) && $msg_pwd_mismatch !== '')
+$msg_pwd_mismatch	= ($msg_pwd_mismatch !== '')
 					? $msg_pwd_mismatch
 					: 'The passwords do not match.';
 ?>
@@ -68,8 +77,7 @@ else
 	$lang_list= [];
 }
 
-$_languages	= _t('LanguageArray');
-$_languages	= is_array($_languages) ? $_languages : [];
+$_languages	= _t_set('LanguageArray');
 $n			= 1;
 
 echo '<ul class="checkbox_input column-4">' . "\n";

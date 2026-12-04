@@ -5,6 +5,12 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ */
+
 $info = <<<EOD
 Description:
 	Unconditionally it redirects the user to another page.
@@ -31,7 +37,7 @@ if ($help)
 	return;
 }
 
-$permanent = $temporary ? 0 : 1;
+$permanent = !$temporary;
 
 if ($page = $this->unwrap_link($to))
 {

@@ -5,6 +5,12 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ */
+
 $info = <<<EOD
 Description:
 	Builds the page tree starting from the current or specified page.
@@ -99,6 +105,8 @@ if ($pages = $this->db->load_all(
 			? 'DESC'
 			: ''), true))
 {
+	$page_ids = [];
+
 	// pick all subpages up to the desired depth level
 	if ($depth > 0)
 	{

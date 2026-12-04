@@ -5,6 +5,12 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ */
+
 /*
 	{{paragraphs
 		style="before|after|left|right"
@@ -40,8 +46,10 @@ if ($help)
 	return;
 }
 
-$start_depth	= '';
-$end_depth		= '';
+// The action numbers the paragraphs of the document: the headings are not a
+// part of the table of the contents that it numbers.
+$start_depth	= 0;
+$end_depth		= 0;
 $link			= '';
 
 $context		= $this->tag;

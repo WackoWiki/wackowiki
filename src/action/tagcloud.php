@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Creates a tag cloud.
@@ -33,14 +40,16 @@ $print_tag_cloud = function ($tags, $method = '', $cluster = '') use (&$tpl)
 	$max_size = 32; // max font size in pixels
 	$min_size = 12; // min font size in pixels
 
+	$qty = [];
+
 	foreach ($tags as $value)
 	{
 		$qty[] = $value['number'];
 	}
 
 	// largest and smallest array values
-	$max_qty = max(array_values($qty));
-	$min_qty = min(array_values($qty));
+	$max_qty = $qty? max($qty) : 0;
+	$min_qty = $qty? min($qty) : 0;
 
 	// find the range of values
 	$spread = $max_qty - $min_qty;

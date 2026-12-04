@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Creates a permalink to the current version of the page or simply to the page itself.
@@ -51,17 +58,20 @@ if (    $this->db->show_permalink == 1
 			'FROM ' . $this->prefix . 'revision ' .
 			'WHERE page_id = ' . (int) $this->page['page_id'] . ' ' .
 			'ORDER BY version_id DESC ' .
-			'LIMIT 1');
+			'LIMIT 1') ?? [];
 		$version_id = $old_version['version_id'] + 1;
 	}
 
-	$ids = [$this->page['page_id'], $version_id];
-	sscanf(hash('sha1', $ids[0] . $this->db->hashid_seed . $ids[1]), '%7x', $ids[2]);
+	$page_id	= (int) $this->page['page_id'];
+	$version_id	= (int) $version_id;
+	$hash		= 0;
 
-	$id = $hashids->encode($ids);
+	sscanf(hash('sha1', $page_id . $this->db->hashid_seed . $version_id), '%7x', $hash);
+
+	$id = $hashids->encode([$page_id, $version_id, (int) $hash]);
 
 	// dbg('hashiding', $ids, '=>', $id);
 
 	$tpl->a_title	= $this->_t($version ? 'PermaLinkTip' : 'PermaLink0Tip');
-	$tpl->a_url		= $this->href('', $id, '', '', '', false);
+	$tpl->a_url		= $this->href('', $id, '', false, '', false);
 }

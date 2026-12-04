@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $this->ensure_page(true); // allow forums
 
 $show_backlinks = function () use (&$tpl)
@@ -179,7 +186,7 @@ if (!$referrers)
 	return;
 }
 
-$pagination	= $this->pagination(count($referrers), @$max, 'r', ($mode? ['o' => $mode] : ''), 'referrers');
+$pagination	= $this->pagination(count($referrers), null, 'r', ($mode? ['o' => $mode] : ''), 'referrers');
 $referrers	= array_slice($referrers, $pagination['offset'], $pagination['perpage']);
 
 // main show!
@@ -189,7 +196,7 @@ $tpl->pagination_text = $pagination['text'];
 if ($mode == 'perpage')
 {
 	$page_ids	= $preload_acl($referrers);
-	$referrers2	= $this->load_referrers($page_ids);
+	$referrers2	= $this->load_referrers($page_ids) ?? [];
 
 	$tpl->enter('p_');
 

@@ -18,7 +18,7 @@ $module['tool_badbehaviour'] = [
 ];
 
 ##########################################################
-function admin_tool_badbehaviour($engine, $module)
+function admin_tool_badbehaviour(Wacko $engine, string $module): void
 {
 
 	#$action = $_POST['_action'] ?? null;
@@ -295,7 +295,7 @@ function admin_tool_badbehaviour($engine, $module)
 	#######################################################################################################
 
 	?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<?php echo Ut::perc_replace($engine->_t('BbInfo'), '<a href="https://github.com/Bad-Behaviour/badbehaviour" rel="noreferrer">Bad Behaviour</a>');?>
 	<br><br>
@@ -367,7 +367,7 @@ function admin_tool_badbehaviour($engine, $module)
  *
  * @return array<string, array{response: int, explanation: string, log: string}>
  */
-function bb_get_responses($engine): array
+function bb_get_responses(Wacko $engine): array
 {
 	$map = [];
 
@@ -392,7 +392,15 @@ function bb_get_responses($engine): array
 	return $map;
 }
 
-function bb_get_response($engine, string $key): array
+/**
+ * The answer of the library of the bad behaviour.
+ *
+ * @param Wacko	$engine
+ * @param string	$key
+ *
+ * @return array{response: int, explanation: string, log: string}
+ */
+function bb_get_response(Wacko $engine, string $key): array
 {
 	$map = bb_get_responses($engine);
 	return $map[$key] ?? $map['__unknown__'];
@@ -409,7 +417,7 @@ function bb_get_response($engine, string $key): array
  * creates it when it logs the first request. A wiki that has blocked
  * nobody has no table.
  */
-function bb_log_table_exists($engine): bool
+function bb_log_table_exists(Wacko $engine): bool
 {
 	$table = $engine->prefix . 'bad_behaviour';
 
@@ -435,7 +443,7 @@ function bb_log_table_exists($engine): bool
  *
  * @return bool True if the table exists after the call.
  */
-function bb_ensure_log_table($engine): bool
+function bb_ensure_log_table(Wacko $engine): bool
 {
 	if (bb_log_table_exists($engine))
 	{
@@ -467,6 +475,12 @@ function bb_ensure_log_table($engine): bool
  * Add a key here only if it represents persistent filter/view state that
  * the user explicitly set and expects to carry forward.
  */
+/**
+ * The parameters of the address that the panel of the bad behaviour keeps.
+ *
+ *
+ * @return list<string>
+ */
 function bb_url_allowlist(): array
 {
 	return [
@@ -490,6 +504,13 @@ function bb_url_allowlist(): array
  * filter chips, pagination, per-row actions, time-window tabs, bulk-form
  * _back hidden input, etc.).
  */
+/**
+ * The parameters of the address that the panel of the bad behaviour uses.
+ *
+ * @param array<string, mixed>	$args
+ *
+ * @return array<string, mixed>
+ */
 function bb_clean_url_args(array $args): array
 {
 	return array_intersect_key(
@@ -502,6 +523,14 @@ function bb_clean_url_args(array $args): array
 // Helpers — settings
 // ============================================================
 
+/**
+ * The text of a value of the settings of the bad behaviour.
+ *
+ * @param mixed	$value
+ * @param int	$indent
+ *
+ * @return string
+ */
 function var_representation($value, int $indent = 0): string
 {
 	if (is_array($value))
@@ -534,7 +563,14 @@ function var_representation($value, int $indent = 0): string
 	return var_export($value, true);
 }
 
-function bb_read_settings($engine): array
+/**
+ * The settings of the bad behaviour of the wiki.
+ *
+ * @param Wacko	$engine
+ *
+ * @return array<string, mixed>
+ */
+function bb_read_settings(Wacko $engine): array
 {
 	$adapter = new \BadBehaviour\Adapter\WackoWikiAdapter($engine->db);
 	$user_config = $adapter->get_settings();
@@ -553,7 +589,15 @@ function bb_read_settings($engine): array
 	return $user_config;
 }
 
-function bb_write_settings($engine, array $settings): array
+/**
+ * Write the settings of the bad behaviour of the wiki.
+ *
+ * @param Wacko	$engine
+ * @param array<string, mixed>	$settings
+ *
+ * @return array<string, mixed>
+ */
+function bb_write_settings(Wacko $engine, array $settings): array
 {
 	unset(
 		$settings['adapter'],
@@ -649,7 +693,14 @@ function bb_write_settings($engine, array $settings): array
 	return ['success' => true, 'file' => $file, 'bytes' => $bytes];
 }
 
-function bb_save_settings($engine): array
+/**
+ * Save the settings of the bad behaviour of the wiki.
+ *
+ * @param Wacko	$engine
+ *
+ * @return array<string, mixed>
+ */
+function bb_save_settings(Wacko $engine): array
 {
 	// === Step 1: Detect "enable-only" submit ===
 	//
@@ -788,6 +839,13 @@ function bb_save_settings($engine): array
  *
  * @param array<string, mixed> $post Raw POST data (or test fixture)
  * @return array<string, mixed> Sparse override array for bb_config.php
+ */
+/**
+ * The settings of the bad behaviour that the form of the panel holds.
+ *
+ * @param array<string, mixed>	$post
+ *
+ * @return array<string, mixed>
  */
 function bb_collect_settings_from_post(array $post): array
 {
@@ -1060,7 +1118,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['dnsbl_lists']))
 	{
 		$values = array_values(array_filter(
-			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['dnsbl_lists']))
+			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['dnsbl_lists']) ?: [])
 			));
 		$def_values = (array)($defaults['dnsbl']['lists'] ?? []);
 		sort($values);
@@ -1079,7 +1137,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['allowed_ai_crawlers']))
 	{
 		$values = array_values(array_filter(
-			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['allowed_ai_crawlers']))
+			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['allowed_ai_crawlers']) ?: [])
 			));
 		$def_values = (array)($defaults['ai_crawlers']['allowed'] ?? []);
 		sort($values);
@@ -1152,7 +1210,7 @@ function bb_collect_settings_from_post(array $post): array
 		if (isset($post[$post_key]))
 		{
 			$values = array_values(array_filter(
-				array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post[$post_key]))
+				array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post[$post_key]) ?: [])
 				));
 			$def_values = (array)($defaults['geoip'][$def_key] ?? []);
 			sort($values);
@@ -1187,7 +1245,7 @@ function bb_collect_settings_from_post(array $post): array
 		if (isset($post[$post_key]))
 		{
 			$values = array_values(array_filter(
-				array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post[$post_key]))
+				array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post[$post_key]) ?: [])
 				));
 			$def_values = (array)($defaults['fingerprints'][$def_key] ?? []);
 			sort($values);
@@ -1218,7 +1276,7 @@ function bb_collect_settings_from_post(array $post): array
 		if (isset($post[$post_key]))
 		{
 			$values = array_values(array_filter(
-				array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post[$post_key]))
+				array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post[$post_key]) ?: [])
 				));
 			$def_values = (array)($defaults['performance'][$def_key] ?? []);
 			sort($values);
@@ -1245,7 +1303,7 @@ function bb_collect_settings_from_post(array $post): array
 		$raw = (string)$post['custom_rules'];
 		$errors = [];
 
-		foreach (preg_split('/\r\n|\r|\n/', $raw) as $line)
+		foreach (preg_split('/\r\n|\r|\n/', $raw) ?: [] as $line)
 		{
 			$line = trim($line);
 			if ($line === '') continue;
@@ -1287,7 +1345,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['body_scan_skip_fields']))
 	{
 		$values = array_values(array_filter(
-			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['body_scan_skip_fields']))
+			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['body_scan_skip_fields']) ?: [])
 			));
 		sort($values);
 		$def_values = (array)($defaults['body_scan_skip_fields'] ?? []);
@@ -1324,7 +1382,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['reverse_proxy_addresses']))
 	{
 		$values = array_values(array_filter(
-			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['reverse_proxy_addresses']))
+			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['reverse_proxy_addresses']) ?: [])
 			));
 		sort($values);
 		$def_values = (array)($defaults['reverse_proxy']['addresses'] ?? []);
@@ -1374,7 +1432,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['head_referer_exempt_paths']))
 	{
 		$values = array_values(array_filter(
-			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['head_referer_exempt_paths']))
+			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['head_referer_exempt_paths']) ?: [])
 			));
 		$def_values = (array)($defaults['head_referer_exempt_paths'] ?? []);
 		sort($values); sort($def_values);
@@ -1408,7 +1466,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['asset_extensions']))
 	{
 		$values = array_values(array_filter(
-			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['asset_extensions']))
+			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['asset_extensions']) ?: [])
 			));
 		$def_values = (array)($defaults['asset_extensions'] ?? []);
 		sort($values); sort($def_values);
@@ -1477,7 +1535,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['dynamic_ip_ranges_feeds']))
 	{
 		$values = array_values(array_filter(
-			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['dynamic_ip_ranges_feeds']))
+			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['dynamic_ip_ranges_feeds']) ?: [])
 			));
 		$def_values = (array)($defaults['dynamic_ip_ranges']['feeds'] ?? []);
 		sort($values); sort($def_values);
@@ -1780,6 +1838,12 @@ function bb_set_nested(array &$arr, array $path, mixed $value): void
 	$cursor = &$arr;
 	$last = array_pop($path);
 
+	if ($last === null)
+	{
+		// The path of the setting is empty: there is nothing to set.
+		return;
+	}
+
 	foreach ($path as $segment)
 	{
 		if (!isset($cursor[$segment]) || !is_array($cursor[$segment]))
@@ -1798,7 +1862,14 @@ function bb_set_nested(array &$arr, array $path, mixed $value): void
  * The library of the bad behaviour reads the whitelist from the file
  * "bb_whitelist.conf" of the configuration of the wiki.
  */
-function bb_read_whitelist($engine)
+/**
+ * The whitelist of the bad behaviour.
+ *
+ * @param Wacko	$engine
+ *
+ * @return array<string, mixed>
+ */
+function bb_read_whitelist(Wacko $engine): array
 {
 	$adapter = new \BadBehaviour\Adapter\WackoWikiAdapter($engine->db);
 	return $adapter->get_whitelist();
@@ -1816,7 +1887,7 @@ function bb_read_whitelist($engine)
  *
  * @return bool True if the file has been written.
  */
-function bb_write_whitelist($engine, array $whitelists): bool
+function bb_write_whitelist(Wacko $engine, array $whitelists): bool
 {
 	$file = (defined('CONFIG_DIR') ? CONFIG_DIR : 'config') . '/bb_whitelist.conf';
 
@@ -1849,7 +1920,15 @@ function bb_write_whitelist($engine, array $whitelists): bool
 // Helper — http:BL lookup (unchanged)
 // ============================================================
 
-function bb_httpbl_lookup($engine, $ip): string
+/**
+ * The answer of the list of the addresses of the bad behaviour.
+ *
+ * @param Wacko	$engine
+ * @param string	$ip
+ *
+ * @return string
+ */
+function bb_httpbl_lookup(Wacko $engine, string $ip): string
 {
 	$settings = bb_read_settings($engine);
 	$key = $settings['httpbl']['key'] ?? '';
@@ -1903,7 +1982,14 @@ function bb_httpbl_lookup($engine, $ip): string
 // Helper — time window (Lynx-safe: pure links)
 // ============================================================
 
-function bb_time_window($engine): array
+/**
+ * The window of the time that the panel of the bad behaviour shows.
+ *
+ * @param Wacko	$engine
+ *
+ * @return array<string, mixed>
+ */
+function bb_time_window(Wacko $engine): array
 {
 	// Use the allowlist-cleaned GET params, not raw $_GET
 	$clean_args = bb_clean_url_args($_GET);
@@ -1935,7 +2021,17 @@ function bb_time_window($engine): array
 	return ['sql' => $sql, 'label' => $w['label'], 'seconds' => $w['seconds'], 'key' => $since];
 }
 
-function bb_render_time_selector($engine, string $current, string $target = '', array $filter_args = []): string
+/**
+ * The selector of the window of the time of the panel.
+ *
+ * @param Wacko	$engine
+ * @param string	$current
+ * @param string	$target
+ * @param array<string, mixed>	$filter_args
+ *
+ * @return string
+ */
+function bb_render_time_selector(Wacko $engine, string $current, string $target = '', array $filter_args = []): string
 {
 	$tabs = [
 		'24h' => $engine->_t('BbWindow24h'),
@@ -1995,10 +2091,20 @@ function bb_get_view_mode(string $column, string $default): string
 	return in_array($value, ['full', 'teaser', 'hidden'], true) ? $value : $default;
 }
 
-function bb_render_view_mode($engine, array $row, string $column, string $mode): string
+/**
+ * The selector of the way that the panel shows the rows.
+ *
+ * @param Wacko	$engine
+ * @param array<string, mixed>	$row
+ * @param string	$column
+ * @param string	$mode
+ *
+ * @return string
+ */
+function bb_render_view_mode(Wacko $engine, array $row, string $column, string $mode): string
 {
 	$content = $row[$column] ?? '';
-	if ($content === '' || $content === null)
+	if ($content === '')
 	{
 		return '<span class="bb-empty">—</span>';
 	}
@@ -2048,16 +2154,33 @@ function bb_render_view_mode($engine, array $row, string $column, string $mode):
 // SUMMARY view
 // ============================================================
 
-function bb_insert_stats($engine)
+/**
+ * The number of the requests that the library of the bad behaviour has blocked.
+ *
+ * @param Wacko	$engine
+ *
+ * @return string
+ */
+function bb_insert_stats(Wacko $engine): string
 {
-	$result = $engine->db->load_single(
+	$count = $engine->db->load_single(
 		"SELECT COUNT(log_id) AS n FROM " . $engine->prefix . 'bad_behaviour ' .
 		" WHERE `status_code` NOT LIKE 'allowed'"
 	);
-	return $engine->number_format($result['n'] ?: 0);
+
+	return $engine->number_format($count !== null ? (int) ($count['n'] ?? 0) : 0);
 }
 
-function bb_top_blocked($engine, string $window_sql, int $limit = 10): array
+/**
+ * The addresses that the library of the bad behaviour has blocked the most.
+ *
+ * @param Wacko	$engine
+ * @param string	$window_sql
+ * @param int	$limit
+ *
+ * @return list<array<string, mixed>>
+ */
+function bb_top_blocked(Wacko $engine, string $window_sql, int $limit = 10): array
 {
 	$sql = 'SELECT `ip`, COUNT(*) AS hits, MIN(`date`) AS first_seen, MAX(`date`) AS last_seen, '
 		. "GROUP_CONCAT(DISTINCT `status_code`) AS codes, "
@@ -2068,7 +2191,15 @@ function bb_top_blocked($engine, string $window_sql, int $limit = 10): array
 	return $engine->db->load_all($sql, true) ?: [];
 }
 
-function bb_status_severity($engine, string $window_sql): array
+/**
+ * The answers of the library of the bad behaviour, by their severity.
+ *
+ * @param Wacko	$engine
+ * @param string	$window_sql
+ *
+ * @return array<string, mixed>
+ */
+function bb_status_severity(Wacko $engine, string $window_sql): array
 {
 	$sql = 'SELECT `status_code`, COUNT(*) AS n '
 		. 'FROM ' . $engine->prefix . 'bad_behaviour '
@@ -2086,7 +2217,7 @@ function bb_status_severity($engine, string $window_sql): array
 	foreach ($rows as $row)
 	{
 		$code = $row['status_code'] ?? '';
-		$severity = explode('.', $code)[0] ?? 'unknown';
+		$severity = explode('.', $code)[0];
 		if (!isset($groups[$severity]))
 		{
 			$groups[$severity] = ['label' => ucfirst($severity), 'icon' => '?', 'class' => '', 'count' => 0, 'codes' => []];
@@ -2098,7 +2229,15 @@ function bb_status_severity($engine, string $window_sql): array
 	return $groups;
 }
 
-function bb_bot_breakdown($engine, string $window_sql): array
+/**
+ * The requests of the library of the bad behaviour, by their kind of bot.
+ *
+ * @param Wacko	$engine
+ * @param string	$window_sql
+ *
+ * @return list<array<string, mixed>>
+ */
+function bb_bot_breakdown(Wacko $engine, string $window_sql): array
 {
 	$sql = 'SELECT `bot_category`, COUNT(*) AS n, '
 		. 'SUM(CASE WHEN `bot_verified` = 1 THEN 1 ELSE 0 END) AS verified_count '
@@ -2108,7 +2247,15 @@ function bb_bot_breakdown($engine, string $window_sql): array
 	return $engine->db->load_all($sql, true) ?: [];
 }
 
-function bb_geo_summary($engine, string $window_sql): array
+/**
+ * The requests of the library of the bad behaviour, by their country.
+ *
+ * @param Wacko	$engine
+ * @param string	$window_sql
+ *
+ * @return array<string, mixed>
+ */
+function bb_geo_summary(Wacko $engine, string $window_sql): array
 {
 	$out = ['countries' => [], 'asns' => []];
 
@@ -2145,7 +2292,15 @@ function bb_geo_summary($engine, string $window_sql): array
  *
  * @return array{enforced: array<string,int>, monitored: array<string,int>, allowed: array<string,int>}
  */
-function bb_result_breakdown($engine, string $window_sql): array
+/**
+ * The requests of the library of the bad behaviour, by their answer.
+ *
+ * @param Wacko	$engine
+ * @param string	$window_sql
+ *
+ * @return array<string, mixed>
+ */
+function bb_result_breakdown(Wacko $engine, string $window_sql): array
 {
 	$sql = 'SELECT `status_code`, `enforcement_action`, COUNT(*) AS n '
 		. 'FROM ' . $engine->prefix . 'bad_behaviour '
@@ -2217,7 +2372,7 @@ function bb_result_breakdown($engine, string $window_sql): array
  * @param array<string,string> $filter_args	   Optional URL state to propagate
  */
 function bb_render_breakdown_box(
-	$engine,
+	Wacko $engine,
 	?string $title,
 	string $icon,
 	string $css_class,
@@ -2298,7 +2453,14 @@ function bb_render_breakdown_box(
 	return $html;
 }
 
-function bb_summary($engine)
+/**
+ * The screen of the summary of the bad behaviour.
+ *
+ * @param Wacko	$engine
+ *
+ * @return void
+ */
+function bb_summary(Wacko $engine): void
 {
 	$window = bb_time_window($engine);
 
@@ -2362,7 +2524,8 @@ function bb_summary($engine)
 				</thead>
 				<tbody>
 				<?php
-				$max = max(array_column($bots, 'n'));
+				$counts = array_column($bots, 'n');
+				$max = $counts === [] ? 0 : max($counts);
 				foreach ($bots as $row):
 					$n = (int)$row['n'];
 					$v = (int)$row['verified_count'];
@@ -2468,7 +2631,14 @@ function bb_summary($engine)
 // MANAGE view — JS-free, sortable, bulk actions, resolved workflow
 // ============================================================
 
-function bb_manage($engine)
+/**
+ * The screen of the requests of the bad behaviour.
+ *
+ * @param Wacko	$engine
+ *
+ * @return void
+ */
+function bb_manage(Wacko $engine): void
 {
 	$bb_table = $engine->prefix . 'bad_behaviour';
 
@@ -2585,6 +2755,9 @@ function bb_manage($engine)
 		'SELECT COUNT(log_id) AS n FROM ' . $engine->prefix . 'bad_behaviour l WHERE 1=1 ' . $where
 	);
 
+	// The count of the requests that the filter has chosen.
+	$count_n = $count !== null ? (int) ($count['n'] ?? 0) : 0;
+
 	// Build filter_args WITHOUT the removed fields
 	$filter_args = array_filter([
 	'search'		 => $g_search,
@@ -2616,7 +2789,7 @@ function bb_manage($engine)
 	}
 
 	$pagination = $engine->pagination(
-		$count['n'], $limit, 'p',
+		$count_n, $limit, 'p',
 		$filter_args + ['setting' => 'bb_manage', 'mode' => 'tool_badbehaviour'],
 		'', 'admin.php'
 	);
@@ -2624,6 +2797,9 @@ function bb_manage($engine)
 	$totalcount = $engine->db->load_single(
 		'SELECT COUNT(log_id) AS n FROM ' . $engine->prefix . 'bad_behaviour l'
 	);
+
+	// The count of every request that the library of the bad behaviour has seen.
+	$totalcount_n = $totalcount !== null ? (int) ($totalcount['n'] ?? 0) : 0;
 
 	$results = $engine->db->load_all(
 		'SELECT log_id, ip, host, date, request_method, request_uri, server_protocol, '
@@ -2669,8 +2845,8 @@ function bb_manage($engine)
 
 <div class="alignleft">
 	<?php echo Ut::perc_replace($engine->_t('BbRecordsFiltered'),
-		'<strong>' . $engine->number_format($count['n']) . '</strong>',
-		'<strong>' . $engine->number_format($totalcount['n']) . '</strong>'
+		'<strong>' . $engine->number_format($count_n) . '</strong>',
+		'<strong>' . $engine->number_format($totalcount_n) . '</strong>'
 	) . ':'; ?>
 </div>
 
@@ -2678,7 +2854,7 @@ function bb_manage($engine)
 
 <div class="bb-filter-bar">
 	<input type="search" name="search"
-		placeholder="<?php echo Ut::html($engine->_t('BbSearchPlaceholder') ?? ''); ?>"
+		placeholder="<?php echo Ut::html($engine->_t('BbSearchPlaceholder')); ?>"
 		value="<?php echo Ut::html($g_search); ?>"
 		autocomplete="off" class="bb-filter-search">
 
@@ -2964,7 +3140,7 @@ if ($results):
 
 		if (empty($result['host']))
 		{
-			$host = @gethostbyaddr($result['ip']);
+			$host = (string) @gethostbyaddr($result['ip']);
 			$engine->db->sql_query(
 				'UPDATE ' . $engine->prefix . 'bad_behaviour SET host = ' . $engine->db->q($host) . ' '
 				. 'WHERE log_id = ' . (int)$result['log_id'] . ' ' . $engine->db->limit()
@@ -3084,7 +3260,14 @@ echo $engine->form_close();
 // Whitelist editor (unchanged)
 // ============================================================
 
-function bb_whitelist($engine)
+/**
+ * The screen of the whitelist of the bad behaviour.
+ *
+ * @param Wacko	$engine
+ *
+ * @return void
+ */
+function bb_whitelist(Wacko $engine): void
 {
 	$whitelists = bb_read_whitelist($engine);
 
@@ -3100,9 +3283,9 @@ function bb_whitelist($engine)
 
 	if ($_POST)
 	{
-		$whitelists['ip']		 = !empty($_POST['ip'])		 ? array_filter(preg_split('/\s+/m', $_POST['ip']))		 : [];
-		$whitelists['url']		= !empty($_POST['url'])		? array_filter(preg_split('/\s+/m', $_POST['url']))		: [];
-		$whitelists['useragent']  = !empty($_POST['useragent'])  ? array_filter(preg_split("/[\r\n]+/m", $_POST['useragent'])) : [];
+		$whitelists['ip']		 = !empty($_POST['ip'])		 ? array_filter(preg_split('/\s+/m', $_POST['ip']) ?: [])		 : [];
+		$whitelists['url']		= !empty($_POST['url'])		? array_filter(preg_split('/\s+/m', $_POST['url']) ?: [])		: [];
+		$whitelists['useragent']  = !empty($_POST['useragent'])  ? array_filter(preg_split("/[\r\n]+/m", $_POST['useragent']) ?: []) : [];
 
 		// The whitelist of the wiki lives in a file of the configuration:
 		// the changes of the administrator must survive the reload of the
@@ -3146,7 +3329,15 @@ function bb_whitelist($engine)
 // ============================================================
 // Options editor
 // ============================================================
-function bb_options($engine, ?array $settings = null)
+/**
+ * The screen of the options of the bad behaviour.
+ *
+ * @param Wacko	$engine
+ * @param array<string, mixed>|null	$settings
+ *
+ * @return void
+ */
+function bb_options(Wacko $engine, ?array $settings = null): void
 {
 	if ($settings === null) $settings = bb_read_settings($engine);
 

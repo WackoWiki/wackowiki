@@ -17,10 +17,10 @@ $module['config_notifications'] = [
 
 ##########################################################
 
-function admin_config_notifications($engine, $module)
+function admin_config_notifications(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('NotificationSettingsInfo');?>
@@ -123,7 +123,7 @@ function admin_config_notifications($engine, $module)
 						 *	6	Unified			(text/plain)
 						 *	7	Context			(text/plain)
 						 */
-						$diff_modes = $engine->_t('DiffMode');
+						$diff_modes = $engine->_t_set('DiffMode');
 
 						foreach ($diff_modes as $mode => $diff_mode)
 						{

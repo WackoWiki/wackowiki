@@ -1,4 +1,11 @@
 <?php
+/**
+ * The installer hands the configuration of the wiki and the version of the
+ * installation over to the files that it includes.
+ *
+ * @var array<string, mixed>	$config
+ * @var int|string				$version
+ */
 
 // Generic Default Inserts
 $pref					= $config['table_prefix'];
@@ -145,7 +152,7 @@ $insert_reviewer_group =
 // ──────────────────────────────────────────────
 if ($version == '0')
 {
-	$file_path	= Ut::join_path(UPLOAD_GLOBAL_DIR, $config['site_logo']);
+	$file_path	= Ut::file_path(UPLOAD_GLOBAL_DIR, $config['site_logo']);
 	$image_size	= Ut::get_image_dimensions($file_path);
 	$file_size	= @filesize($file_path);
 	$file_hash	= @sha1_file($file_path);

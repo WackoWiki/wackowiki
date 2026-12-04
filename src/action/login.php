@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Displays a login form if you are not yet logged in, or a welcome message if you are already logged in.
@@ -55,7 +62,7 @@ if ($user = $this->get_user())
 	$tpl->u_href	= $this->href();
 	$tpl->u_link	= $this->compose_link_to_page($this->db->users_page . '/' . $user['user_name'], '', $user['user_name']);
 
-	$message = null;
+	$message = '';
 
 	// show last visit
 	if (!$this->db->is_null_date($user['last_visit']))
@@ -89,10 +96,7 @@ if ($user = $this->get_user())
 			'</code>' . "<br>\n";
 	}
 
-	if (!empty($message))
-	{
-		$this->set_message($message , 'notice');
-	}
+	$this->set_message($message, 'notice');
 
 	$tpl->u_logout	= $this->href('', '', 'action=logout');
 	$tpl->u_account	= $this->compose_link_to_page($this->db->account_page, '', $this->_t('AccountText'));
@@ -102,7 +106,11 @@ else // login
 {
 	// user is not logged in
 	$logins = &$this->sess->sticky_login_count;
-	isset($logins) || $logins = 0;
+
+	if ($logins === null)
+	{
+		$logins = 0;
+	}
 
 	if (@$_POST['_action'] === 'login')
 	{
@@ -117,7 +125,7 @@ else // login
 		{
 			$error = $this->_t('CaptchaFailed');
 		}
-		else if (!preg_match('/^(' . self::PATTERN['USER_NAME'] . ')$/u', $user_name))
+		else if (!preg_match('/^(' . Wacko::PATTERN['USER_NAME'] . ')$/u', $user_name))
 		{
 			$error = $this->_t('InvalidUserName');
 		}
@@ -191,7 +199,7 @@ else // login
 	}
 
 	$tpl->l_href		= $this->href();
-	$tpl->l_pattern		= self::PATTERN['USER_NAME'];
+	$tpl->l_pattern		= Wacko::PATTERN['USER_NAME'];
 	$tpl->l_only		=
 		Ut::perc_replace($this->_t($this->db->disable_wikiname? 'NameAlphanumOnly' : 'NameCamelCaseOnly'),
 			$this->db->username_chars_min,

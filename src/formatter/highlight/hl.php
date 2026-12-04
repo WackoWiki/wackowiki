@@ -1,4 +1,19 @@
 <?php
+
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ * @var string                    $text
+ * @var array<string, mixed>      $options
+ */
+
+if (!defined('IN_WACKO'))
+{
+	exit;
+}
+
 /**
  * Phiki Syntax Highlighter Formatter for WackoWiki
  */
@@ -14,7 +29,7 @@ $grammar = match($lang_input) {
 	'apache', 'htaccess'	=> Grammar::Apache,
 	'c++', 'cpp'			=> Grammar::Cpp,
 	'csharp', 'cs', 'c#'	=> Grammar::Csharp,
-	'cmake'					=> Grammar::CMake,
+	'cmake'					=> Grammar::Cmake,
 	'css'					=> Grammar::Css,
 	'dart'					=> Grammar::Dart,
 	'diff', 'patch'			=> Grammar::Diff,
@@ -29,7 +44,7 @@ $grammar = match($lang_input) {
 	'kotlin', 'kt'			=> Grammar::Kotlin,
 	'latex', 'tex'			=> Grammar::Latex,
 	'lua'					=> Grammar::Lua,
-	'makefile'				=> Grammar::Makefile,
+	'makefile'				=> Grammar::Make,
 	'markdown', 'md'		=> Grammar::Markdown,
 	'nginx'					=> Grammar::Nginx,
 	'perl'					=> Grammar::Perl,
@@ -37,7 +52,7 @@ $grammar = match($lang_input) {
 	'powershell', 'ps'		=> Grammar::Powershell,
 	'python'				=> Grammar::Python,
 	'r'						=> Grammar::R,
-	'regex', 'regexp'		=> Grammar::Regex,
+	'regex', 'regexp'		=> Grammar::Regexp,
 	'ruby', 'rb'			=> Grammar::Ruby,
 	'rust', 'rs'			=> Grammar::Rust,
 	'scala'					=> Grammar::Scala,

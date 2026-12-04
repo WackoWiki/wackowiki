@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Writes the content of the included page directly into the body of the page (transclusion).
@@ -79,21 +86,21 @@ else
 	{
 		if (!empty($inc_page['body_r']))
 		{
-			$body = $inc_page['body_r'];
+			$body = (string) $inc_page['body_r'];
 		}
 		else
 		{
 			// recompile body, build HTML body
-			$body = $this->compile_body($inc_page['body'], null, false, false) ?? '';
+			$body = $this->compile_body((string) $inc_page['body'], 0, false, false) ?? '';
 		}
 
 		// cleaning up
-		$body = preg_replace('#<!--noinclude-->(.*?)<!--/noinclude-->#us', '', $body);
+		$body = preg_replace('#<!--noinclude-->(.*?)<!--/noinclude-->#us', '', $body) ?? $body;
 
-		$body = preg_replace('/<!--action:begin-->toc(.*?)<!--action:end-->/ui', '', $body);
-		$body = preg_replace('/<!--action:begin-->paragraphs(.*?)<!--action:end-->/ui', '', $body);
-		$body = preg_replace('/<!--action:begin-->redirect(.*?)<!--action:end-->/ui', '', $body);
-		$body = preg_replace("/.*<!--action:begin-->anchor name=\"?$first_anchor\"?<!--action:end-->(.*)<!--action:begin-->anchor name=\"?$last_anchor\"?<!--action:end-->.*$/uis", "\$1", $body);
+		$body = preg_replace('/<!--action:begin-->toc(.*?)<!--action:end-->/ui', '', $body) ?? $body;
+		$body = preg_replace('/<!--action:begin-->paragraphs(.*?)<!--action:end-->/ui', '', $body) ?? $body;
+		$body = preg_replace('/<!--action:begin-->redirect(.*?)<!--action:end-->/ui', '', $body) ?? $body;
+		$body = preg_replace("/.*<!--action:begin-->anchor name=\"?$first_anchor\"?<!--action:end-->(.*)<!--action:begin-->anchor name=\"?$last_anchor\"?<!--action:end-->.*$/uis", "\$1", $body) ?? $body;
 
 		// header
 		if (($this->method != 'print')

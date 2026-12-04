@@ -11,7 +11,7 @@ if (!defined('IN_WACKO'))
 
 class Ut
 {
-	static function untag($xml, $tag): string
+	static function untag(string $xml, string $tag): string
 	{
 		$z = strpos ($xml, '<' . $tag . '>');
 
@@ -73,20 +73,31 @@ class Ut
 	 * str_replace('%1', ...) replacer:
 	 * e.g. perc_replace('one = %1, three = %3, two = %2', 11, 22, 33)
 	 */
-	static function perc_replace()
+	/**
+	 * Replace the placeholders of a text with the values of the call.
+	 *
+	 * @param string	$text		The text that holds the placeholders.
+	 * @param mixed	...$values	The values of the placeholders.
+	 */
+	static function perc_replace(string $text = '', mixed ...$values): string
 	{
-		$args = func_get_args();
+		// The placeholder is a number (%1 is the first value), the values
+		// are a list: the number of the placeholder is the offset of the
+		// value.
+		$args = array_merge([$text], $values);
 
-		return preg_replace_callback(
+		$result = preg_replace_callback(
 			'/%[1-9]/',
 			function ($x) use ($args)
 			{
-				// The placeholder is a number (%1 is the first argument), the
-				// arguments are a list: the number of the placeholder is the
-				// offset of the argument.
-				return ($i = $x[0][1]) < count($args)? $args[(int) $i] : $x[0];
+				$i = $x[0][1];
+
+				return $i < count($args)? (string) $args[(int) $i] : $x[0];
 			},
-			$args[0] ?? '');
+			$text
+		);
+
+		return $result ?? '';
 	}
 
 	// Generate random token of defined $length that satisfy the complexity rules:
@@ -95,7 +106,7 @@ class Ut
 	//		$token_complexity = 2 -- token consists of uppercase, lowercase, digits
 	//		$token_complexity = 3 -- token consists of uppercase, lowercase, digits and symbols
 	// default complexity is safe alphanumeric
-	static function random_token($length = 10, $token_complexity = 2): string
+	static function random_token(int $length = 10, int $token_complexity = 2): string
 	{
 		static $syms = [
 			'abcdefghijklmnopqrstuvwxyz',
@@ -143,7 +154,7 @@ class Ut
 	//		$str = stringify($some, 1, 0); // $full set to 0 to return false if non-serializable data found
 	//		if ($str === false) error, some non-serializable types found
 	//		$some = eval("return $str;")
-	static function stringify($x, $compact = 0, $full = 1)
+	static function stringify(mixed $x, int $compact = 0, int $full = 1): string|false
 	{
 		if (is_null($x))				return 'NULL';
 		if (is_bool($x))				return $x? 'true' : 'false';
@@ -177,7 +188,10 @@ class Ut
 				}
 				else
 				{
-					$k = Ut::stringify($k);
+					// The key of an array is a string here: the helper
+					// answers with a text.
+					$key = Ut::stringify($k);
+					$k = $key === false? '' : $key;
 				}
 
 				$array[] = $k . ($compact? '=>' : ' => ') . $v;
@@ -206,55 +220,79 @@ class Ut
 	}
 
 	// legacy from wacko class
-	static function debug_print_r($array): void
+	static function debug_print_r(mixed $array): void
 	{
 		echo '<pre>';
 		print_r($array);
 		echo '</pre>' . "\n";
 	}
 
-	static function dbg(): void
+	/**
+	 * Write the values of the call into the debug file of the wiki.
+	 *
+	 * @param mixed	...$args	The values that the caller wants to see.
+	 */
+	static function dbg(mixed ...$args): void
 	{
 		static $running = 1;
 
 		if ($running)
 		{
 			$trace	= debug_backtrace();
-			$callee	= (str_contains($trace[0]['file'], 'class/ut.php'))? $trace[1] : $trace[0];
+			$callee	= (isset($trace[0]['file']) && str_contains($trace[0]['file'], 'class/ut.php'))
+						? ($trace[1] ?? $trace[0])
+						: $trace[0];
 			$dir	= dirname(__FILE__, 2) . '/';
-			$tag	= str_replace($dir, '', $callee['file']) . ':' . $callee['line'] . ': ';
+			$file	= $callee['file'] ?? '';
+			$line	= $callee['line'] ?? 0;
+			$tag	= str_replace($dir, '', $file) . ':' . $line . ': ';
 
-			$args	= func_get_args();
+			$values	= [];
 
-			foreach ($args as &$arg)
+			foreach ($args as $arg)
 			{
 				if (!is_string($arg) || $arg === '' || preg_match('/[\x00-\x1f\x7f]/', $arg))
 				{
-					$arg = Ut::stringify($arg);
+					// The helper knows every kind of value: the text of
+					// an argument is never false here.
+					$text = Ut::stringify($arg);
+					$arg = $text === false? '' : $text;
 				}
+
+				$values[] = $arg;
 			}
 
-			$running = @file_put_contents('DEBUG', date('ymdHis ') . $tag . implode(' ', $args) . "\n", FILE_APPEND);
+			$running = @file_put_contents('DEBUG', date('ymdHis ') . $tag . implode(' ', $values) . "\n", FILE_APPEND);
 		}
 	}
 
-	static function backtrace($trace = null): string
+	/**
+	 * The trace of the call as a text.
+	 *
+	 * @param list<array<string, mixed>>|null	$trace	The frames of the trace.
+	 */
+	static function backtrace(?array $trace = null): string
 	{
-		$trace || $trace = debug_backtrace();
+		$trace ??= debug_backtrace();
 
 		$list = [];
 		$dir = dirname(__FILE__, 2) . '/';
 
 		foreach ($trace as $i => $frame)
 		{
-			if (isset($frame['function']) && $i)
+			$function	= $frame['function'] ?? null;
+			$class		= $frame['class'] ?? null;
+			$file		= $frame['file'] ?? null;
+			$line		= $frame['line'] ?? null;
+
+			if (is_string($function) && $i)
 			{
-				$list[] = (isset($frame['class'])? $frame['class'] . '::' : '') . $frame['function'];
+				$list[] = (is_string($class)? $class . '::' : '') . $function;
 			}
 
-			if (isset($frame['file']))
+			if (is_string($file))
 			{
-				$list[] = str_replace($dir, '', $frame['file']) . ':' . $frame['line'];
+				$list[] = str_replace($dir, '', $file) . ':' . (is_int($line)? $line : 0);
 			}
 		}
 
@@ -262,7 +300,7 @@ class Ut
 	}
 
 	// helper for error diags in classes: return file:line from where class method called from out of class
-	static function callee($class_filter): string
+	static function callee(string $class_filter): string
 	{
 		$bt		= debug_backtrace();
 		$dir	= dirname(__FILE__, 2) . '/';
@@ -270,9 +308,9 @@ class Ut
 
 		foreach ($bt as $frame)
 		{
-			if (fnmatch($class_filter, (string) @$frame['class']) && isset($frame['file']))
+			if (fnmatch($class_filter, (string) ($frame['class'] ?? '')) && isset($frame['file']))
 			{
-				$res = str_replace($dir, '', $frame['file']) . ':' . $frame['line'];
+				$res = str_replace($dir, '', $frame['file']) . ':' . ($frame['line'] ?? 0);
 			}
 		}
 
@@ -282,26 +320,32 @@ class Ut
 	// join_path('/home/sts', 'dev/', './a.c')  ==> '/home/sts/dev/a.c'
 	// removes .. from path - if .. is a first element in result - return FALSE
 	// never emits trailing /
-	static function join_path()
+	/**
+	 * Join the parts of a path.
+	 *
+	 * A part of the path that is not there (the environment of the system
+	 * does not answer) is the empty text.
+	 *
+	 * @param string|list<string>|false	$first		The first part of the path (or the list of the parts).
+	 * @param string|false				...$rest	The other parts of the path.
+	 */
+	static function join_path(string|array|false $first = [], string|false ...$rest): string|false
 	{
-		$args = func_get_args();
-
-		if (count($args) == 1 && is_array($args[0]))
-		{
-			$args = $args[0];
-		}
+		$args = is_array($first)? $first : array_merge([$first], $rest);
 
 		$parts		= [];
 		$absolute	= -1;
 
 		foreach ($args as $arg)
 		{
+			$arg = $arg === false? '' : $arg;
+
 			if ($absolute === -1 && $arg !== '')
 			{
 				$absolute = ($arg[0] == '/');
 			}
 
-			$parts = array_merge($parts, explode('/', $arg ?? ''));
+			$parts = array_merge($parts, explode('/', $arg));
 		}
 
 		$n = count($parts);
@@ -315,7 +359,7 @@ class Ut
 					return false;
 				}
 			}
-			else if (!($part === '' || $part === '.' || $part === null || $part === false))
+			else if (!($part === '' || $part === '.'))
 			{
 				$parts[$to++] = $part;
 			}
@@ -335,17 +379,56 @@ class Ut
 		return $path;
 	}
 
-	// file_glob($directory, '{,.}*') --> returns list of all files (not directories)
-	static function file_glob()
+	/**
+	 * The path of a file of the wiki.
+	 *
+	 * The path of a file of the wiki never leaves the root of the wiki: the
+	 * parts of the path that would leave it are dropped. The path of a file
+	 * that leaves the root is an empty text: there is no such file.
+	 *
+	 * @param string|list<string>	$first		The first part of the path (or the list of the parts).
+	 * @param string				...$rest	The other parts of the path.
+	 */
+	static function file_path(string|array $first = [], string ...$rest): string
 	{
-		return array_filter(Ut::expand_braces(Ut::join_path(func_get_args())),
+		$path = Ut::join_path($first, ...$rest);
+
+		return $path === false ? '' : $path;
+	}
+
+	// file_glob($directory, '{,.}*') --> returns list of all files (not directories)
+	/**
+	 * The files of a directory.
+	 *
+	 * @param string		$directory	The directory of the files.
+	 * @param string|null	$mask		The mask of the names of the files.
+	 *
+	 * @return array<int, string>	The names of the files.
+	 */
+	static function file_glob(string $directory, ?string $mask = null): array
+	{
+		$path = $mask === null? Ut::join_path($directory) : Ut::join_path($directory, $mask);
+
+		if ($path === false)
+		{
+			return [];
+		}
+
+		return array_filter(Ut::expand_braces($path),
 			function ($x)
 			{
 				return !str_ends_with($x, '/');
 			});
 	}
 
-	static function expand_braces($text): array
+	/**
+	 * The names that the braces of a pattern stand for.
+	 *
+	 * @param string	$text	The pattern with the braces.
+	 *
+	 * @return list<string>	The names of the files.
+	 */
+	static function expand_braces(string $text): array
 	{
 		if (preg_match('/^(.*?)\{([^{}]*)\}(.*)$/', $text, $match))
 		{
@@ -359,11 +442,13 @@ class Ut
 			return $res;
 		}
 
-		return (array) glob($text, GLOB_MARK | GLOB_NOSORT);
+		$files = glob($text, GLOB_MARK | GLOB_NOSORT);
+
+		return $files === false? [] : $files;
 	}
 
 	// delete all (or older than $ttl seconds) files in directory
-	static function purge_directory($directory, $ttl = 0, $mask = '*'): int
+	static function purge_directory(string $directory, int $ttl = 0, string $mask = '*'): int
 	{
 		$n		= 0;
 		$past	= time() - $ttl;
@@ -381,7 +466,17 @@ class Ut
 		return $n;
 	}
 
-	static function html($string, $double_encode = true, $charset = HTML_ENTITIES_CHARSET): string
+	/**
+	 * The text of a value, safe to show in a html page.
+	 *
+	 * The wiki shows the values of the request and of the database: they
+	 * are not always a text.
+	 *
+	 * @param mixed		$string			The value that the wiki wants to show.
+	 * @param bool		$double_encode	Whether the entities of the text are encoded again.
+	 * @param string		$charset		The character set of the text.
+	 */
+	static function html(mixed $string, bool $double_encode = true, string $charset = HTML_ENTITIES_CHARSET): string
 	{
 		if (empty($string) && $string !== '0')
 		{
@@ -391,7 +486,13 @@ class Ut
 		return htmlspecialchars($string, ENT_QUOTES  | ENT_SUBSTITUTE | ENT_HTML5, $charset, $double_encode);
 	}
 
-	static function serialize($data, $options = 0)
+	/**
+	 * The text of a value.
+	 *
+	 * @param mixed	$data	The value that the caller wants to store.
+	 * @param int		$options	The options of the encoder of JSON.
+	 */
+	static function serialize(mixed $data, int $options = 0): string
 	{
 		if (!($text = json_encode($data, $options | JSON_UNESCAPED_SLASHES)))
 		{
@@ -402,15 +503,27 @@ class Ut
 		return $text;
 	}
 
-	static function unserialize($text)
+	/**
+	 * The value of a text.
+	 *
+	 * @param string|false	$text	The text that the caller wants to read.
+	 *
+	 * @return mixed	The value of the text.
+	 */
+	static function unserialize(string|false $text): mixed
 	{
+		if ($text === false)
+		{
+			return null;
+		}
+
 		return
-			(substr($text, 1, 1) === ':' && ctype_lower($text[0]))
+			(substr($text, 1, 1) === ':' && ctype_lower($text[0] ?? ''))
 				? unserialize($text)
 				: json_decode($text, true);
 	}
 
-	static function random_bytes($length): string
+	static function random_bytes(int $length): string
 	{
 		if ($length <= 0)
 		{
@@ -431,12 +544,15 @@ class Ut
 
 		if (function_exists('openssl_random_pseudo_bytes'))
 		{
-			$sha = openssl_random_pseudo_bytes($length, $strong);
+			$strong = false;
+			$bytes = openssl_random_pseudo_bytes($length, $strong);
 
-			if ($sha && $strong)
+			if ($bytes && $strong)
 			{
-				return $sha;
+				return $bytes;
 			}
+
+			$sha = $bytes;
 		}
 
 		if ($fp = @fopen('/dev/urandom', 'rb'))
@@ -451,24 +567,31 @@ class Ut
 		for ($i = 0; $i < $length; $i++)
 		{
 			$sha  = hash('sha256', $sha . mt_rand());
-			$rnd .= chr(hexdec(substr($sha, mt_rand(0, 62), 2)));
+			// The hash holds hexadecimal characters: two of them are the
+			// code point of a byte of the random text.
+			$codepoint = (int) hexdec(substr($sha, mt_rand(0, 62), 2));
+
+			if ($codepoint >= 0 && $codepoint <= 255)
+			{
+				$rnd .= chr($codepoint);
+			}
 		}
 
 		return $rnd;
 	}
 
 	// checks if the parameter is an empty string or a string containing only whitespace
-	static function is_blank($str): bool
+	static function is_blank(?string $str): bool
 	{
-		return ctype_space($str) || $str === '';
+		return $str !== null && (ctype_space($str) || $str === '');
 	}
 
-	static function is_empty($val): bool
+	static function is_empty(mixed $val): bool
 	{
 		return $val === '' || $val === null || $val === false;
 	}
 
-	static function intval($number, $fail_open = false): int
+	static function intval(mixed $number, bool $fail_open = false): int
 	{
 		if (is_numeric($number))
 		{
@@ -496,12 +619,17 @@ class Ut
 	// check whether the string is in UTF-8
 	function is_utf8(?string $string): bool
 	{
-		return (preg_match('~~u', $string));
+		if ($string === null)
+		{
+			return false;
+		}
+
+		return preg_match('~~u', $string) === 1;
 	}
 
 	// from Random_* Compatibility Library
 	// Copyright (c) 2015 Paragon Initiative Enterprises
-	static function rand($min, $max): int
+	static function rand(int $min, int $max): int
 	{
 		$min = Ut::intval($min);
 		$max = Ut::intval($max);
@@ -511,14 +639,10 @@ class Ut
 			throw new Error('Minimum value must be less than or equal to the maximum value');
 		}
 
-		$range = $max - $min;
-
-		if ($range == 0)
-		{
-			return $min;
-		}
-
-		if (!is_int($range))
+		// The range between the two bounds is too big for the integer of
+		// PHP when the subtraction of the bounds overflows: every byte of
+		// the integer is random then.
+		if ($min < 0 && $max > PHP_INT_MAX + $min)
 		{
 			$bytes = PHP_INT_SIZE;
 			$mask = ~0;
@@ -526,6 +650,13 @@ class Ut
 		}
 		else
 		{
+			$range = $max - $min;
+
+			if ($range == 0)
+			{
+				return $min;
+			}
+
 			$bits = $bytes = $mask = 0;
 
 			while ($range > 0)
@@ -565,86 +696,109 @@ class Ut
 			$val += $valueShift;
 
 		}
-		while (!is_int($val) || $val > $max || $val < $min);
+		while ($val > $max || $val < $min);
 
 		return $val;
 	}
 
 	// rfc822/rfc1123 UTC date format used everywhere in http
 	// current time by default, or looong ago date for -1
-	static function http_date($time = null): string
+	static function http_date(int|string|false|null $time = null): string
 	{
 		return gmdate('D, d M Y H:i:s',
 			Ut::is_empty($time)? time() : ($time < 0? 444444444 : (int) $time)) . ' GMT';
 	}
 
-	static function http64_encode($data): string
+	static function http64_encode(string|false $data): string
 	{
-		return strtr(rtrim(base64_encode($data), '='), '+/', '-_');
+		return strtr(rtrim(base64_encode($data === false? '' : $data), '='), '+/', '-_');
 	}
 
-	static function http64_decode($data)
+	static function http64_decode(string $data): string|false
 	{
 		return base64_decode(strtr($data, '-_', '+/'));
 	}
 
 	// demangle href()-built links for use out of html context (e.g. plain text emails)
-	static function amp_decode($text)
+	static function amp_decode(string $text): string
 	{
 		return str_replace('&amp;', '&', $text);
 	}
 
-	static function strip_all_tags($string, $remove_nl = false): string
+	static function strip_all_tags(?string $string, bool $remove_nl = false): string
 	{
-		$string = preg_replace('@<(script|style)[^>]*?>.*?</\\1>@usi', '', $string);
-		$string = strip_tags($string);
+		$text = preg_replace('@<(script|style)[^>]*?>.*?</\\1>@usi', '', $string ?? '');
+
+		if (!is_string($text))
+		{
+			$text = $string ?? '';
+		}
+
+		$text = strip_tags($text);
 
 		if ($remove_nl)
 		{
-			$string = preg_replace('/[\r\n\t ]+/u', ' ', $string);
+			$collapsed = preg_replace('/[\r\n\t ]+/u', ' ', $text);
+
+			if (is_string($collapsed))
+			{
+				$text = $collapsed;
+			}
 		}
 
-		return trim($string);
+		return trim($text);
 	}
 
-	static function strip_spaces($text)
+	static function strip_spaces(mixed $text): string
 	{
 		return str_replace([' ', "\t", "\r", "\n", "\x0b", "\0"], '', (string) $text);
 	}
 
-	static function strip_controls($text)
+	static function strip_controls(mixed $text): string
 	{
-		return preg_replace('/[\x00-\x1F\x7F]/', '', str_replace("\t", ' ', (string) $text));
+		$text = preg_replace('/[\x00-\x1F\x7F]/', '', str_replace("\t", ' ', (string) $text));
+
+		return $text ?? '';
 	}
 
 	// TODO not utf8 compatible! :)
-	static function urlencode($regex, $text)
+	static function urlencode(string $regex, mixed $text): string
 	{
 		if (empty($text))
 		{
 			return '';
 		}
 
-		// is_array() hack is for some strange php behaviour calling callback
-		// with ['x'] instead of 'x' when matching single non-ascii char, i.e. russian letter
-		return preg_replace_callback(
+		// The callback of PHP answers with the match. The match is a string,
+		// or an array with the match when the match is a single non-ascii
+		// char, i.e. russian letter (the first index of the array is the
+		// match, the first index of the string is its first byte).
+		$result = preg_replace_callback(
 			$regex,
 			function ($ch)
 			{
-				if (is_array($ch)) $ch = $ch[0];
-				if (strlen($ch) == 1) return '%' . bin2hex($ch);
+				$match = $ch[0];
+
+				if (strlen($match) == 1)
+				{
+					return '%' . bin2hex($match);
+				}
+
+				return '';
 			},
 			(string) $text);
+
+		return $result ?? '';
 	}
 
 	// query uri part assignment encoder, strictly on rfc3986 3.4 charset, without = and & and + (possible space) and ' (possible quote:)
-	static function qencode($name, $value): string
+	static function qencode(string $name, mixed $value): string
 	{
 		static $rfc3986 = '#[^a-zA-Z\d._~/?:@!$()*,;-]#';
 		return static::urlencode($rfc3986, $name) . '=' . static::urlencode($rfc3986, $value);
 	}
 
-	static function shorten_string($string, $maxlen = 80): string
+	static function shorten_string(string $string, int $maxlen = 80): string
 	{
 		return (mb_strlen($string) > $maxlen)?  mb_substr($string, 0, 30) . '[...]' . mb_substr($string, -20) : $string;
 	}
@@ -671,12 +825,12 @@ class Ut
 		};
 	}
 
-	static function normalize($string, $form = Normalizer::FORM_C)
+	static function normalize(string $string, int $form = Normalizer::FORM_C): string|false
 	{
 		return normalizer_normalize($string, $form);
 	}
 
-	static function translit($string, $case_folding = true)
+	static function translit(?string $string, bool $case_folding = true): string|false
 	{
 		$lower = $case_folding ? 'Lower()' : '';
 
@@ -685,9 +839,16 @@ class Ut
 			Latin-ASCII;
 			[\u0100-\u7fff] remove;
 			$lower",
-			$string);
+			$string ?? '');
 	}
 
+	/**
+	 * The size of an image.
+	 *
+	 * @param string	$path	The name of the file of the image.
+	 *
+	 * @return array{width: int, height: int, type: int|string}|false	The size of the image, false when the file is not an image.
+	 */
 	static function get_image_dimensions(string $path): array|false
 	{
 		// 1. Fast path — GD supports most formats

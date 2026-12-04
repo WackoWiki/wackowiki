@@ -9,7 +9,7 @@
 	"homepage" : "https://wackowiki.org",
 	"license" : "BSD-3-Clause",
 	"require" : {
-		"php" : "8.3 - 8.6",
+		"php" : "8.4 - 8.6",
 		"ext-SPL" : "*",
 		"ext-bcmath" : "*",
 		"ext-ctype" : "*",
@@ -40,7 +40,27 @@
 		"wackowiki/safehtml" : "^1.4.2",
 		"wackowiki/templatest" : "^0.9"
 	},
+	"require-dev" : {
+		"nikic/php-parser": "^5.0",
+		"phpstan/phpstan": "^2.0",
+		"phpunit/phpunit": "^12.0"
+	},
+	"autoload-dev" : {
+		"psr-4" : {
+			"WackoWiki\\Tools\\" : "tools/"
+		},
+		"files" : [
+			"tools/mem-trace.php"
+		]
+	},
 	"prefer-stable" : true,
+	"scripts" : {
+		"test" : "phpunit",
+		"phpstan" : [
+			"cd src && vendor/bin/phpstan analyse -c ../phpstan.neon.dist --no-progress --memory-limit=1G"
+		],
+		"lint-lang" : "php tools/bin/check-lang-files.php"
+	},
 	"config" : {
 		"vendor-dir" : "src/vendor",
 		"optimize-autoloader" : true,

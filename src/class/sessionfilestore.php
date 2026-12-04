@@ -7,20 +7,49 @@ class SessionFileStore extends Session
 	public int		$cf_file_mode		= CHMOD_SAFE;	// should be 0600 in production
 	public int		$cf_file_encrypt	= 1;
 
-	private $prefix = false;
+	/**
+	 * The prefix of the files of the sessions.
+	 *
+	 * The prefix is null until the store is opened: the store is opened
+	 * once, the prefix of the files does not change afterwards.
+	 */
+	private ?string $prefix = null;
+
+	/**
+	 * The file of the session that is open.
+	 *
+	 * @var resource|null
+	 */
 	private $fd = null;
-	private $fd_id;
-	private $fd_name;
-	private $cryptokey = null;
+
+	/**
+	 * The id of the session that the open file belongs to.
+	 */
+	private ?string $fd_id = null;
+
+	/**
+	 * The name of the file of the session that is open.
+	 */
+	private ?string $fd_name = null;
+
+	/**
+	 * The key of the encryption of the files of the sessions.
+	 */
+	private ?string $cryptokey = null;
 
 	public function __construct()
 	{
 		parent::__construct();
 	}
 
-	protected function store_open($prefix)
+	/**
+	 * Open the store of the sessions.
+	 *
+	 * @param string	$prefix	The name of the sessions of the store.
+	 */
+	protected function store_open(string $prefix): bool
 	{
-		if ($this->prefix === false && $prefix)
+		if ($this->prefix === null && $prefix)
 		{
 			$dir = $this->cf_file_path;
 
@@ -35,7 +64,7 @@ class SessionFileStore extends Session
 
 				$key = Ut::http64_decode((string) $this->get_cookie($cookie));
 
-				if (mb_strlen($key, '8bit') != 64)
+				if (!is_string($key) || mb_strlen($key, '8bit') != 64)
 				{
 					$key = Ut::random_bytes(64); // 32 for encryption and 32 for authentication
 					$this->send_cookie($cookie, Ut::http64_encode($key));
@@ -46,9 +75,14 @@ class SessionFileStore extends Session
 
 			$this->prefix = $this->cf_cookie_prefix . $prefix;
 		}
+
+		return true;
 	}
 
-	protected function store_close()
+	/**
+	 * Close the file of the session.
+	 */
+	protected function store_close(): bool
 	{
 		if ($this->fd)
 		{
@@ -56,30 +90,61 @@ class SessionFileStore extends Session
 			fclose($this->fd);
 			$this->fd = null;
 		}
+
+		return true;
 	}
 
-	protected function store_destroy()
+	/**
+	 * Destroy the file of the session.
+	 */
+	protected function store_destroy(): bool
 	{
 		if ($this->fd)
 		{
 			// ensure no one to use destroyed cache immediately after unlock
-			@unlink($this->fd_name);
+			if ($this->fd_name !== null)
+			{
+				@unlink($this->fd_name);
+			}
+
 			$this->store_close();
 		}
+
+		return true;
 	}
 
-	protected function store_read($id, $create = false)
+	/**
+	 * Read the data of the session.
+	 *
+	 * @param string	$id		The id of the session.
+	 * @param bool	$create	Whether the file of the session is created when
+	 *						it does not exist.
+	 *
+	 * @return string|false	The data of the session, false when the store
+	 *						does not hold the session.
+	 */
+	protected function store_read(string $id, bool $create = false): string|false
 	{
-		if ($this->open_file($id, $create))
-		{
-			$stat = fstat($this->fd);
+		$fd = $this->open_file($id, $create);
 
-			if (!($size = $stat['size']))
+		if ($fd !== null)
+		{
+			$stat = fstat($fd);
+
+			if ($stat === false)
+			{
+				// The file of the session cannot be read: the session is empty.
+				return '';
+			}
+
+			$size = $stat['size'];
+
+			if ($size <= 0)
 			{
 				return '';
 			}
 
-			if (($text = fread($this->fd, $size)) !== false)
+			if (($text = fread($fd, $size)) !== false)
 			{
 				$text = $this->decrypt($text);
 				$text && $text = gzinflate($text);
@@ -92,20 +157,39 @@ class SessionFileStore extends Session
 		return false;
 	}
 
-	protected function store_write($id, $text): bool
+	/**
+	 * Write the data of the session.
+	 *
+	 * @param string	$id		The id of the session.
+	 * @param string	$text	The data of the session.
+	 */
+	protected function store_write(string $id, string $text): bool
 	{
-		if ($this->open_file($id, true))
+		$fd = $this->open_file($id, true);
+
+		if ($fd !== null)
 		{
-			$text = gzdeflate($text, 9);
-			$text = $this->encrypt($text);
+			$compressed = gzdeflate($text, 9);
+
+			if ($compressed === false)
+			{
+				// The data of the session cannot be compressed: it is not written.
+				return false;
+			}
+
+			$text = $this->encrypt($compressed);
 
 			$size = strlen($text);
 
-			if (fwrite($this->fd, $text, $size) == $size
-				&& fflush($this->fd)
-				&& ftruncate($this->fd, ftell($this->fd)))
+			if (fwrite($fd, $text, $size) == $size
+				&& fflush($fd))
 			{
-				return true;
+				$position = ftell($fd);
+
+				if ($position !== false && $position >= 0 && ftruncate($fd, $position))
+				{
+					return true;
+				}
 			}
 		}
 		// error
@@ -113,14 +197,25 @@ class SessionFileStore extends Session
 		return false;
 	}
 
+	/**
+	 * Remove the files of the sessions that are too old.
+	 */
 	protected function store_gc(): int
 	{
 		$lvl1 = [];
-		$preflen = strlen($this->prefix);
+		$prefix = $this->prefix ?? '';
+		$preflen = strlen($prefix);
 
-		foreach ((array) scandir($this->cf_file_path, SCANDIR_SORT_NONE) as $file)
+		$files = scandir($this->cf_file_path, SCANDIR_SORT_NONE);
+
+		if ($files === false)
 		{
-			if (!strncmp($file, $this->prefix, $preflen) && strlen($file) == $preflen + 1)
+			return 0;
+		}
+
+		foreach ($files as $file)
+		{
+			if (!strncmp($file, $prefix, $preflen) && strlen($file) == $preflen + 1)
 			{
 				$lvl1[] = $file;
 			}
@@ -134,7 +229,19 @@ class SessionFileStore extends Session
 		{
 			$l1p = Ut::join_path($this->cf_file_path, $l1);
 
-			foreach ((array) scandir($l1p, SCANDIR_SORT_NONE) as $file)
+			if ($l1p === false)
+			{
+				continue;
+			}
+
+			$files = scandir($l1p, SCANDIR_SORT_NONE);
+
+			if ($files === false)
+			{
+				continue;
+			}
+
+			foreach ($files as $file)
 			{
 				if (fnmatch('[0-9a-zA-Z][0-9a-zA-Z]', $file))
 				{
@@ -154,7 +261,14 @@ class SessionFileStore extends Session
 		{
 			$stats = $dels = 0;
 
-			foreach ((array) scandir($l2, SCANDIR_SORT_NONE) as $file)
+			$files = scandir($l2, SCANDIR_SORT_NONE);
+
+			if ($files === false)
+			{
+				continue;
+			}
+
+			foreach ($files as $file)
 			{
 				if ($file[0] == '.') continue;
 				$full = $l2 . '/' . $file;
@@ -181,19 +295,35 @@ class SessionFileStore extends Session
 		return $ndels;
 	}
 
-	private function open_file($id, $create): bool
+	/**
+	 * Open the file of the session and lock it.
+	 *
+	 * @param string	$id		The id of the session.
+	 * @param bool	$create	Whether the file of the session is created when
+	 *						it does not exist.
+	 *
+	 * @return resource|null	The file of the session, null when the file
+	 *							cannot be opened.
+	 */
+	private function open_file(string $id, bool $create)
 	{
 		// check for already opened session file
 		if ($this->fd && $this->fd_id === $id)
 		{
 			rewind($this->fd);
-			return true;
+
+			return $this->fd;
 		}
 
 		$this->store_close();
 
 		$id1 = Ut::http64_encode(hash_hmac('sha1', $id, $this->cf_secret, true));
-		$fname = Ut::join_path($this->cf_file_path, $this->prefix . substr($id1, 0, 1), substr($id1, 1, 2), substr($id1, 3));
+		$fname = Ut::join_path($this->cf_file_path, ($this->prefix ?? '') . substr($id1, 0, 1), substr($id1, 1, 2), substr($id1, 3));
+
+		if ($fname === false)
+		{
+			return null;
+		}
 
 		clearstatcache();
 
@@ -204,7 +334,7 @@ class SessionFileStore extends Session
 			{
 				if (!$create)
 				{
-					return false;
+					return null;
 				}
 
 				// destructive fix attempt
@@ -214,7 +344,7 @@ class SessionFileStore extends Session
 				if (@file_exists($fname))
 				{
 					// to no avail... it's OK, let's try other session id ;)
-					return false;
+					return null;
 				}
 			}
 		}
@@ -222,7 +352,7 @@ class SessionFileStore extends Session
 		{
 			if (!$create)
 			{
-				return false;
+				return null;
 			}
 
 			$dir = dirname($fname);
@@ -237,7 +367,7 @@ class SessionFileStore extends Session
 
 					if (@file_exists($dir))
 					{
-						return false;
+						return null;
 					}
 				}
 			}
@@ -276,19 +406,24 @@ class SessionFileStore extends Session
 				$this->fd_id = $id;
 				chmod($fname, $this->cf_file_mode);
 
-				return true;
+				return $fd;
 			}
 
 			flock($fd, LOCK_UN);
 			fclose($fd);
 		}
 
-		return false;
+		return null;
 	}
 
 	// session store encryption	  ====================================================
 	// done by Enrico Zimuel (https://github.com/ezimuel/PHP-Secure-Session)
-	private function encrypt($data)
+	/**
+	 * Encrypt the data of the session.
+	 *
+	 * @param string	$data	The data of the session.
+	 */
+	private function encrypt(string $data): string
 	{
 		if ($this->cryptokey)
 		{
@@ -315,7 +450,15 @@ class SessionFileStore extends Session
 		return $data;
 	}
 
-	private function decrypt($data)
+	/**
+	 * Decrypt the data of the session.
+	 *
+	 * @param string	$data	The data of the session.
+	 *
+	 * @return string|false	The data of the session, false when the
+	 *						authentication of the data failed.
+	 */
+	private function decrypt(string $data): string|false
 	{
 		if ($this->cryptokey)
 		{

@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 /*
  requires activated paragrafica formatter
  toc is generated in paragrafica format
@@ -219,63 +226,60 @@ if ($_page)
 				$cur_level = $toc_item[4];
 
 				// indents (sublevels)
-				if ($i >= 0)
+				// levels difference
+				$diff = $cur_level - $prev_level;
+
+				if ($diff > 0)
 				{
-					// levels difference
-					$diff = $cur_level - $prev_level;
+					$j = 0;
 
-					if ($diff > 0)
+					while ($diff > 0 && !(($diff == 1) && ($i == 0)))
 					{
-						$j = 0;
-
-						while ($diff > 0 && !(($diff == 1) && ($i == 0)))
+						# ONE
+						// open nested list
+						if (($diff !== 1 && $j !== 0) || ($j == 0 && $i == 0) || $j > 0)
 						{
-							# ONE
-							// open nested list
-							if (($diff !== 1 && $j !== 0) || ($j == 0 && $i == 0) || $j > 0)
-							{
-								// open nested <li> tag
-								$tpl->enter('li_'); // (one)
-								$tpl->commit = true;
-							}
-
-							// open nested list
-							$tpl->enter('ul_'); // (one)
+							// open nested <li> tag
+							$tpl->enter('li_'); // (one)
 							$tpl->commit = true;
-
-							$diff--;
-							$ul++;
-							$j++;
 						}
-					}
-					else if ($diff < 0)
-					{
-						$k = 0;
 
-						while ($diff < 0)
+						// open nested list
+						$tpl->enter('ul_'); // (one)
+						$tpl->commit = true;
+
+						$diff--;
+						$ul++;
+						$j++;
+					}
+				}
+				else if ($diff < 0)
+				{
+					$k = 0;
+
+					while ($diff < 0)
+					{
+						# TWO
+						// close nested list
+						if ($k == 0)
 						{
-							# TWO
-							// close nested list
-							if ($k == 0)
-							{
-								// close nested <li> tag
-								$tpl->leave(); // li_ (two nested)
-							}
-
-							$tpl->leave(); // ul_ (two)
-							$tpl->leave(); // li_ (two)
-
-							$diff++;
-							$ul--;
-							$k++;
+							// close nested <li> tag
+							$tpl->leave(); // li_ (two nested)
 						}
+
+						$tpl->leave(); // ul_ (two)
+						$tpl->leave(); // li_ (two)
+
+						$diff++;
+						$ul--;
+						$k++;
 					}
-					else
-					{
-						# THREE
-						// close opened <li> tag
-						$tpl->leave(); // li_ (three)
-					}
+				}
+				else
+				{
+					# THREE
+					// close opened <li> tag
+					$tpl->leave(); // li_ (three)
 				}
 
 				# FOUR

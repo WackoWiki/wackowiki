@@ -16,11 +16,33 @@ if (!defined('IN_WACKO'))
 class Feed
 {
 	// VARIABLES
+
+	/**
+	 * The engine of the wiki.
+	 *
+	 * The engine is not typed natively: the feed accepts every engine that
+	 * answers like the engine of the wiki. The analyser knows the engine
+	 * of the wiki.
+	 *
+	 * @var Wacko
+	 */
 	public $engine;
-	public $lang;
-	public $prefix;
+
+	/**
+	 * The language of the feed.
+	 */
+	public string $lang;
+
+	/**
+	 * The prefix of the tables of the database.
+	 */
+	public string $prefix;
 
 	// CONSTRUCTOR
+
+	/**
+	 * @param Wacko	$engine	The engine of the wiki.
+	 */
 	function __construct(&$engine)
 	{
 		$this->engine	= & $engine;
@@ -29,15 +51,25 @@ class Feed
 		$this->prefix	= $this->engine->db->table_prefix;
 	}
 
-	function write_file($name, $body): void
+	/**
+	 * Write a feed into the directory of the feeds.
+	 *
+	 * @param string	$name	The name of the file of the feed.
+	 * @param string	$body	The text of the feed.
+	 */
+	function write_file(string $name, string $body): void
 	{
-		$file_name = Ut::join_path(XML_DIR, $name);
+		$file_name = Ut::file_path(XML_DIR, $name);
+
 		@file_put_contents($file_name, $body);
 		@chmod($file_name, CHMOD_FILE);
 	}
 
 	/**
 	 * Write a complete chunk or fail without publishing a partial feed.
+	 *
+	 * @param resource	$file	The file of the feed.
+	 * @param string		$data	The text of the chunk.
 	 */
 	private function write_chunk($file, string $data): void
 	{
@@ -54,14 +86,33 @@ class Feed
 		}
 	}
 
-	function xml_name($name)
+	/**
+	 * The name of the file of a feed.
+	 *
+	 * @param string	$name	The name of the feed.
+	 */
+	function xml_name(string $name): string
 	{
-		return $name . '_' . preg_replace('/[^a-zA-Z\d]/', '', mb_strtolower($this->engine->db->site_name)) . '.xml';
+		$site_name = preg_replace('/[^a-zA-Z\d]/', '', mb_strtolower($this->engine->db->site_name));
+
+		return $name . '_' . ($site_name ?? '') . '.xml';
 	}
 
-	function feed_header($name, $title, $link = null)
+	/**
+	 * The head of a feed.
+	 *
+	 * @param string		$name	The name of the message of the head of the feed.
+	 * @param string		$title	The name of the message of the title of the feed.
+	 * @param string|null	$link	The address of the feed.
+	 */
+	function feed_header(string $name, string $title, ?string $link = null): string
 	{
 		$link ??= $this->engine->db->base_url;
+
+		$site_logo	= $this->engine->db->get_string('site_logo');
+		$logo_width	= $this->engine->db->get_int('logo_width');
+		$logo_height	= $this->engine->db->get_int('logo_height');
+		$logo_url	= Ut::file_path(IMAGE_DIR, $site_logo);
 
 		#xmlns:dc="http://purl.org/dc/elements/1.1/"					-> <dc:creator>
 		#xmlns:content="http://purl.org/rss/1.0/modules/content/"
@@ -80,13 +131,13 @@ class Feed
 					: '') .
 				'<language>' . $this->lang . '</language>' . "\n" .
 				'<lastBuildDate>' . date('r') . '</lastBuildDate>' . "\n" .
-				($this->engine->db->site_logo
+				($site_logo
 					?	'<image>' . "\n" .
 							'<title>' . $this->engine->db->site_name . $this->engine->_t($title) . '</title>' . "\n" .
 							'<link>' . $link . '</link>' . "\n" .
-							'<url>' . $this->engine->db->base_url . Ut::join_path(IMAGE_DIR, $this->engine->db->site_logo)  . '</url>' . "\n" .
-							'<width>' . $this->engine->db->logo_width . '</width>' . "\n" .
-							'<height>' . $this->engine->db->logo_height . '</height>' . "\n" .
+							'<url>' . $this->engine->db->base_url . $logo_url . '</url>' . "\n" .
+							'<width>' . $logo_width . '</width>' . "\n" .
+							'<height>' . $logo_height . '</height>' . "\n" .
 						'</image>' . "\n"
 					:	'');
 	}
@@ -101,42 +152,43 @@ class Feed
 
 		$xml = $this->feed_header('ChangesXML', 'ChangesXMLTitle');
 
-		if ([$pages, ] = $this->engine->load_changed())
+		[$pages, ] = $this->engine->load_changed();
+
+		foreach ($pages as $page)
 		{
-			foreach ($pages as $page)
+			if ($this->engine->db->hide_locked)
 			{
-				if ($this->engine->db->hide_locked)
-				{
-					$access = $this->engine->has_access('read', $page['page_id'], GUEST);
-				}
-				else
-				{
-					$access = true;
-				}
+				$access = $this->engine->has_access('read', $page['page_id'], GUEST);
+			}
+			else
+			{
+				$access = true;
+			}
 
-				if ($access && ($count < $limit))
-				{
-					$link = match ($this->engine->db->xml_changes_link) {
-						'1'			=> $this->engine->href('diff', $page['tag'], ['a' => $page['revision_id'], 'b' => '', 'diffmode' => $this->engine->db->default_diff_mode]),
-						'2'			=> $this->engine->href('show', $page['tag'], ['revision_id' => $page['revision_id']]),
-						'3'			=> $this->engine->href('revisions', $page['tag']),
-						default		=> $this->engine->href('', $page['tag']),
-					};
+			if ($access && ($count < $limit))
+			{
+				$changes_link = $this->engine->db->get_string('xml_changes_link');
 
-					$count++;
-					$xml .=
-						'<item>' . "\n" .
-							'<title>' . $page['tag'] . '</title>' . "\n" .
-							'<link>' . $link . '</link>' . "\n" .
-							'<guid>' . $this->engine->href('', $page['tag']) . '</guid>' . "\n" .
-							'<pubDate>' . date('r', strtotime($page['modified'])) . '</pubDate>' . "\n" .
-							'<description>' .
-								$page['modified'] . ' ' . $this->engine->_t('By') . ' ' .
-								($page['user_name'] ?: $this->engine->_t('Guest')) .
-								($page['edit_note'] ? ' [' . $page['edit_note'] . ']' : '') .
-							'</description>' . "\n" .
-						'</item>' . "\n";
-				}
+				$link = match ($changes_link) {
+					'1'			=> $this->engine->href('diff', $page['tag'], ['a' => $page['revision_id'], 'b' => '', 'diffmode' => $this->engine->db->default_diff_mode]),
+					'2'			=> $this->engine->href('show', $page['tag'], ['revision_id' => $page['revision_id']]),
+					'3'			=> $this->engine->href('revisions', $page['tag']),
+					default		=> $this->engine->href('', $page['tag']),
+				};
+
+				$count++;
+				$xml .=
+					'<item>' . "\n" .
+						'<title>' . $page['tag'] . '</title>' . "\n" .
+						'<link>' . $link . '</link>' . "\n" .
+						'<guid>' . $this->engine->href('', $page['tag']) . '</guid>' . "\n" .
+						'<pubDate>' . date('r', strtotime($page['modified'])) . '</pubDate>' . "\n" .
+						'<description>' .
+							$page['modified'] . ' ' . $this->engine->_t('By') . ' ' .
+							($page['user_name'] ?: $this->engine->_t('Guest')) .
+							($page['edit_note'] ? ' [' . $page['edit_note'] . ']' : '') .
+						'</description>' . "\n" .
+					'</item>' . "\n";
 			}
 		}
 
@@ -147,12 +199,17 @@ class Feed
 		$this->engine->canonical = false;
 	}
 
-	function feed($feed_cluster = ''): void
+	/**
+	 * The feed of the news of the wiki.
+	 *
+	 * @param string	$feed_cluster	The name of the cluster of the news.
+	 */
+	function feed(string $feed_cluster = ''): void
 	{
 		$limit			= 10;
 		$name			= $this->xml_name('news');
 		$news_cluster	= empty($feed_cluster) ? $this->engine->db->news_cluster : $feed_cluster;
-		$news_levels	= $this->engine->db->news_levels;
+		$news_levels	= $this->engine->db->get_string('news_levels');
 
 		$this->engine->canonical	= true;
 		$this->engine->static_feed	= true;
@@ -261,7 +318,7 @@ class Feed
 		$this->engine->canonical	= true;
 		$this->engine->static_feed	= true;
 
-		$file_name	= Ut::join_path(XML_DIR, $name);
+		$file_name	= Ut::file_path(XML_DIR, $name);
 		$temp_name	= '';
 		$file		= null;
 		$published	= false;
@@ -414,10 +471,13 @@ class Feed
 				'AND p.deleted <> 1 ' .
 			'ORDER BY p.modified DESC, CAST(p.tag AS ' . $this->engine->db->binary() . ')');
 
+		$sitemap_gz		= $this->engine->db->get_int('xml_sitemap_gz');
+		$stylesheet		= Ut::file_path(THEME_DIR, '_common/sitemap.xsl');
+
 		$xml  = '<?xml version="1.0" encoding="utf-8"?>' . "\n";
-		$xml .= $this->engine->db->xml_sitemap_gz
+		$xml .= $sitemap_gz
 				? ''
-				: '<?xml-stylesheet type="text/xsl" href="' . $this->engine->db->base_path . Ut::join_path(THEME_DIR, '_common/sitemap.xsl') . '"?>' . "\n";
+				: '<?xml-stylesheet type="text/xsl" href="' . $this->engine->db->base_path . $stylesheet . '"?>' . "\n";
 		$xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 
 		if ($pages)
@@ -448,10 +508,16 @@ class Feed
 
 		$xml .= '</urlset>';
 
-		if ($this->engine->db->xml_sitemap_gz)
+		if ($sitemap_gz)
 		{
-			$file_name	= Ut::join_path(XML_DIR, SITEMAP_XML . '.gz');
+			$file_name	= Ut::file_path(XML_DIR, SITEMAP_XML . '.gz');
 			$file		= gzopen($file_name, 'wb' . BACKUP_COMPRESSION_RATE);
+
+			if ($file === false)
+			{
+				throw new RuntimeException('Unable to create the sitemap of the wiki');
+			}
+
 			gzwrite($file, $xml);
 			gzclose($file);
 			@chmod($file_name, CHMOD_FILE);
@@ -480,4 +546,5 @@ class Feed
 		$this->write_file('opensearch.xml', $xml);
 		$this->engine->canonical = false;
 	}
+
 }

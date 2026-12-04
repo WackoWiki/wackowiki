@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Loads a random line of a page into the body of data.
@@ -46,7 +53,7 @@ else
 	}
 	else
 	{
-		$strings		= preg_replace('/\{\{[^\}]+\}\}/u', '', $phrase_page['body']);
+		$strings		= preg_replace('/\{\{[^\}]+\}\}/u', '', (string) $phrase_page['body']) ?? '';
 		$strings		= $this->format($strings);
 		$strings		= $this->format($strings, 'post_wacko');
 		$split_expr		= '|<br>|';
@@ -56,8 +63,8 @@ else
 			$split_expr = '|<br>[\n\r ]*<br>|u';
 		}
 
-		$lines = preg_split($split_expr, $strings);
-		$lines = array_values(array_filter($lines, 'trim'));
+		$lines = preg_split($split_expr, $strings) ?: [];
+		$lines = array_values(array_filter($lines, fn ($line) => trim($line) !== ''));
 
 		if (!empty($lines))
 		{

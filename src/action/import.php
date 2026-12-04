@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 // TODO:
 //	logs event as XML page import as well as new created page in save_page function,
 //	maybe we log the import event only once as such and not for every imported page
@@ -61,9 +68,22 @@ if ($this->is_admin())
 		if ($_FILES['_import']['error'] == 0
 			&& $fd = fopen($_FILES['_import']['tmp_name'], 'r'))
 		{
-			// check for false and empty strings
-			if (($contents = fread($fd, filesize($_FILES['_import']['tmp_name']))) === '')
+			$size = filesize($_FILES['_import']['tmp_name']);
+
+			if ($size === false || $size < 1)
 			{
+				fclose($fd);
+
+				return false;
+			}
+
+			// check for false and empty strings
+			$contents = fread($fd, $size);
+
+			if ($contents === false || $contents === '')
+			{
+				fclose($fd);
+
 				return false;
 			}
 
@@ -94,7 +114,7 @@ if ($this->is_admin())
 					$title		= html_entity_decode(Ut::untag($item, 'title'), ENT_COMPAT | ENT_HTML5, HTML_ENTITIES_CHARSET);
 
 					// save imported page
-					$body_r		= $this->save_page($tag, $body, $title, $this->_t('ImportNote'), null, null, null, null, '', $mute);
+					$body_r		= $this->save_page($tag, $body, $title, $this->_t('ImportNote'), false, 0, 0, 0, '', $mute);
 					$page_id	= $this->get_page_id($tag);
 
 					// now we render it internally in the context of imported

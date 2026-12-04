@@ -12,7 +12,7 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
-/** @var \WackoWiki $this */
+/** @var Wacko $this */
 
 // The JSON publisher discards any partial response before writing the
 // response. The shutdown finalizer will flush it to the client.
@@ -29,8 +29,8 @@ if (!isset($_GET['q']) || !isset($_GET['ta_id']))
 
 // --- Autocomplete -------------------------------------------------------
 
-$q        = (string)($_GET['q'] ?? '');
-$ta_id    = (string)($_GET['ta_id'] ?? '');
+$q        = (string)$_GET['q'];
+$ta_id    = (string)$_GET['ta_id'];
 $limit    = max(1, min((int)($_GET['limit'] ?? 10), 50));
 
 // Normalize query (strip leading slash for "unwrapped" variant)

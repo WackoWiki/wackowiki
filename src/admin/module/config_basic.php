@@ -17,10 +17,10 @@ $module['config_basic'] = [
 
 ##########################################################
 
-function admin_config_basic($engine, $module)
+function admin_config_basic(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<?php
 	$action = $_POST['_action'] ?? null;
@@ -69,12 +69,20 @@ function admin_config_basic($engine, $module)
 			$config['diff_modes']				= '0,1,2,3,4,5,6,7';
 		}
 
+		// The toolbar of the editor is a list of the names of its buttons:
+		// the setting of the wiki holds the list as a JSON string, the
+		// default of the wiki holds it as an array.
+		$toolbar_setting = $engine->db->wikiedit_toolbar;
+		$toolbar = is_string($toolbar_setting)
+			? $toolbar_setting
+			: (string) json_encode($toolbar_setting);
+
 		if (isset($_POST['wikiedit_toolbar']))
 		{
-			$toolbar		= $_POST['wikiedit_toolbar'] ?? '';
-			$toolbar		= array_map('trim', explode(',', $toolbar));
-			[$toolbar, ]	= $engine->validate_toolbar($toolbar);
-			$toolbar		= json_encode($toolbar);
+			$toolbar_list	= array_map('trim', explode(',', (string) $_POST['wikiedit_toolbar']));
+			[$toolbar_list, ]	= $engine->validate_toolbar($toolbar_list);
+			$toolbar		= json_encode($toolbar_list);
+			$toolbar		= $toolbar === false ? '' : $toolbar;
 		}
 
 		$config['footer_comments']				= (int) $_POST['footer_comments'];
@@ -176,7 +184,7 @@ function admin_config_basic($engine, $module)
 				<td>
 					<select id="language" name="language">
 					<?php
-						$languages	= $engine->_t('LanguageArray');
+						$languages	= $engine->_t_set('LanguageArray');
 						$langs		= $engine->http->available_languages();
 
 						foreach ($langs as $lang)
@@ -211,26 +219,21 @@ function admin_config_basic($engine, $module)
 				</td>
 				<td>
 				<?php
-					if ($engine->db->multilanguage)
-					{
-						// subset: false
-						$langs = $engine->http->available_languages(false);
-					}
-					else
-					{
-						$langs[] = $engine->db->language;
-					}
+					// the block of the languages is only shown when the wiki
+					// has more than one language
+					// subset: false
+					$langs = $engine->http->available_languages(false);
 
 					if (isset($engine->db->allowed_languages))
 					{
-						$lang_list = explode(',', $engine->db->allowed_languages);
+						$lang_list = explode(',', (string) $engine->db->allowed_languages);
 					}
 					else
 					{
 						$lang_list= [];
 					}
 
-					$languages = $engine->_t('LanguageArray');
+					$languages = $engine->_t_set('LanguageArray');
 					$n = 1;
 
 					echo "<table>\n\t<tr>\n";
@@ -357,7 +360,8 @@ function admin_config_basic($engine, $module)
 				</td>
 				<td>
 				<?php
-				$decoded = json_decode($engine->db->wikiedit_toolbar, true);
+				$toolbar_setting = $engine->db->wikiedit_toolbar;
+				$decoded = is_string($toolbar_setting) ? json_decode($toolbar_setting, true) : $toolbar_setting;
 				$tb_array = is_array($decoded) ? implode(', ', $decoded) : '';
 				$tb_default	= implode(', ', TB_DEFAULT);
 				?>
@@ -508,7 +512,7 @@ function admin_config_basic($engine, $module)
 				<td>
 					<select id="default_diff_mode" name="default_diff_mode">
 					<?php
-						$diff_modes = $engine->_t('DiffMode');
+						$diff_modes = $engine->_t_set('DiffMode');
 
 						foreach ($diff_modes as $mode => $diff_mode)
 						{

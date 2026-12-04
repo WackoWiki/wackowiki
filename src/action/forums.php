@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Shows sub forums list.
@@ -161,8 +168,6 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 						break;
 					}
 				}
-
-				$this->cache_page($comment, true);
 
 				$forum['description'] = Ut::html($forum['description']); // don't use [ ' description | e ' ]
 

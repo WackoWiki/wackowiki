@@ -1,12 +1,25 @@
 <?php
 
 /**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var string                    $text
+ * @var array<string, mixed>      $options
+ */
+
+if (!defined('IN_WACKO'))
+{
+	exit;
+}
+
+/**
  * noautolinks formatter suppressed links detection in wacko text
  */
 
 $this->noautolinks = true;
 
-$result = include Ut::join_path(FORMATTER_DIR, 'wiki.php');
+$result = include Ut::file_path(FORMATTER_DIR, 'wiki.php');
 
 $this->noautolinks = false;
 

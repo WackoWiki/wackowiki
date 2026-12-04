@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 // Categories tags tagging annotation labels
 // TODO:
 //	- multilevel hierarchical categories (first we need to
@@ -28,13 +35,13 @@ if (   $this->is_owner()
 	// indicate page language, categories were defined per lang
 	if ($this->db->multilanguage)
 	{
-		$languages			= $this->_t('LanguageArray');
+		$languages			= $this->_t_set('LanguageArray');
 
 		$tpl->l_language	= $languages[$this->page_lang];
 		$tpl->l_lang		= $this->page_lang;
 	}
 
-	if (isset($_POST))
+	if ($_POST)
 	{
 		$action					= $_POST['_action'] ?? null;
 		$parent_id				= (int) ($_POST['parent_id'] ?? null);
@@ -70,7 +77,7 @@ if (   $this->is_owner()
 					'FROM ' . $prefix . 'category ' .
 					'WHERE category_id = ' . (int) $category_id . ' ' .
 						'AND category_lang = ' . $this->db->q($this->page['page_lang']) . ' ' .
-					'LIMIT 1');
+					'LIMIT 1') ?? [];
 			}
 
 			// add item
@@ -146,7 +153,7 @@ if (   $this->is_owner()
 				}
 			}
 			// (un)group item
-			else if ($action == 'group_categories' && isset($parent_id) && $category_id)
+			else if ($action == 'group_categories' && $category_id)
 			{
 				// in or out?
 				if ($parent_id == 0)
@@ -166,7 +173,7 @@ if (   $this->is_owner()
 						'SELECT parent_id, category ' .
 						'FROM ' . $prefix . 'category ' .
 						'WHERE category_id = ' . (int) $parent_id . ' ' .
-						'LIMIT 1');
+						'LIMIT 1') ?? [];
 
 					if ($parent['parent_id'] == 0)
 					{
@@ -222,6 +229,8 @@ if (   $this->is_owner()
 			/////////////////////////////////////////////
 
 			// add new item
+			$word = [];
+
 			if (isset($_POST['create']))
 			{
 				if ($category_id)
@@ -230,7 +239,7 @@ if (   $this->is_owner()
 						'SELECT category_id, parent_id, category ' .
 						'FROM ' . $prefix . 'category ' .
 						'WHERE category_id = ' . (int) $category_id . ' ' .
-						'LIMIT 1');
+						'LIMIT 1') ?? [];
 
 					$parent_id = ($word['parent_id'] ?: $word['category_id']);
 				}
@@ -242,7 +251,7 @@ if (   $this->is_owner()
 
 				if ($parent_id)
 				{
-					$tpl->n_p_category = $word['category'];
+					$tpl->n_p_category = (string) ($word['category'] ?? '');
 				}
 			}
 			// rename item

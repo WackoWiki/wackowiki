@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	To edit and customize your bookmarks.
@@ -73,7 +80,7 @@ if ($this->is_admin() && $system)
 }
 else
 {
-	$user		= $this->get_user();
+	$user		= $this->get_user() ?? [];
 	$_user_id	= (int) ($user['user_id'] ?? 0);
 }
 

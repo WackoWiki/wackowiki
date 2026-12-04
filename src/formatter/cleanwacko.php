@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var string                    $text
+ * @var array<string, mixed>      $options
+ */
+
 if (!defined('IN_WACKO'))
 {
 	exit;
@@ -19,7 +27,7 @@ if ($text == '')
 // The two slashes are the marker of the italic text, they are also the
 // separator of the protocol of an address: the slashes of an address are
 // not markup and they must survive the cleanup of the markup.
-$text = preg_replace('/(?<!:)\/\//u', '', $text);
+$text = preg_replace('/(?<!:)\/\//u', '', $text) ?? $text;
 
 $text = str_replace(
 	[
@@ -40,13 +48,13 @@ $text = str_replace(
 	);
 
 // ---- Complex layout cleanup ----
-$text = preg_replace('/!!(?:\\([\\w]+?\\))*(.+?)!!/u',		'\\1',	$text); // !!(color)text!!
-$text = preg_replace('/\\^\\^(\S+?)\\^\\^/u',				'^\\1',	$text); // ^^123^^
-$text = preg_replace('/{{.+?}}[\s]*/u',						'',		$text); // {{action}}
-$text = preg_replace('/[\n]{2,}/u',							"\n\n",	$text); // more than two transfers
-$text = preg_replace('/\\n[ ]{1}/u',						'',		$text); // gap at beginning of line
-$text = preg_replace('/--([^ ])/u',							'[\\1',	$text); // strikethrough left
-$text = preg_replace('/([^ ])--/u',							'\\1]',	$text); // strikethrough right
+$text = preg_replace('/!!(?:\\([\\w]+?\\))*(.+?)!!/u',		'\\1',	$text) ?? $text; // !!(color)text!!
+$text = preg_replace('/\\^\\^(\S+?)\\^\\^/u',				'^\\1',	$text) ?? $text; // ^^123^^
+$text = preg_replace('/{{.+?}}[\s]*/u',						'',		$text) ?? $text; // {{action}}
+$text = preg_replace('/[\n]{2,}/u',							"\n\n",	$text) ?? $text; // more than two transfers
+$text = preg_replace('/\\n[ ]{1}/u',						'',		$text) ?? $text; // gap at beginning of line
+$text = preg_replace('/--([^ ])/u',							'[\\1',	$text) ?? $text; // strikethrough left
+$text = preg_replace('/([^ ])--/u',							'\\1]',	$text) ?? $text; // strikethrough right
 
 // ---- Links ----
 $text = preg_replace_callback(
@@ -73,7 +81,7 @@ $text = preg_replace_callback(
 		return $m[0];
 	},
 	$text
-	);
+	) ?? $text;
 
 // The result is returned, it is not written into the output buffer of the
 // engine: a string that is already in memory must not be copied a second

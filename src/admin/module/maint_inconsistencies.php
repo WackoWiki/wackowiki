@@ -17,11 +17,11 @@ $module['maint_inconsistencies'] = [
 
 ##########################################################
 
-function admin_maint_inconsistencies($engine, $module)
+function admin_maint_inconsistencies(Wacko $engine, string $module): void
 {
 	$prefix		= $engine->prefix;
 ?>
-	<h1><?php echo $engine->_t($module)['title']; ?></h1>
+	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
 	<br>
 	<p><?php echo $engine->_t('InconsistenciesInfo');?></p>
 	<br>
@@ -429,7 +429,7 @@ function admin_maint_inconsistencies($engine, $module)
 				'UPDATE
 					' . $prefix . 'file
 				SET
-					user_id = ' . (int) $admin_id['user_id'] . '
+					user_id = ' . (int) ($admin_id['user_id'] ?? 0) . '
 				WHERE
 					user_id NOT IN (SELECT user_id FROM ' . $prefix . 'user)');
 
@@ -634,7 +634,7 @@ function admin_maint_inconsistencies($engine, $module)
 				'UPDATE
 					' . $prefix . 'page
 				SET
-					user_id = ' . (int) $sys_user_id['user_id'] . '
+					user_id = ' . (int) ($sys_user_id['user_id'] ?? 0) . '
 				WHERE
 					user_id <> 0
 					AND user_id NOT IN (SELECT user_id FROM ' . $prefix . 'user)');
@@ -646,7 +646,7 @@ function admin_maint_inconsistencies($engine, $module)
 				'UPDATE
 					' . $prefix . 'page
 				SET
-					owner_id = ' . (int) $sys_user_id['user_id'] . '
+					owner_id = ' . (int) ($sys_user_id['user_id'] ?? 0) . '
 				WHERE
 					owner_id <> 0
 					AND owner_id NOT IN (SELECT user_id FROM ' . $prefix . 'user)');
@@ -658,7 +658,7 @@ function admin_maint_inconsistencies($engine, $module)
 				'UPDATE
 					' . $prefix . 'revision
 				SET
-					user_id = ' . (int) $sys_user_id['user_id'] . '
+					user_id = ' . (int) ($sys_user_id['user_id'] ?? 0) . '
 				WHERE
 					user_id <> 0
 					AND user_id NOT IN (SELECT user_id FROM ' . $prefix . 'user)');
@@ -670,7 +670,7 @@ function admin_maint_inconsistencies($engine, $module)
 				'UPDATE
 					' . $prefix . 'revision
 				SET
-					owner_id = ' . (int) $sys_user_id['user_id'] . '
+					owner_id = ' . (int) ($sys_user_id['user_id'] ?? 0) . '
 				WHERE
 					owner_id <> 0
 					AND owner_id NOT IN (SELECT user_id FROM ' . $prefix . 'user)');
@@ -765,6 +765,8 @@ function admin_maint_inconsistencies($engine, $module)
 				$fs_files['global'][] = $file;
 			}
 
+			$abandoned		= [];
+
 			if (!empty($fs_files['local']) && !empty($db_files['local']))
 			{
 				$abandoned['local'] = array_diff($fs_files['local'], $db_files['local']);
@@ -786,29 +788,26 @@ function admin_maint_inconsistencies($engine, $module)
 			$matches = 0;
 			foreach ($abandoned as $location => $files)
 			{
-				if ($location)
+				echo '<tr class="lined"><td colspan="5">' . $location . '</td></tr>' . "\n";
+
+				foreach ($files as $file)
 				{
-					echo '<tr class="lined"><td colspan="5">' . $location . '</td></tr>' . "\n";
+					$matches++;
 
-					foreach ($files as $file)
+					echo '<tr class="hl-setting">' .
+							'<td class="label">' .
+								'<strong>' . $matches . '</strong>' .
+							'</td>' .
+							'<td></td>' .
+							'<td>' .
+								'<strong>' . $file . '</strong>' .
+							'</td>' .
+						'<tr class="lined"><td colspan="5"></td></tr>' . "\n";
+
+					// remove abandoned file
+					if (isset($_POST['file_solve']))
 					{
-						$matches++;
-
-						echo '<tr class="hl-setting">' .
-								'<td class="label">' .
-									'<strong>' . $matches . '</strong>' .
-								'</td>' .
-								'<td></td>' .
-								'<td>' .
-									'<strong>' . $file . '</strong>' .
-								'</td>' .
-							'<tr class="lined"><td colspan="5"></td></tr>' . "\n";
-
-						// remove abandoned file
-						if (isset($_POST['file_solve']))
-						{
-							unlink($file);
-						}
+						unlink($file);
 					}
 				}
 			}
