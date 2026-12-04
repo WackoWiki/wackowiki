@@ -100,6 +100,9 @@ const OBJECT_REVISION				= 3;
 const NBSP							= "\u{00A0}";			// No-Break Space (NBSP)
 
 const RECOVERY_MODE					= 0;					// 1 - restore database
+const AP_DEV_NOLOGIN				= 0;					// !!! do NOT enable in production !!!
+															// allows to keep the admin session alive
+															// indefinitely on localhost
 const AUTO_REWRITE					= 1;					// 0 - off, turns off auto rewrite for debugging,
 															//		with mode_rewrite still active on your webserver,
 															//		you're also required to deactivate the rules in the .htaccess file
