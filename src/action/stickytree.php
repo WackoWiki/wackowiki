@@ -1,0 +1,220 @@
+<?php
+/*
+ Neighborhood tree for the sticky left rail (parent, siblings, children).
+
+ Usage:
+ {{stickytree}}
+ {{stickytree parent=1 siblings=1 children=1 title=1 system=0}}
+ */
+
+if (!defined('IN_WACKO'))
+{
+	exit;
+}
+
+$info = <<<EOD
+Description:
+	Neighborhood page tree for the sticky left rail (parent, siblings, children).
+	
+Usage:
+	{{stickytree}}
+	
+Options:
+	[parent=0|1]
+	[siblings=0|1]
+	[children=0|1]
+	[ancestors=0|1]
+	[title=0|1]
+	[system=0|1]
+	[sort="asc|desc"]
+EOD;
+
+// set defaults
+$ancestors	??= 0;
+$children	??= 1;
+$help		??= 0;
+$parent		??= 1;
+$siblings	??= 1;
+$sort		??= 'asc';
+$system		??= 0;
+$title		??= 1;
+
+if ($help)
+{
+	$tpl->help = $this->help($info, 'stickytree');
+	return;
+}
+
+if (!$this->page || !empty($this->page['comment_on_id']) || $this->method !== 'show')
+{
+	return;
+}
+
+$sort_sql		= ($sort === 'desc') ? 'DESC' : 'ASC';
+$current_id		= (int) $this->page['page_id'];
+$current_tag	= $this->page['tag'];
+$parent_id		= (int) ($this->page['parent_id'] ?? 0);
+$exclude_system	= !$system;
+$system_uid		= (int) $this->db->system_user_id;
+
+$load_by_parent = function (int $pid) use ($exclude_system, $system_uid, $sort_sql)
+{
+	return $this->db->load_all(
+		'SELECT p.page_id, p.tag, p.title, p.parent_id, p.page_lang ' .
+		'FROM ' . $this->prefix . 'page p ' .
+		'WHERE p.parent_id = ' . (int) $pid . ' ' .
+		'AND p.comment_on_id = 0 ' .
+		'AND p.deleted <> 1 ' .
+		($exclude_system
+			? 'AND p.owner_id <> ' . $system_uid . ' '
+			: '') .
+		'ORDER BY p.tag COLLATE ' . $this->db->collate() . ' ' . $sort_sql,
+		true
+	) ?: [];
+};
+
+$label = function (array $page) use ($title)
+{
+	if ($title && !Ut::is_empty($page['title'] ?? null))
+	{
+		return $page['title'];
+	}
+
+	$pos = mb_strrpos($page['tag'], '/');
+
+	return ($pos === false) ? $page['tag'] : mb_substr($page['tag'], $pos + 1);
+};
+
+$prepare = function (array $pages)
+{
+	if (!$pages)
+	{
+		return [];
+	}
+
+	$ids = [];
+
+	foreach ($pages as $p)
+	{
+		$ids[] = (int) $p['page_id'];
+		$this->page_id_cache[$p['tag']] = $p['page_id'];
+		$this->cache_page($p, true);
+	}
+
+	$this->preload_acl($ids, ['read']);
+
+	$out = [];
+
+	foreach ($pages as $p)
+	{
+		if ($this->db->hide_locked && !$this->has_access('read', $p['page_id']))
+		{
+			continue;
+		}
+
+		$out[] = $p;
+	}
+
+	return $out;
+};
+
+// ---- data ----
+$ancestor_rows = [];
+
+if ($ancestors && $parent_id)
+{
+	$tag = $current_tag;
+
+	while (($pos = mb_strrpos($tag, '/')) !== false)
+	{
+		$tag = mb_substr($tag, 0, $pos);
+
+		if ($tag === '')
+		{
+			break;
+		}
+
+		if ($page = $this->load_page($tag, 0, null, LOAD_META))
+		{
+			$ancestor_rows[] = $page;
+		}
+	}
+
+	$ancestor_rows = $prepare(array_reverse($ancestor_rows));
+}
+
+$parent_row = null;
+
+if ($parent && $parent_id)
+{
+	if ($row = $this->load_page('', $parent_id, null, LOAD_META))
+	{
+		$prepared	= $prepare([$row]);
+		$parent_row	= $prepared[0] ?? null;
+	}
+}
+
+$sibling_rows	= $siblings ? $prepare($load_by_parent($parent_id)) : [];
+$child_rows		= $children ? $prepare($load_by_parent($current_id)) : [];
+
+if (!$ancestor_rows && !$parent_row && !$sibling_rows && !$child_rows)
+{
+	return;
+}
+
+// ---- template assignment ----
+// Paths must match names declared in stickytree.tpl.
+// enter()/leave() only prefix $tpl->__set names (TemplatestUser::enter).
+// Repeating a variable on the same pattern auto-commits the previous item.
+
+$tpl->heading = $this->_t('Cluster') ?: 'Nearby';
+
+foreach ($ancestor_rows as $row)
+{
+	$tpl->a_href	= $this->href('', $row['tag']);
+	$tpl->a_text	= $label($row);
+	$tpl->a_tag		= $row['tag'];
+}
+
+if ($parent_row)
+{
+	$tpl->p_href	= $this->href('', $parent_row['tag']);
+	$tpl->p_text	= $label($parent_row);
+	$tpl->p_tag		= $parent_row['tag'];
+}
+
+if ($sibling_rows)
+{
+	foreach ($sibling_rows as $row)
+	{
+		if ((int) $row['page_id'] === $current_id)
+		{
+			$tpl->s_class		= ' is-current';
+			$tpl->s_cur_text	= $label($row);
+			$tpl->s_cur_tag		= $row['tag'];
+
+			foreach ($child_rows as $child)
+			{
+				$tpl->s_c_href	= $this->href('', $child['tag']);
+				$tpl->s_c_text	= $label($child);
+				$tpl->s_c_tag	= $child['tag'];
+			}
+		}
+		else
+		{
+			$tpl->s_class		= '';
+			$tpl->s_link_href	= $this->href('', $row['tag']);
+			$tpl->s_link_text	= $label($row);
+			$tpl->s_link_tag	= $row['tag'];
+		}
+	}
+}
+else
+{
+	foreach ($child_rows as $child)
+	{
+		$tpl->co_href	= $this->href('', $child['tag']);
+		$tpl->co_text	= $label($child);
+		$tpl->co_tag	= $child['tag'];
+	}
+}

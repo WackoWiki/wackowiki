@@ -462,56 +462,69 @@
 	}
 
 	/**
-	 * Auto-mount sidebar shell when the theme has not emitted one.
-	 * Wraps #page-show (+ #header-comments) in .ww-layout-with-toc.
+	 * Auto-mount ToC shell as a sibling of #mainwrapper (outside <main>),
+	 * so gutter/rails CSS can position it left/right of the content box.
+	 * Does NOT wrap or move #page-show.
 	 */
 	function ensureShell() {
-		if (qs(CONFIG.tocRoot)) {
+		let tocRoot = qs(CONFIG.tocRoot);
+
+		// Legacy: shell was injected inside main via .ww-layout-with-toc — move it out
+		if (tocRoot) {
+			const main = document.getElementById('mainwrapper');
+			const layout = tocRoot.closest('.ww-layout-with-toc');
+			if (main && tocRoot.closest('#mainwrapper')) {
+				if (main.nextSibling) {
+					main.parentElement.insertBefore(tocRoot, main.nextSibling);
+				} else {
+					main.parentElement.appendChild(tocRoot);
+				}
+			}
+			if (layout) {
+				// unwrap primary content back to where it was
+				const parent = layout.parentElement;
+				while (layout.firstChild) {
+					parent.insertBefore(layout.firstChild, layout);
+				}
+				layout.remove();
+			}
+			tocRoot.classList.add('ww-sticky-rail');
 			return;
 		}
 
-		const page =
-			document.getElementById('page-show') ||
-			document.getElementById('section-content');
-		if (!page || !page.parentElement) {
+		const main = document.getElementById('mainwrapper');
+		if (!main || !main.parentElement) {
 			return;
-		}
-
-		const wrap = document.createElement('div');
-		wrap.className = 'ww-layout-with-toc';
-		page.parentElement.insertBefore(wrap, page);
-
-		const primary = document.createElement('div');
-		primary.className = 'ww-content-primary';
-		wrap.appendChild(primary);
-		primary.appendChild(page);
-
-		const comments = document.getElementById('header-comments');
-		if (comments) {
-			primary.appendChild(comments);
 		}
 
 		const nav = document.createElement('nav');
 		nav.id = 'ww-sticky-toc';
-		nav.className = 'ww-sticky-toc';
+		nav.className = 'ww-sticky-rail ww-sticky-toc';
 		nav.setAttribute('aria-label', 'Contents');
 		nav.dataset.neighbourLimit = String(CONFIG.neighbourLimit);
 		nav.dataset.minHeadings = String(CONFIG.minHeadings);
 		nav.dataset.commentsLabel = 'Comments';
 		nav.innerHTML =
-			'<p class="ww-sticky-toc__title">Contents</p>' +
+			'<p class="ww-sticky-rail__title ww-sticky-toc__title">Contents</p>' +
 			'<ul id="ww-sticky-toc-list" class="ww-sticky-toc__list"></ul>';
-		wrap.appendChild(nav);
 
-		const btn = document.createElement('button');
-		btn.type = 'button';
-		btn.id = 'ww-sticky-toc-toggle';
-		btn.className = 'ww-sticky-toc-toggle';
-		btn.setAttribute('aria-controls', 'ww-sticky-toc');
-		btn.setAttribute('aria-expanded', 'false');
-		btn.setAttribute('title', 'Contents');
-		btn.textContent = '☰';
-		document.body.appendChild(btn);
+		if (main.nextSibling) {
+			main.parentElement.insertBefore(nav, main.nextSibling);
+		} else {
+			main.parentElement.appendChild(nav);
+		}
+
+		if (!qs(CONFIG.tocToggle)) {
+			const btn = document.createElement('button');
+			btn.type = 'button';
+			btn.id = 'ww-sticky-toc-toggle';
+			btn.className = 'ww-sticky-toc-toggle';
+			btn.setAttribute('aria-controls', 'ww-sticky-toc');
+			btn.setAttribute('aria-expanded', 'false');
+			btn.setAttribute('title', 'Contents');
+			btn.textContent = '☰';
+			document.body.appendChild(btn);
+		}
 	}
 
 	function init() {

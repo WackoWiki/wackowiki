@@ -1,0 +1,314 @@
+/* ==========================================================================
+   Sticky rails – shared chrome + gutter / squeeze layout
+   Tree (left) + ToC (right) attach outside #mainwrapper in gutter mode.
+   ========================================================================== */
+
+:root {
+	--ww-main-width: 980px;   /* keep in sync with #mainwrapper */
+	--ww-rail-width: 220px;
+	--ww-rail-gap: 1rem;
+	--ww-rail-top: 1rem;
+}
+
+/* ---- Shared rail shell ---- */
+.ww-sticky-rail {
+	width: var(--ww-rail-width);
+	max-height: calc(100vh - 2 * var(--ww-rail-top));
+	overflow-x: hidden;
+	overflow-y: auto;
+	padding: 0.75rem 0.5rem;
+	font-size: 0.8125rem;
+	line-height: 1.35;
+	scrollbar-width: thin;
+	background: var(--ww-bg-secondary, #fff);
+	box-sizing: border-box;
+}
+
+.ww-sticky-rail__title {
+	margin: 0 0 0.5rem;
+	padding: 0 0.25rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--ww-text-secondary, #666);
+}
+
+.ww-sticky-rail a {
+	display: block;
+	padding: 0.3rem 0.4rem;
+	color: var(--ww-text-secondary, #555);
+	text-decoration: none;
+	border-radius: 2px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	transition: color 0.15s ease, background 0.15s ease;
+}
+
+.ww-sticky-rail a:hover {
+	color: var(--ww-a-normal, #039);
+	background: var(--ww-bg-tertiary, #f5f5f5);
+}
+
+/* ---- Gutter mode: fixed to outer edges of #mainwrapper ---- */
+@media (min-width: 1440px) {
+	body.ww-rails-gutter #ww-sticky-tree,
+	body.ww-rails-gutter #ww-sticky-toc {
+		position: fixed;
+		top: var(--ww-rail-top);
+		z-index: 20;
+	}
+
+	body.ww-rails-gutter #ww-sticky-tree {
+		left: max(
+			0.5rem,
+			calc(50% - var(--ww-main-width) / 2 - var(--ww-rail-width) - var(--ww-rail-gap))
+		);
+		border-right: 1px solid var(--ww-border, #ddd);
+	}
+
+	body.ww-rails-gutter #ww-sticky-toc {
+		right: max(
+			0.5rem,
+			calc(50% - var(--ww-main-width) / 2 - var(--ww-rail-width) - var(--ww-rail-gap))
+		);
+		border-left: 1px solid var(--ww-border, #ddd);
+	}
+
+	[dir="rtl"] body.ww-rails-gutter #ww-sticky-tree {
+		left: auto;
+		right: max(
+			0.5rem,
+			calc(50% - var(--ww-main-width) / 2 - var(--ww-rail-width) - var(--ww-rail-gap))
+		);
+		border-right: none;
+		border-left: 1px solid var(--ww-border, #ddd);
+	}
+
+	[dir="rtl"] body.ww-rails-gutter #ww-sticky-toc {
+		right: auto;
+		left: max(
+			0.5rem,
+			calc(50% - var(--ww-main-width) / 2 - var(--ww-rail-width) - var(--ww-rail-gap))
+		);
+		border-left: none;
+		border-right: 1px solid var(--ww-border, #ddd);
+	}
+}
+
+@media (max-width: 1439px) {
+	body.ww-rails-gutter #ww-sticky-tree,
+	body.ww-rails-gutter #ww-sticky-toc {
+		display: none;
+	}
+}
+
+/* ---- Squeeze mode: three columns, content flexes ---- */
+body.ww-rails-squeeze .ww-rails-shell {
+	display: grid;
+	grid-template-columns: var(--ww-rail-width) minmax(0, 1fr) var(--ww-rail-width);
+	gap: var(--ww-rail-gap);
+	align-items: start;
+	max-width: 1400px;
+	margin: 0 auto;
+	padding: 0 0.5rem;
+}
+
+body.ww-rails-squeeze #ww-sticky-tree,
+body.ww-rails-squeeze #ww-sticky-toc {
+	position: sticky;
+	top: var(--ww-rail-top);
+	align-self: start;
+}
+
+body.ww-rails-squeeze #ww-sticky-tree {
+	border-right: 1px solid var(--ww-border, #ddd);
+	grid-column: 1;
+}
+
+body.ww-rails-squeeze #mainwrapper {
+	grid-column: 2;
+	width: auto !important; /* override fixed 980px */
+	max-width: 100%;
+	float: none;
+}
+
+body.ww-rails-squeeze #ww-sticky-toc {
+	border-left: 1px solid var(--ww-border, #ddd);
+	grid-column: 3;
+}
+
+@media (max-width: 1099px) {
+	body.ww-rails-squeeze .ww-rails-shell {
+		grid-template-columns: 1fr;
+	}
+
+	body.ww-rails-squeeze #ww-sticky-tree,
+	body.ww-rails-squeeze #ww-sticky-toc {
+		display: none;
+	}
+
+	body.ww-rails-squeeze #mainwrapper {
+		grid-column: 1;
+	}
+}
+
+/* ---- Tree-specific ---- */
+.ww-sticky-tree__list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+/* Tree list items — class on <ul>, not on every <li> */
+.ww-sticky-tree__list > li {
+	margin: 0;
+}
+.ww-sticky-tree__list ul {
+	list-style: none;
+	margin: 0;
+	padding-left: 0.75rem;
+}
+[dir="rtl"] .ww-sticky-tree__list ul {
+	padding-left: 0;
+	padding-right: 0.75rem;
+}
+
+
+.ww-sticky-tree__list .ww-sticky-tree__list {
+	padding-left: 0.75rem;
+}
+
+[dir="rtl"] .ww-sticky-tree__list .ww-sticky-tree__list {
+	padding-left: 0;
+	padding-right: 0.75rem;
+}
+
+.ww-sticky-tree__list > .ww-sticky-tree__parent > a {
+	font-weight: 600;
+	color: var(--ww-text-tertiary, #444);
+}
+
+.ww-sticky-tree__current {
+	display: block;
+	padding: 0.3rem 0.4rem;
+	font-weight: 600;
+	color: var(--ww-a-normal, #039);
+	border-left: 3px solid var(--ww-a-normal, #039);
+	background: var(--ww-bg-tertiary, #f0f6ff);
+}
+
+[dir="rtl"] .ww-sticky-tree__current {
+	border-left: none;
+	border-right: 3px solid var(--ww-a-normal, #039);
+}
+
+.ww-sticky-tree__list > .ww-sticky-tree__ancestor {
+	opacity: 0.85;
+	font-size: 0.75rem;
+}
+
+/* ---- ToC-specific (moved from sticky-toc.css layout parts) ---- */
+.ww-sticky-toc__list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.ww-sticky-toc__list ul {
+	list-style: none;
+	margin: 0;
+	padding: 0 0 0 0.75rem;
+}
+
+.ww-sticky-toc a.is-active {
+	color: var(--ww-a-normal, #039);
+	font-weight: 600;
+	border-left: 3px solid var(--ww-a-normal, #039);
+	padding-left: 0.4rem;
+	background: var(--ww-bg-tertiary, #f0f6ff);
+}
+
+[dir="rtl"] .ww-sticky-toc a.is-active {
+	border-left: none;
+	border-right: 3px solid var(--ww-a-normal, #039);
+	padding-left: 0;
+	padding-right: 0.4rem;
+}
+
+.ww-sticky-toc__item.is-comment > a::before {
+	content: "💬 ";
+	font-size: 0.7em;
+	opacity: 0.7;
+}
+
+.ww-sticky-toc__group-label {
+	margin: 0.75rem 0 0.25rem;
+	padding: 0.2rem 0.4rem;
+	font-size: 0.7rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	color: var(--ww-text-tertiary, #888);
+	border-top: 1px dashed var(--ww-border, #ddd);
+}
+
+.ww-sticky-toc__item.is-dimmed {
+	opacity: 0.35;
+}
+
+.ww-sticky-toc__item.is-hidden {
+	display: none;
+}
+
+.ww-sticky-toc__item[data-level="3"] > a { padding-left: 0.5rem; }
+.ww-sticky-toc__item[data-level="4"] > a { padding-left: 1rem; }
+.ww-sticky-toc__item[data-level="5"] > a { padding-left: 1.5rem; }
+.ww-sticky-toc__item[data-level="6"] > a { padding-left: 2rem; }
+
+/* Legacy flex layout (only if JS still injects .ww-layout-with-toc) */
+.ww-layout-with-toc {
+	display: flex;
+	gap: 1.5rem;
+	align-items: flex-start;
+	width: 100%;
+}
+
+.ww-layout-with-toc > .ww-content-primary {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+body.ww-rails-gutter .ww-layout-with-toc {
+	/* gutter mode owns positioning; don't nest flex ToC inside main */
+	display: block;
+}
+
+/* Mobile toggle (ToC) – optional reuse for tree later */
+.ww-sticky-toc-toggle {
+	display: none;
+	position: fixed;
+	bottom: 5.5rem;
+	right: 1.25rem;
+	z-index: 90;
+	width: 2.75rem;
+	height: 2.75rem;
+	border: none;
+	border-radius: 50%;
+	background: var(--ww-a-normal, #039);
+	color: #fff;
+	font-size: 1.1rem;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+	cursor: pointer;
+}
+
+html {
+	scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}
