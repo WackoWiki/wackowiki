@@ -134,16 +134,26 @@ $wacko_config_defaults = [
 	'hide_index'					=> 0,
 	'tree_level'					=> 1,
 
-	// Master switch for the sticky sidebar ToC (0 = off, 1 = on)
-	'sticky_toc'					=> 0,
+	// Master switch for left tree + right toc rails
+	'sticky_rails'					=> 0,
 
-	// Visible items above/below the active entry (0 = show all)
+	// 0 = auto, 1 = gutter, 2 = squeeze  (match user_setting TINYINT)
+	'sticky_rail_mode'				=> 0,
+	'sticky_rail_width'				=> 220,		// site only — not a user column
+
+	'sticky_toc'					=> 1,
+	'sticky_tree'					=> 1,
+
+	// stickytree options
+	'sticky_tree_parent'			=> 1,
+	'sticky_tree_siblings'			=> 1,
+	'sticky_tree_children'			=> 1,
+	'sticky_tree_ancestors'			=> 0,
+	'sticky_tree_depth'				=> 1,		// site only
+
+	// sticky toc knobs (optional)
 	'sticky_toc_neighbours'			=> 5,
-
-	// Minimum number of headings before the sidebar appears
-	'sticky_toc_min'				=> 2,
-
-	// Include headings from comments in the sticky ToC
+	'sticky_toc_min'				=> 2,		// site only
 	'sticky_toc_comments'			=> 1,
 
 	'footer_comments'				=> 1,
