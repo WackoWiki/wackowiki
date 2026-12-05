@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 /*
 	images as slider
 
@@ -28,6 +35,7 @@ Options:
 	[owner="UserName"]
 	[media=1]
 	[max=number]
+	[direction="left|right"]
 EOD;
 
 // set defaults
@@ -39,6 +47,7 @@ $order		??= '';
 $owner		??= '';
 $page		??= '';
 $track		??= 0;
+$direction	??= 'left';
 
 if ($help)
 {
@@ -46,14 +55,7 @@ if ($help)
 	return;
 }
 
-if ($max)
-{
-	$limit = $max;
-}
-else
-{
-	$limit	= 50;
-}
+$limit = (is_numeric($max) && (int) $max > 0) ? (int) $max : 50;
 
 $order_by		= match($order) {
 	'ext'			=> 'file_ext ASC',
@@ -73,7 +75,7 @@ $page_id				= null;
 $time_on_slide			= 6;
 $time_between_slides	= 1;
 $animation_timing		= 'ease';
-$slidy_direction		= 'left';
+$slidy_direction		= $direction === 'right' ? 'right' : 'left';
 $css_animation_name		= 'slidy';
 
 // options: data-caption, alt, none
@@ -145,9 +147,9 @@ if ($can_view)
 
 	$count = $this->db->load_single(
 		"SELECT COUNT(f.file_id) AS n " .
-		$selector, true);
+		$selector, true) ?? [];
 
-	$pagination = $this->pagination($count['n'], $limit, 'f');
+	$pagination = $this->pagination($count['n'] ?? 0, $limit, 'f');
 
 	// load files list
 	$files = $this->db->load_all(
@@ -309,7 +311,7 @@ EOD;
 			{
 				$n++;
 
-				$this->file_cache[$file['page_id']][$file['file_name']] = $file;
+				$this->cache_file($file);
 
 				$desc		= $this->format($file['file_description'], 'typografica', ['lang' => $file['file_lang']]);
 
@@ -323,7 +325,7 @@ EOD;
 
 				$tpl->image		= $this->link($path2 . $file_name, '', $text, '', $track);
 				$tpl->n			= $n;
-				$tpl->count		= $count['n'];
+				$tpl->count		= $count['n'] ?? 0;
 				$tpl->desc		= $desc;
 			}
 		}

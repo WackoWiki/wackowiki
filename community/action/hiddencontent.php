@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 /*
 	Hidden Content Wrapper
 
@@ -44,25 +51,31 @@ if ($help)
 if ($usergroup !== '' || $username !== '')
 {
 	$show_content = false;
+	$visitor		= mb_strtolower($this->get_user_name() ?? '');
 
 	// Check if user is the named user
-	if (in_array($this->get_user_name(), explode(',', $username)))
+	foreach (explode(',', $username) as $name)
 	{
-		$show_content = true;
-	}
-	else if (is_array($this->db->aliases))
-	{
-		// Check if current user is in the specified $usergroup
-		// don't bother if we already identified the user as having access
-		foreach ($this->db->aliases as $group => $members)
+		if (mb_strtolower(trim($name)) === $visitor)
 		{
-			if ($group === $usergroup)
+			$show_content = true;
+			break;
+		}
+	}
+
+	// Check if current user is in the specified $usergroup
+	// don't bother if we already identified the user as having access
+	if (!$show_content)
+	{
+		// the members of a group are separated by the literal two characters \n
+		$members = $this->db->aliases[$usergroup] ?? '';
+
+		foreach (explode('\n', $members) as $member)
+		{
+			if (mb_strtolower(trim($member)) === $visitor)
 			{
-				if (in_array($this->get_user_name(), explode(',', $members)))
-				{
-					$show_content = true;
-					break;
-				}
+				$show_content = true;
+				break;
 			}
 		}
 	}

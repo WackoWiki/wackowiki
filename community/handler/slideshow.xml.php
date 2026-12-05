@@ -9,6 +9,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 // redirect to show method if page don't exist
 if (!$this->page)
 {
@@ -19,7 +26,7 @@ if ($this->has_access('read'))
 {
 	// TODO: define more options for splitting the page body, e.g. smallest splitting header
 	// split the page
-	$this->context[++$this->current_context] = $this->page['tag'];
+	$this->context[++$this->current_context] = (string) $this->page['tag'];
 
 	#$body_f	= $this->format($this->page['body'], 'wiki', ['post_wacko' => true]);
 	$body_f	= $this->format($this->page['body'], 'wordprocessor');
@@ -61,7 +68,7 @@ if ($this->has_access('read'))
 		!Ut::is_empty($tpl->title = @$this->page['title']) || $tpl->tag = $this->add_spaces($this->tag);
 		$tpl->favicon	= $this->get_favicon();
 
-		if (!file_exists(Ut::join_path(THEME_DIR, $this->db->theme . 'css/slideshow.css')))
+		if (!file_exists(Ut::file_path(THEME_DIR, $this->db->theme . 'css/slideshow.css')))
 		{
 			$tpl->css	= true;
 		}

@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 if (!$this->page)
 {
 	$this->http->redirect($this->href());
@@ -14,7 +21,7 @@ if ($this->has_access('write'))
 {
 	if (!empty($_POST['email']))
 	{
-		$email_to		= $_POST['email'];
+		$email_to = is_string($_POST['email']) ? $_POST['email'] : '';
 
 		if (!$this->validate_email_address($email_to))
 		{
@@ -22,15 +29,15 @@ if ($this->has_access('write'))
 		}
 		else
 		{
-			$subject	= $this->page['title'];
+			$subject	= (string) $this->page['title'];
 			$user		= $this->get_user();
 			$message	=
-							$this->_t('EmailSubject') . $user['user_name'] . ' - ' . /* $user['email']  .*/ "\n\n" .
+							$this->_t('EmailSubject') . ($user['user_name'] ?? '') . ' - ' . /* $user['email']  .*/ "\n\n" .
 
-							$this->href('', $tag, null, null, null, null, true, true) . "\n\n" .
-							$this->page['title'] . "\n" .
+							$this->href('', $this->tag, [], false, '', true, true, true) . "\n\n" .
+							$subject . "\n" .
 							"----------------------------------------------------------------------\n\n" .
-							Ut::amp_decode($this->page['body']) . "\n\n" .
+							Ut::amp_decode((string) $this->page['body']) . "\n\n" .
 							"----------------------------------------------------------------------\n\n" .
 
 							$this->_t('EmailDoNotReply') . "\n\n" .
@@ -48,7 +55,7 @@ if ($this->has_access('write'))
 	else
 	{
 		#$tpl->data = $this->format($this->page['body'], 'wiki');
-		$tpl->data = $this->format($this->page['body'], 'source'); // -> [ ' data | pre ' ]
+		$tpl->data = $this->format((string) $this->page['body'], 'source'); // -> [ ' data | pre ' ]
 	}
 }
 else
