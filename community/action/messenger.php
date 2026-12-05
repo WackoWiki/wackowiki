@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 /*
  * messenger action:
  * https://wackowiki.org/doc/Dev/PatchesHacks/WikiMessenger
@@ -19,7 +26,7 @@ if (!defined('IN_WACKO'))
 
 $prefix = $this->prefix;
 
-$create_table = function() use ($prefix)
+$create_table = function() use ($prefix): void
 {
 	$this->db->sql_query(
 		"CREATE TABLE IF NOT EXISTS {$prefix}messenger (
@@ -51,7 +58,7 @@ $create_table = function() use ($prefix)
 	);");
 };
 
-$select_user = function($user_id, $to) use ($prefix, &$tpl)
+$select_user = function(int $user_id, int $to) use ($prefix, &$tpl): void
 {
 	$users = $this->db->load_all(
 		"SELECT user_id, user_name
@@ -76,7 +83,7 @@ $select_user = function($user_id, $to) use ($prefix, &$tpl)
 	}
 };
 
-$select_folder = function($user_id, $folder = '') use ($prefix, &$tpl)
+$select_folder = function(int $user_id, string $folder = '') use ($prefix, &$tpl): void
 {
 	$result = $this->db->load_all(
 		"SELECT DISTINCT info
@@ -96,7 +103,7 @@ $select_folder = function($user_id, $folder = '') use ($prefix, &$tpl)
 	}
 };
 
-$get_message = function($user_id, $message_id) use ($prefix)
+$get_message = function(int $user_id, int $message_id) use ($prefix): ?array
 {
 	return $this->db->load_single(
 		"SELECT *
@@ -105,7 +112,7 @@ $get_message = function($user_id, $message_id) use ($prefix)
 			AND message_id = " . (int) $message_id);
 };
 
-$get_contacts = function($user_id) use ($prefix)
+$get_contacts = function(int $user_id) use ($prefix): array
 {
 	return $this->db->load_all(
 		"SELECT i.info, u.user_name
@@ -125,12 +132,17 @@ if ($user_id = $this->get_user_id())
 
 	$folder			= (string)	($_GET['folder']			?? '');
 	$r_msg_folder	= (string)	($_REQUEST['msg_folder']	?? '');
-	$message_id		= (int)		($_GET['message_id']		?? null);
+	$message_id		= (int)		($_GET['message_id']		?? 0);
 	$move2folder	= (string)	($_REQUEST['move2folder']	?? '');
 	$action			= (string)	($_GET['action']			?? '');
-	$to				= (int)		($_GET['to']				?? null);
+	$to				= (int)		($_GET['to']				?? 0);
 
 	if (!$folder) {$folder = $r_msg_folder;}
+
+	// the folder that the message of the request belongs to
+	$msg_folder		= '';
+	// the title of the page of the messages
+	$nav_folder		= '';
 
 	$tpl->style_n	= true;
 	$tpl->enter('x_');
@@ -145,7 +157,7 @@ if ($user_id = $this->get_user_id())
 		#'users'		=> 'Users',
 		#'help'		=> 'Help',
 	];
-	$mode			= @$_GET[$mod_selector];
+	$mode			= is_string($_GET[$mod_selector] ?? null) ? $_GET[$mod_selector] : '';
 
 	if (!array_key_exists($mode, $modes))
 	{
@@ -197,7 +209,7 @@ if ($user_id = $this->get_user_id())
 	// IDs PROCESSING (COMMON PROCEDURES)
 	$set = [];
 
-	if (isset($_POST['id']))
+	if (isset($_POST['id']) && is_array($_POST['id']))
 	{
 		// keep currently selected list items
 		foreach ($_POST['id'] as $key => $val)
@@ -245,9 +257,9 @@ if ($user_id = $this->get_user_id())
 		$count = $this->db->load_single(
 			"SELECT COUNT(message_id) AS n " .
 			$selector
-			, true);
+			, true) ?? [];
 
-		$pagination = $this->pagination($count['n'], $limit, 'm' , ['action' => 'inbox']);
+		$pagination = $this->pagination($count['n'] ?? 0, $limit, 'm' , ['action' => 'inbox']);
 
 		$result = $this->db->load_all(
 			"SELECT m.*, u.user_name " .
@@ -298,7 +310,7 @@ if ($user_id = $this->get_user_id())
 		$select_folder($user_id);
 		$tpl->leave(); // d_
 
-		if ($count['n'] == 0)
+		if (($count['n'] ?? 0) == 0)
 		{
 			$tpl->none = true;
 		}
@@ -330,39 +342,39 @@ if ($user_id = $this->get_user_id())
 	// [D] Send reply to the sender of a message
 	else if ($action == 'reply')
 	{
-		$row = $get_message($user_id, $message_id);
+		$row = $get_message($user_id, $message_id) ?? [];
 
 		$user = $this->db->load_single(
 			"SELECT user_id, user_name
 			FROM {$prefix}user
 			WHERE user_id = " . (int) $to . "
-				LIMIT 1");
+				LIMIT 1") ?? [];
 
 		$tpl->enter('d_');
 
-		$tpl->subject			= $this->_t('Re') . ' ' . $row['subject'];
-		$tpl->userid			= $user['user_id'];
-		$tpl->username			= $user['user_name'];
+		$tpl->subject			= $this->_t('Re') . ' ' . ($row['subject'] ?? '');
+		$tpl->userid			= $user['user_id'] ?? 0;
+		$tpl->username			= $user['user_name'] ?? '';
 		$tpl->hrefform			= $this->href('', '', ['action' => 'store', 'replyto' => $message_id]);
 		$tpl->textarea_origmsg	=	"\n\n-------- " . $this->_t('OriginalMessage') . " --------\n" .
-									strip_tags($row['message']) .
+									strip_tags($row['message'] ?? '') .
 									"\n--------------------------------\n";
 
 		$tpl->leave(); // d_
 	}
 
 	// [E] Forward message
-	else if ($action == 'forward' && $message_id != '')
+	else if ($action == 'forward' && $message_id != 0)
 	{
-		$row = $get_message($user_id, $message_id);
+		$row = $get_message($user_id, $message_id) ?? [];
 
 		$tpl->enter('e_');
 
-		$tpl->subject			= $this->_t('Fwd') . ' ' . $row['subject'];
+		$tpl->subject			= $this->_t('Fwd') . ' ' . ($row['subject'] ?? '');
 		$tpl->hrefusers			= $this->href('', '', ['action' => 'users']);
 		$tpl->hrefform			= $this->href('', '', ['action' => 'store']);
 		$tpl->textarea_origmsg	=	"\n\n-------- " . $this->_t('ForwardedMessage') . " --------\n" .
-									strip_tags($row['message']) .
+									strip_tags($row['message'] ?? '') .
 									"\n--------------------------------\n";
 
 		$select_user($user_id, $to);
@@ -381,9 +393,9 @@ if ($user_id = $this->get_user_id())
 	// [F] writes sent messages (original/forwarded) to the database
 	if ($action == 'store')
 	{
-		$urgent		= (int)		($_POST['urgent']	?? null);
-		$to			= (int)		($_POST['to']		?? null);
-		$replyto	= (int)		($_GET['replyto']	?? null);
+		$urgent		= (int)		($_POST['urgent']	?? 0);
+		$to			= (int)		($_POST['to']		?? 0);
+		$replyto	= (int)		($_GET['replyto']	?? 0);
 		$subject	= (string)	($_POST['subject']	?? '');
 		$message	= (string)	($_POST['message']	?? '');
 
@@ -394,7 +406,7 @@ if ($user_id = $this->get_user_id())
 		$tpl->enter('f_');
 
 		// checks if the user exists and sends the message
-		if ($subject == '' || $message == '' || $to == '')
+		if ($subject == '' || $message == '' || $to == 0)
 		{
 			$tpl->x_hrefcompose	= $this->href('', '', ['action' => 'compose']);
 		}
@@ -406,7 +418,7 @@ if ($user_id = $this->get_user_id())
 					"SELECT user_id, user_name
 					FROM {$prefix}user
 					WHERE user_id = " . (int) $to . "
-					LIMIT 1");
+					LIMIT 1") ?? [];
 
 				$this->db->sql_query(
 					"INSERT INTO {$prefix}messenger (
@@ -430,7 +442,7 @@ if ($user_id = $this->get_user_id())
 						(int) $urgent . "
 					)");
 
-				$tpl->sendto	= Ut::perc_replace($this->_t('MessageSentTo'), $user['user_name']);
+				$tpl->sendto	= Ut::perc_replace($this->_t('MessageSentTo'), $user['user_name'] ?? '');
 
 				$this->db->sql_query(
 					"UPDATE {$prefix}messenger SET
@@ -458,15 +470,18 @@ if ($user_id = $this->get_user_id())
 		$count = $this->db->load_single(
 			"SELECT COUNT(message_id) AS n " .
 			$selector
-			, true);
+			, true) ?? [];
 
-		$pagination = $this->pagination($count['n'], $limit, 'm' , ['action' => 'sent']);
+		$pagination = $this->pagination($count['n'] ?? 0, $limit, 'm' , ['action' => 'sent']);
 
 		$result = $this->db->load_all(
 			"SELECT m.*, u.user_name " .
 			$selector .
 			"ORDER BY m.datesent DESC " .
 			$pagination['limit']);
+
+		// the states of the messages: the site may add its own names to them
+		$message_status = $this->_t_set('MessageStatus');
 
 		$tpl->enter('g_');
 
@@ -477,7 +492,7 @@ if ($user_id = $this->get_user_id())
 		foreach ($result as $row)
 		{
 			$tpl->time			= $row['datesent'];
-			$tpl->status		= $this->_t('MessageStatus')[$row['status']];
+			$tpl->status		= $message_status[$row['status']] ?? (string) $row['status'];
 			$tpl->subject		= strip_tags($row['subject']);
 			$tpl->username		= $this->user_link($row['user_name'], true, false);
 			$tpl->hrefview		= $this->href('', '', ['action' => 'view_sent', 'message_id' => $row['message_id']]);
@@ -512,9 +527,9 @@ if ($user_id = $this->get_user_id())
 		$count = $this->db->load_single(
 			"SELECT COUNT(message_id) AS n " .
 			$selector
-			, true);
+			, true) ?? [];
 
-		$pagination = $this->pagination($count['n'], $limit, 'm' , ['action' => 'message_folder', 'msg_folder' => $show_folder]);
+		$pagination = $this->pagination($count['n'] ?? 0, $limit, 'm' , ['action' => 'message_folder', 'msg_folder' => $show_folder]);
 
 		$result = $this->db->load_all(
 			"SELECT m.*, u.user_name " .
@@ -564,7 +579,7 @@ if ($user_id = $this->get_user_id())
 		$select_folder($user_id);
 		$tpl->leave(); // d_
 
-		if ($count['n'] == 0)
+		if (($count['n'] ?? 0) == 0)
 		{
 			$tpl->nomessages = '<br>' . $this->_t('NoMessagesFolder') . '<br><br>';
 		}
@@ -579,16 +594,16 @@ if ($user_id = $this->get_user_id())
 			FROM {$prefix}messenger m
 				LEFT JOIN {$prefix}user u ON (m.user_from_id = u.user_id)
 			WHERE m.user_to_id = " . (int) $user_id . "
-				AND m.message_id = " . (int) $message_id);
+				AND m.message_id = " . (int) $message_id) ?? [];
 
-		if ($row['repliedto'])
+		if ($row['repliedto'] ?? false)
 		{
 			$tpl->replied = '<span title="' . $this->_t('MessageReplied') . '"> <small>' . $this->_t('RepliedTo') . '</small></span>';
 		}
 
 		$tpl->enter('i_');
 
-		if ($row['user_to_id'] == $user_id)
+		if (($row['user_to_id'] ?? 0) == $user_id)
 		{
 			$tpl->time			= $row['datesent'];
 			$tpl->subject		= strip_tags($row['subject']);
@@ -621,14 +636,17 @@ if ($user_id = $this->get_user_id())
 			FROM {$prefix}messenger m
 				LEFT JOIN {$prefix}user u ON (m.user_to_id = u.user_id)
 			WHERE m.user_from_id = " . (int) $user_id . "
-				AND m.message_id = " . (int) $message_id);
+				AND m.message_id = " . (int) $message_id) ?? [];
+
+		// the states of the messages: the site may add its own names to them
+		$message_status = $this->_t_set('MessageStatus');
 
 		$tpl->enter('j_');
 
-		if ($row['user_from_id'] == $user_id)
+		if (($row['user_from_id'] ?? 0) == $user_id)
 		{
 			$tpl->time			= $row['datesent'];
-			$tpl->status		= $this->_t('MessageStatus')[$row['status']];
+			$tpl->status		= $message_status[$row['status']] ?? (string) $row['status'];
 			$tpl->subject		= strip_tags($row['subject']);
 			$tpl->username		= $this->user_link($row['user_name'], true, false);
 			$tpl->message		= strip_tags($row['message']);
@@ -641,7 +659,7 @@ if ($user_id = $this->get_user_id())
 	// [K] Delete messages
 	else if ($action == 'delete')
 	{
-		if ($_POST['_action'] == 'delete_message')
+		if (($_POST['_action'] ?? '') == 'delete_message')
 		{
 			$rs = $this->db->sql_query(
 				"DELETE FROM {$prefix}messenger
@@ -662,8 +680,8 @@ if ($user_id = $this->get_user_id())
 	// [L] Manage contacts list
 	else if ($action == 'contacts')
 	{
-		$add_contact	= (int)		($_GET['contact']			?? null);
-		$delete_contact	= (int)		($_GET['delete_contact']	?? null);
+		$add_contact	= (int)		($_GET['contact']			?? 0);
+		$delete_contact	= (int)		($_GET['delete_contact']	?? 0);
 		$field1_value	= (string)	($_POST['field1_value']		?? '');
 		$field2_value	= (string)	($_POST['field2_value']		?? '');
 
@@ -673,7 +691,8 @@ if ($user_id = $this->get_user_id())
 
 		if ($insert)
 		{
-			if ($this->load_user('', $field1_value))
+			// the contact is the name of a user of the wiki
+			if ($this->load_user($field1_value))
 			{
 				$this->db->sql_query(
 					"INSERT INTO {$prefix}messenger_info (
@@ -746,7 +765,7 @@ if ($user_id = $this->get_user_id())
 	// [M] Manage folders
 	else if ($action == 'folders')
 	{
-		$delete_folder	= (int)		($_GET['delete_folder']		?? null);
+		$delete_folder	= (int)		($_GET['delete_folder']		?? 0);
 		$folder			= (string)	($_GET['folder']			?? '');
 		$field1_value	= (string)	($_POST['field1_value']		?? '');
 		$field2_value	= (string)	($_POST['field2_value']		?? '');
@@ -822,9 +841,9 @@ if ($user_id = $this->get_user_id())
 		$count = $this->db->load_single(
 			"SELECT COUNT(u.user_name) AS n " .
 			"FROM {$prefix}user u " .
-			$sql_where, true);
+			$sql_where, true) ?? [];
 
-		$pagination = $this->pagination($count['n'], null, 'u', ['action' => 'users']);
+		$pagination = $this->pagination($count['n'] ?? 0, null, 'u', ['action' => 'users']);
 		$tpl->pagination_text = $pagination['text'];
 
 		$users = $this->db->load_all(

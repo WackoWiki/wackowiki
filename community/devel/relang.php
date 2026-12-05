@@ -1,10 +1,15 @@
 #!/usr/local/bin/php
 <?php
 
-// Import the PHPDiff class into the global namespace
-use PHPDiff\ {
-	Diff,
-};
+/**
+ * The script synchronises the language files of the wiki.
+ *
+ * @var list<string>	$argv		The arguments of the command line.
+ * @var string			$contents	The contents of the language file that is read.
+ */
+
+// the library of the differences of the wiki
+use jblond\Diff;
 
 /*
  * ./relang.php wacko.en.php wacko.bg.php wacko.da.php wacko.de.php wacko.el.php wacko.es.php wacko.et.php wacko.fr.php wacko.hu.php \
@@ -39,21 +44,42 @@ use PHPDiff\ {
 
 $wacko = __DIR__ . '/../../src/'; // <---- up yours!
 
-if (count(@$argv) < 3)
+if (count($argv) < 3)
 {
 	die("usage: relang.php parent.lang.php other.lang.php [....]\n");
 }
 
 const IN_WACKO = 1;
+require_once $wacko . 'vendor/autoload.php';
 require_once $wacko . 'class/ut.php';
-function v($x) { echo Ut::stringify($x) . "\n"; }
+
+/**
+ * Print a value of the script.
+ *
+ * @param mixed	$x	The value.
+ */
+function v(mixed $x): void
+{
+	echo Ut::stringify($x) . "\n";
+}
 
 require_once $wacko . 'config/constants.php';
-require_once $wacko . 'lib/php-diff/Diff.php';
 
+/**
+ * The names of the messages that the script renames.
+ *
+ * @var array<string, string> $renames
+ */
 $renames = [];
 
-function parse($fname)
+/**
+ * Read the messages of a language file.
+ *
+ * @param string	$fname	The name of the file of the language.
+ *
+ * @return array<string, string>	The messages of the file and their text.
+ */
+function parse(string $fname): array
 {
 	global $contents;
 	static $defvar = false;
@@ -65,6 +91,7 @@ function parse($fname)
 
 	$contents	= trim($contents);
 	$parent		= 0;
+	$data		= [];
 
 	if (!preg_match('/\$([\w_]+)\s*=\s*\[/', $contents, $match))
 	{
@@ -154,7 +181,7 @@ function parse($fname)
 		if (is_string($cur) && !$block)
 		{
 			$clean = rtrim(preg_replace_callback('#\'(\\\\\'|\\\\\\\\|[^\'])*\'|"(\\\\"|\\\\\\\\|[^"])*"|//.*$#',
-				function ($x)
+				function (array $x): string
 				{
 					if ($x[0][0] == '"' || $x[0][0] == "'")
 					{
@@ -162,7 +189,7 @@ function parse($fname)
 					}
 
 					return '';
-			}, $line));
+			}, $line) ?? '');
 
 			if (str_ends_with($clean, ','))
 			{
@@ -198,7 +225,16 @@ function parse($fname)
 	return $data;
 }
 
-function renamer($line, $from, $to)
+/**
+ * Rename a message of a line of a language file.
+ *
+ * @param string	$line	The line of the language file.
+ * @param string	$from	The old name of the message.
+ * @param string	$to		The new name of the message.
+ *
+ * @return string	The line with the new name of the message.
+ */
+function renamer(string $line, string $from, string $to): string
 {
 	if (!preg_match('/^(\s*["\'])([^"\']+)([\'"]\s*=>.*$)/Ds', $line, $match) || $match[2] !== $from)
 	{
@@ -227,6 +263,11 @@ foreach ($renames as $old => $new)
 	}
 }
 
+/**
+ * The comments of the parent file: the hash of the comment and its text.
+ *
+ * @var array<string, string> $cache1
+ */
 $cache1	= [];
 $a		= [];
 
@@ -252,6 +293,7 @@ for ($arg = 2; isset($argv[$arg]); ++$arg)
 {
 	$b1		= parse($argv[$arg]);
 
+	/** @var array<string, string> $cache */
 	$cache	= $cache1;
 	$b		= [];
 
@@ -283,7 +325,7 @@ for ($arg = 2; isset($argv[$arg]); ++$arg)
 	$diff		= new Diff($b, $a, ['context' => 1000000]);
 	$version2	= $diff->getVersion2();
 
-	if ($edits = $diff->getGroupedOpcodes())
+	if ($edits = $diff->getGroupedOpCodes())
 	{
 		$output = '';
 

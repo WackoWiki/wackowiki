@@ -5,13 +5,17 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
-use PHPDiff\ {
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
+// the library of the differences of the wiki
+use jblond\ {
 	Diff,
-	Diff\Renderer\Html\Merged,
 	Diff\Renderer\Html\SideBySide,
-	Diff\Renderer\Html\Unified,
-	Diff\Renderer\Text\Context,
-	Diff\Renderer\Text\Unified as TextUnified,
 };
 
 /*
@@ -45,19 +49,24 @@ Options:
 EOD;
 
 // functions
-$search_text = function ($target, $tag, $limit, $filter = [], $deleted = false)
+$search_text = function (string $tag, int $limit, array $filter = [], bool $deleted = false): array
 {
-	$category_ids	= null;
-	$lang			= null;
-	$comments		= null;
-	$pages			= null;
-	$titles			= null;
+	/**
+	 * @var array{category_ids?: list<string>, comments?: bool, lang?: string, pages?: string, titles?: bool} $filter
+	 */
+	$category_ids	= $filter['category_ids'] ?? null;
+	$lang			= $filter['lang'] ?? null;
+	$comments		= $filter['comments'] ?? null;
+	$pages			= $filter['pages'] ?? null;
+	$titles			= $filter['titles'] ?? null;
 	$prefix			= $this->prefix;
-	extract($filter, EXTR_IF_EXISTS);
+	$match			= '1=1 ';
+	$page_ids		= [];
 
 	if ($pages)
 	{
-		$array_pages = explode("\n", trim($pages));
+		$array_pages		= explode("\n", trim($pages));
+		$q_tags_string		= [];
 
 		foreach ($array_pages as $_tag)
 		{
@@ -77,7 +86,7 @@ $search_text = function ($target, $tag, $limit, $filter = [], $deleted = false)
 			? 'LEFT JOIN ' . $prefix . 'page b ON (a.comment_on_id = b.page_id) '
 			: '') .
 		'WHERE ' .
-			($pages ? $match : '1=1 ') .
+			$match .
 			($tag
 				? 'AND (a.tag = '	. $this->db->q($tag) . ' ' .
 				  'OR a.tag LIKE '	. $this->db->q($tag . '/%') . ' ' .
@@ -109,9 +118,9 @@ $search_text = function ($target, $tag, $limit, $filter = [], $deleted = false)
 	$count = $this->db->load_single(
 		'SELECT COUNT(a.page_id) AS n ' .
 		'FROM ' . $prefix . 'page a ' .
-		$selector, true);
+		$selector, true) ?? [];
 
-	$pagination = $this->pagination($count['n'], $limit);
+	$pagination = $this->pagination($count['n'] ?? 0, $limit);
 
 	// load search results
 	$results = $this->db->load_all(
@@ -137,18 +146,18 @@ $search_text = function ($target, $tag, $limit, $filter = [], $deleted = false)
 		$this->preload_categories($page_ids);
 	}
 
-	return [$results, $pagination, $count['n']];
+	return [$results, $pagination, $count['n'] ?? 0];
 };
 
-$replace_text = function ($target, $replacement, $text)
+$replace_text = function (array $target, array $replacement, string $text): array|false
 {
 	$changes = $count = 0;
 
 	foreach ($target as $i => $str_match)
 	{
-		$str_next_replace	= $replacement[$i];
+		$str_next_replace	= $replacement[$i] ?? '';
 		$result				= @preg_replace_callback($str_match,
-			static function ($array_matches) use ($str_next_replace)
+			static function (array $array_matches) use ($str_next_replace): string
 			{
 				$array_find		= [];
 				$array_replace	= [];
@@ -187,7 +196,7 @@ $replace_text = function ($target, $replacement, $text)
 	return [$text, $changes];
 };
 
-$set_replacement = function ($replacement)
+$set_replacement = function (string $replacement): array
 {
 	$replace = explode("\n", $replacement);
 
@@ -201,18 +210,18 @@ $set_replacement = function ($replacement)
 			], [
 			"\\1\\2\n",
 			"\\1\\2n"
-		], $str);
+		], $str) ?? $str;
 	}
 
 	return $replace;
 };
 
-$set_target = function ($target)
+$set_target = function (string $target): array
 {
 	return explode("\n", trim($target));
 };
 
-$search_form = function (array $o) use ($tpl)
+$search_form = function (array $o) use ($tpl): void
 {
 	$category_ids		= $o['filter']['category_ids'];
 
@@ -250,7 +259,7 @@ $search_form = function (array $o) use ($tpl)
 
 		if ($this->db->multilanguage)
 		{
-			$languages			= $this->_t('LanguageArray');
+			$languages			= $this->_t_set('LanguageArray');
 			$langs				= $this->http->available_languages();
 			$tpl->l_selected	= $o['lang'] ? null : ' selected';
 
@@ -272,7 +281,7 @@ $search_form = function (array $o) use ($tpl)
 	$tpl->leave(); // search_
 };
 
-$select_form = function ($pages, $pagination, $tcount, $max, array $o) use ($tpl, $search_text, $replace_text, $set_replacement, $set_target)
+$select_form = function (array $pages, array $pagination, int $tcount, int $max, array $o) use ($tpl, $replace_text, $set_replacement, $set_target): void
 {
 	$tpl->enter('select_');
 
@@ -312,10 +321,12 @@ $select_form = function ($pages, $pagination, $tcount, $max, array $o) use ($tpl
 	$this->add_html('header', '<link rel="stylesheet" href="' . $this->db->theme_url . 'css/diff.css">');
 	$tpl->offset		= $pagination['offset'] + 1;
 	$n_diff				= 0;
+	$n					= 0;
+	$delim				= 0;
 
 	$tpl->enter('l_');
 
-	foreach ($pages as $n => $p)
+	foreach ($pages as $p)
 	{
 		if (!$this->db->hide_locked || $this->has_access('read', $p['page_id']))
 		{
@@ -326,7 +337,15 @@ $select_form = function ($pages, $pagination, $tcount, $max, array $o) use ($tpl
 			// generate preview
 			if (($o['edit_pages'] || $o['edit_comments']) && $this->has_access('read', $p['page_id']))
 			{
-				[$text, $changes] = $replace_text($array_target, $array_replacement, $p['body']);
+				$replaced = $replace_text($array_target, $array_replacement, $p['body']);
+
+				// the replacement failed: the expression of the visitor is broken
+				if ($replaced === false)
+				{
+					continue;
+				}
+
+				[$text, $changes] = $replaced;
 
 				// using lib/php-diff library
 				$diff = new Diff(explode("\n", $p['body']), explode("\n", $text));
@@ -342,7 +361,8 @@ $select_form = function ($pages, $pagination, $tcount, $max, array $o) use ($tpl
 			}
 
 			$n_diff++;
-			$tpl->delim = $n++;
+			$n++;
+			$tpl->delim = $delim++;
 			$this->sess->replace_set[] = $p['page_id'];
 
 			$tpl->enter('l_');
@@ -413,7 +433,7 @@ if (!$this->is_admin())
 	return;
 }
 
-$action			= (string)	($_POST['_action']			?? null);
+$action			= (string)	($_POST['_action']			?? '');
 $categories		= (string)	($_POST['categories']		?? '');
 $edit_comments	= (bool)	($_POST['edit_comments']	?? 0);
 $edit_pages		= (bool)	($_POST['edit_pages']		?? 1);
@@ -519,7 +539,7 @@ if ($action == 'replace_text')
 		$set = [];
 
 		// keep currently selected list items
-		if (isset($_POST['id']))
+		if (isset($_POST['id']) && is_array($_POST['id']))
 		{
 			foreach ($_POST['id'] as $key => $val)
 			{
@@ -533,24 +553,40 @@ if ($action == 'replace_text')
 		}
 
 		// for next batch, keep excluded ids and ignore them (does not scale)
-		$this->sess->replace_unset	= array_unique(array_diff($this->sess->replace_set, $set));
+		$this->sess->replace_unset	= array_values(array_unique(array_diff($this->sess->replace_set, $set)));
 
 		if ($count = count($set))
 		{
 			foreach ($set as $page_id)
 			{
-				$p = $this->load_page('', $page_id);
+				$p = $this->load_page('', $page_id) ?? [];
+
+				// the page is gone: the visitor cannot change it any more
+				if (!$p)
+				{
+					continue;
+				}
 
 				// TODO: add error message if replace_text returns false and continue if neighter page nor title is true, default
 				if ($edit_pages || $edit_comments)
 				{
-					[$p['body'], ] = $replace_text($array_target, $array_replacement, $p['body']) ?: $p['body'];
+					$replaced = $replace_text($array_target, $array_replacement, $p['body']);
+
+					if ($replaced !== false)
+					{
+						$p['body'] = $replaced[0];
+					}
 				}
 
 				// discards anything beyond 250 bytes (title field)
 				if ($edit_titles)
 				{
-					[$p['title'], ] = $replace_text($array_target, $array_replacement, $p['title']) ?: $p['title'];
+					$replaced = $replace_text($array_target, $array_replacement, $p['title']);
+
+					if ($replaced !== false)
+					{
+						$p['title'] = $replaced[0];
+					}
 				}
 
 				// mark as processed (prevents possible re-match via regex)
@@ -602,7 +638,7 @@ if ($action == 'select_pages')
 	else if (mb_strlen($target) >= 3)
 	{
 		// search for target matches
-		[$pages, $pagination, $tcount] = $search_text($target, $tag, $max, $o['filter']);
+		[$pages, $pagination, $tcount] = $search_text($tag, $max, $o['filter']);
 
 		if ($pages)
 		{
@@ -610,8 +646,7 @@ if ($action == 'select_pages')
 		}
 		else
 		{
-			if (  (($edit_pages || $edit_comments)
-				|| ($edit_pages || $edit_comments) && $edit_titles))
+			if ($edit_pages || $edit_comments)
 			{
 				$msg = 'ReplaceTextNoMatch';
 			}

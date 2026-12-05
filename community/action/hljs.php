@@ -5,6 +5,12 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ */
+
 // chose your favorite style (e.g. stackoverflow-dark.min.css)
 $hljs_css		= 'default.min.css';
 

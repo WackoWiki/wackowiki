@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 $info = <<<EOD
 Description:
 	Visualizes color sets as boxes.
@@ -28,7 +35,7 @@ $border_color		??= '#000';
 $border_width		??= '1px';
 $help				??= 0;
 $spec				??= 1;
-$text				??= null;
+$text				??= '';
 $text_color			??= '#000';
 $width				??= '200px';
 
@@ -38,8 +45,13 @@ if ($help)
 	return;
 }
 
-$sanitize = function($value, $filter)
+$sanitize = function (mixed $value, string $filter): ?string
 {
+	if (!is_string($value))
+	{
+		return null;
+	}
+
 	switch ($filter)
 	{
 		case 'color':
@@ -56,6 +68,7 @@ $sanitize = function($value, $filter)
 			{
 				return $value;
 			}
+			break;
 		case 'class':
 			if (preg_match('/[^A-Za-z0-9_-]/', $value))
 			{
@@ -63,16 +76,21 @@ $sanitize = function($value, $filter)
 			}
 			break;
 	}
+
+	return null;
 };
 
-$bgcolor			=
-$tpl->s_bgcolor		= $sanitize($bg_color, 'color');
-$tpl->s_bdwidth		= $sanitize($border_width, 'width');
-$bdcolor			=
-$tpl->s_bdcolor		= $sanitize($border_color, 'color');
-$tpl->s_width		= $sanitize($width, 'width');
-$color				=
-$tpl->s_color		= $sanitize($text_color, 'color');
+$bgcolor			= $sanitize($bg_color, 'color');
+$bdcolor			= $sanitize($border_color, 'color');
+$bdwidth			= $sanitize($border_width, 'width');
+$width				= $sanitize($width, 'width');
+$color				= $sanitize($text_color, 'color');
+
+$tpl->s_bgcolor		= $bgcolor;
+$tpl->s_bdwidth		= $bdwidth;
+$tpl->s_bdcolor		= $bdcolor;
+$tpl->s_width		= $width;
+$tpl->s_color		= $color;
 $tpl->text			= $this->format($text);
 
 if ($spec)

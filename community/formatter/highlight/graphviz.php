@@ -1,5 +1,18 @@
 <?php
 
+if (!defined('IN_WACKO'))
+{
+	exit;
+}
+
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var string                    $text
+ * @var array<string, mixed>      $options
+ */
+
 // WackoWiki Formatter to display graphviz-graphs
 // https://wackowiki.org/doc/Dev/PatchesHacks/GraphvizVisualisation
 
@@ -24,12 +37,27 @@ $bin = match(key($options)){
 $gv_settings['bin'] = $gv_settings['bindir'] . $bin;
 
 // write graphviz code to temporary text-file
-$tmpname	= tempnam ($gv_settings['filedir'], 'temp');
+$tmpname	= tempnam($gv_settings['filedir'], 'temp');
+
+if ($tmpname === false)
+{
+	echo $this->_t('UploadForbidden');
+
+	return;
+}
+
 $tmpfile	= fopen($tmpname, 'w');
+
+if ($tmpfile === false)
+{
+	unlink($tmpname);
+	echo $this->_t('UploadForbidden');
+
+	return;
+}
 
 fwrite($tmpfile, $text);
 fclose($tmpfile);
-#$mime_type	= mime_content_type($src);
 
 // check who u are, can u upload?
 if ($user = $this->get_user())
@@ -52,7 +80,7 @@ else
 
 	// step 1: convert the source-code to generated source code
 	$cmd	= $gv_settings['bin'] . " -Tdot -o$tmpname.dot $tmpname 2>&1";
-	$cmdOut	= `{$cmd}`;
+	$cmdOut	= shell_exec($cmd) ?: '';
 
 	if ($cmdOut != '')
 	{
@@ -62,22 +90,34 @@ else
 	else
 	{
 		// extract the name of the graph (second string in first line)
-		$gname		= file ("$tmpname.dot");
-		$gname		= explode(' ', $gname[0]);
-		$gname		= strtolower($gname[1]);
+		$gname_lines	= file($tmpname . '.dot');
+
+		if ($gname_lines === false || !isset($gname_lines[0]))
+		{
+			echo '<i>' . $cmdOut . '</i><br/>';
+			unlink($tmpname);
+			unlink($tmpname . '.dot');
+
+			return;
+		}
+
+		$gname		= explode(' ', $gname_lines[0]);
+		$gname		= strtolower($gname[1] ?? '');
 		// the basename is generated in the same way as the upload-handler do this
 		$fname		= $gv_settings['filedir'] . '/@' . $this->get_page_id() . '@' . $gname;
 
 		// step 2: prepare and run the image command and put the image in the upload dir and database
 		$imagecmd	= $gv_settings['bin'] . ' -Tpng -o $fname.png $tmpname.dot';
-		$cmdOut		= `{$imagecmd}`;
+		$cmdOut		= shell_exec($imagecmd) ?: '';
 
-		// delelte dublicate images
-		if (count($this->db->load_single(
+		// delete duplicate images
+		$existing = $this->db->load_single(
 			"SELECT upload_id " .
 			"FROM " . $this->prefix . "file " .
 			"WHERE page_id		= " . (int) $this->get_page_id() . " " .
-			"AND file_name		= " . $this->db->q($gname . '.png') . "")) > 0)
+			"AND file_name		= " . $this->db->q($gname . '.png'));
+
+		if ($existing)
 		{
 			$this->db->sql_query(
 				"DELETE FROM " . $this->prefix . "file " .
@@ -86,30 +126,39 @@ else
 		}
 
 		$imgurl		= $this->db->base_path . $this->page['tag'] . '/file?get=' . $gname . '.png';
-		$imagesize	= getimagesize ($fname . '.png');
+		$imagesize	= getimagesize($fname . '.png');
+
+		if ($imagesize === false)
+		{
+			echo '<i>' . $cmdOut . '</i><br/>';
+			unlink($tmpname);
+			unlink($tmpname . '.dot');
+
+			return;
+		}
 
 		$this->db->sql_query(
 			"INSERT INTO " . $this->prefix . "file SET " .
 				"page_id			= " . (int) $this->get_page_id() . ", " .
 				"user_id			= " . (int) $user_id . ", " .
-				"file_name			= " . $this->db->q($gname . '.png') ."', " .
+				"file_name			= " . $this->db->q($gname . '.png') . ", " .
 				"file_lang			= " . $this->db->q($this->page_lang) . ", " .
 				"file_description	= " . $this->db->q($bin . 'created image (' . date('Y-m-d H:i:s') . ' ' . $imagesize[0] . 'x' . $imagesize[1] . ')' ) . ", " .
 				"file_size			= " . (int) filesize($fname . '.png') . ", " .
 				"picture_w			= " . (int) $imagesize[0] . ", " .
 				"picture_h			= " . (int) $imagesize[1] . ", " .
-				"file_ext			= " . $this->db->q('png') . ", ".
-				"mime_type			= " . $this->db->q($mime_type) . "," .
+				"file_ext			= " . $this->db->q('png') . ", " .
+				"mime_type			= " . $this->db->q('image/png') . ", " .
 				"created			= UTC_TIMESTAMP(), " .
 				"modified			= UTC_TIMESTAMP()");
 
 		// step 3: prepare and run the map command
 		$mapcmd		= $gv_settings['bin'] . " -Tcmap $tmpname.dot";
-		$map		= `{$mapcmd}`;
+		$map		= shell_exec($mapcmd) ?: '';
 
 		if ($map != '')
 		{
-			$map = iconv('utf-8', $this->get_charset(), $map);
+			$map = iconv('utf-8', $this->get_charset(), $map) ?: '';
 
 			// output with image map
 			echo '<map name="' . $gname . '">' . $map . '</map>';

@@ -4,32 +4,48 @@
 
 class BbCode
 {
-	protected $object;
+	protected string $template;
 
-	function __construct(&$object)
+	public function __construct()
 	{
-		$this->object	= &$object;
 		// this template is equally applicable to the "raw" bbcode
 		// markup (as it's stored in the phpBB DB) as to the "user" markup
 		$this->template	= '/(' .
 						  '\"\".*?\"\"|' .
-						  '\\[b(?:\:[\\w]+?)??\\].*?\\[\/b(?:\:[\\w]+?)??\\]|' .
-						  '\\[i(?:\:[\\w]+?)??\\].*?\\[\/i(?:\:[\\w]+?)??\\]|' .
-						  '\\[u(?:\:[\\w]+?)??\\].*?\\[\/u(?:\:[\\w]+?)??\\]|' .
-						  '\\[quote(?:\:[\\w]+?)??(?:="[\\w]+?")*\\]|\\[\/quote(?:\:[\\w]+?)??\\][\n\r]*|' .
-						  '\\[url(?:=.+?)*\\].+?\\[\/url\\]|' .
-						  '\\[img(?:\:[\\w]+?)??\\].+?\\[\/img(?:\:[\\w]+?)??\\]|' .
-						  '\\[code(?:\:[:\\w]+?)??\\].*?\\[\/code(?:\:[:\\w]+?)??\\]|' .
-						  '\\[size\=[\\d]+?(?:\:[\\w]+?)??\\].*?\\[\/size(?:\:[\\w]+?)??\\]|' .
-						  '\\[color\=[\\#]??[\\w]+?(?:\:[\\w]+?)??\\].*?\\[\/color(?:\:[\\w]+?)??\\]|' .
-						  '\\[list(?:\=\\w)??(?:\:[\\w]+?)??\\].*?\\[\/list(?:\:[:\\w]+?)??\\][\n\r]*' .
+						  '\\[b(?:\:[\\w]+?)??\\].*?\\[\\/b(?:\:[\\w]+?)??\\]|' .
+						  '\\[i(?:\:[\\w]+?)??\\].*?\\[\\/i(?:\:[\\w]+?)??\\]|' .
+						  '\\[u(?:\:[\\w]+?)??\\].*?\\[\\/u(?:\:[\\w]+?)??\\]|' .
+						  '\\[quote(?:\:[\\w]+?)??(?:="[\\w]+?")*\\]|\\[\\/quote(?:\:[\\w]+?)??\\][\n\r]*|' .
+						  '\\[url(?:=.+?)*\\].+?\\[\\/url\\]|' .
+						  '\\[img(?:\:[\\w]+?)??\\].+?\\[\\/img(?:\:[\\w]+?)??\\]|' .
+						  '\\[code(?:\:[:\\w]+?)??\\].*?\\[\\/code(?:\:[:\\w]+?)??\\]|' .
+						  '\\[size\=[\\d]+?(?:\:[\\w]+?)??\\].*?\\[\\/size(?:\:[\\w]+?)??\\]|' .
+						  '\\[color\=[\\#]??[\\w]+?(?:\:[\\w]+?)??\\].*?\\[\\/color(?:\:[\\w]+?)??\\]|' .
+						  '\\[list(?:\=\\w)??(?:\:[\\w]+?)??\\].*?\\[\\/list(?:\:[:\\w]+?)??\\][\n\r]*' .
 						  ')/sm';
 	}
 
-	function wrapper($input)
+	/**
+	 * Rewrites the BBCode markup of the text.
+	 *
+	 * @param string $text
+	 *
+	 * @return string
+	 */
+	public function rewrite(string $text): string
 	{
-		$engine		= &$this->object;
-		$rewrite	= [&$this, 'wrapper'];
+		return preg_replace_callback($this->template, [$this, 'wrapper'], $text) ?? $text;
+	}
+
+	/**
+	 * Rewrites the BBCode markup of a match of the template.
+	 *
+	 * @param array<int|string, string> $input
+	 *
+	 * @return string
+	 */
+	public function wrapper(array $input): string
+	{
 		$string		= $input[1];
 
 		// ignore
@@ -40,27 +56,27 @@ class BbCode
 		// bold
 		if (preg_match('/^\\[b(?:\:[\\w]+?)??\\](.*)\\[\/b(?:\:[\\w]+?)??\\]$/s', $string, $substring))
 		{
-			return '**' . str_replace('**', '""**""', preg_replace_callback($this->template, $rewrite, $substring[1])) . '**';
+			return '**' . str_replace('**', '""**""', $this->rewrite($substring[1])) . '**';
 		}
 		// italic
 		if (preg_match('/^\\[i(?:\:[\\w]+?)??\\](.*)\\[\/i(?:\:[\\w]+?)??\\]$/s', $string, $substring))
 		{
-			return '//' . str_replace('//', '""//""', preg_replace_callback($this->template, $rewrite, $substring[1])) . '//';
+			return '//' . str_replace('//', '""//""', $this->rewrite($substring[1])) . '//';
 		}
 		// underline
 		if (preg_match('/^\\[u(?:\:[\\w]+?)??\\](.*)\\[\/u(?:\:[\\w]+?)??\\]$/s', $string, $substring))
 		{
-			return '__' . str_replace('__', '""__""', preg_replace_callback($this->template, $rewrite, $substring[1])) . '__';
+			return '__' . str_replace('__', '""__""', $this->rewrite($substring[1])) . '__';
 		}
 		// superscript
 		if (preg_match('/^\\[sup\\](.*)\\[\/sup\\]$/s', $string, $substring))
 		{
-			return '^^' . str_replace('^^', '""^^""', preg_replace_callback($this->template, $rewrite, $substring[1])) . '^^';
+			return '^^' . str_replace('^^', '""^^""', $this->rewrite($substring[1])) . '^^';
 		}
 		// subscript
 		if (preg_match('/^\\[sub\\](.*)\\[\/sub\\]$/s', $string, $substring))
 		{
-			return 'vv' . str_replace('vv', '""vv""', preg_replace_callback($this->template, $rewrite, $substring[1])) . 'vv';
+			return 'vv' . str_replace('vv', '""vv""', $this->rewrite($substring[1])) . 'vv';
 		}
 		// code
 		if (preg_match('/^\\[code(?:\:[:\\w]+?)??\\](.*)\\[\/code(?:\:[:\\w]+?)??\\]$/s', $string, $substring))
@@ -70,7 +86,7 @@ class BbCode
 		// open quote
 		else if (preg_match('/\\[quote(?:\:[\\w]+?)??(?:="([\\w]+?)")??\\]/s', $string, $substring))
 		{
-			return '<[ ' . ($substring[1] ? '**//' . $substring[1] . "://**\n" : '');
+			return '<[ ' . (($substring[1] ?? '') ? '**//' . $substring[1] . "://**\n" : '');
 		}
 		// close quote
 		else if (preg_match('/\\[\/quote(?:\:[\\w]+?)??\\][\n\r]*/s', $string, $substring))
@@ -85,9 +101,9 @@ class BbCode
 			else if ($substring[1] == 'A')		$mark = '  a. ';
 			else								$mark = '  * ';
 
-			$substring[2] = preg_replace('/\\[\\*(?:\:[\\w]+?)??\\]/', $mark, $substring[2]);
+			$list = preg_replace('/\\[\\*(?:\:[\\w]+?)??\\]/', $mark, $substring[2]) ?? $substring[2];
 
-			return preg_replace_callback($this->template, $rewrite, $substring[2]) . "\n";
+			return $this->rewrite($list) . "\n";
 		}
 		// simple url or image
 		else if (preg_match('/\\[(?:url|img)(?:\:[\\w]+?)??\\](http:\/\/|https:\/\/|ftp:\/\/|nntp:\/\/)+(.+?)\\[\/(?:url|img)(?:\:[\\w]+?)??\\]/s', $string, $substring))
@@ -102,8 +118,8 @@ class BbCode
 		// font size
 		else if (preg_match('/\\[size\=([\\d]+?)(?:\:[\\w]+?)??\\](.*?)\\[\/size(?:\:[\\w]+?)??\\]/s', $string, $substring))
 		{
-			if		($substring[1] < 13)	return '++' . str_replace('++', '', preg_replace_callback($this->template, $rewrite, $substring[2])) . '++';
-			else if ($substring[1] > 15)	return '**' . str_replace(['**', '[b]', '[/b]'], '', preg_replace_callback($this->template, $rewrite, $substring[2])) . '**';
+			if		($substring[1] < 13)	return '++' . str_replace('++', '', $this->rewrite($substring[2])) . '++';
+			else if ($substring[1] > 15)	return '**' . str_replace(['**', '[b]', '[/b]'], '', $this->rewrite($substring[2])) . '**';
 			else							return		$substring[2];
 		}
 		// font color
@@ -111,24 +127,24 @@ class BbCode
 		{
 			if (!$substring[1])
 			{
-				if		(stristr($substring[2], 'red'))		return '!!' . preg_replace_callback($this->template, $rewrite, $substring[3]) . '!!';
-				else if	(stristr($substring[2], 'green'))	return '!!(green)' . preg_replace_callback($this->template, $rewrite, $substring[3]) . '!!';
-				else if	(stristr($substring[2], 'blue'))	return '!!(blue)' . preg_replace_callback($this->template, $rewrite, $substring[3]) . '!!';
-				else if	(stristr($substring[2], 'grey'))	return '!!(grey)' . preg_replace_callback($this->template, $rewrite, $substring[3]) . '!!';
+				if		(stristr($substring[2], 'red'))		return '!!' . $this->rewrite($substring[3]) . '!!';
+				else if	(stristr($substring[2], 'green'))	return '!!(green)' . $this->rewrite($substring[3]) . '!!';
+				else if	(stristr($substring[2], 'blue'))	return '!!(blue)' . $this->rewrite($substring[3]) . '!!';
+				else if	(stristr($substring[2], 'grey'))	return '!!(grey)' . $this->rewrite($substring[3]) . '!!';
 			}
-			else if (preg_match('/^([:xdigit:]{2})([:xdigit:]{2})([:xdigit:]{2})$/', $substring[2], $color))
+			else if (preg_match('/^([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i', $substring[2], $color))
 			{
 				$r = hexdec($color[1]);
 				$g = hexdec($color[2]);
 				$b = hexdec($color[3]);
 
-				if		($r == $g && $r == $b)	return '!!(grey)' . preg_replace_callback($this->template, $rewrite, $substring[3]) . '!!';
-				else if	($r >= $g && $r >= $b)	return '!!' . preg_replace_callback($this->template, $rewrite, $substring[3]) . '!!';
-				else if	($g >= $r && $g >= $b)	return '!!(green)' . preg_replace_callback($this->template, $rewrite, $substring[3]) . '!!';
-				else if	($b >= $r && $b >= $g)	return '!!(blue)' . preg_replace_callback($this->template, $rewrite, $substring[3]) . '!!';
+				if		($r == $g && $r == $b)	return '!!(grey)' . $this->rewrite($substring[3]) . '!!';
+				else if	($r >= $g && $r >= $b)	return '!!' . $this->rewrite($substring[3]) . '!!';
+				else if	($g >= $r && $g >= $b)	return '!!(green)' . $this->rewrite($substring[3]) . '!!';
+				else if	($b >= $r && $b >= $g)	return '!!(blue)' . $this->rewrite($substring[3]) . '!!';
 			}
 
-			return preg_replace_callback($this->template, $rewrite, $substring[3]);
+			return $this->rewrite($substring[3]);
 		}
 
 		return $string;

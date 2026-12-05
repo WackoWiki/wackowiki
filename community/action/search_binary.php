@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 /*
  TODO:
  - put target with regex data in session
@@ -27,15 +34,15 @@ Options:
 EOD;
 
 // functions
-$search_text = function ($target, $tag, $use_regex, $limit, $filter = [], $deleted = false)
+$search_text = function (string $target, string $tag, bool $use_regex, int $limit, array $filter = [], bool $deleted = false): array
 {
-	$category_ids	= null;
-	$lang			= null;
-	$comments		= null;
-	$pages			= null;
-	$titles			= null;
+	$category_ids	= $filter['category_ids'] ?? null;
+	$lang			= $filter['lang'] ?? null;
+	$comments		= $filter['comments'] ?? null;
+	$pages			= $filter['pages'] ?? null;
+	$titles			= $filter['titles'] ?? null;
 	$prefix			= $this->prefix;
-	extract($filter, EXTR_IF_EXISTS);
+	$match			= '';
 
 	// choose match scope
 	if (($pages || $comments) && $titles)
@@ -63,6 +70,11 @@ $search_text = function ($target, $tag, $use_regex, $limit, $filter = [], $delet
 				? '(CAST(a.title AS ' . $this->db->binary() . ') REGEXP '	. $this->db->q($target) . ') '
 				: '(CAST(a.title AS ' . $this->db->binary() . ') LIKE '		. $this->db->q('%' . $target . '%') . ') '
 		);
+	}
+	else
+	{
+		// no scope: the search does not match anything
+		return [[], [], 0];
 	}
 
 	// namespace: include tag and tag/%, not tag%
@@ -106,9 +118,9 @@ $search_text = function ($target, $tag, $use_regex, $limit, $filter = [], $delet
 	$count = $this->db->load_single(
 		'SELECT COUNT(a.page_id) AS n ' .
 		'FROM ' . $prefix . 'page a ' .
-		$selector, true);
+		$selector, true) ?? [];
 
-	$pagination = $this->pagination($count['n'], $limit, 'p',
+	$pagination = $this->pagination($count['n'] ?? 0, $limit, 'p',
 		#							  ['target'			=> $target]
 		#+
 		  (!empty($lang)			? ['lang'			=> $lang]			: [])
@@ -130,11 +142,12 @@ $search_text = function ($target, $tag, $use_regex, $limit, $filter = [], $delet
 		'ORDER BY a.tag ' .
 		$pagination['limit']);
 
+	$page_ids = [];
+
 	foreach ($results as $result)
 	{
 		$this->cache_page($result, true);
 		$page_ids[] = $result['page_id'];
-		$this->page_id_cache[$result['tag']] = $result['page_id'];
 	}
 
 	if (!empty($page_ids))
@@ -143,16 +156,16 @@ $search_text = function ($target, $tag, $use_regex, $limit, $filter = [], $delet
 		$this->preload_categories($page_ids);
 	}
 
-	return [$results, $pagination, $count['n']];
+	return [$results, $pagination, $count['n'] ?? 0];
 };
 
-$space_to_nbsp = function ($message)
+$space_to_nbsp = function (string $message): string
 {
 	$msg = Ut::html($message);
 
-	$msg = preg_replace('/^ /m',	NBSP . ' ', $msg);
-	$msg = preg_replace('/ $/m',	' ' . NBSP, $msg);
-	$msg = preg_replace('/  /',		NBSP . ' ', $msg);
+	$msg = preg_replace('/^ /m',	NBSP . ' ', $msg) ?? $msg;
+	$msg = preg_replace('/ $/m',	' ' . NBSP, $msg) ?? $msg;
+	$msg = preg_replace('/  /',		NBSP . ' ', $msg) ?? $msg;
 
 	return $msg;
 };
@@ -161,7 +174,7 @@ $space_to_nbsp = function ($message)
  * Remove bytes that represent an incomplete Unicode character
  * at the end of string (e.g. bytes of the char are missing)
  */
-$remove_bad_char_last = function ($string)
+$remove_bad_char_last = function (string $string): string
 {
 	if ($string != '')
 	{
@@ -191,7 +204,7 @@ $remove_bad_char_last = function ($string)
  * Remove bytes that represent an incomplete Unicode character
  * at the start of string (e.g. bytes of the char are missing)
  */
-$remove_bad_char_first = function ($string)
+$remove_bad_char_first = function (string $string): string
 {
 	if ($string != '')
 	{
@@ -200,7 +213,7 @@ $remove_bad_char_first = function ($string)
 		if ($char >= 0x80 && $char < 0xc0)
 		{
 			// chopped in the middle of a character; remove the whole thing
-			$string = preg_replace('/^[\x80-\xbf]+/', '', $string);
+			$string = preg_replace('/^[\x80-\xbf]+/', '', $string) ?? $string;
 		}
 	}
 
@@ -211,7 +224,7 @@ $remove_bad_char_first = function ($string)
  * Truncate a string to a specified length in bytes, appending an optional
  * string (e.g. for ellipsis)
  */
-$truncate_string = function ($string, $length = 80, $ellipsis = '...') use ($remove_bad_char_first, $remove_bad_char_last)
+$truncate_string = function (string $string, int $length = 80, string $ellipsis = '...') use ($remove_bad_char_first, $remove_bad_char_last): string
 {
 	if (strlen($string) <= abs($length))
 	{
@@ -239,7 +252,7 @@ $truncate_string = function ($string, $length = 80, $ellipsis = '...') use ($rem
 	return $string;
 };
 
-$extract_context = function ($text, $target, $use_regex = false, $padding = 40) use ($space_to_nbsp, $truncate_string)
+$extract_context = function (string $text, string $target, bool $use_regex = false, int $padding = 40) use ($space_to_nbsp, $truncate_string): string
 {
 	// get all indexes
 	if ($use_regex)
@@ -302,7 +315,7 @@ $extract_context = function ($text, $target, $use_regex = false, $padding = 40) 
 		$context			.= $space_to_nbsp($context_before);
 		$snippet			=  $space_to_nbsp(substr($text, $index, $len));
 
-		$context			.= preg_replace($target_str, '<code>\0</code>', $snippet);
+		$context			.= preg_replace($target_str, '<code>\0</code>', $snippet) ?? $snippet;
 		$context			.= $space_to_nbsp($context_after);
 	}
 
@@ -311,7 +324,7 @@ $extract_context = function ($text, $target, $use_regex = false, $padding = 40) 
 	return $context;
 };
 
-$search_form = function (array $o) use ($tpl)
+$search_form = function (array $o) use ($tpl): void
 {
 	$category_ids		= $o['filter']['category_ids'];
 
@@ -335,7 +348,7 @@ $search_form = function (array $o) use ($tpl)
 
 		if ($this->db->multilanguage)
 		{
-			$languages			= $this->_t('LanguageArray');
+			$languages			= $this->_t_set('LanguageArray');
 			$langs				= $this->http->available_languages();
 			$tpl->l_selected	= $o['lang'] ? null : ' selected';
 
@@ -357,7 +370,7 @@ $search_form = function (array $o) use ($tpl)
 	$tpl->leave(); // search_
 };
 
-$show_matches = function ($pages, $pagination, $tcount, $max, array $o) use ($tpl, $search_text, $extract_context)
+$show_matches = function (array $pages, array $pagination, int $tcount, int $max, array $o) use ($tpl, $extract_context): void
 {
 	$tpl->enter('matches_');
 
@@ -370,12 +383,13 @@ $show_matches = function ($pages, $pagination, $tcount, $max, array $o) use ($tp
 	$tpl->pagination_text	= $pagination['text'];
 	$tpl->enter('l_');
 
-	foreach ($pages as $n => $p)
+	$n			= 0;
+	$replace_set	= [];
+
+	foreach ($pages as $p)
 	{
 		if (!$this->db->hide_locked || $this->has_access('read', $p['page_id']))
 		{
-			$tpl->delim = $n++;
-
 			$preview	= '';
 
 			// generate preview
@@ -384,10 +398,11 @@ $show_matches = function ($pages, $pagination, $tcount, $max, array $o) use ($tp
 				$preview	= $extract_context($p['body'], $o['target'], $o['use_regex'], $o['padding']);
 			}
 
-			$this->sess->replace_set[] = $p['page_id'];
+			$replace_set[] = $p['page_id'];
 
 			$tpl->enter('l_');
 
+			$tpl->delim		= $n++;
 			$tpl->link		= $this->link('/' . $p['tag'], '', ($o['title'] ? $p['title'] : $p['tag']), '', false);
 			$tpl->userlink	= $this->user_link($p['user_name'], false, false);
 			$tpl->mtime		= $p['modified'];
@@ -412,6 +427,9 @@ $show_matches = function ($pages, $pagination, $tcount, $max, array $o) use ($tp
 
 	unset($p);
 	$tpl->leave(); // l_
+
+	// the list of the pages that the visitor has chosen
+	$this->sess->replace_set = $replace_set;
 
 	if ($n)
 	{
@@ -458,19 +476,17 @@ $titles			= (bool)	($_POST['titles']			?? ($_GET['titles']			?? 0));
 $lang			= (string)	($_POST['lang']				?? ($_GET['lang']			?? $lang));
 $page			= (string)	($_POST['page']				?? ($_GET['page']			?? $page));
 
+$max				= is_numeric($max) ? (int) $max : 50;
+
 #$target			= (string)	trim(($_POST['target']		?? ($_GET['target']			?? '')));
 
-$target			= (string)	trim(($_POST['target']		?? ($this->sess->bin_target		?? '')));
-
-if ($_POST['target'])
-{
-	$this->sess->bin_target = (string) trim(($_POST['target']		?? ''));
-}
+$post_target	= $_POST['target'] ?? null;
+$target			= is_string($post_target) ? trim($post_target) : '';
 #$phrase || $phrase = trim(($_GET['phrase'] ?? ''));
 
 $use_regex		= (bool)	($_POST['use_regex']		?? ($_GET['use_regex']		?? 0));
 
-$show_search_form	= true;
+$show_search_form	= false;
 
 // remove \r (body contains only \n)
 $target				= str_replace("\r\n", "\n", $target);
@@ -513,7 +529,7 @@ $o = [
 		'comments'		=> $comments,
 		'lang'			=> $lang,
 		'pages'			=> $pages,
-		'titles'		=> $titles,
+		'titles'			=> $titles,
 	],
 	'lang'				=> $lang,
 	'msg_target'		=> $msg_target,
@@ -533,7 +549,6 @@ if ($target)
 
 	if (!$pages && !$comments && !$titles)
 	{
-		unset($this->sess->bin_target);
 		$error = ['SearchInNoOption', 'hint'];
 	}
 
@@ -553,8 +568,7 @@ if ($target)
 		}
 		else
 		{
-			if (  (($pages || $comments)
-				|| ($pages || $comments) && $titles))
+			if ($o['pages'] || $o['comments'])
 			{
 				$msg = 'ReplaceTextNoMatch';
 			}

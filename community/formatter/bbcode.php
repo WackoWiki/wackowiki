@@ -5,8 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
-$parser = new BbCode($this);
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var string                    $text
+ */
 
-$text	= preg_replace_callback($parser->template, [&$parser, 'wrapper'], $text);
+$parser = new BbCode();
 
-echo $text;
+echo $parser->rewrite($text);

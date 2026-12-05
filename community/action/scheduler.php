@@ -5,6 +5,13 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
 /*
  * scheduler action:
  * https://wackowiki.org/doc/Dev/PatchesHacks/Scheduler
@@ -18,7 +25,7 @@ if (!defined('IN_WACKO'))
 
 $prefix = $this->prefix;
 
-$create_table = function() use ($prefix)
+$create_table = function() use ($prefix): void
 {
 	$this->db->sql_query(
 		"CREATE TABLE IF NOT EXISTS {$prefix}scheduler (
@@ -34,19 +41,21 @@ $create_table = function() use ($prefix)
 };
 
 // FIXME: leading zero patch
-$zero_prefix = function($string)
+$zero_prefix = function(int|string $string): string
 {
+	$number = (int) $string;
+
 	return
-		(in_array($string, range(1, 9))
+		(in_array($number, range(1, 9), true)
 			? '0'
 			: '') .
-		$string;
+		$number;
 };
 
-$weekdays = function($pattern = 'EEEE'): array
+$weekdays = function(string $pattern = 'EEEE'): array
 {
 	$formatter = new IntlDateFormatter(
-		$this->get_user()['user_lang'] ?? $this->lang['locale'],
+		$this->get_user()['user_lang'] ?? $this->lang['locale'] ?? 'en',
 		IntlDateFormatter::NONE,
 		IntlDateFormatter::NONE,
 		'UTC',
@@ -55,17 +64,17 @@ $weekdays = function($pattern = 'EEEE'): array
 	);
 
 	return array_map(
-		function($dow) use ($formatter) {
-			return $formatter->format(strtotime('next Sunday +' . $dow . ' days'));
+		function(int $dow) use ($formatter): string {
+			return (string) $formatter->format((int) strtotime('next Sunday +' . $dow . ' days'));
 		},
 		[2, 3, 4, 5, 6, 7, 1] #range(1, 7)
 	);
 };
 
-$months = function($pattern = 'MMMM'): array
+$months = function(string $pattern = 'MMMM'): array
 {
 	$formatter = IntlDateFormatter::create(
-		$this->get_user()['user_lang'] ?? $this->lang['locale'],
+		$this->get_user()['user_lang'] ?? $this->lang['locale'] ?? 'en',
 		IntlDateFormatter::LONG,
 		IntlDateFormatter::NONE,
 		'UTC',
@@ -73,22 +82,33 @@ $months = function($pattern = 'MMMM'): array
 		$pattern
 	);
 
+	// the formatter could not be built: the wiki has no name of the locale
+	if ($formatter === null)
+	{
+		return [];
+	}
+
 	return array_map(
-		function($m) use ($formatter){
-			return $formatter->format(mktime(0, 0, 0, $m, 2, 1970));
+		function(int $m) use ($formatter): string {
+			return (string) $formatter->format((int) mktime(0, 0, 0, $m, 2, 1970));
 		},
 		range(1, 12)
 	);
 };
 
 // get the last day of the month
-$get_last_day_of_month	= function ($mon, $year)
+$get_last_day_of_month	= function (int $mon, int $year): int
 {
-	for ($tday = 28; $tday <= 31; $tday++)
-	{
-		$tdate = getdate(mktime(0, 0, 0, $mon, $tday, $year));
+	$tday = 28;
 
-		if ($tdate['mon'] != $mon) break;
+	for (; $tday <= 31; $tday++)
+	{
+		$tdate = getdate((int) mktime(0, 0, 0, $mon, $tday, $year));
+
+		if ($tdate['mon'] != $mon)
+		{
+			break;
+		}
 	}
 
 	$tday--;
@@ -101,15 +121,15 @@ $mode_default	= 'default';
 $mod_selector	= 'mode';
 $today_date		= date('Y-m-d', time());
 
-$mode			= $_GET[$mod_selector]	?? $mode_default;
-$date			= $_GET['date']			?? date('Y-m-d', time());
+$mode			= is_string($_GET[$mod_selector] ?? null) ? $_GET[$mod_selector] : $mode_default;
+$date			= is_string($_GET['date'] ?? null) ? $_GET['date'] : date('Y-m-d', time());
 
 if ($date && !$this->validate_date($date))
 {
 	$date = date('Y-m-d', time());
 }
 
-[$year, $month, $day] = explode('-', $date);
+[$year, $month, $day] = array_map('intval', explode('-', $date));
 
 // check for table
 # $create_table();
@@ -124,7 +144,7 @@ $tabs	= [
 
 if (!array_key_exists($mode, $tabs))
 {
-	$mode = '';
+	$mode = $mode_default;
 }
 
 // print navigation
@@ -135,19 +155,19 @@ $tpl->style_n	= true;
 
 // $month_name = $month;
 $last_day		= $get_last_day_of_month($month, $year);
-$tmp_date		= getdate(mktime(0, 0, 0, $month, 1, $year));
+$tmp_date		= getdate((int) mktime(0, 0, 0, $month, 1, $year));
 #$month_name	= $tmp_date['month'];
-$firstw_day		= $tmp_date['wday'];
+$firstw_day		= (int) $tmp_date['wday'];
 
 $month_loc		= $months();
-$month_name		= $month_loc[(int) $month - 1];
+$month_name		= $month_loc[$month - 1] ?? '';
 
 $display_date	= $day . '. ' . $month_name . ' ' . $year . ':';
 
-$user_name		= $this->get_user_name();
+$user_name		= $this->get_user_name() ?? '';
 $user_id		= $this->get_user_id();
 
-$schedule		= $_POST['schedule'] ?? '';
+$schedule		= is_string($_POST['schedule'] ?? null) ? $_POST['schedule'] : '';
 
 if (isset($_POST['save']))
 {
@@ -184,17 +204,17 @@ $result = $this->db->load_single(
 		AND date	= " . $this->db->q($date) . "
 	LIMIT 1");
 
-$schedule	= $result['schedule'] ?? '';
+$schedule	= (string) ($result['schedule'] ?? '');
 
 // dates
-$prev_day		= $year . '-' . $month . '-' . $zero_prefix(((($day - 1) < 1) ? $last_day : $day - 1));
-$next_day		= $year . '-' . $month . '-' . $zero_prefix(((($day + 1) > $last_day) ? 1 : $day + 1));
+$prev_day		= $year . '-' . $month . '-' . $zero_prefix((($day - 1) < 1) ? $last_day : $day - 1);
+$next_day		= $year . '-' . $month . '-' . $zero_prefix((($day + 1) > $last_day) ? 1 : $day + 1);
 
-$prev_week		= $year . '-' . $month . '-' . $zero_prefix(((($day - 1) < 1) ? $last_day : $day - 7));
-$next_week		= $year . '-' . $month . '-' . $zero_prefix(((($day + 1) > $last_day) ? 1 : $day + 7));
+$prev_week		= $year . '-' . $month . '-' . $zero_prefix((($day - 1) < 1) ? $last_day : $day - 7);
+$next_week		= $year . '-' . $month . '-' . $zero_prefix((($day + 1) > $last_day) ? 1 : $day + 7);
 
-$prev_month		= ((($month - 1) <  1) ? $year - 1 : $year) . '-' . $zero_prefix(((($month - 1) <  1) ? 12 : $month - 1)) . '-' . $day;
-$next_month		= ((($month + 1) > 12) ? $year + 1 : $year) . '-' . $zero_prefix(((($month + 1) > 12) ?  1 : $month + 1)) . '-' . $day;
+$prev_month		= ((($month - 1) <  1) ? $year - 1 : $year) . '-' . $zero_prefix((($month - 1) <  1) ? 12 : $month - 1) . '-' . $day;
+$next_month		= ((($month + 1) > 12) ? $year + 1 : $year) . '-' . $zero_prefix((($month + 1) > 12) ?  1 : $month + 1) . '-' . $day;
 
 // href
 $href_prev_day		= $this->href('', '', ['mode' => $mode, 'date' => $prev_day]);
@@ -214,14 +234,14 @@ else if ($mode == 'day')
 {
 	$tpl->enter('day_');
 	$printout		= str_replace("\r", '', $schedule);
-	$printout		= preg_replace("/(\n){1,}/", '</p><hr><p>', $printout);
+	$printout		= preg_replace("/(\n){1,}/", '</p><hr><p>', $printout) ?? $printout;
 	$print_owner	= $user_name . ' ' . $this->_t('SchedLabel');
 
 	$tpl->nav2_prevday	= $href_prev_day;
 	$tpl->nav2_nextday	= $href_next_day;
 	$tpl->nav2_label	= $print_owner . ' ' . $display_date;
 
-	if ($user = $this->get_user())
+	if ($this->get_user())
 	{
 		$tpl->tasks = $printout ?: $this->_t('SchedNoEntries');
 	}
@@ -263,9 +283,12 @@ else if ($mode == 'month')
 			AND date	>= " . $this->db->q($year . '-' . $month .     '-' . '01') . "
 			AND date	<  " . $this->db->q($year . '-' . $zero_prefix($month + 1) . '-' . '01'));
 
+	// the schedules of the days of the month: the name of the day and its text
+	$schedule_map = [];
+
 	foreach ($results as $record)
 	{
-		$result[$record['date']] = $record['schedule'];
+		$schedule_map[(string) $record['date']] = (string) $record['schedule'];
 	}
 
 	$tpl->enter('d_');
@@ -303,23 +326,21 @@ else if ($mode == 'month')
 			$token	= false;
 		}
 
-		$day_output	= $result[$_date] ?? '';
+		$day_output	= $schedule_map[$_date] ?? '';
 		$day_output	= str_replace("\r", '', $day_output);
 		// replace <some text>@...\n with <some text> \n
 		#$day_output	= preg_replace("/(.*?\w+?.*?)@(.*?)\n+?/", "$1\n", $day_output); // fails: debug!
 		// replace @...\n with nothing
-		$day_output	= preg_replace("/(.*?)@(.*?)\n/", '', $day_output);
-		$day_output	= preg_replace("/(.*?)@(.*)/", "$1", $day_output);
+		$day_output	= preg_replace("/(.*?)@(.*?)\n/", '', $day_output) ?? $day_output;
+		$day_output	= preg_replace("/(.*?)@(.*)/", "$1", $day_output) ?? $day_output;
 		// replace <newline> with <br>
 		$day_output	= str_replace("\n", '<br>', $day_output);
+
+		$printme	= '';
 
 		if ($token)
 		{
 			#$printme = ' <a href="' . $this->href('', '', ['mode' => $mode_day, 'date' => $_date, '#' => 'entry-box']) . '"><small>[Print Day]</small></a>';
-		}
-		else
-		{
-			$printme = '';
 		}
 
 		$tpl->href			= $this->href('', '', ['date' => $_date, '#' => 'entry-box']);

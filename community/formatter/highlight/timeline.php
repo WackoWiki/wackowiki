@@ -1,5 +1,19 @@
 <?php
 
+if (!defined('IN_WACKO'))
+{
+	exit;
+}
+
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ * @var string                    $text
+ * @var array<string, mixed>      $options
+ */
+
 /*
 	converts inline data into a timeline
 
@@ -31,15 +45,11 @@ $delim	= match($options['delim']) {
 	default		=> '|',
 };
 
-// set CSS styles once
-if (!isset($this->timline))
-{
-	$this->timline	= true;
-	$tpl->style_n	= true;
-}
+// set the CSS styles of the timeline
+$tpl->style_n	= true;
 
 // get data
-$lines	= preg_split('/[\n]/u', $text);
+$lines	= preg_split('/[\n]/u', $text) ?: [];
 
 if ($options['order'] == 'desc')
 {

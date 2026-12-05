@@ -22,36 +22,50 @@ if (!defined('IN_WACKO'))
 
 class GPG
 {
+	// the name of the file of the status codes of gpg
+	public const STATUS_NAME		= 'gpg_status';
+	// the name of the file of the errors of gpg
+	public const STDERR_NAME		= 'gpg_stderr';
+	// the name of the temporary keyring of the session
+	public const TEMP_RING_NAME	= 'gpg_temp_ring';
+	// the beginning of the line of a status code of gpg
+	public const STATUS_LINE		= '[GNUPG:]';
+	// the message of the wiki when gpg fails without a message of its own
+	public const GENERAL_ERROR	= 'WackoWiki-GPG: general error.';
+	// the oldest version of gpg that the integration supports
+	public const VERSION_MIN		= '1.4';
+
 	// VARIABLES
-	public $engine;
-	public $UID			= null;		// pubkey user ID
-	public $key_id		= null;		// pubkey ID
-	public $finger		= null;		// pubkey fingerprint
-	public $secret		= '';		// secret protection value
-	public $context		= '';		// keyring context
-	public $override	= '';		// override global command line and config parameters
-	public $baseurl;				// server ip with a proper protocol
-	public $homedir;				// gpg homedir
-	public $tempdir;				// temporary data dir
-	public $sessdir;				// user session dir
-	public $stfile;					// gpg status file
-	public $srfile;					// gpg stderr file
-	public $sid;					// session id
+	public Wacko $engine;
+	public ?string $UID			= null;		// pubkey user ID
+	public ?string $key_id		= null;		// pubkey ID
+	public ?string $finger		= null;		// pubkey fingerprint
+	public string $secret		= '';		// secret protection value
+	public string $context		= '';		// keyring context
+	public string $override		= '';		// override global command line and config parameters
+	public string $baseurl		= '';		// server ip with a proper protocol
+	public string $homedir		= '';		// gpg homedir
+	public string $tempdir		= '';		// temporary data dir
+	public string $sessdir		= '';		// user session dir
+	public string $stfile		= '';		// gpg status file
+	public string $srfile		= '';		// gpg stderr file
+	public string $sid			= '';		// session id
+	public string $wrapper		= '';		// the script of the CGI wrapper of gpg
 
 	// CONSTRUCTOR
-	function __construct(&$engine)
+	public function __construct(Wacko &$engine)
 	{
 		// defining main object properties
-		$this->engine	= & $engine;
-		$this->secret	= hash('sha1', $this->engine->db->system_seed . 'GPG_SECRET');
-		$this->baseurl	= "https://{$_SERVER['SERVER_NAME']}/";
-		$this->homedir	= rtrim($this->engine->db->gpg_home, '/');
-		$this->tempdir	= rtrim($this->engine->db->gpg_temp, '/');
-		$this->wrapper	= trim($this->engine->db->gpg_wrapper, '/');
-		$this->sid		= $engine->sess->id();
+		$this->engine	= $engine;
+		$this->secret	= hash('sha1', (string) $this->engine->db->system_seed . 'GPG_SECRET');
+		$this->baseurl	= "https://" . ($_SERVER['SERVER_NAME'] ?? '') . "/";
+		$this->homedir	= rtrim($this->engine->db->get_string('gpg_home'), '/');
+		$this->tempdir	= rtrim($this->engine->db->get_string('gpg_temp'), '/');
+		$this->wrapper	= trim($this->engine->db->get_string('gpg_wrapper'), '/');
+		$this->sid		= (string) $engine->sess->id();
 		$this->sessdir	= $this->tempdir . '/' . $this->sid;
-		$this->stfile	= $this->sessdir . '/' . GPG_STATUS_NAME;
-		$this->srfile	= $this->sessdir . '/' . GPG_STDERR_NAME;
+		$this->stfile	= $this->sessdir . '/' . self::STATUS_NAME;
+		$this->srfile	= $this->sessdir . '/' . self::STDERR_NAME;
 
 		// creating user session directory
 		if (false === mkdir($this->sessdir))
@@ -61,8 +75,20 @@ class GPG
 		else
 		{
 			// creating session files and setting appropriate privileges
-			$file = @fopen($this->stfile, 'w');		@fclose($file);
-			$file = @fopen($this->srfile, 'w');		@fclose($file);
+			$file = @fopen($this->stfile, 'w');
+
+			if ($file !== false)
+			{
+				fclose($file);
+			}
+
+			$file = @fopen($this->srfile, 'w');
+
+			if ($file !== false)
+			{
+				fclose($file);
+			}
+
 			chmod($this->sessdir, 0777);
 			chmod($this->stfile, 0777);
 			chmod($this->srfile, 0777);
@@ -83,10 +109,13 @@ class GPG
 	//	$input		- any data that is needed to be passed to
 	//				  gpg in STDIN for processing (with
 	//				  $method = 'post' only)
-	function call($request, $method = 'get', $input = '')
+	public function call(string $request, string $method = 'get', string $input = ''): string
 	{
 		// defining http method
-		if ($method != 'get' && $method != 'post') $method = 'get';
+		if ($method != 'get' && $method != 'post')
+		{
+			$method = 'get';
+		}
 
 		// preparing stdin data
 		if ($method != 'post')
@@ -123,10 +152,12 @@ class GPG
 		}
 		else
 		{
+			$result = '';
+
 			// reading output till the end
 			while (false === feof($script))
 			{
-				$result .= fgets($script, 1024);
+				$result .= (string) fgets($script, 1024);
 			}
 
 			fclose($script);
@@ -139,11 +170,22 @@ class GPG
 	// sanitize user input string and prepare it for
 	// use in gpg command line variables. we don't want
 	// to allow arbitrary commands execution, right?
-	function prepare_input($str, $len = 255)
+	public function prepare_input(string $str, int $len = 255): string
 	{
-		if (!$str = trim(html_entity_decode($str, ENT_COMPAT | ENT_HTML5, HTML_ENTITIES_CHARSET), ' -')) return '';
-		else if (strpos($str, "\n")) return '';
-		else if ($sp = strpos($str, ' ')) $str = substr($str, 0, $sp);
+		$str = trim(html_entity_decode($str, ENT_COMPAT | ENT_HTML5, HTML_ENTITIES_CHARSET), ' -');
+
+		if (!$str)
+		{
+			return '';
+		}
+		else if (strpos($str, "\n"))
+		{
+			return '';
+		}
+		else if ($sp = strpos($str, ' '))
+		{
+			$str = substr($str, 0, $sp);
+		}
 
 		return substr($str, 0, $len);
 	}
@@ -153,11 +195,22 @@ class GPG
 	// out by the object destructor. anything else is a keyring
 	// filename under gpg_home dir (be careful not to point out
 	// to any existing file)
-	function set_context($new = '')
+	public function set_context(string $new = ''): string
 	{
-		if		($new == '')		return $this->context = '';
-		else if	($new == 'temp')	return $this->context = "--no-default-keyring --keyring {$this->sessdir}/".GPG_TEMP_RING_NAME;
-		else						return $this->context = "--no-default-keyring --keyring {$this->homedir}/" . $new;
+		if ($new == '')
+		{
+			$this->context = '';
+		}
+		else if ($new == 'temp')
+		{
+			$this->context = "--no-default-keyring --keyring {$this->sessdir}/" . self::TEMP_RING_NAME;
+		}
+		else
+		{
+			$this->context = "--no-default-keyring --keyring {$this->homedir}/" . $new;
+		}
+
+		return $this->context;
 	}
 
 	// generate a unique challenge token C as follows:
@@ -180,13 +233,13 @@ class GPG
 	//	'delete_pk'		- removing a key from the profile
 	//	'changepwd'		- changing password for logged-in user
 	//	'changemail'	- changing email address
-	function create_token($procedure)
+	public function create_token(string $procedure): string
 	{
 		$time = time();
 		// in the clear part we use value separator for better
 		// handling in the token validation method (see below).
 		// hash context goes as single concatenated string
-		return $token = "$time|$procedure\n".hash('sha1', $this->engine->db->system_seed . $this->sid . $time . $procedure);
+		return $token = "$time|$procedure\n" . hash('sha1', (string) $this->engine->db->system_seed . $this->sid . $time . $procedure);
 	}
 
 	// check whether challenge token is correct and did not
@@ -198,27 +251,27 @@ class GPG
 	// produced by create_token() method (e.g. without any pgp
 	// boilerplates). signature verification is beyond the
 	// scope of this function
-	function validate_token($token, $procedure, $expiry = 5)
+	public function validate_token(string $token, string $procedure, int $expiry = 5): bool
 	{
 		// parsing passed token, checking proper syntax
-		if (is_array($strings = explode("\n", $token)))
-		{
-			[$token_time, $token_proc] = explode('|', $strings[0]);
-			$token_mac = $strings[1];
+		$strings = explode("\n", $token);
 
-			// something's wrong with the input
-			if (!$token_time || !$token_proc || !$token_mac)
-			{
-				return false;
-			}
+		if (!isset($strings[1]))
+		{
+			return false;
 		}
-		else
+
+		[$token_time, $token_proc] = explode('|', $strings[0]);
+		$token_mac = $strings[1];
+
+		// something's wrong with the input
+		if (!$token_time || !$token_proc || !$token_mac)
 		{
 			return false;
 		}
 
 		// recalculating MAC
-		$new_mac = hash('sha1', $this->engine->db->system_seed . $this->sid . $token_time . $token_proc);
+		$new_mac = hash('sha1', (string) $this->engine->db->system_seed . $this->sid . $token_time . $token_proc);
 
 		// validating conditions. exact order is crucial!
 		if ($token_mac !== $new_mac)
@@ -231,7 +284,7 @@ class GPG
 			// procedure mismatch
 			return false;
 		}
-		else if (time() > ($expiry * 60 + $token_time))
+		else if (time() > ($expiry * 60 + (int) $token_time))
 		{
 			// token expired
 			return false;
@@ -244,7 +297,10 @@ class GPG
 
 	// get gpg status codes of the last operation. returns
 	// multidimensional array with [GNUPG:] string thrown out
-	function get_status()
+	/**
+	 * @return list<list<string>>|false	The status codes of gpg.
+	 */
+	public function get_status(): array|false
 	{
 		$statusfile = @fopen($this->stfile, 'r');
 
@@ -255,9 +311,11 @@ class GPG
 		}
 		else
 		{
+			$statuscodes = '';
+
 			while (false === feof($statusfile))
 			{
-				$statuscodes .= fread($statusfile, 1024);
+				$statuscodes .= (string) fread($statusfile, 1024);
 			}
 
 			fclose($statusfile);
@@ -265,12 +323,13 @@ class GPG
 
 		if ($statuscodes)
 		{
-			$len	= strlen(GPG_STATUS_LINE);
+			$len	= strlen(self::STATUS_LINE);
 			$rows	= explode("\n", str_replace("\r", '', $statuscodes));
+			$matrix	= [];
 
 			foreach ($rows as $row)
 			{
-				if (substr($row, 0, $len) == GPG_STATUS_LINE)
+				if (substr($row, 0, $len) == self::STATUS_LINE)
 				{
 					$matrix[] = explode(' ', substr($row, $len));
 				}
@@ -286,7 +345,7 @@ class GPG
 
 	// in debug mode returns gpg STDERR contents (stub string
 	// otherwise) of false if no gpg error
-	function get_error()
+	public function get_error(): string|false
 	{
 		$errorfile = @fopen($this->srfile, 'r');
 
@@ -297,9 +356,11 @@ class GPG
 		}
 		else
 		{
+			$errorcodes = '';
+
 			while (false === feof($errorfile))
 			{
-				$errorcodes .= fread($errorfile, 1024);
+				$errorcodes .= (string) fread($errorfile, 1024);
 			}
 
 			fclose($errorfile);
@@ -307,14 +368,14 @@ class GPG
 
 		if ($errorcodes)
 		{
-			if ($this->engine->db->gpg_debug)
+			if ($this->engine->db->get_int('gpg_debug'))
 			{
 				return nl2br("WackoWiki-GPG terminated, error output follows:\n------\n" .
 				str_replace("\r", '', $errorcodes));
 			}
 			else
 			{
-				return GPG_GENERAL_ERROR;
+				return self::GENERAL_ERROR;
 			}
 		}
 		else
@@ -326,17 +387,27 @@ class GPG
 	// get parseable key details listing. returns multidimensional
 	// array with 'tru' (trustdb) values excepted (empty array if
 	// selected key is absent).
-	function get_list($key_id = '')
+	/**
+	 * @return list<list<string>>|false	The listing of the key.
+	 */
+	public function get_list(string $key_id = ''): array|false
 	{
 		$key_id = $this->prepare_input($key_id, 42);
 
-		if (!$key_id) $key_id = '0x' . $this->finger;
-		if (!$key_id) $key_id = $this->key_id;
-		if (!$key_id) return false;
+		if (!$key_id)
+		{
+			$key_id = $this->finger ? '0x' . $this->finger : (string) $this->key_id;
+		}
+
+		if (!$key_id)
+		{
+			return false;
+		}
 
 		if ($list = $this->call("{$this->context} --list-public-keys $key_id"))
 		{
 			$rows = explode("\n", $list);
+			$matrix = [];
 
 			foreach ($rows as $row)
 			{
@@ -357,15 +428,18 @@ class GPG
 	// define pubkey-related object properties from gpg status
 	// codes ('status') or key listing ('list').
 	// $key_id is required only for $source = 'list'
-	function define_key($source, $key_id = '')
+	public function define_key(string $source, string $key_id = ''): bool
 	{
 		if ($source == 'status')
 		{
-			if (false === $status = $this->get_status())
+			$status = $this->get_status();
+
+			if ($status === false)
 			{
 				return false;
 			}
-			else foreach ($status as $code)
+
+			foreach ($status as $code)
 			{
 				if ($code[0] == 'IMPORTED')
 				{
@@ -381,15 +455,21 @@ class GPG
 					$this->finger	= $code[2];
 				}
 			}
+
 			return true;
 		}
 		else if ($source == 'list')
 		{
-			if (false === $list = $this->get_list($key_id))
+			$list = $this->get_list($key_id);
+
+			if ($list === false)
 			{
 				return false;
 			}
-			else foreach ($list as $row)
+
+			$definedUID = false;
+
+			foreach ($list as $row)
 			{
 				if ($row[0] == 'pub')
 				{
@@ -408,6 +488,8 @@ class GPG
 
 			return true;
 		}
+
+		return false;
 	}
 
 	########################################################
@@ -420,31 +502,25 @@ class GPG
 	//	1 - no output from the cgi backend
 	//	2 - no gpg version string returned
 	//	3 - gpg detected but of an older version than is required
-	function self_check()
+	public function self_check(): int
 	{
 		if ($gpg = $this->call('--list-config'))
 		{
 			$gpg = explode("\n", $gpg);
+			$sub = explode(':', $gpg[0]);
 
 			// no gpg version string in the wrapper output
-			if (is_array($gpg) === false || false === is_array($sub = explode(':', $gpg[0])))
+			if ($sub[0] == 'cfg' && $sub[1] == 'version')
 			{
-				 return 2;
+				// version number requirement is not met
+				if (version_compare($sub[2], self::VERSION_MIN, '<'))
+				{
+					return 3;
+				}
 			}
 			else
 			{
-				if ($sub[0] == 'cfg' && $sub[1] == 'version')
-				{
-					// version number requirement is not met
-					if ($sub[2] < GPG_VERSION_MIN)
-					{
-						return 3;
-					}
-				}
-				else
-				{
-					return 2;
-				}
+				return 2;
 			}
 		}
 		else
@@ -467,17 +543,19 @@ class GPG
 	//	    absent, expired or revoked)
 	//	2 - pubkey is unusable (expired or revoked)
 	//	3 - no key found in get_list() output
-	function check_pk($key_id)
+	public function check_pk(string $key_id): int
 	{
 		$pubkey = false;
 		$subkey = false;
+		$list = $this->get_list($key_id);
 
-		if (false == $list = $this->get_list($key_id))
+		if ($list === false)
 		{
 			// no key found
 			return 3;
 		}
-		else foreach ($list as $row)
+
+		foreach ($list as $row)
 		{
 			// check for base key usability
 			if ($row[0] == 'pub')
@@ -511,14 +589,16 @@ class GPG
 	// later processing. be warned that imported key must
 	// be processed in the current cycle before object destructor
 	// cleans things up
-	function upload_pk($keyblock)
+	public function upload_pk(string $keyblock): bool
 	{
 		// import key
 		$_context = $this->context;
 		$this->call($this->set_context('temp') . " --import", 'post', $keyblock);
 		$this->context = $_context;
 
-		if (false === $error = $this->get_error())
+		$error = $this->get_error();
+
+		if ($error === false)
 		{
 			return true;
 		}
@@ -538,12 +618,17 @@ class GPG
 	//			  found; of no use currently :-(
 	//			[0] - username
 	//			[1] - fingerprint
-	function recieve_pk($key_id, $keyserver = '')
+	/**
+	 * @return array<int, array<int, string>>|bool	The keys of the keyserver.
+	 */
+	public function recieve_pk(string $key_id, string $keyserver = ''): array|bool
 	{
 		// sanitizing user input
-		if (!$keyserver = $this->prepare_input($keyserver))
+		$keyserver = $this->prepare_input($keyserver);
+
+		if (!$keyserver)
 		{
-			$keyserver = $this->engine->db->gpg_server;
+			$keyserver = $this->engine->db->get_string('gpg_server');
 		}
 
 		$key_id = $this->prepare_input($key_id, 42);
@@ -554,11 +639,18 @@ class GPG
 		$this->context = $_context;
 
 		// loading gpg status codes
-		if (false === $status = $this->get_status())
+		$status = $this->get_status();
+
+		if ($status === false)
 		{
 			return false;
 		}
-		else foreach ($status as $index => $code)
+
+		$i = 0;
+		$output = [];
+		$result = false;
+
+		foreach ($status as $index => $code)
 		{
 			if ($code[0] == 'IMPORTED')
 			{
@@ -572,13 +664,14 @@ class GPG
 				// defining second output array element: fingerprint.
 				// however in case of import error we need to clear
 				// output set in the current cycle.
-				if ($status[$index + 1][0] == 'IMPORT_OK')
+				if (isset($status[$index + 1]) && $status[$index + 1][0] == 'IMPORT_OK')
 				{
 					$output[$i][1] = $status[$index + 1][2];
 				}
 				else
 				{
-					unset($output[$i--]);
+					unset($output[$i]);
+					$i--;
 				}
 			}
 			else if ($code[0] == 'IMPORT_RES')
@@ -597,7 +690,7 @@ class GPG
 	// move selected key from a temp keyring to the main keyring.
 	// $key_id variable is necessary to not allow passing of multiple
 	// uploaded keys
-	function accept_pk($key_id)
+	public function accept_pk(string $key_id): bool
 	{
 		$_context		= $this->context;
 		$key_id			= $this->prepare_input($key_id, 42);
@@ -605,7 +698,9 @@ class GPG
 		$this->context	= $_context;
 		$this->call("{$this->context} --import", 'post', $pack);
 
-		if (false === $error = $this->get_error())
+		$error = $this->get_error();
+
+		if ($error === false)
 		{
 			return true;
 		}
@@ -618,16 +713,20 @@ class GPG
 	// remove selected public key from the main keyring.
 	// in order to avoid ambiguity passing key fingerprint
 	// is needed.
-	function delete_pk($fingerprint)
+	public function delete_pk(string $fingerprint): bool
 	{
-		if (strlen($fingerprint = $this->prepare_input($fingerprint, 42)) < 42)
+		$fingerprint = $this->prepare_input($fingerprint, 42);
+
+		if (strlen($fingerprint) < 42)
 		{
 			return false;
 		}
 
 		$this->call("{$this->context} --delete-key $fingerprint");
 
-		if (false === $error = $this->get_error())
+		$error = $this->get_error();
+
+		if ($error === false)
 		{
 			return true;
 		}
@@ -638,12 +737,13 @@ class GPG
 	}
 
 	// extract selected public key from the keyring
-	function get_pk($key_id)
+	public function get_pk(string $key_id): string
 	{
 		$key_id	= $this->prepare_input($key_id, 42);
 		$key	= $this->call("{$this->context} --export $key_id");
+		$error	= $this->get_error();
 
-		if (false === $error = $this->get_error())
+		if ($error === false)
 		{
 			return $key;
 		}
@@ -654,12 +754,13 @@ class GPG
 	}
 
 	// encrypt passed plaintext data with selected public key
-	function encrypt_msg($plaintext, $key_id)
+	public function encrypt_msg(string $plaintext, string $key_id): string
 	{
 		$key_id		= $this->prepare_input($key_id, 42);
 		$ciphertext	= $this->call("{$this->context} --recipient $key_id --encrypt", 'post', $plaintext);
+		$error		= $this->get_error();
 
-		if (false === $error = $this->get_error())
+		if ($error === false)
 		{
 			return $ciphertext;
 		}
@@ -681,7 +782,10 @@ class GPG
 	//			2 = expired signature
 	//			3 = revoked key
 	// elements [1]-[3] may be null if input error encountered
-	function verify_msg($data)
+	/**
+	 * @return array<int, bool|int|string|null>	The result of the verification.
+	 */
+	public function verify_msg(string $data): array
 	{
 		// we are using '-v' specifically to catch clear message
 		// after signature verification is complete
@@ -697,13 +801,16 @@ class GPG
 		];
 
 		// checking status codes of the verification operation
-		if (false === $status = $this->get_status())
+		$status = $this->get_status();
+
+		if ($status === false)
 		{
 			// something's wrong, aborting
 			$results[0] = null;
 			return $results;
 		}
-		else foreach ($status as $code)
+
+		foreach ($status as $code)
 		{
 			if ($code[0] == 'VALIDSIG')
 			{
@@ -761,18 +868,18 @@ class GPG
 	// print packets listing for the given data
 	// which may be passed as a plain text or a
 	// binary object
-	function decode_packets($data)
+	public function decode_packets(string $data): string
 	{
 		return $this->call('--list-packets', 'post', $data);
 	}
 
 	// send the given key to the keyserver
-	function send_pk($key_id, $keyserver = '')
+	public function send_pk(string $key_id, string $keyserver = ''): bool
 	{
 		// defining keyserver
 		if (!$keyserver)
 		{
-			$keyserver = $this->engine->db->gpg_server;
+			$keyserver = $this->engine->db->get_string('gpg_server');
 		}
 		else
 		{
@@ -795,19 +902,26 @@ class GPG
 	//			'r' - revoked
 	//	[4] - (array):
 	//			(str) UID => (int) UID creation timestamp
-	function search_pk($string, $keyserver = '')
+	/**
+	 * @return array<string, array<int, mixed>>|false	The keys of the keyserver.
+	 */
+	public function search_pk(string $string, string $keyserver = ''): array|false
 	{
 		// matches limit
 		$max = 50;
 
 		// defining keyserver
-		if (!$keyserver = $this->prepare_input($keyserver))
+		$keyserver = $this->prepare_input($keyserver);
+
+		if (!$keyserver)
 		{
-			$keyserver = $this->engine->db->gpg_server;
+			$keyserver = $this->engine->db->get_string('gpg_server');
 		}
 
 		// correcting search string
-		if (str_starts_with($string = trim($string), '0x'))
+		$string = trim($string);
+
+		if (str_starts_with($string, '0x'))
 		{
 			$string = '=' . $string;
 		}
@@ -817,9 +931,10 @@ class GPG
 		{
 			$n = 0;
 			$results = [];
+			$key_id = '';
 
 			// filling results array
-			if ($rows = explode("\n", $list)) foreach ($rows as $row)
+			foreach (explode("\n", $list) as $row)
 			{
 				$cells = explode(':', $row);
 
@@ -836,7 +951,8 @@ class GPG
 						default	=> 'Undefined',
 					};
 
-					$results[$key_id = $cells[1]] = [
+					$key_id = $cells[1];
+					$results[$key_id] = [
 						0 => $type,
 						1 => (int) $cells[3],
 						2 => (int) $cells[4],
@@ -845,7 +961,7 @@ class GPG
 					];
 				}
 				// uid for the current pubkey element
-				else if ($cells[0] == 'uid')
+				else if ($cells[0] == 'uid' && isset($results[$key_id]))
 				{
 					$results[$key_id][4][$cells[1]] = (int) $cells[2];
 				}
@@ -859,7 +975,7 @@ class GPG
 	}
 
 	// DESTRUCTOR
-	function __destruct()
+	public function __destruct()
 	{
 		// flush session dir in the end of script execution
 		if ($dh = opendir($this->sessdir))

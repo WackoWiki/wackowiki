@@ -5,6 +5,15 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ * @var string                    $text
+ * @var array<string, mixed>      $options
+ */
+
 /*
 
 visualize color sets as boxes
@@ -20,7 +29,6 @@ visualize color sets as boxes
 */
 
 // set defaults
-$text						??= null;
 $options['border_width']	??= '1px';
 $options['bg_color']		??= '#ffa';
 $options['border_color']	??= '#000000';
@@ -28,8 +36,13 @@ $options['text_color']		??= '#000000';
 $options['width']			??= '200px';
 $options['spec']			??= 1;
 
-$sanitize = function($value, $filter)
+$sanitize = function (mixed $value, string $filter): ?string
 {
+	if (!is_string($value))
+	{
+		return null;
+	}
+
 	switch ($filter)
 	{
 		case 'color':
@@ -46,6 +59,7 @@ $sanitize = function($value, $filter)
 			{
 				return $value;
 			}
+			break;
 		case 'class':
 			if (preg_match('/[^A-Za-z0-9_-]/', $value))
 			{
@@ -53,16 +67,21 @@ $sanitize = function($value, $filter)
 			}
 			break;
 	}
+
+	return null;
 };
 
-$bgcolor			=
-$tpl->s_bgcolor		= $sanitize($options['bg_color'], 'color');
-$tpl->s_bdwidth		= $sanitize($options['border_width'], 'width');
-$bdcolor			=
-$tpl->s_bdcolor		= $sanitize($options['border_color'], 'color');
-$tpl->s_width		= $sanitize($options['width'], 'width');
-$color				=
-$tpl->s_color		= $sanitize($options['text_color'], 'color');
+$bgcolor			= $sanitize((string) $options['bg_color'], 'color');
+$bdcolor			= $sanitize((string) $options['border_color'], 'color');
+$bdwidth			= $sanitize((string) $options['border_width'], 'width');
+$width				= $sanitize((string) $options['width'], 'width');
+$color				= $sanitize((string) $options['text_color'], 'color');
+
+$tpl->s_bgcolor		= $bgcolor;
+$tpl->s_bdwidth		= $bdwidth;
+$tpl->s_bdcolor		= $bdcolor;
+$tpl->s_width		= $width;
+$tpl->s_color		= $color;
 $tpl->text			= $this->format($text);
 
 if ($options['spec'])

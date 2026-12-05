@@ -1,5 +1,19 @@
 <?php
 
+if (!defined('IN_WACKO'))
+{
+	exit;
+}
+
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ * @var string                    $text
+ * @var array<string, mixed>      $options
+ */
+
 /*
 	converts inline csv data into a table
 
@@ -20,7 +34,9 @@ $delim	= match($options['delim']) {
 };
 
 $blanks		= 0;
-$csv_lines	= preg_split('/[\n]/', $text);
+$csv_lines	= preg_split('/[\n]/', $text) ?: [];
+$class		= [];
+$title		= [];
 
 // asserts what precedes the ; is not a backslash \\\\, doesn't account for \\; (escaped backslash semicolon)
 // https://stackoverflow.com/questions/40479546/how-to-split-on-white-spaces-not-between-quotes
@@ -43,7 +59,7 @@ foreach ($csv_lines as $i => $line)
 
 	$tpl->enter('c_');
 
-	foreach (preg_split($regex_split, $line) as $r => $field)
+	foreach (preg_split($regex_split, $line) ?: [] as $r => $field)
 	{
 		$tpl->commit = true; // alternation hack
 
@@ -58,7 +74,7 @@ foreach ($csv_lines as $i => $line)
 
 			if (preg_match('/([\/\\\\|])(.*)\\1$/', $title[$r], $align))
 			{
-				$class[$r] .= match($align[1]) {
+				$class[$r] = ($class[$r] ?? '') . match($align[1]) {
 					'/'		=> 't-right',
 					'\\'	=> 't-left',
 					'|'		=> 't-center',
@@ -67,7 +83,7 @@ foreach ($csv_lines as $i => $line)
 				$title[$r] = $align[2];
 			}
 
-			$tpl->h_class	= $class[$r];
+			$tpl->h_class	= $class[$r] ?? '';
 			$tpl->h_title	= $title[$r];
 			continue;
 		}
@@ -75,12 +91,12 @@ foreach ($csv_lines as $i => $line)
 		// if a cell is blank, echo NBSP
 		if (preg_match('/^\s*$/', $field))
 		{
-			$tpl->t_class	= $class[$r];
+			$tpl->t_class	= $class[$r] ?? '';
 			$tpl->t_cell	= "\u{00A0}";
 			continue;
 		}
 		// extract the cell out of it's quotes
-		else if (preg_match('/^\s*(\"?)(.*?)\\1\s*$/', $field, $matches))
+		else if (preg_match('/^\s*("?)(.*?)\\1\s*$/', $field, $matches))
 		{
 			if ($matches[1] == '"')
 			{
@@ -89,7 +105,7 @@ foreach ($csv_lines as $i => $line)
 			}
 			else
 			{
-				$cell		= preg_replace($regex_escaped, $delim, $matches[2]);
+				$cell		= preg_replace($regex_escaped, $delim, $matches[2]) ?? $matches[2];
 			}
 
 			// [[wiki link]]
@@ -99,7 +115,7 @@ foreach ($csv_lines as $i => $line)
 
 				foreach ($all_links[1] as $camel_link)
 				{
-					$linked = preg_replace('/\[\[' . $camel_link . '\]\]/', $this->link($camel_link), $linked);
+					$linked = preg_replace('/\[\[' . $camel_link . '\]\]/', $this->link($camel_link), $linked) ?? $linked;
 				}
 			}
 			// [[url label]]
@@ -111,9 +127,9 @@ foreach ($csv_lines as $i => $line)
 				{
 					if(preg_match('/^(\S+)(\s+(.+))?$/us', $url_link, $matches))
 					{
-						$url	= $matches[1] ?? '';
-						$text	= $matches[3] ?? '';
-						$linked	= preg_replace('#\[\[' . $matches[0] . '\]\]#', $this->link($url, '', $text), $linked);
+						$url			= $matches[1];
+						$link_text		= $matches[3] ?? '';
+						$linked		= preg_replace('#\[\[' . $matches[0] . '\]\]#', $this->link($url, '', $link_text), $linked) ?? $linked;
 					}
 				}
 			}
@@ -122,12 +138,12 @@ foreach ($csv_lines as $i => $line)
 				$linked = Ut::html($cell);
 			}
 
-			$tpl->t_class	= $class[$r];
+			$tpl->t_class	= $class[$r] ?? '';
 			$tpl->t_cell	= $linked;
 			continue;
 		}
 
-		$tpl->t_class	= $class[$r];
+		$tpl->t_class	= $class[$r] ?? '';
 		$tpl->t_cell	= 'ERROR!';
 	}
 
