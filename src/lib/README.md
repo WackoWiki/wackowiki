@@ -15,7 +15,7 @@ The version and status of each is summarized below:
 | htmlsax3			| HTMLSAX3			| 4.1.3		| Composer |
 | php-diff			| php-diff			| 2.5.2		| Composer |
 | phiki				| phiki				| 2.2.1		| Composer |
-| phpmailer			| PHPMailer			| 7.2.0		| Composer |
+| phpmailer			| PHPMailer			| 7.4.1		| Composer |
 | phpthumb			| PhpThumb			| 2.5.1		| Composer |
 | safehtml			| SafeHTML			| 1.4.3		| Composer |
 | simplepie			| SimplePie			| 1.9.0		| Composer |
