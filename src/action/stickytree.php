@@ -126,6 +126,19 @@ $prepare = function (array $pages)
 };
 
 // ---- data ----
+// Load the parent first: it is used to detect (and suppress) the duplicate
+// entry that would otherwise appear at the end of the ancestor list.
+$parent_row = null;
+
+if ($parent && $parent_id)
+{
+	if ($row = $this->load_page('', $parent_id, null, LOAD_META))
+	{
+		$prepared	= $prepare([$row]);
+		$parent_row	= $prepared[0] ?? null;
+	}
+}
+
 $ancestor_rows = [];
 
 if ($ancestors && $parent_id)
@@ -143,22 +156,17 @@ if ($ancestors && $parent_id)
 
 		if ($page = $this->load_page($tag, 0, null, LOAD_META))
 		{
+			// The direct parent is already shown in the parent section - do not repeat it.
+			if ($parent_row && (int) $page['page_id'] === (int) $parent_row['page_id'])
+			{
+				continue;
+			}
+
 			$ancestor_rows[] = $page;
 		}
 	}
 
 	$ancestor_rows = $prepare(array_reverse($ancestor_rows));
-}
-
-$parent_row = null;
-
-if ($parent && $parent_id)
-{
-	if ($row = $this->load_page('', $parent_id, null, LOAD_META))
-	{
-		$prepared	= $prepare([$row]);
-		$parent_row	= $prepared[0] ?? null;
-	}
 }
 
 $sibling_rows	= $siblings ? $prepare($load_by_parent($parent_id)) : [];
