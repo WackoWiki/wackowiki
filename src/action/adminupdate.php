@@ -330,5 +330,67 @@ if ($this->is_admin())
 			echo 'All good. SQLite virtuale table ' . $prefix . 'page_fts already exist.';
 		}
 	}
+
+	########################################################
+	##            Set the depth and the parent of pages   ##
+	########################################################
+
+	echo '<h4>5. Set the depth and the parent of the pages</h4>';
+
+	/* The parent of a page is the page whose name is the name of the page
+	 * without its last part. The core stores that relation in the rows of
+	 * the pages (the column `parent_id`) and the depth of a page is the
+	 * number of the parts of its name (the column `depth`). The tree of
+	 * the wiki reads both of them from there.
+	 *
+	 * The relation is wrong when a page was created before its parent, when
+	 * a cluster was renamed and when a page was removed for good.
+	 */
+
+	$wrong_parents = $this->inconsistent_parents();
+
+	if (isset($_POST['set_parents']))
+	{
+		$changed = $this->set_page_parents();
+
+		echo 'The parents of the pages are set: ' . $changed . ' pages.';
+	}
+	else
+	{
+		if ($wrong_parents)
+		{
+			echo '<table class="usertable">' . "\n" .
+					'<tr class="userrow">
+						<th>page_id</th>
+						<th>tag</th>
+						<th>parent_id</th>
+						<th>new parent_id</th>
+						<th>depth</th>
+						<th>new depth</th>
+					</tr>' . "\n";
+
+			foreach ($wrong_parents as $page)
+			{
+				echo '<tr class="userrow">
+						<td>' . $page['page_id'] . '</td>
+						<td>' . $page['tag'] . '</td>
+						<td>' . $page['parent_id'] . '</td>
+						<td>' . $page['new_parent_id'] . '</td>
+						<td>' . $page['depth'] . '</td>
+						<td>' . $page['new_depth'] . '</td>
+					</tr>' . "\n";
+			}
+
+			echo '</table>' . "\n";
+		}
+		else
+		{
+			echo 'All good. No pages with a wrong parent or a wrong depth found.';
+		}
+
+		echo $this->form_open('set_parents');
+		echo '<button type="submit" class="btn btn-primary" name="set_parents">' . $this->_t('UpdateButton') . '</button>' . "\n";
+		echo $this->form_close();
+	}
 }
 

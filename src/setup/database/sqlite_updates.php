@@ -79,6 +79,21 @@ $alter_user_setting_r6_2_8 = "ALTER TABLE {$pref}user_setting ADD COLUMN widescr
 // [6.3.0] dark_mode -> color_scheme
 $alter_user_setting_r6_2_9 = "ALTER TABLE {$pref}user_setting RENAME COLUMN dark_mode TO color_scheme";
 
+$alter_user_setting_r6_3_0 = "ALTER TABLE {$pref}user_setting ADD COLUMN sticky_rails TINYINT NOT NULL DEFAULT 0";
+$alter_user_setting_r6_3_1 = "ALTER TABLE {$pref}user_setting ADD COLUMN sticky_rail_mode TINYINT NOT NULL DEFAULT 0";
+$alter_user_setting_r6_3_2 = "ALTER TABLE {$pref}user_setting ADD COLUMN sticky_toc TINYINT NOT NULL DEFAULT 1";
+$alter_user_setting_r6_3_3 = "ALTER TABLE {$pref}user_setting ADD COLUMN sticky_tree TINYINT NOT NULL DEFAULT 1";
+$alter_user_setting_r6_3_4 = "ALTER TABLE {$pref}user_setting ADD COLUMN sticky_toc_neighbours TINYINT NOT NULL DEFAULT 5";
+$alter_user_setting_r6_3_5 = "ALTER TABLE {$pref}user_setting ADD COLUMN sticky_toc_comments TINYINT NOT NULL DEFAULT 1";
+$alter_user_setting_r6_3_6 = "ALTER TABLE {$pref}user_setting ADD COLUMN sticky_tree_parent TINYINT NOT NULL DEFAULT 1";
+$alter_user_setting_r6_3_7 = "ALTER TABLE {$pref}user_setting ADD COLUMN sticky_tree_siblings TINYINT NOT NULL DEFAULT 1";
+$alter_user_setting_r6_3_8 = "ALTER TABLE {$pref}user_setting ADD COLUMN sticky_tree_children TINYINT NOT NULL DEFAULT 1";
+$alter_user_setting_r6_3_9 = "ALTER TABLE {$pref}user_setting ADD COLUMN sticky_tree_ancestors TINYINT NOT NULL DEFAULT 0";
+
+// The tree of the pages: the parent of a page is the id of the page that
+// holds its name. The index of the column serves the tree of the sticky
+// rail, it looks for the children of a page.
+$create_index_page_parent_id_r6_3_10 = "CREATE INDEX IF NOT EXISTS \"{$pref}page_idx_parent_id\" ON \"{$pref}page\" (\"parent_id\")";
 
 // USERGROUP
 

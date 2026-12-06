@@ -66,6 +66,17 @@
  * @var string	$alter_user_setting_r6_2_7
  * @var string	$alter_user_setting_r6_2_8
  * @var string	$alter_user_setting_r6_2_9
+ * @var string	$alter_user_setting_r6_3_0
+ * @var string	$alter_user_setting_r6_3_1
+ * @var string	$alter_user_setting_r6_3_2
+ * @var string	$alter_user_setting_r6_3_3
+ * @var string	$alter_user_setting_r6_3_4
+ * @var string	$alter_user_setting_r6_3_5
+ * @var string	$alter_user_setting_r6_3_6
+ * @var string	$alter_user_setting_r6_3_7
+ * @var string	$alter_user_setting_r6_3_8
+ * @var string	$alter_user_setting_r6_3_9
+ * @var string	$create_index_page_parent_id_r6_3_10
  */
 
 // Install Query Arrays
@@ -170,6 +181,7 @@ $upgrade['6.3.0'][]	= ['update',	'config',			$update_config_r6_3_0];
 
 
 // page
+$upgrade['6.3.2'][]		= ['create',	'page',				$create_index_page_parent_id_r6_3_10];
 
 
 #$upgrade['6.2.0'][]	= ['update',	'page',				$update_page_r6_x_0];
@@ -195,6 +207,18 @@ $upgrade['6.2.1'][]		= ['alter',		'user_setting',		$alter_user_setting_r6_2_6];
 $upgrade['6.2.1'][]		= ['alter',		'user_setting',		$alter_user_setting_r6_2_7];
 $upgrade['6.2.1'][]		= ['alter',		'user_setting',		$alter_user_setting_r6_2_8];
 $upgrade['6.3.0'][]		= ['alter',		'user_setting',		$alter_user_setting_r6_2_9];
+
+$upgrade['6.3.2'][]		= ['alter',		'user_setting',		$alter_user_setting_r6_3_0];
+$upgrade['6.3.2'][]		= ['alter',		'user_setting',		$alter_user_setting_r6_3_1];
+$upgrade['6.3.2'][]		= ['alter',		'user_setting',		$alter_user_setting_r6_3_2];
+$upgrade['6.3.2'][]		= ['alter',		'user_setting',		$alter_user_setting_r6_3_3];
+$upgrade['6.3.2'][]		= ['alter',		'user_setting',		$alter_user_setting_r6_3_4];
+$upgrade['6.3.2'][]		= ['alter',		'user_setting',		$alter_user_setting_r6_3_5];
+$upgrade['6.3.2'][]		= ['alter',		'user_setting',		$alter_user_setting_r6_3_6];
+$upgrade['6.3.2'][]		= ['alter',		'user_setting',		$alter_user_setting_r6_3_7];
+$upgrade['6.3.2'][]		= ['alter',		'user_setting',		$alter_user_setting_r6_3_8];
+$upgrade['6.3.2'][]		= ['alter',		'user_setting',		$alter_user_setting_r6_3_9];
+
 
 // usergroup
 

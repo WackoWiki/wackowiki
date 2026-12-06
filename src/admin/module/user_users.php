@@ -356,7 +356,11 @@ final class UserUsersAdmin
 			'INSERT INTO ' . $prefix . 'user_setting ('
 			. 'user_id, user_lang, list_count, theme, diff_mode, notify_minor_edit, '
 			. 'notify_page, notify_comment, sorting_comments, comments_offset, '
-			. 'allow_intercom, allow_massemail, send_watchmail) '
+			. 'allow_intercom, allow_massemail, send_watchmail, '
+			. 'sticky_rails, sticky_rail_mode, sticky_toc, sticky_tree, '
+			. 'sticky_toc_neighbours, sticky_toc_comments, sticky_tree_parent, '
+			. 'sticky_tree_siblings, sticky_tree_children, sticky_tree_ancestors, '
+			. 'color_scheme) '
 			. 'VALUES ('
 			. $new_id . ', '
 			. $db->q($user_lang) . ', '
@@ -370,7 +374,23 @@ final class UserUsersAdmin
 			. (int) $db->comments_offset . ', '
 			. (int) $db->allow_intercom . ', '
 			. (int) $db->allow_massemail . ', '
-			. '1)'
+			. '1, '
+			// The settings of the panels of the user: the settings of the
+			// wiki, the user changes them in the tab of the navigation of
+			// their settings.
+			. (int) $db->sticky_rails . ', '
+			. (int) $db->sticky_rail_mode . ', '
+			. (int) $db->sticky_toc . ', '
+			. (int) $db->sticky_tree . ', '
+			. (int) $db->sticky_toc_neighbours . ', '
+			. (int) $db->sticky_toc_comments . ', '
+			. (int) $db->sticky_tree_parent . ', '
+			. (int) $db->sticky_tree_siblings . ', '
+			. (int) $db->sticky_tree_children . ', '
+			. (int) $db->sticky_tree_ancestors . ', '
+			// The color scheme of the wiki: the user changes it in the tab
+			// of the general settings of their account.
+			. (int) $db->color_scheme . ')'
 			);
 
 		$engine->add_user_page($user_name, $user_lang);

@@ -566,6 +566,162 @@ class Wacko
 	}
 
 	/**
+	 * The pages whose parent or depth is wrong.
+	 *
+	 * The parent of a page is the page whose name is the name of the page
+	 * without its last part. The core stores that relation in the rows of
+	 * the pages (the column `parent_id`) and the depth of a page is the
+	 * number of the parts of its name (the column `depth`). The tree of
+	 * the wiki reads both of them from there.
+	 *
+	 * @param string	$tag		The name of the root of the cluster, every
+	 *							page of the wiki when it is empty.
+	 *
+	 * @return array<int, array<string, mixed>>	The rows of the pages that are wrong.
+	 */
+	function inconsistent_parents(string $tag = ''): array
+	{
+		$pages = $this->pages_of_cluster($tag);
+
+		if (!$pages)
+		{
+			return [];
+		}
+
+		// The ids of the pages of the cluster: the parent of a page of the
+		// cluster is a page of the cluster. Only the root of the cluster
+		// may have a parent that is outside of it.
+		$ids = [];
+
+		foreach ($pages as $page)
+		{
+			$ids[(string) $page['tag']] = (int) $page['page_id'];
+		}
+
+		$wrong = [];
+
+		foreach ($pages as $page)
+		{
+			$name		= (string) $page['tag'];
+			$parent_id	= $this->parent_id_of_name($name, $ids);
+			$depth		= $this->get_page_depth($name);
+
+			if ($parent_id !== (int) $page['parent_id'] || $depth !== (int) $page['depth'])
+			{
+				$wrong[] = [
+					'page_id'		=> (int) $page['page_id'],
+					'tag'			=> $name,
+					'parent_id'		=> (int) $page['parent_id'],
+					'new_parent_id'	=> $parent_id,
+					'depth'			=> (int) $page['depth'],
+					'new_depth'		=> $depth,
+				];
+			}
+		}
+
+		return $wrong;
+	}
+
+	/**
+	 * Set the parents and the depths of the pages.
+	 *
+	 * The parent of a page is the page whose name is the name of the page
+	 * without its last part. The core stores that relation in the rows of
+	 * the pages (the column `parent_id`) and the depth of a page is the
+	 * number of the parts of its name (the column `depth`). The tree of
+	 * the wiki reads both of them from there.
+	 *
+	 * The routine sets the relation for the pages of the cluster of a name,
+	 * for every page of the wiki when the name is empty. The core calls it
+	 * when a page is created, when a page is renamed and when a page is
+	 * removed for good: the relation of the pages around them changes then.
+	 *
+	 * @param string	$tag		The name of the root of the cluster, every
+	 *							page of the wiki when it is empty.
+	 *
+	 * @return int		The number of the rows that the routine changed.
+	 */
+	function set_page_parents(string $tag = ''): int
+	{
+		$changed = 0;
+
+		foreach ($this->inconsistent_parents($tag) as $page)
+		{
+			$this->db->sql_query(
+				'UPDATE ' . $this->prefix . 'page SET ' .
+					'parent_id	= ' . (int) $page['new_parent_id'] . ', ' .
+					'depth		= ' . (int) $page['new_depth'] . ' ' .
+				'WHERE page_id = ' . (int) $page['page_id'] . ' ' .
+				$this->db->limit()
+			);
+
+			$changed += $this->db->affected_rows;
+
+			// The copy of the page in the cache holds the old parent of the
+			// page: the core must not serve it any more.
+			$this->clear_page_cache((int) $page['page_id'], (string) $page['tag']);
+		}
+
+		return $changed;
+	}
+
+	/**
+	 * The id of the parent of a name.
+	 *
+	 * The parent of a page is the page whose name is the name of the page
+	 * without its last part. A page whose parent does not exist is a page
+	 * of the root of the wiki: its parent is zero.
+	 *
+	 * @param string				$tag		The name of the page.
+	 * @param array<string, int>	$ids		The ids of the pages that are known.
+	 *
+	 * @return int		The id of the parent of the page.
+	 */
+	private function parent_id_of_name(string $tag, array $ids = []): int
+	{
+		$position = mb_strrpos($tag, '/');
+
+		if ($position === false)
+		{
+			// The page is a page of the root of the wiki.
+			return 0;
+		}
+
+		$parent_tag = mb_substr($tag, 0, $position);
+
+		if (isset($ids[$parent_tag]))
+		{
+			return $ids[$parent_tag];
+		}
+
+		return $this->get_page_id($parent_tag);
+	}
+
+	/**
+	 * The pages of a cluster: the page of the name and the pages below it.
+	 *
+	 * The comments of the wiki are not a part of the tree of the wiki: they
+	 * are not in the answer.
+	 *
+	 * @param string	$tag		The name of the root of the cluster, every
+	 *							page of the wiki when it is empty.
+	 *
+	 * @return array<int, array<string, mixed>>	The rows of the pages.
+	 */
+	private function pages_of_cluster(string $tag): array
+	{
+		return $this->db->load_all(
+			'SELECT page_id, tag, parent_id, depth ' .
+			'FROM ' . $this->prefix . 'page ' .
+			'WHERE comment_on_id = 0 ' .
+				($tag !== ''
+					? 'AND (tag = ' . $this->db->q($tag) . ' ' .
+						'OR tag LIKE ' . $this->db->q($tag . '/%') . ') '
+					: '')
+		);
+	}
+
+	/**
 	 * Returns the 1-based comments page number on which the given comment appears.
 	 *
 	 * @param int    $comment_on_id  ID of the parent page
@@ -3087,6 +3243,14 @@ class Wacko
 
 			// Re‑fetch page_id after insert
 			$page_id = $this->get_page_id($tag);
+
+			// The pages that are below the new page: the core knows their
+			// parent now. A page that was created before its parent was
+			// waiting for it.
+			if (!$comment_on_id)
+			{
+				$this->set_page_parents($tag);
+			}
 
 			// The page exists now: the core must not remember that the page
 			// was wanted (that it did not exist).
@@ -7936,7 +8100,9 @@ class Wacko
 				s.autocomplete, s.numerate_links, s.diff_mode, s.notify_minor_edit, s.notify_page, s.notify_comment, s.dont_redirect,
 				s.send_watchmail, s.show_files, s.allow_intercom, s.allow_massemail, s.hide_lastsession, s.validate_ip, s.wikiedit_toolbar,
 				s.editor_height, s.autosave_draft, s.color_scheme, s.syntax_highlighting, s.live_preview, s.zenmode, s.widescreen_mode,
-				s.noid_pubs, s.session_length, s.timezone, s.date_preference, s.sorting_comments, s.comments_offset ' .
+				s.noid_pubs, s.session_length, s.timezone, s.date_preference, s.sorting_comments, s.comments_offset,
+				s.sticky_rails, s.sticky_rail_mode, s.sticky_toc, s.sticky_tree, s.sticky_toc_neighbours, s.sticky_toc_comments,
+				s.sticky_tree_parent, s.sticky_tree_siblings, s.sticky_tree_children, s.sticky_tree_ancestors ' .
 			'FROM ' . $this->prefix . 'user u ' .
 				'LEFT JOIN ' . $this->prefix . 'user_setting s ON (u.user_id = s.user_id) ' .
 			'WHERE ' . ($user_id
@@ -7997,9 +8163,21 @@ class Wacko
 	}
 
 	// extract specific element from user session array
+	/**
+	 * The setting of the visitor of the request.
+	 *
+	 * The profile of the visitor is not in the session when nobody is logged
+	 * in: the read of the session must not warn then, the guest has no
+	 * settings of their own.
+	 *
+	 * @param string	$setting	The name of the setting.
+	 * @param bool		$guest		Whether the setting belongs to the guest of the wiki.
+	 *
+	 * @return mixed	The value of the setting, null when the visitor has none.
+	 */
 	function get_user_setting(string $setting, bool $guest = false): mixed
 	{
-		$profile = $guest ? $this->sess->guest_profile : $this->sess->user_profile;
+		$profile = $guest ? ($this->sess->guest_profile ?? null) : ($this->sess->user_profile ?? null);
 
 		return is_array($profile) ? ($profile[$setting] ?? null) : null;
 	}
@@ -10166,9 +10344,12 @@ class Wacko
 				{
 					$item = $title ? $link[2] : $link[1];
 
+					// The page of the request is not a link when the visitor
+					// reads it: the trail shows the page of the request as
+					// the text of the last entry.
 					if ($linking
 						&& (	$page_id != $link[0]
-							|| ($page_id == $link[0]) && $this->method != 'show'))
+							|| $this->method != 'show'))
 					{
 						$item = $this->link($link[1], '', $item);
 					}
@@ -11029,6 +11210,13 @@ class Wacko
 				'WHERE to_page_id = ' . (int) $page_id . ' ' .
 					'OR to_tag = ' . $this->db->q($tag)
 			);
+
+			// The pages of the old name and of the new name: the core knows
+			// their parent now. The pages of a cluster that is renamed are
+			// renamed one after the other: the parent of a page is not
+			// always there when the page is renamed.
+			$this->set_page_parents($tag);
+			$this->set_page_parents($new_tag);
 		}
 
 		return $renamed;
@@ -11154,7 +11342,7 @@ class Wacko
 		// The pages that are gone: the counters of their owners must know
 		// about them.
 		$gone = $this->db->load_all(
-			'SELECT page_id, owner_id, comment_on_id ' .
+			'SELECT page_id, tag, owner_id, comment_on_id ' .
 			'FROM ' . $this->prefix . 'page ' .
 			'WHERE page_id IN (' . $this->ids_string($page_ids) . ')'
 		);
@@ -11189,6 +11377,10 @@ class Wacko
 		foreach ($gone as $page)
 		{
 			$this->update_counters_of_page($page, (int) ($page['comment_on_id'] ?? 0));
+
+			// The pages that are below the page that is gone: they know that
+			// their parent is not there any more.
+			$this->set_page_parents((string) ($page['tag'] ?? ''));
 		}
 
 		foreach ($versions as $version)

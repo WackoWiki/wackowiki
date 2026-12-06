@@ -218,6 +218,7 @@ $tbl_page = <<<STR
 	CREATE INDEX "page_idx_created" ON "{$pref}page" ("created");
 	CREATE INDEX "page_idx_deleted" ON "{$pref}page" ("deleted");
 	CREATE INDEX "page_idx_depth" ON "{$pref}page" ("depth");
+	CREATE INDEX "page_idx_parent_id" ON "{$pref}page" ("parent_id");
 	CREATE INDEX "page_idx_minor_edit" ON "{$pref}page" ("minor_edit");
 	CREATE INDEX "page_idx_modified" ON "{$pref}page" ("modified");
 	CREATE INDEX "page_idx_owner_id" ON "{$pref}page" ("owner_id");
@@ -367,7 +368,17 @@ $tbl_user_setting = <<<STR
 		"timezone" VARCHAR(100) NOT NULL DEFAULT 'UTC' ,
 		"date_preference" VARCHAR(10) NULL DEFAULT 'default' ,
 		"sorting_comments" TINYINT NOT NULL DEFAULT '0' ,
-		"comments_offset" TINYINT NOT NULL DEFAULT '0'
+		"comments_offset" TINYINT NOT NULL DEFAULT '0' ,
+		"sticky_rails" TINYINT NOT NULL DEFAULT '0' ,
+		"sticky_rail_mode" TINYINT NOT NULL DEFAULT '0' ,
+		"sticky_toc" TINYINT NOT NULL DEFAULT '1' ,
+		"sticky_tree" TINYINT NOT NULL DEFAULT '1' ,
+		"sticky_toc_neighbours" TINYINT NOT NULL DEFAULT '5' ,
+		"sticky_toc_comments" TINYINT NOT NULL DEFAULT '1' ,
+		"sticky_tree_parent" TINYINT NOT NULL DEFAULT '1' ,
+		"sticky_tree_siblings" TINYINT NOT NULL DEFAULT '1' ,
+		"sticky_tree_children" TINYINT NOT NULL DEFAULT '1' ,
+		"sticky_tree_ancestors" TINYINT NOT NULL DEFAULT '0'
 	);
 	CREATE INDEX "user_setting_idx_send_watchmail" ON "{$pref}user_setting" ("send_watchmail");
 	CREATE UNIQUE INDEX "user_setting_idx_user_id" ON "{$pref}user_setting" ("user_id");

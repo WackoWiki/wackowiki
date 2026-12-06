@@ -81,6 +81,22 @@ $alter_user_setting_r6_2_8 = "ALTER TABLE {$pref}user_setting ADD widescreen_mod
 // [6.3.0] dark_mode -> color_scheme
 $alter_user_setting_r6_2_9 = "ALTER TABLE {$pref}user_setting CHANGE dark_mode color_scheme TINYINT UNSIGNED NOT NULL DEFAULT '0'";
 
+$alter_user_setting_r6_3_0 = "ALTER TABLE {$pref}user_setting ADD sticky_rails TINYINT(1) UNSIGNED NOT NULL DEFAULT '0' AFTER comments_offset";
+$alter_user_setting_r6_3_1 = "ALTER TABLE {$pref}user_setting ADD sticky_rail_mode TINYINT(1) UNSIGNED NOT NULL DEFAULT '0' AFTER sticky_rails";
+$alter_user_setting_r6_3_2 = "ALTER TABLE {$pref}user_setting ADD sticky_toc TINYINT(1) UNSIGNED NOT NULL DEFAULT '1' AFTER sticky_rail_mode";
+$alter_user_setting_r6_3_3 = "ALTER TABLE {$pref}user_setting ADD sticky_tree TINYINT(1) UNSIGNED NOT NULL DEFAULT '1' AFTER sticky_toc";
+$alter_user_setting_r6_3_4 = "ALTER TABLE {$pref}user_setting ADD sticky_toc_neighbours TINYINT(3) UNSIGNED NOT NULL DEFAULT '5' AFTER sticky_tree";
+$alter_user_setting_r6_3_5 = "ALTER TABLE {$pref}user_setting ADD sticky_toc_comments TINYINT(1) UNSIGNED NOT NULL DEFAULT '1' AFTER sticky_toc_neighbours";
+$alter_user_setting_r6_3_6 = "ALTER TABLE {$pref}user_setting ADD sticky_tree_parent TINYINT(1) UNSIGNED NOT NULL DEFAULT '1' AFTER sticky_toc_comments";
+$alter_user_setting_r6_3_7 = "ALTER TABLE {$pref}user_setting ADD sticky_tree_siblings TINYINT(1) UNSIGNED NOT NULL DEFAULT '1' AFTER sticky_tree_parent";
+$alter_user_setting_r6_3_8 = "ALTER TABLE {$pref}user_setting ADD sticky_tree_children TINYINT(1) UNSIGNED NOT NULL DEFAULT '1' AFTER sticky_tree_siblings";
+$alter_user_setting_r6_3_9 = "ALTER TABLE {$pref}user_setting ADD sticky_tree_ancestors TINYINT(1) UNSIGNED NOT NULL DEFAULT '0' AFTER sticky_tree_children";
+
+// The tree of the pages: the parent of a page is the id of the page that
+// holds its name. The index of the column serves the tree of the sticky
+// rail, it looks for the children of a page.
+$create_index_page_parent_id_r6_3_10 = "CREATE INDEX idx_parent_id ON {$pref}page (parent_id)";
+
 
 // USERGROUP
 

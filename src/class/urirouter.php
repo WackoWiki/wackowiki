@@ -611,7 +611,7 @@ class UriRouter
 						}
 
 						return $x[0];
-					}, $line[0] ?? '');
+					}, $line[0]);
 
 				// check main regex for validity
 				if ($regex && @preg_match($regex, '') === false)

@@ -328,6 +328,12 @@ function admin_maint_inconsistencies(Wacko $engine, string $module): void
 			$inconsistencies['3.5'] = ['revision without valid owner_id', count($page_user)];
 				// -> UPDATE / assign to new user
 
+			// 4.1 page with a wrong parent or a wrong depth
+			$wrong_parents = $engine->inconsistent_parents();
+
+			$inconsistencies['4.1'] = ['page with a wrong parent or a wrong depth', count($wrong_parents)];
+				// -> UPDATE / set the parent and the depth
+
 			// check summary
 			echo '<table class="formation" style="max-width:600px; border-spacing: 1px; border-collapse: separate; padding: 4px;">';
 			?>
@@ -676,6 +682,9 @@ function admin_maint_inconsistencies(Wacko $engine, string $module): void
 					AND owner_id NOT IN (SELECT user_id FROM ' . $prefix . 'user)');
 
 			$_solved['3.5'] = ['revision without valid owner_id', $engine->db->affected_rows];
+
+			// 4.1 page with a wrong parent or a wrong depth
+			$_solved['4.1'] = ['page with a wrong parent or a wrong depth', $engine->set_page_parents()];
 
 			// execution summery
 			echo '<table class="formation" style="max-width: 600px; border-spacing: 1px; border-collapse: separate; padding: 4px;">';

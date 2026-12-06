@@ -22,6 +22,7 @@ if (!defined('IN_WACKO'))
  * @property string	$base_url                      The address of the wiki.
  * @property string	$category_page                 The value of the configuration.
  * @property string	$changes_page                  The value of the configuration.
+ * @property int		$color_scheme                  The value of the configuration.
  * @property string	$comments_page                 The value of the configuration.
  * @property string	$cookie_path                   The path of the cookies of the wiki.
  * @property string	$cookie_prefix                 The prefix of the cookies of the wiki.
@@ -250,10 +251,19 @@ if (!defined('IN_WACKO'))
  * @property int	$source_handler                The value of the configuration.
  * @property int	$spam_filter                   The value of the configuration.
  * @property int	$sql_mode                      The value of the configuration.
+ * @property int	$sticky_rail_mode               The value of the configuration.
+ * @property int	$sticky_rail_width              The value of the configuration.
+ * @property int	$sticky_rails                   The value of the configuration.
  * @property int	$sticky_toc                    The value of the configuration.
  * @property int	$sticky_toc_comments           The value of the configuration.
  * @property int	$sticky_toc_min                The value of the configuration.
  * @property int	$sticky_toc_neighbours         The value of the configuration.
+ * @property int	$sticky_tree                    The value of the configuration.
+ * @property int	$sticky_tree_ancestors          The value of the configuration.
+ * @property int	$sticky_tree_children           The value of the configuration.
+ * @property int	$sticky_tree_depth              The value of the configuration.
+ * @property int	$sticky_tree_parent             The value of the configuration.
+ * @property int	$sticky_tree_siblings           The value of the configuration.
  * @property int	$store_deleted_pages           The value of the configuration.
  * @property int	$svg_sanitizer                 The value of the configuration.
  * @property int	$system_message_audience       The value of the configuration.

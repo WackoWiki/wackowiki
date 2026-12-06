@@ -73,6 +73,9 @@ if (!function_exists('move'))
 	{
 		$user		= $engine->get_user();
 		$user_id	= $engine->get_user_id();
+		// The name of the page that is moved: the row of the page holds
+		// the name as a text.
+		$old_tag	= (string) $old_page['tag'];
 
 		if ($engine->check_acl((string) ($user['user_name'] ?? ''), $engine->db->rename_global_acl)
 		|| $engine->get_page_owner_id((int) $old_page['page_id']) == $user_id)
@@ -81,13 +84,13 @@ if (!function_exists('move'))
 			{
 				$log->log_n_l_message = $engine->_t('InvalidWikiName');
 			}
-			else if ($old_page['tag'] == $new_tag)
+			else if ($old_tag == $new_tag)
 			{
 				$log->log_n_l_message = Ut::perc_replace($engine->_t('AlreadyNamed'), '<strong>' . $engine->link($new_tag) . '</strong>');
 			}
 			else
 			{
-				if ($old_page['tag'] != $new_tag && $engine->load_page($new_tag, 0, null, LOAD_CACHE, LOAD_META))
+				if ($engine->load_page($new_tag, 0, null, LOAD_CACHE, LOAD_META))
 				{
 					$log->log_n_l_message = Ut::perc_replace($engine->_t('AlreadyExists'), '<strong>' . $engine->link($new_tag) . '</strong>');
 				}
@@ -98,13 +101,13 @@ if (!function_exists('move'))
 
 					if (!$need_redirect)
 					{
-						if ($engine->remove_referrers($old_page['tag']))
+						if ($engine->remove_referrers($old_tag))
 						{
 							$log->log_n_l_message = $engine->_t('ReferrersRemoved');
 						}
 					}
 
-					if ($engine->rename_page($old_page['tag'], $new_tag))
+					if ($engine->rename_page($old_tag, $new_tag))
 					{
 						$log->log_n_l_message = $engine->_t('PageRenamed');
 					}
@@ -113,24 +116,24 @@ if (!function_exists('move'))
 
 					$engine->clear_cache_wanted_page($new_tag);
 
-					if ($need_redirect && ($old_page['tag'] != $new_tag))
+					if ($need_redirect)
 					{
-						$engine->cache_wanted_page($old_page['tag']);
+						$engine->cache_wanted_page($old_tag);
 
-						if ($engine->save_page($old_page['tag'], '{{redirect page="/' . $new_tag . '"}}', '', $engine->_t('RedirectedTo') . ' ' . $new_tag))
+						if ($engine->save_page($old_tag, '{{redirect page="/' . $new_tag . '"}}', '', $engine->_t('RedirectedTo') . ' ' . $new_tag))
 						{
-							$log->log_n_l_message = Ut::perc_replace($engine->_t('RedirectCreated'), $engine->link('/' . $old_page['tag']));
+							$log->log_n_l_message = Ut::perc_replace($engine->_t('RedirectCreated'), $engine->link('/' . $old_tag));
 							// TODO: clone and set ACLs for non-public pages
-							$engine->set_noindex($engine->get_page_id($old_page['tag']));
+							$engine->set_noindex($engine->get_page_id($old_tag));
 						}
 
-						$engine->clear_cache_wanted_page($old_page['tag']);
+						$engine->clear_cache_wanted_page($old_tag);
 					}
 
 					$log->log_n_l_message = $engine->_t('NewNameOfPage') . $engine->link('/' . $new_tag);
 
 					// log event
-					$engine->log(3, Ut::perc_replace($engine->_t('LogRenamedPage', SYSTEM_LANG), $old_page['tag'], $new_tag) .
+					$engine->log(3, Ut::perc_replace($engine->_t('LogRenamedPage', SYSTEM_LANG), $old_tag, $new_tag) .
 						($need_redirect? $engine->_t('LogRenamedPage2', SYSTEM_LANG) : ''));
 				}
 			}

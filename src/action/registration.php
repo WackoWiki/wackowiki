@@ -158,7 +158,18 @@ if (@$_POST['_action'] === 'register'
 					'comments_offset, ' .
 					'allow_intercom, ' .
 					'allow_massemail, ' .
-					'send_watchmail)' .
+					'send_watchmail, ' .
+					'sticky_rails, ' .
+					'sticky_rail_mode, ' .
+					'sticky_toc, ' .
+					'sticky_tree, ' .
+					'sticky_toc_neighbours, ' .
+					'sticky_toc_comments, ' .
+					'sticky_tree_parent, ' .
+					'sticky_tree_siblings, ' .
+					'sticky_tree_children, ' .
+					'sticky_tree_ancestors, ' .
+					'color_scheme)' .
 				'VALUES (' .
 					(int) $user_id . ', ' .
 					$this->db->q($user_lang) . ', ' .
@@ -172,7 +183,23 @@ if (@$_POST['_action'] === 'register'
 					(int) $this->db->comments_offset . ', ' .
 					(int) $this->db->allow_intercom . ', ' .
 					(int) $this->db->allow_massemail . ', ' .
-					'1' . ')'
+					'1, ' .
+					// The settings of the panels of the visitor: the settings of
+					// the wiki, the visitor changes them in the tab of the
+					// navigation of their settings.
+					(int) $this->db->sticky_rails . ', ' .
+					(int) $this->db->sticky_rail_mode . ', ' .
+					(int) $this->db->sticky_toc . ', ' .
+					(int) $this->db->sticky_tree . ', ' .
+					(int) $this->db->sticky_toc_neighbours . ', ' .
+					(int) $this->db->sticky_toc_comments . ', ' .
+					(int) $this->db->sticky_tree_parent . ', ' .
+					(int) $this->db->sticky_tree_siblings . ', ' .
+					(int) $this->db->sticky_tree_children . ', ' .
+					(int) $this->db->sticky_tree_ancestors . ', ' .
+					// The color scheme of the wiki: the visitor changes it
+					// in the tab of the general settings of their account.
+					(int) $this->db->color_scheme . ')'
 				);
 
 			// INSERT user menu items

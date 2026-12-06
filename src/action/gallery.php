@@ -357,7 +357,9 @@ if ($can_view)
 			}
 		}
 
-		if ($file && $key !== null)
+		// The file and its key are set together: the key is not null
+		// when the file is there.
+		if ($file)
 		{
 			$tpl->enter('item_');
 
