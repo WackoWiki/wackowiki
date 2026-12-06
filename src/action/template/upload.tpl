@@ -25,8 +25,9 @@
 						<button type="button" class="btn btn-select-files">[ ' _t: SelectFiles ' ]</button>
 
 						<div class="upload-location">
-							<label class="radio-line"><input type="radio" name="upload_to" value="local" checked> [ ' _t: UploadLocalText ' ]</label>
-							<label class="radio-line"><input type="radio" name="upload_to" value="global"> [ ' _t: UploadGlobalText ' ]</label>
+							<label class="radio-line"><input type="radio" name="upload_to_ajax" id="upload_global_ajax" value="global"> [ ' _t: UploadGlobalText ' ]</label>
+							<label class="radio-line"><input type="radio" name="upload_to_ajax" id="upload_local_ajax" value="local" checked> [ ' _t: UploadLocalText ' ]</label>
+							<label class="radio-line"><input type="checkbox" name="file_overwrite" id="upload_overwrite_ajax" value="1"> [ ' _t: UploadOverwrite ' ]</label>
 						</div>
 					</div>
 				</div>

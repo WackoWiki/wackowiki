@@ -43,10 +43,17 @@ document.addEventListener('DOMContentLoaded', () => {
         fd.append('_action', 'upload');
         if (nonceInput) fd.append('_nonce', currentNonce);
 
-        const uploadTo = form.querySelector('input[name="upload_to"]:checked');
+        // The two tabs of the form have a radio of their own for the place
+        // of the file: the tab of JavaScript is the tab that the visitor
+        // sees, its radio is the choice of the visitor.
+        const uploadTo = tabAjax.querySelector('input[name="upload_to_ajax"]:checked')
+          || form.querySelector('input[name="upload_to_ajax"]:checked');
         if (uploadTo) fd.append('upload_to', uploadTo.value);
 
-        const overwrite = form.querySelector('input[name="file_overwrite"]');
+        // The overwrite option belongs to the tab that the visitor sees: the
+        // classic tab has a checkbox of its own.
+        const overwrite = tabAjax.querySelector('input[name="file_overwrite"]')
+          || form.querySelector('input[name="file_overwrite"]');
         if (overwrite && overwrite.checked) fd.append('file_overwrite', '1');
 
         return fd;
@@ -149,7 +156,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const uploadFiles = async (files) => {
         statusList.innerHTML = '';
         let successCount = 0;
-        const isGlobal = form.querySelector('input[name="upload_to"]:checked')?.value === 'global';
+        const isGlobal = (tabAjax.querySelector('input[name="upload_to_ajax"]:checked')
+          || form.querySelector('input[name="upload_to_ajax"]:checked'))?.value === 'global';
 
         for (const file of files) {
           await uploadFile(file);
