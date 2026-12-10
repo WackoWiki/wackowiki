@@ -8,19 +8,19 @@ The version and status of each is summarized below:
 
 | directory			| project			| version	| status |
 | ----------------- | ----------------- | --------- | --------- |
-| bad_behaviour		| Bad Behaviour		| 2.9.17	| Composer |
+| bad_behaviour		| Bad Behaviour		| 2.9.18	| Composer |
 | freecap			| freeCap			| 1.5.1		| Composer |
-| diff				| Diff				| 1.0.0		| Composer |
-| hashids			| Hashids			| 5.0.2		| Composer |
-| htmlsax3			| HTMLSAX3			| 4.1.3		| Composer |
+| diff				| Diff				| 1.1.0		| Composer |
+| hashids			| Hashids			| 5.1.0		| Composer |
+| htmlsax3			| HTMLSAX3			| 4.2.0		| Composer |
 | php-diff			| php-diff			| 2.5.2		| Composer |
 | phiki				| phiki				| 2.2.1		| Composer |
-| phpmailer			| PHPMailer			| 7.4.1		| Composer |
-| phpthumb			| PhpThumb			| 2.5.1		| Composer |
-| safehtml			| SafeHTML			| 1.4.3		| Composer |
+| phpmailer			| PHPMailer			| 7.5.0		| Composer |
+| phpthumb			| PhpThumb			| 2.5.4		| Composer |
+| safehtml			| SafeHTML			| 1.5.0		| Composer |
 | simplepie			| SimplePie			| 1.9.0		| Composer |
 | svg-sanitizer		| svg-sanitizer		| 1.1.1		| Composer |
-| templatest		| Templatest		| 0.9		| Composer |
+| templatest		| Templatest		| 1.0		| Composer |
 
 ## JavaScript libraries
 

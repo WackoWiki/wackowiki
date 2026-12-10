@@ -410,16 +410,16 @@
         },
         {
             "name": "phpthumb/phpthumb",
-            "version": "2.5.3",
+            "version": "2.5.4",
             "source": {
                 "type": "git",
                 "url": "https://github.com/PHPThumb/PHPThumb.git",
-                "reference": "84b413cb8bd96dcbdcabf762611dec9de4f99520"
+                "reference": "1a2fa323b2ffb8d39b07c1d5777c8e9e429ef161"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/PHPThumb/PHPThumb/zipball/84b413cb8bd96dcbdcabf762611dec9de4f99520",
-                "reference": "84b413cb8bd96dcbdcabf762611dec9de4f99520",
+                "url": "https://api.github.com/repos/PHPThumb/PHPThumb/zipball/1a2fa323b2ffb8d39b07c1d5777c8e9e429ef161",
+                "reference": "1a2fa323b2ffb8d39b07c1d5777c8e9e429ef161",
                 "shasum": ""
             },
             "require": {
@@ -472,10 +472,10 @@
             "support": {
                 "discussions": "https://github.com/PHPThumb/PHPThumb/discussions",
                 "issues": "https://github.com/PHPThumb/PHPThumb/issues",
-                "source": "https://github.com/PHPThumb/PHPThumb/tree/2.5.3",
+                "source": "https://github.com/PHPThumb/PHPThumb/tree/2.5.4",
                 "wiki": "https://github.com/PHPThumb/PHPThumb/wiki"
             },
-            "time": "2026-12-08T16:41:53+00:00"
+            "time": "2026-12-10T05:27:15+00:00"
         },
         {
             "name": "psr/simple-cache",
