@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon 大小超過 64 × 64px。',
 	'ThemeColor'				=> '網址列主題顏色：',
 	'ThemeColorInfo'			=> '瀏覽器將根據所提供的 CSS 顏色設定每個頁面的網址列顏色。',
+	'ColorScheme'				=> '配色方案：',
+	'ColorSchemeInfo'			=> '本Wiki的配色方案。訪客與新使用者會看到此方案；已註冊的使用者可在自己的設定中變更。',
+	'ColorSchemeAuto'			=> '自動（跟隨系統）',
+	'ColorSchemeLight'			=> '淺色',
+	'ColorSchemeDark'			=> '深色',
 
 	'LayoutSection'				=> '版面配置',
 	'Theme'						=> '主題：',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> '選擇使用者可選擇的主題，否則會允許所有可用主題。',
 	'ThemesPerPage'				=> '每頁主題數：',
 	'ThemesPerPageInfo'			=> '允許每頁指定的主題，由頁面擁有者可透過頁面屬性選擇。',
+
+
+	'StickyRails'				=> '固定側邊面板：',
+	'StickyRailsInfo'			=> 'Wiki對左側頁面樹與右側目錄的預設值。已登入的使用者可在「使用者設定 → 導覽」中變更。',
+
+	'StickyRailMode'			=> '面板版面模式：',
+	'StickyRailModeInfo'		=> '面板相對於正文主欄的位置。',
+	'StickyRailModeAuto'		=> '自動',
+	'StickyRailModeOutside'		=> '欄外',
+	'StickyRailModeInside'		=> '欄內',
+
+	'StickyRailWidth'			=> '面板寬度：',
+	'StickyRailWidthInfo'		=> '每個側邊面板的寬度（以像素計），對整個Wiki生效，不能依使用者變更。',
+
+	'StickyToc'					=> '目錄：',
+	'StickyTocInfo'				=> '右側固定目錄的預設值。',
+	'StickyTocEnable'			=> '預設啟用',
+	'StickyTocComments'			=> '包含留言中的標題',
+	'StickyTocNeighbours'		=> '可見的相鄰項目：',
+	'StickyTocNeighboursTip'	=> '（0 = 顯示全部）',
+	'StickyTocMin'				=> '顯示之前的最小標題數：',
+
+	'StickyTree'				=> '頁面樹：',
+	'StickyTreeInfo'			=> '左側固定頁面樹的預設值。',
+	'StickyTreeEnable'			=> '預設啟用',
+	'StickyTreeParent'			=> '顯示父頁面',
+	'StickyTreeSiblings'		=> '顯示同層頁面',
+	'StickyTreeChildren'		=> '顯示子頁面',
+	'StickyTreeAncestors'		=> '顯示祖先頁面路徑',
+	'StickyTreeDepth'			=> '子頁面深度：',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> '一組用於微調平台的參數。若不確定其作用，請勿更改。',

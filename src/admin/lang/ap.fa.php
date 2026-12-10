@@ -407,6 +407,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'اندازه favicon بزرگتر از 64 × 64 پیکسل است.',
 	'ThemeColor'				=> 'رنگ تم برای نوار آدرس:',
 	'ThemeColorInfo'			=> 'مرورگر رنگ نوار آدرس هر صفحه را بر اساس رنگ CSS ارائه شده تنظیم می‌کند.',
+	'ColorScheme'				=> 'طرح رنگ:',
+	'ColorSchemeInfo'			=> 'طرح رنگ ویکی. مهمان‌ها و کاربران تازه این طرح را می‌بینند؛ کاربران ثبت‌نام‌شده می‌توانند آن را در تنظیمات خود تغییر دهند.',
+	'ColorSchemeAuto'			=> 'خودکار (سیستم)',
+	'ColorSchemeLight'			=> 'روشن',
+	'ColorSchemeDark'			=> 'تیره',
 
 	'LayoutSection'				=> 'چیدمان',
 	'Theme'						=> 'پوسته:',
@@ -418,6 +423,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'تم‌های مجازی که کاربر می‌تواند انتخاب کند را انتخاب کنید، در غیر این صورت همه تم‌های موجود مجاز هستند.',
 	'ThemesPerPage'				=> 'تم‌ها در هر صفحه:',
 	'ThemesPerPageInfo'			=> 'اجازه انتخاب تم برای هر صفحه را بدهید که مالک صفحه می‌تواند از طریق ویژگی‌های صفحه انتخاب کند.',
+
+
+	'StickyRails'				=> 'قاب‌های کناری ثابت:',
+	'StickyRailsInfo'			=> 'پیش‌فرض ویکی برای درخت صفحه‌ها در چپ و فهرست مطالب در راست. کاربران واردشده می‌توانند آن را در «تنظیمات کاربر ← ناوبری» تغییر دهند.',
+
+	'StickyRailMode'			=> 'حالت چیدمان قاب‌ها:',
+	'StickyRailModeInfo'		=> 'نشستن قاب‌ها نسبت به ستون اصلی محتوا.',
+	'StickyRailModeAuto'		=> 'خودکار',
+	'StickyRailModeOutside'		=> 'بیرون',
+	'StickyRailModeInside'		=> 'درون',
+
+	'StickyRailWidth'			=> 'عرض قاب‌ها:',
+	'StickyRailWidthInfo'		=> 'عرض هر قاب کناری برحسب پیکسل (برای همهٔ ویکی؛ برای هر کاربر جداگانه تغییرپذیر نیست).',
+
+	'StickyToc'					=> 'فهرست مطالب:',
+	'StickyTocInfo'				=> 'پیش‌فرض فهرست مطالب ثابت در راست.',
+	'StickyTocEnable'			=> 'به‌طور پیش‌فرض فعال باشد',
+	'StickyTocComments'			=> 'شامل عنوان‌های دیدگاه‌ها',
+	'StickyTocNeighbours'		=> 'همسایه‌های دیده‌شونده:',
+	'StickyTocNeighboursTip'	=> '(0 = نمایش همه)',
+	'StickyTocMin'				=> 'کمینهٔ شمار عنوان‌ها پیش از نمایش:',
+
+	'StickyTree'				=> 'درخت صفحه‌ها:',
+	'StickyTreeInfo'			=> 'پیش‌فرض درخت صفحه‌های ثابت در چپ.',
+	'StickyTreeEnable'			=> 'به‌طور پیش‌فرض فعال باشد',
+	'StickyTreeParent'			=> 'نمایش صفحهٔ والد',
+	'StickyTreeSiblings'		=> 'نمایش صفحه‌های هم‌نیا',
+	'StickyTreeChildren'		=> 'نمایش صفحه‌های فرزند',
+	'StickyTreeAncestors'		=> 'نمایش مسیر صفحه‌های نیا',
+	'StickyTreeDepth'			=> 'عمق صفحه‌های فرزند:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'گروهی از پارامترها که مسئول تنظیم دقیق پلتفرم هستند. آنها را تغییر ندهید مگر اینکه از عملکرد آنها مطمئن باشید.',

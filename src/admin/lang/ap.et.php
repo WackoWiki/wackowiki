@@ -404,6 +404,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon on suurem kui 64 × 64 px.',
 	'ThemeColor'				=> 'Aadressiriba teemavärv:',
 	'ThemeColorInfo'			=> 'Brauser määrab iga lehe aadressiriba värvi vastavalt esitatud CSS-värvile.',
+	'ColorScheme'				=> 'Värviskeem:',
+	'ColorSchemeInfo'			=> 'Viki värviskeem. Külalised ja uued kasutajad näevad seda skeemi; registreeritud kasutajad saavad seda oma seadetes muuta.',
+	'ColorSchemeAuto'			=> 'Automaatne (süsteem)',
+	'ColorSchemeLight'			=> 'Hele',
+	'ColorSchemeDark'			=> 'Tume',
 
 	'LayoutSection'				=> 'Paigutus',
 	'Theme'						=> 'Teema:',
@@ -415,6 +420,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Vali lubatud teemad, mida kasutaja saab valida, muidu on lubatud kõik saadaolevad teemad.',
 	'ThemesPerPage'				=> 'Teemad lehekülje kohta:',
 	'ThemesPerPageInfo'			=> 'Luba teemad lehekülje kohta, mida lehekülje omanik saab valida lehekülje omaduste kaudu.',
+
+
+	'StickyRails'				=> 'Külgpaneelid:',
+	'StickyRailsInfo'			=> 'Viki vaikimisi valik lehepuu jaoks vasakul ja sisukorra jaoks paremal. Sisse logitud kasutajad saavad seda muuta kohas Kasutaja seaded → Navigatsioon.',
+
+	'StickyRailMode'			=> 'Paneelide paigutuse režiim:',
+	'StickyRailModeInfo'		=> 'Kuidas paneelid paiknevad sisu põhikolooni suhtes.',
+	'StickyRailModeAuto'		=> 'Automaatne',
+	'StickyRailModeOutside'		=> 'Väljaspool',
+	'StickyRailModeInside'		=> 'Seespool',
+
+	'StickyRailWidth'			=> 'Paneelide laius:',
+	'StickyRailWidthInfo'		=> 'Iga külgpaneeli laius pikslites (kogu vikile; ei saa kasutaja kohta muuta).',
+
+	'StickyToc'					=> 'Sisukord:',
+	'StickyTocInfo'				=> 'Vaikimisi valik fikseeritud sisukorrale paremal.',
+	'StickyTocEnable'			=> 'Luba vaikimisi',
+	'StickyTocComments'			=> 'Kaasa kommentaaride pealkirjad',
+	'StickyTocNeighbours'		=> 'Nähtavad naabrid:',
+	'StickyTocNeighboursTip'	=> '(0 = näita kõiki)',
+	'StickyTocMin'				=> 'Vähim pealkirjade arv enne näitamist:',
+
+	'StickyTree'				=> 'Lehtede puu:',
+	'StickyTreeInfo'			=> 'Vaikimisi valik fikseeritud lehtede puule vasakul.',
+	'StickyTreeEnable'			=> 'Luba vaikimisi',
+	'StickyTreeParent'			=> 'Näita ülemist lehte',
+	'StickyTreeSiblings'		=> 'Näita õde-lehti',
+	'StickyTreeChildren'		=> 'Näita alamlehti',
+	'StickyTreeAncestors'		=> 'Näita ülemiste lehtede polun',
+	'StickyTreeDepth'			=> 'Alalehtede sügavus:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Parameetrite rühm, mis vastab platvormi häälestamise eest. Ära muuda neid, kui sa pole nende toimetes kindel.',

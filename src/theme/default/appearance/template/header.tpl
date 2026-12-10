@@ -5,8 +5,7 @@
 
 [ === DefaultHead === ]
 [ ''' h HtmlHead ''' ]
-<body class="[ ' railsClass ' ]">
-[ ' stickyTree ' ]
+<body class="[ ' railsClass ' ]" style="--ww-rail-width: [ ' railWidth ' ]px" data-sticky-toc-neighbours="[ ' tocNeighbours ' ]" data-sticky-toc-min="[ ' tocMin ' ]" data-sticky-toc-comments="[ ' tocComments ' ]">
 <div id="mainwrapper">
 <header[ ' dir ' ]>
 	<div id="header-main">
@@ -143,6 +142,8 @@
 		<a class="chevron-up" href="#top"></a>
 	</nav>
 </header>
+[ ' stickyTree ' ]
+[ ' stickyToc ' ]
 
 <main>
 [= msg _ =

@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon on suurempi kuin 64 x 64 px.',
 	'ThemeColor'				=> 'Teeman väri osoitepalkkille:',
 	'ThemeColorInfo'			=> 'Selain asettaa osoitepalkin värin jokaiselle sivulle edellyttäen, että se on CSS väri.',
+	'ColorScheme'				=> 'Värimaailma:',
+	'ColorSchemeInfo'			=> 'Wikin värimaailma. Vieraat ja uudet käyttäjät näkevät tämän mallin; rekisteröityneet käyttäjät voivat vaihtaa sen asetuksissaan.',
+	'ColorSchemeAuto'			=> 'Automaattinen (järjestelmä)',
+	'ColorSchemeLight'			=> 'Vaalea',
+	'ColorSchemeDark'			=> 'Tumma',
 
 	'LayoutSection'				=> 'Asettelu',
 	'Theme'						=> 'Teema:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Valitse sallitut teemat, jotka käyttäjä voi valita, muuten kaikki käytettävissä olevat teemat ovat sallittuja.',
 	'ThemesPerPage'				=> 'Teemat sivulla:',
 	'ThemesPerPageInfo'			=> 'Salli teemoja per sivu, jonka sivun omistaja voi valita kautta sivun ominaisuuksia.',
+
+
+	'StickyRails'				=> 'Kiinteät sivupalkit:',
+	'StickyRailsInfo'			=> 'Wikin oletus sivupuulle vasemmalla ja sisällysluettelolle oikealla. Kirjautuneet käyttäjät voivat vaihtaa sen kohdassa Käyttäjän asetukset → Navigointi.',
+
+	'StickyRailMode'			=> 'Palkkien asettelutila:',
+	'StickyRailModeInfo'		=> 'Se miten palkit sijoittuvat suhteessa sisällön pääcolumniin.',
+	'StickyRailModeAuto'		=> 'Automaattinen',
+	'StickyRailModeOutside'		=> 'Ulkopuolella',
+	'StickyRailModeInside'		=> 'Sisällä',
+
+	'StickyRailWidth'			=> 'Palkkien leveys:',
+	'StickyRailWidthInfo'		=> 'Kunkin sivupalkin leveys pikseleissä (koko wikille; ei voi vaihtaa käyttäjän mukaan).',
+
+	'StickyToc'					=> 'Sisällysluettelo:',
+	'StickyTocInfo'				=> 'Oletus kiinteälle sisällysluettelolle oikealla.',
+	'StickyTocEnable'			=> 'Ota käyttöön oletuksena',
+	'StickyTocComments'			=> 'Sisällytä kommenttien otsikot',
+	'StickyTocNeighbours'		=> 'Näkyvät naapurit:',
+	'StickyTocNeighboursTip'	=> '(0 = näytä kaikki)',
+	'StickyTocMin'				=> 'Vähimmäisotsikoiden määrä ennen näyttämistä:',
+
+	'StickyTree'				=> 'Sivupuu:',
+	'StickyTreeInfo'			=> 'Oletus kiinteälle sivupuulle vasemmalla.',
+	'StickyTreeEnable'			=> 'Ota käyttöön oletuksena',
+	'StickyTreeParent'			=> 'Näytä ylempi sivu',
+	'StickyTreeSiblings'		=> 'Näytä sisaruussivut',
+	'StickyTreeChildren'		=> 'Näytä alasivut',
+	'StickyTreeAncestors'		=> 'Näytä yläpuolisten sivujen polku',
+	'StickyTreeDepth'			=> 'Alasivujen syvyys:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Ryhmä parametrejä vastuussa hienosäätö sivusto. Älä muuta niitä ellet ole varma niiden toimia.',

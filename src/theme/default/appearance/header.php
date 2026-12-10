@@ -16,6 +16,104 @@ if (!defined('IN_WACKO'))
  * @var \Templatest\TemplatestUser $tpl
  */
 
+// The settings of the panels of the visitor: the settings of the visitor
+// when the visitor is a registered user, the settings of the wiki for a
+// guest. The visitor changes their own settings in the tab of the
+// navigation of their settings.
+$user			= $this->get_user();
+
+$rails			= (int) ($user['sticky_rails'] ?? $this->db->sticky_rails ?? 0);
+$rail_mode		= (int) ($user['sticky_rail_mode'] ?? $this->db->sticky_rail_mode ?? 0);
+$toc			= (int) ($user['sticky_toc'] ?? $this->db->sticky_toc ?? 1);
+$tree			= (int) ($user['sticky_tree'] ?? $this->db->sticky_tree ?? 1);
+$toc_neighbours	= (int) ($user['sticky_toc_neighbours'] ?? $this->db->sticky_toc_neighbours ?? 5);
+$toc_comments	= (int) ($user['sticky_toc_comments'] ?? $this->db->sticky_toc_comments ?? 1);
+$tree_parent	= (int) ($user['sticky_tree_parent'] ?? $this->db->sticky_tree_parent ?? 1);
+$tree_siblings	= (int) ($user['sticky_tree_siblings'] ?? $this->db->sticky_tree_siblings ?? 1);
+$tree_children	= (int) ($user['sticky_tree_children'] ?? $this->db->sticky_tree_children ?? 1);
+$tree_ancestors	= (int) ($user['sticky_tree_ancestors'] ?? $this->db->sticky_tree_ancestors ?? 0);
+
+// The settings of the table of contents: the script of the browser reads
+// them from the attributes of the body.
+$tpl->tocNeighbours	= $toc_neighbours;
+$tpl->tocMin		= $this->db->get_int('sticky_toc_min', 2);
+$tpl->tocComments	= $toc_comments;
+
+// The width of the panels: a setting of the wiki, the style of the theme
+// reads it from the attribute of the body.
+$tpl->railWidth		= $this->db->get_int('sticky_rail_width', 220);
+
+if ($this->method == 'show'
+	&& $rails
+	&& $this->page
+	&& empty($this->page['comment_on_id']))
+{
+	// the mode of the rails: 0 = automatic, 1 = outside, 2 = inside
+	if ($rail_mode === 0)
+	{
+		// automatic: the rails outside the column of the content when the
+		// page is boxed, the rails inside the column when the visitor wants
+		// a wide screen
+		$rail_mode = (!empty($user['widescreen_mode']) || !empty($this->db->widescreen)) ? 2 : 1;
+	}
+
+	// The classes of the body: the mode of the layout and the panels that
+	// the visitor wants to see. The template places the panels inside the
+	// column of the content, the style of the theme gives them their place.
+	$rail_classes = [$rail_mode === 2 ? 'ww-rails-inside' : 'ww-rails-outside'];
+
+	// the style of the rails: the theme loads it in one place only
+	$this->add_html('header',
+		'<link rel="stylesheet" href="' . $this->db->theme_url . 'css/sticky-rails.css">'
+	);
+
+	// the tree of the pages: the tree is drawn by the server
+	if ($tree)
+	{
+		$rail_classes[] = 'ww-rails-tree';
+
+		$tpl->stickyTree = $this->action('stickytree', [
+			'parent'	=> $tree_parent,
+			'siblings'	=> $tree_siblings,
+			'children'	=> $tree_children,
+			'ancestors'	=> $tree_ancestors,
+			// the depth of the tree is a setting of the wiki, it is not a
+			// setting of the visitor
+			'depth'		=> $this->db->get_int('sticky_tree_depth', 1),
+			'title'		=> 1,
+			'nomark'	=> 1,
+		]);
+	}
+
+	// the table of contents: the table is drawn by the server, the script
+	// of the browser only adds the active state to it
+	if ($toc)
+	{
+		$rail_classes[] = 'ww-rails-toc';
+
+		$this->add_html('header',
+			'<link rel="stylesheet" href="' . $this->db->theme_url . 'css/sticky-toc.css">'
+		);
+		$this->add_html('header',
+			'<script defer src="' . $this->db->base_path . 'js/components/sticky-toc.js"></script>'
+		);
+
+		$tpl->stickyToc = $this->action('stickytoc', [
+			'from'		=> 'h2',
+			'to'		=> 'h6',
+			// the table is shown when the page has at least this many
+			// headings: the setting is one of the wiki
+			'min'		=> $this->db->get_int('sticky_toc_min', 2),
+			// the button that opens the table on a small screen: the
+			// server draws it, the script of the browser binds it
+			'toggle'	=> 1,
+		]);
+	}
+
+	$tpl->railsClass = implode(' ', $rail_classes);
+}
+
+// the common header of the themes: it reads the additions of the head
 require Ut::file_path(THEME_DIR, '_common/_header.php');
 
 // user lang dir

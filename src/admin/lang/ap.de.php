@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon ist größer als 64 × 64px.',
 	'ThemeColor'				=> 'Themenfarbe für die Adressleiste:',
 	'ThemeColorInfo'			=> 'Der Browser setzt die Farbe der Adressleiste auf allen Seiten entsprechend der angegebenen CSS-Farbe. ',
+	'ColorScheme'				=> 'Farbschema:',
+	'ColorSchemeInfo'			=> 'Das Farbschema des Wikis. Gäste und neue Benutzer sehen dieses Schema; registrierte Benutzer können es in ihren Einstellungen ändern.',
+	'ColorSchemeAuto'			=> 'Automatisch (System)',
+	'ColorSchemeLight'			=> 'Hell',
+	'ColorSchemeDark'			=> 'Dunkel',
 
 	'LayoutSection'				=> 'Layout',
 	'Theme'						=> 'Layout:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Wähle die zulässigen Layouts aus, die der Benutzer verwenden kann, andernfalls sind alle verfügbaren Layouts zulässig.',
 	'ThemesPerPage'				=> 'Layouts pro Seite:',
 	'ThemesPerPageInfo'			=> 'Erlaube Layouts pro Seite, welche der Seitenbesitzer über Seiteneigenschaften auswählen kann.',
+
+
+	'StickyRails'				=> 'Feste Seitenleisten:',
+	'StickyRailsInfo'			=> 'Standardeinstellung des Wikis für den Seitenbaum links und das Inhaltsverzeichnis rechts. Angemeldete Benutzer können sie unter Benutzereinstellungen → Navigation ändern.',
+
+	'StickyRailMode'			=> 'Layout-Modus der Panels:',
+	'StickyRailModeInfo'		=> 'Wie die Panels im Verhältnis zur Hauptspalte des Inhalts stehen.',
+	'StickyRailModeAuto'		=> 'Automatisch',
+	'StickyRailModeOutside'		=> 'Außen',
+	'StickyRailModeInside'		=> 'Innen',
+
+	'StickyRailWidth'			=> 'Breite der Panels:',
+	'StickyRailWidthInfo'		=> 'Breite jeder Seitenleiste in Pixeln (für das ganze Wiki; nicht pro Benutzer änderbar).',
+
+	'StickyToc'					=> 'Inhaltsverzeichnis:',
+	'StickyTocInfo'				=> 'Standardeinstellung für das feste Inhaltsverzeichnis rechts.',
+	'StickyTocEnable'			=> 'Standardmäßig aktivieren',
+	'StickyTocComments'			=> 'Überschriften der Kommentare einbeziehen',
+	'StickyTocNeighbours'		=> 'Sichtbare Nachbarn:',
+	'StickyTocNeighboursTip'	=> '(0 = alle anzeigen)',
+	'StickyTocMin'				=> 'Mindestzahl der Überschriften vor der Anzeige:',
+
+	'StickyTree'				=> 'Seitenbaum:',
+	'StickyTreeInfo'			=> 'Standardeinstellung für den festen Seitenbaum links.',
+	'StickyTreeEnable'			=> 'Standardmäßig aktivieren',
+	'StickyTreeParent'			=> 'Übergeordnete Seite anzeigen',
+	'StickyTreeSiblings'		=> 'Geschwisterseiten anzeigen',
+	'StickyTreeChildren'		=> 'Unterseiten anzeigen',
+	'StickyTreeAncestors'		=> 'Pfad der übergeordneten Seiten anzeigen',
+	'StickyTreeDepth'			=> 'Tiefe der Unterseiten:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Systemeinstellungen der Webseite. Verändere hier nichts, außer wenn Du sicher über die Folgen bist.',

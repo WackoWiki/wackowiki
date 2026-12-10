@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Tá an favicon níos mó ná 64 × 64 px.',
 	'ThemeColor'				=> 'Dath an théama do bhbarra seolta:',
 	'ThemeColorInfo'			=> 'Socraíonn an brabhsálaí dath an bharra seolta ar gach leathanach de réir an datha CSS a sholáthraítear.',
+	'ColorScheme'				=> 'Scéimr dathanna:',
+	'ColorSchemeInfo'			=> 'Scéim dathanna an vicí. Taispeánann cuairteoirí agus úsáideoirí nua an scéim seo; is féidir le úsáideoirí cláraithe é a athrú in a socruithe.',
+	'ColorSchemeAuto'			=> 'Uathibríoch (córas)',
+	'ColorSchemeLight'			=> 'Sorcha',
+	'ColorSchemeDark'			=> 'Dorcha',
 
 	'LayoutSection'				=> 'Leagan',
 	'Theme'						=> 'Téama:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Roghnaigh na téamanna ceo leor is féidir leis an úsáideoir a roghnú; mar sinneá, tá gach téama ar fáil ceo leor.',
 	'ThemesPerPage'				=> 'Téamanna in aghaidh an leathanaigh:',
 	'ThemesPerPageInfo'			=> 'Ceadaigh téamanna in aghaidh an leathanaigh, is féidir leis an úinéir leathanach a roghnú trí thréithe an leathanaigh.',
+
+
+	'StickyRails'				=> 'Páirceanna taobh buan:',
+	'StickyRailsInfo'			=> 'Réamhshocrú an vicí don chrann na bpáirí ar an gclí agus don clár ábhair ar an dtaobh láidir. Is féidir le úsáideoirí logáilte é a athrú faoi Socruithe úsáideora → Nascleanúint.',
+
+	'StickyRailMode'			=> 'Mód áraithe na bpáirceanna:',
+	'StickyRailModeInfo'		=> 'Cá bhfuil na páirceanna i gcomparáid leis an slat ábhair príomhúil.',
+	'StickyRailModeAuto'		=> 'Uathibríoch',
+	'StickyRailModeOutside'		=> 'Taobh amuigh',
+	'StickyRailModeInside'		=> 'Taobh istigh',
+
+	'StickyRailWidth'			=> 'Leagan na bpáirceanna:',
+	'StickyRailWidthInfo'		=> 'Leagan gach páirceanna taobh i bpixelanna (don vic iomlán; ní féidir é a athrú in aghaidh an úsáideora).',
+
+	'StickyToc'					=> 'Clár ábhair:',
+	'StickyTocInfo'				=> 'Réamhshocrú don chlár ábhair buan ar an dtaobh láidir.',
+	'StickyTocEnable'			=> 'Cumas go réamhshocraithe',
+	'StickyTocComments'			=> 'Cuir teidealacha na gca Comments isteach',
+	'StickyTocNeighbours'		=> 'Iontruithe le feiceáil:',
+	'StickyTocNeighboursTip'	=> '(0 = taispeáin gach rud)',
+	'StickyTocMin'				=> 'Líon teidealacha íosta roimh thaispeáint:',
+
+	'StickyTree'				=> 'Crann na bpáirí:',
+	'StickyTreeInfo'			=> 'Réamhshocrú don chrann na bpáirí buan ar an gclí.',
+	'StickyTreeEnable'			=> 'Cumas go réamhshocraithe',
+	'StickyTreeParent'			=> 'Taispeáin an páire máthair',
+	'StickyTreeSiblings'		=> 'Taispeáin na páirí deartháir',
+	'StickyTreeChildren'		=> 'Taispeáin na páirí fí',
+	'StickyTreeAncestors'		=> 'Taispeáin cosán na bpáirí sinsearch',
+	'StickyTreeDepth'			=> 'Doimhneacht na bpáirí fí:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Grúpa paraiméadair atá freagarthach as fine-tunú an láithreáin. Ná athraigh iad mura bhfuil tú cinnte faoin gníomhartha aige.',

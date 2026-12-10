@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'फेविकॉन 64 × 64px से बड़ा है।',
 	'ThemeColor'				=> 'थीम रंग (एड्रेस बार के लिए):',
 	'ThemeColorInfo'			=> 'ब्राउज़र दिए गए CSS रंग के अनुसार प्रत्येक पृष्ठ के एड्रेस बार का रंग सेट करेगा।',
+	'ColorScheme'				=> 'रंग योजना:',
+	'ColorSchemeInfo'			=> 'विकि की रंग योजना। अतिथि और नए उपयोगकर्ता यह योजना देखते हैं; पंजीकृत उपयोगकर्ता इसे अपनी सेटिंग्स में बदल सकते हैं।',
+	'ColorSchemeAuto'			=> 'स्वचालित (सिस्टम)',
+	'ColorSchemeLight'			=> 'हल्का',
+	'ColorSchemeDark'			=> 'गहरा',
 
 	'LayoutSection'				=> 'लेआउट',
 	'Theme'						=> 'थीम:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'उन थीम का चयन करें जिन्हें उपयोगकर्ता चुन सकते हैं, अन्यथा सभी उपलब्ध थीम की अनुमति है।',
 	'ThemesPerPage'				=> 'प्रति पृष्ठ थीम:',
 	'ThemesPerPageInfo'			=> 'प्रति पृष्ठ थीम की अनुमति दें, जिसे पृष्ठ स्वामी पृष्ठ गुणों के माध्यम से चुन सकता है।',
+
+
+	'StickyRails'				=> 'स्थायी साइड पैनल:',
+	'StickyRailsInfo'			=> 'बाएँ पृष्ठ वृक्ष और दाएँ सामग्री सूची के लिए विकि की डिफ़ॉल्ट सेटिंग। लॉग-इन उपयोगकर्ता इसे “उपयोगकर्ता सेटिंग्स → नेविगेशन” में बदल सकते हैं।',
+
+	'StickyRailMode'			=> 'पैनल लेआउट मोड:',
+	'StickyRailModeInfo'		=> 'मुख्य सामग्री कॉलम के सापेक्ष पैनल कैसे बैठते हैं।',
+	'StickyRailModeAuto'		=> 'स्वचालित',
+	'StickyRailModeOutside'		=> 'बाहर',
+	'StickyRailModeInside'		=> 'अंदर',
+
+	'StickyRailWidth'			=> 'पैनल की चौड़ाई:',
+	'StickyRailWidthInfo'		=> 'हर साइड पैनल की चौड़ाई पिक्सेल में (पूरे विकि के लिए; प्रति उपयोगकर्ता बदली नहीं जा सकती)।',
+
+	'StickyToc'					=> 'सामग्री सूची:',
+	'StickyTocInfo'				=> 'दाएँ स्थायी सामग्री सूची की डिफ़ॉल्ट सेटिंग।',
+	'StickyTocEnable'			=> 'डिफ़ॉल्ट रूप से चालू करें',
+	'StickyTocComments'			=> 'टिप्पणियों के शीर्षक शामिल करें',
+	'StickyTocNeighbours'		=> 'दिखने वाले पड़ोसी प्रविष्टियाँ:',
+	'StickyTocNeighboursTip'	=> '(0 = सभी दिखाएँ)',
+	'StickyTocMin'				=> 'दिखाने से पहले न्यूनतम शीर्षक:',
+
+	'StickyTree'				=> 'पृष्ठ वृक्ष:',
+	'StickyTreeInfo'			=> 'बाएँ स्थायी पृष्ठ वृक्ष की डिफ़ॉल्ट सेटिंग।',
+	'StickyTreeEnable'			=> 'डिफ़ॉल्ट रूप से चालू करें',
+	'StickyTreeParent'			=> 'मूल पृष्ठ दिखाएँ',
+	'StickyTreeSiblings'		=> 'सह-पृष्ठ दिखाएँ',
+	'StickyTreeChildren'		=> 'उप-पृष्ठ दिखाएँ',
+	'StickyTreeAncestors'		=> 'पूर्वज पृष्ठों का मार्ग दिखाएँ',
+	'StickyTreeDepth'			=> 'उप-पृष्ठों की गहराई:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'प्लेटफ़ॉर्म के ठीक ट्यूनिंग के लिए जिम्मेदार पैरामीटरों का समूह। इन्हें तभी बदलें जब आप इनके कार्यों में आश्वस्त हों।',

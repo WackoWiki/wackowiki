@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> '파비콘이 64 × 64 px보다 큽니다.',
 	'ThemeColor'				=> '주소 표시줄 테마 색상:',
 	'ThemeColorInfo'			=> '브라우저는 제공된 CSS 색상에 따라 모든 페이지의 주소 표시줄 색상을 설정합니다.',
+	'ColorScheme'				=> '색상 구성:',
+	'ColorSchemeInfo'			=> '위키의 색상 구성입니다. 손님과 새 사용자는 이 구성을 보고, 등록된 사용자는 설정에서 바꿀 수 있습니다.',
+	'ColorSchemeAuto'			=> '자동(시스템)',
+	'ColorSchemeLight'			=> '밝게',
+	'ColorSchemeDark'			=> '어둡게',
 
 	'LayoutSection'				=> '레이아웃',
 	'Theme'						=> '테마:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> '사용자가 선택할 수 있는 허용 테마를 선택합니다. 선택하지 않으면 사용 가능한 모든 테마가 허용됩니다.',
 	'ThemesPerPage'				=> '페이지별 테마 허용:',
 	'ThemesPerPageInfo'			=> '페이지 소유자가 페이지 속성을 통해 선택할 수 있는 페이지별 테마를 허용합니다.',
+
+
+	'StickyRails'				=> '고정 사이드 패널:',
+	'StickyRailsInfo'			=> '왼쪽 페이지 트리와 오른쪽 목차에 대한 위키의 기본값입니다. 로그인한 사용자는 사용자 설정 → 내비게이션에서 바꿀 수 있습니다.',
+
+	'StickyRailMode'			=> '패널 배치 모드:',
+	'StickyRailModeInfo'		=> '본문 주 열을 기준으로 패널이 놓이는 방식입니다.',
+	'StickyRailModeAuto'		=> '자동',
+	'StickyRailModeOutside'		=> '바깥쪽',
+	'StickyRailModeInside'		=> '안쪽',
+
+	'StickyRailWidth'			=> '패널 너비:',
+	'StickyRailWidthInfo'		=> '각 사이드 패널의 너비(픽셀 단위). 위키 전체에 적용되며 사용자별로 바꿀 수 없습니다.',
+
+	'StickyToc'					=> '목차:',
+	'StickyTocInfo'				=> '오른쪽 고정 목차의 기본값입니다.',
+	'StickyTocEnable'			=> '기본으로 켜기',
+	'StickyTocComments'			=> '댓글의 제목 포함',
+	'StickyTocNeighbours'		=> '보이는 이웃 항목:',
+	'StickyTocNeighboursTip'	=> '(0 = 모두 표시)',
+	'StickyTocMin'				=> '표시하기 전 최소 제목 수:',
+
+	'StickyTree'				=> '페이지 트리:',
+	'StickyTreeInfo'			=> '왼쪽 고정 페이지 트리의 기본값입니다.',
+	'StickyTreeEnable'			=> '기본으로 켜기',
+	'StickyTreeParent'			=> '상위 페이지 표시',
+	'StickyTreeSiblings'		=> '형제 페이지 표시',
+	'StickyTreeChildren'		=> '하위 페이지 표시',
+	'StickyTreeAncestors'		=> '상위 페이지 경로 표시',
+	'StickyTreeDepth'			=> '하위 페이지 깊이:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> '사이트를 세부 조정하는 매개변수 그룹입니다. 내용에 확신이 없다면 변경하지 마십시오.',

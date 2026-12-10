@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon je větší než 64 x 64 px.',
 	'ThemeColor'				=> 'Barva motivu pro adresní řádku:',
 	'ThemeColorInfo'			=> 'Prohlížeč nastaví barvu adresního řádku každé stránky podle uvedené barvy CSS.',
+	'ColorScheme'				=> 'Barevný systém:',
+	'ColorSchemeInfo'			=> 'Barevný systém wiki. Hosté a noví uživatelé vidí tento systém; registrovaní uživatelé jej mohou změnit ve svých nastaveních.',
+	'ColorSchemeAuto'			=> 'Automaticky (systém)',
+	'ColorSchemeLight'			=> 'Světlý',
+	'ColorSchemeDark'			=> 'Tmavý',
 
 	'LayoutSection'				=> 'Rozložení',
 	'Theme'						=> 'Motiv:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Vyberte povolené motivy, které si uživatel může vybrat. V opačném případě jsou povoleny všechny dostupné motivy.',
 	'ThemesPerPage'				=> 'Motivy na stránku:',
 	'ThemesPerPageInfo'			=> 'Povolit motivy na stránku, které si vlastník stránky může vybrat prostřednictvím vlastností stránky.',
+
+
+	'StickyRails'				=> 'Pevné postranní panely:',
+	'StickyRailsInfo'			=> 'Výchozí nastavení wiki pro strom stránek vlevo a obsah vpravo. Přihlášení uživatelé jej mohou změnit v Nastavení uživatele → Navigace.',
+
+	'StickyRailMode'			=> 'Režim rozvržení panelů:',
+	'StickyRailModeInfo'		=> 'Umístění panelů vzhledem k hlavnímu sloupci obsahu.',
+	'StickyRailModeAuto'		=> 'Automaticky',
+	'StickyRailModeOutside'		=> 'Vně',
+	'StickyRailModeInside'		=> 'Uvnitř',
+
+	'StickyRailWidth'			=> 'Šířka panelů:',
+	'StickyRailWidthInfo'		=> 'Šířka každého postranního panelu v pixelech (pro celou wiki; nelze změnit pro jednoho uživatele).',
+
+	'StickyToc'					=> 'Obsah:',
+	'StickyTocInfo'				=> 'Výchozí nastavení pevného obsahu vpravo.',
+	'StickyTocEnable'			=> 'Ve výchozím stavu zapnuto',
+	'StickyTocComments'			=> 'Zahrnout nadpisy komentářů',
+	'StickyTocNeighbours'		=> 'Viditelné sousedy:',
+	'StickyTocNeighboursTip'	=> '(0 = zobrazit vše)',
+	'StickyTocMin'				=> 'Nejmenší počet nadpisů před zobrazením:',
+
+	'StickyTree'				=> 'Strom stránek:',
+	'StickyTreeInfo'			=> 'Výchozí nastavení pevného stromu stránek vlevo.',
+	'StickyTreeEnable'			=> 'Ve výchozím stavu zapnuto',
+	'StickyTreeParent'			=> 'Zobrazit nadřazenou stránku',
+	'StickyTreeSiblings'		=> 'Zobrazit sourozence',
+	'StickyTreeChildren'		=> 'Zobrazit podstránky',
+	'StickyTreeAncestors'		=> 'Zobrazit cestu nadřazených stránek',
+	'StickyTreeDepth'			=> 'Hloubka podstránek:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Skupina parametrů odpovědných za jemné ladění webu. Neměňte je, pokud si nejste jisti jejich akcemi.',

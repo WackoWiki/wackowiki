@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon este mai mare de 64 x 64 px.',
 	'ThemeColor'				=> 'Culoarea temei pentru bara de adrese:',
 	'ThemeColorInfo'			=> 'Browser-ul va seta culoarea barei de adrese a fiecărei pagini în funcție de culoarea CSS furnizată.',
+	'ColorScheme'				=> 'Schemă de culori:',
+	'ColorSchemeInfo'			=> 'Schema de culori a wiki-ului. Vizitatorii și utilizatorii noi văd această schemă; utilizatorii înregistrați o pot schimba în setările lor.',
+	'ColorSchemeAuto'			=> 'Automat (sistem)',
+	'ColorSchemeLight'			=> 'Luminoasă',
+	'ColorSchemeDark'			=> 'Întunecată',
 
 	'LayoutSection'				=> 'Aspect',
 	'Theme'						=> 'Temă:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Selectați temele permise, pe care utilizatorul le poate alege; altfel, toate temele disponibile sunt permise.',
 	'ThemesPerPage'				=> 'Teme per pagină:',
 	'ThemesPerPageInfo'			=> 'Permite teme pe pagină, pe care proprietarul paginii le poate alege prin proprietăți ale paginii.',
+
+
+	'StickyRails'				=> 'Panouri laterale fixe:',
+	'StickyRailsInfo'			=> 'Valoarea implicită a wiki-ului pentru arborele de pagini din stânga și cuprinsul din dreapta. Utilizatorii conectați o pot modifica la Setările utilizatorului → Navigare.',
+
+	'StickyRailMode'			=> 'Mod de dispunere a panourilor:',
+	'StickyRailModeInfo'		=> 'Poziția panourilor față de coloana principală a conținutului.',
+	'StickyRailModeAuto'		=> 'Automat',
+	'StickyRailModeOutside'		=> 'În afară',
+	'StickyRailModeInside'		=> 'În interior',
+
+	'StickyRailWidth'			=> 'Lățimea panourilor:',
+	'StickyRailWidthInfo'		=> 'Lățimea fiecărui panou lateral în pixeli (pentru întreaga wiki; nu poate fi schimbată de utilizator).',
+
+	'StickyToc'					=> 'Cuprins:',
+	'StickyTocInfo'				=> 'Valoarea implicită a cuprinsului fix din dreapta.',
+	'StickyTocEnable'			=> 'Activează implicit',
+	'StickyTocComments'			=> 'Include titlurile comentariilor',
+	'StickyTocNeighbours'		=> 'Intrări vizibile:',
+	'StickyTocNeighboursTip'	=> '(0 = afișează tot)',
+	'StickyTocMin'				=> 'Număr minim de titluri înainte de afișare:',
+
+	'StickyTree'				=> 'Arborele paginilor:',
+	'StickyTreeInfo'			=> 'Valoarea implicită a arborelui fix din stânga.',
+	'StickyTreeEnable'			=> 'Activează implicit',
+	'StickyTreeParent'			=> 'Afișează pagina părinte',
+	'StickyTreeSiblings'		=> 'Afișează paginile surori',
+	'StickyTreeChildren'		=> 'Afișează subpaginile',
+	'StickyTreeAncestors'		=> 'Afișează drumul paginilor strămoș',
+	'StickyTreeDepth'			=> 'Adâncimea subpaginilor:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Grup de parametri responsabili pentru reglarea site-ului. Nu îi schimbați decât dacă sunteți încrezător în acțiunile lor.',

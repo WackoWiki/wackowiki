@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "94b2a582c179c584ed9b653dd473661e",
+    "content-hash": "fe6b5c0a093e97a7f6164a272e020d31",
     "packages": [
         {
             "name": "badbehaviour/badbehaviour",
-            "version": "2.9.17",
+            "version": "2.9.18",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Bad-Behaviour/badbehaviour.git",
-                "reference": "67e20775964f89f3b7e58e42bbc1661df7c27995"
+                "reference": "395eb2e326bb38016a59a5f8be8887f4ed200cbb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Bad-Behaviour/badbehaviour/zipball/67e20775964f89f3b7e58e42bbc1661df7c27995",
-                "reference": "67e20775964f89f3b7e58e42bbc1661df7c27995",
+                "url": "https://api.github.com/repos/Bad-Behaviour/badbehaviour/zipball/395eb2e326bb38016a59a5f8be8887f4ed200cbb",
+                "reference": "395eb2e326bb38016a59a5f8be8887f4ed200cbb",
                 "shasum": ""
             },
             "require": {
@@ -25,12 +25,12 @@
                 "ext-gmp": "*",
                 "ext-json": "*",
                 "ext-mbstring": "*",
-                "php": ">=8.2"
+                "php": ">=8.4"
             },
             "require-dev": {
-                "phpstan/phpstan": "^1.10",
-                "phpunit/php-code-coverage": "^11.0",
-                "phpunit/phpunit": "^11.0",
+                "phpstan/phpstan": "^2.0",
+                "phpunit/php-code-coverage": "^12.0",
+                "phpunit/phpunit": "^12.0",
                 "squizlabs/php_codesniffer": "^3.7"
             },
             "type": "library",
@@ -62,10 +62,10 @@
             "support": {
                 "discussions": "https://github.com/Bad-Behaviour/badbehaviour/discussions",
                 "issues": "https://github.com/Bad-Behaviour/badbehaviour/issues",
-                "source": "https://github.com/Bad-Behaviour/badbehaviour/tree/2.9.17",
+                "source": "https://github.com/Bad-Behaviour/badbehaviour/tree/2.9.18",
                 "wiki": "https://github.com/Bad-Behaviour/badbehaviour/wiki"
             },
-            "time": "2026-08-20T11:09:09+00:00"
+            "time": "2026-12-08T07:57:12+00:00"
         },
         {
             "name": "enshrined/svg-sanitize",
@@ -114,24 +114,24 @@
         },
         {
             "name": "hashids/hashids",
-            "version": "5.0.2",
+            "version": "5.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/vinkla/hashids.git",
-                "reference": "197171016b77ddf14e259e186559152eb3f8cf33"
+                "reference": "8f0f63d2d90117f6300fa5a0f52491ce31a05a9b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/vinkla/hashids/zipball/197171016b77ddf14e259e186559152eb3f8cf33",
-                "reference": "197171016b77ddf14e259e186559152eb3f8cf33",
+                "url": "https://api.github.com/repos/vinkla/hashids/zipball/8f0f63d2d90117f6300fa5a0f52491ce31a05a9b",
+                "reference": "8f0f63d2d90117f6300fa5a0f52491ce31a05a9b",
                 "shasum": ""
             },
             "require": {
                 "ext-mbstring": "*",
-                "php": "^8.1"
+                "php": "^8.3"
             },
             "require-dev": {
-                "phpunit/phpunit": "^10.0"
+                "phpunit/phpunit": "^11.2|^12.0"
             },
             "suggest": {
                 "ext-bcmath": "Required to use BC Math arbitrary precision mathematics (*).",
@@ -140,7 +140,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-master": "5.0-dev"
+                    "dev-master": "5.1-dev"
                 }
             },
             "autoload": {
@@ -155,11 +155,11 @@
             "authors": [
                 {
                     "name": "Ivan Akimov",
-                    "email": "ivan@barreleye.com"
+                    "homepage": "https://github.com/4kimov"
                 },
                 {
                     "name": "Vincent Klaiber",
-                    "email": "hello@doubledip.se"
+                    "homepage": "https://github.com/vinkla"
                 }
             ],
             "description": "Generate short, unique, non-sequential ids (like YouTube and Bitly) from numbers",
@@ -177,9 +177,9 @@
             ],
             "support": {
                 "issues": "https://github.com/vinkla/hashids/issues",
-                "source": "https://github.com/vinkla/hashids/tree/5.0.2"
+                "source": "https://github.com/vinkla/hashids/tree/5.1.0"
             },
-            "time": "2023-02-23T15:00:54+00:00"
+            "time": "2026-12-09T11:45:02+00:00"
         },
         {
             "name": "jblond/php-diff",
@@ -328,16 +328,16 @@
         },
         {
             "name": "phpmailer/phpmailer",
-            "version": "v7.4.1",
+            "version": "v7.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/PHPMailer/PHPMailer.git",
-                "reference": "4ddb1d8485a4216f8a97beaf185361669c619dc2"
+                "reference": "1e4667f4341d9c084a5ab1f1cb8399f99f5a6741"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/PHPMailer/PHPMailer/zipball/4ddb1d8485a4216f8a97beaf185361669c619dc2",
-                "reference": "4ddb1d8485a4216f8a97beaf185361669c619dc2",
+                "url": "https://api.github.com/repos/PHPMailer/PHPMailer/zipball/1e4667f4341d9c084a5ab1f1cb8399f99f5a6741",
+                "reference": "1e4667f4341d9c084a5ab1f1cb8399f99f5a6741",
                 "shasum": ""
             },
             "require": {
@@ -398,7 +398,7 @@
             "description": "PHPMailer is a full-featured email creation and transfer class for PHP",
             "support": {
                 "issues": "https://github.com/PHPMailer/PHPMailer/issues",
-                "source": "https://github.com/PHPMailer/PHPMailer/tree/v7.4.1"
+                "source": "https://github.com/PHPMailer/PHPMailer/tree/v7.5.0"
             },
             "funding": [
                 {
@@ -406,27 +406,28 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-04T10:35:10+00:00"
+            "time": "2026-12-07T09:11:57+00:00"
         },
         {
             "name": "phpthumb/phpthumb",
-            "version": "2.5.1",
+            "version": "2.5.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/PHPThumb/PHPThumb.git",
-                "reference": "b76d5bd7b53a69ac0c9572802b06c7071479cf04"
+                "reference": "84b413cb8bd96dcbdcabf762611dec9de4f99520"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/PHPThumb/PHPThumb/zipball/b76d5bd7b53a69ac0c9572802b06c7071479cf04",
-                "reference": "b76d5bd7b53a69ac0c9572802b06c7071479cf04",
+                "url": "https://api.github.com/repos/PHPThumb/PHPThumb/zipball/84b413cb8bd96dcbdcabf762611dec9de4f99520",
+                "reference": "84b413cb8bd96dcbdcabf762611dec9de4f99520",
                 "shasum": ""
             },
             "require": {
                 "php": ">=8.2"
             },
             "require-dev": {
-                "phpunit/phpunit": "^11.0"
+                "phpstan/phpstan": "^2.4",
+                "phpunit/phpunit": "^12.0"
             },
             "suggest": {
                 "ext-gd": "Required to use the PHPThumb\\GD backend (default for most users).",
@@ -471,10 +472,10 @@
             "support": {
                 "discussions": "https://github.com/PHPThumb/PHPThumb/discussions",
                 "issues": "https://github.com/PHPThumb/PHPThumb/issues",
-                "source": "https://github.com/PHPThumb/PHPThumb/tree/2.5.1",
+                "source": "https://github.com/PHPThumb/PHPThumb/tree/2.5.3",
                 "wiki": "https://github.com/PHPThumb/PHPThumb/wiki"
             },
-            "time": "2026-11-09T14:32:42+00:00"
+            "time": "2026-12-08T16:41:53+00:00"
         },
         {
             "name": "psr/simple-cache",
@@ -695,23 +696,24 @@
         },
         {
             "name": "wackowiki/diff",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/WackoWiki/diff.git",
-                "reference": "2ac9037226c3fe32c33f22fee2a995a1e1ac07d1"
+                "reference": "77c8b5d1c5a3c29f46c941bc374c8711f892d89c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/WackoWiki/diff/zipball/2ac9037226c3fe32c33f22fee2a995a1e1ac07d1",
-                "reference": "2ac9037226c3fe32c33f22fee2a995a1e1ac07d1",
+                "url": "https://api.github.com/repos/WackoWiki/diff/zipball/77c8b5d1c5a3c29f46c941bc374c8711f892d89c",
+                "reference": "77c8b5d1c5a3c29f46c941bc374c8711f892d89c",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.3"
+                "php": ">=8.4"
             },
             "require-dev": {
-                "phpunit/phpunit": "^11.5"
+                "phpstan/phpstan": "^2.4",
+                "phpunit/phpunit": "^12.5"
             },
             "type": "library",
             "autoload": {
@@ -747,12 +749,12 @@
                     "role": "Contributor"
                 }
             ],
-            "description": "PHP diff library modernized for PHP 8.5",
+            "description": "PHP diff library modernized for PHP 8.4",
             "support": {
                 "issues": "https://github.com/wackowiki/diff/issues",
                 "source": "https://github.com/wackowiki/diff"
             },
-            "time": "2026-07-08T22:01:44+00:00"
+            "time": "2026-12-07T22:46:50+00:00"
         },
         {
             "name": "wackowiki/freecap",
@@ -794,25 +796,25 @@
         },
         {
             "name": "wackowiki/htmlsax3",
-            "version": "4.1.4",
+            "version": "4.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/WackoWiki/htmlsax3.git",
-                "reference": "0fdbfe890dc8283f5d654f22aa7448b6a291a4c6"
+                "reference": "38181abeb9f153d884951250a8b727e3ed9916ed"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/WackoWiki/htmlsax3/zipball/0fdbfe890dc8283f5d654f22aa7448b6a291a4c6",
-                "reference": "0fdbfe890dc8283f5d654f22aa7448b6a291a4c6",
+                "url": "https://api.github.com/repos/WackoWiki/htmlsax3/zipball/38181abeb9f153d884951250a8b727e3ed9916ed",
+                "reference": "38181abeb9f153d884951250a8b727e3ed9916ed",
                 "shasum": ""
             },
             "require": {
-                "php": "^8.3"
+                "php": "^8.4"
             },
             "require-dev": {
                 "php-cs-fixer/shim": "^3.86",
                 "phpstan/phpstan": "^2.1",
-                "phpunit/phpunit": "^11.5",
+                "phpunit/phpunit": "^12.0",
                 "squizlabs/php_codesniffer": "^3.13"
             },
             "suggest": {
@@ -847,7 +849,7 @@
                     "role": "Maintainer"
                 }
             ],
-            "description": "A modernized PHP 8.5-compatible port of the classic HTMLSax3 SAX-style parser for HTML/XML, used by SafeHTML in WackoWiki.",
+            "description": "A modernized PHP 8.4-compatible port of the classic HTMLSax3 SAX-style parser for HTML/XML, used by SafeHTML in WackoWiki.",
             "keywords": [
                 "html",
                 "parser",
@@ -861,29 +863,30 @@
                 "source": "https://github.com/WackoWiki/htmlsax3",
                 "wiki": "https://wackowiki.org/doc/Dev/Projects/SafeHTML"
             },
-            "time": "2026-07-22T18:53:12+00:00"
+            "time": "2026-12-07T19:11:05+00:00"
         },
         {
             "name": "wackowiki/safehtml",
-            "version": "1.4.3",
+            "version": "1.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/WackoWiki/safehtml.git",
-                "reference": "eb37b74e7a856a11024b2e285f93cac5a5f6cee4"
+                "reference": "764a23d5e5001954a8bb0da06612d156c6612d6e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/WackoWiki/safehtml/zipball/eb37b74e7a856a11024b2e285f93cac5a5f6cee4",
-                "reference": "eb37b74e7a856a11024b2e285f93cac5a5f6cee4",
+                "url": "https://api.github.com/repos/WackoWiki/safehtml/zipball/764a23d5e5001954a8bb0da06612d156c6612d6e",
+                "reference": "764a23d5e5001954a8bb0da06612d156c6612d6e",
                 "shasum": ""
             },
             "require": {
-                "php": "^8.1",
+                "php": "^8.4",
                 "wackowiki/htmlsax3": "^4.1"
             },
             "require-dev": {
-                "phpstan/phpstan": "^1.10 || ^2.0",
-                "phpunit/phpunit": "^10.0 || ^11.0"
+                "friendsofphp/php-cs-fixer": "^3.86",
+                "phpstan/phpstan": "^2.0",
+                "phpunit/phpunit": "^12.0"
             },
             "type": "library",
             "autoload": {
@@ -930,27 +933,30 @@
                 "source": "https://github.com/WackoWiki/safehtml",
                 "wiki": "https://wackowiki.org/doc/Dev/Projects/SafeHTML"
             },
-            "time": "2026-06-13T19:54:38+00:00"
+            "time": "2026-12-07T21:45:55+00:00"
         },
         {
             "name": "wackowiki/templatest",
-            "version": "0.9",
+            "version": "1.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/WackoWiki/templatest.git",
-                "reference": "ec74b520ac8279fa4df7faf077d48a4f58df0547"
+                "reference": "b31bd245ba14a92a2a92009fc20dbaa222cf7d35"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/WackoWiki/templatest/zipball/ec74b520ac8279fa4df7faf077d48a4f58df0547",
-                "reference": "ec74b520ac8279fa4df7faf077d48a4f58df0547",
+                "url": "https://api.github.com/repos/WackoWiki/templatest/zipball/b31bd245ba14a92a2a92009fc20dbaa222cf7d35",
+                "reference": "b31bd245ba14a92a2a92009fc20dbaa222cf7d35",
                 "shasum": ""
             },
             "require": {
-                "php": ">=8.3"
+                "php": ">=8.4"
             },
             "require-dev": {
-                "phpunit/phpunit": "^11.5"
+                "friendsofphp/php-cs-fixer": "^3.86",
+                "phpstan/phpstan": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.1",
+                "phpunit/phpunit": "^12.0"
             },
             "type": "library",
             "autoload": {
@@ -975,10 +981,10 @@
                 "wiki"
             ],
             "support": {
-                "issues": "https://github.com/WackoWiki/Templatest/issues",
-                "source": "https://github.com/WackoWiki/Templatest/tree/0.9"
+                "issues": "https://github.com/WackoWiki/templatest/issues",
+                "source": "https://github.com/WackoWiki/templatest/tree/1.0"
             },
-            "time": "2026-08-25T15:52:14+00:00"
+            "time": "2026-12-09T13:21:45+00:00"
         }
     ],
     "packages-dev": [
@@ -1640,16 +1646,16 @@
         },
         {
             "name": "phpunit/phpunit",
-            "version": "12.5.47",
+            "version": "12.5.48",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/phpunit.git",
-                "reference": "d3418c200210c3c9a5e8a5b68b7e6e601d1f21d3"
+                "reference": "6f479ab46541b693771345c3ffeebf9292dae37a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/d3418c200210c3c9a5e8a5b68b7e6e601d1f21d3",
-                "reference": "d3418c200210c3c9a5e8a5b68b7e6e601d1f21d3",
+                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/6f479ab46541b693771345c3ffeebf9292dae37a",
+                "reference": "6f479ab46541b693771345c3ffeebf9292dae37a",
                 "shasum": ""
             },
             "require": {
@@ -1718,7 +1724,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/phpunit/issues",
                 "security": "https://github.com/sebastianbergmann/phpunit/security/policy",
-                "source": "https://github.com/sebastianbergmann/phpunit/tree/12.5.47"
+                "source": "https://github.com/sebastianbergmann/phpunit/tree/12.5.48"
             },
             "funding": [
                 {
@@ -1726,7 +1732,7 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-12-04T09:21:11+00:00"
+            "time": "2026-12-08T13:04:50+00:00"
         },
         {
             "name": "sebastian/cli-parser",

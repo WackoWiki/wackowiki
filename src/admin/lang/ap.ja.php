@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'ファビコンは64×64ピクセルより大きい。',
 	'ThemeColor'				=> 'アドレスバーのテーマカラー:',
 	'ThemeColorInfo'			=> 'ブラウザは、指定されたCSSカラーに従って、すべてのページのアドレスバーの色を設定します。',
+	'ColorScheme'				=> 'カラースキーム:',
+	'ColorSchemeInfo'			=> 'Wiki のカラースキームです。ゲストと新規ユーザーにはこのスキームが表示され、登録済みユーザーは設定で変更できます。',
+	'ColorSchemeAuto'			=> '自動（システム）',
+	'ColorSchemeLight'			=> 'ライト',
+	'ColorSchemeDark'			=> 'ダーク',
 
 	'LayoutSection'				=> 'レイアウト',
 	'Theme'						=> 'テーマ:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'ユーザーが選択できる許可されたテーマを選択します。そうでなければ、すべての利用可能なテーマが許可されます。',
 	'ThemesPerPage'				=> 'ページごとのテーマ:',
 	'ThemesPerPageInfo'			=> 'ページごとのテーマを許可します。ページの所有者は、ページ プロパティで選択できます。',
+
+
+	'StickyRails'				=> '固定サイドパネル:',
+	'StickyRailsInfo'			=> '左のページツリーと右の目次に対する Wiki の既定値です。ログイン中のユーザーは「ユーザー設定 → ナビゲーション」で変更できます。',
+
+	'StickyRailMode'			=> 'パネルのレイアウトモード:',
+	'StickyRailModeInfo'		=> 'パネルが本文の主列に対してどのように並ぶか。',
+	'StickyRailModeAuto'		=> '自動',
+	'StickyRailModeOutside'		=> '外側',
+	'StickyRailModeInside'		=> '内側',
+
+	'StickyRailWidth'			=> 'パネルの幅:',
+	'StickyRailWidthInfo'		=> '各サイドパネルの幅（ピクセル単位）。Wiki 全体で有効で、ユーザーごとに変更することはできません。',
+
+	'StickyToc'					=> '目次:',
+	'StickyTocInfo'				=> '右の固定目次の既定値。',
+	'StickyTocEnable'			=> '既定で有効にする',
+	'StickyTocComments'			=> 'コメントの見出しを含める',
+	'StickyTocNeighbours'		=> '表示する近傍項目:',
+	'StickyTocNeighboursTip'	=> '(0 = すべて表示)',
+	'StickyTocMin'				=> '表示する最小の見出し数:',
+
+	'StickyTree'				=> 'ページツリー:',
+	'StickyTreeInfo'			=> '左の固定ページツリーの既定値。',
+	'StickyTreeEnable'			=> '既定で有効にする',
+	'StickyTreeParent'			=> '親ページを表示',
+	'StickyTreeSiblings'		=> '兄弟ページを表示',
+	'StickyTreeChildren'		=> '子ページを表示',
+	'StickyTreeAncestors'		=> '親ページの経路を表示',
+	'StickyTreeDepth'			=> '子ページの深さ:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'サイトの微調整を担当するパラメータのグループです。自分の行動に自信がない限り変更しないでください。',

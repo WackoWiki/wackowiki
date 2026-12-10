@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon è più grande di 64 × 64px.',
 	'ThemeColor'				=> 'Colore del tema per la barra degli indirizzi:',
 	'ThemeColorInfo'			=> 'Il browser imposterà il colore della barra degli indirizzi di ogni pagina secondo il colore CSS fornito.',
+	'ColorScheme'				=> 'Schema di colori:',
+	'ColorSchemeInfo'			=> 'Lo schema di colori della wiki. Gli ospiti e i nuovi utenti vedono questo schema; gli utenti registrati possono cambiarlo nelle loro preferenze.',
+	'ColorSchemeAuto'			=> 'Automatico (sistema)',
+	'ColorSchemeLight'			=> 'Chiaro',
+	'ColorSchemeDark'			=> 'Scuro',
 
 	'LayoutSection'				=> 'Layout',
 	'Theme'						=> 'Tema:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Selezionare i temi consentiti, che l\'utente può scegliere, altrimenti, tutti i temi disponibili sono consentiti.',
 	'ThemesPerPage'				=> 'Temi per pagina:',
 	'ThemesPerPageInfo'			=> 'Consenti temi per pagina, che il proprietario della pagina può scegliere tramite le proprietà della pagina.',
+
+
+	'StickyRails'				=> 'Pannelli laterali fissi:',
+	'StickyRailsInfo'			=> 'Predefinizione della wiki per l\'albero delle pagine a sinistra e l\'indice a destra. Gli utenti collegati possono cambiarla in Preferenze utente → Navigazione.',
+
+	'StickyRailMode'			=> 'Modalità di disposizione dei pannelli:',
+	'StickyRailModeInfo'		=> 'La posizione dei pannelli rispetto alla colonna principale del contenuto.',
+	'StickyRailModeAuto'		=> 'Automatica',
+	'StickyRailModeOutside'		=> 'Fuori',
+	'StickyRailModeInside'		=> 'Dentro',
+
+	'StickyRailWidth'			=> 'Larghezza dei pannelli:',
+	'StickyRailWidthInfo'		=> 'Larghezza di ogni pannello laterale in pixel (per tutta la wiki; non modificabile per utente).',
+
+	'StickyToc'					=> 'Indice:',
+	'StickyTocInfo'				=> 'Predefinizione dell\'indice fisso a destra.',
+	'StickyTocEnable'			=> 'Attiva per predefinizione',
+	'StickyTocComments'			=> 'Includi i titoli dei commenti',
+	'StickyTocNeighbours'		=> 'Voci visibili:',
+	'StickyTocNeighboursTip'	=> '(0 = mostra tutto)',
+	'StickyTocMin'				=> 'Numero minimo di titoli prima di mostrare:',
+
+	'StickyTree'				=> 'Albero delle pagine:',
+	'StickyTreeInfo'			=> 'Predefinizione dell\'albero delle pagine fisso a sinistra.',
+	'StickyTreeEnable'			=> 'Attiva per predefinizione',
+	'StickyTreeParent'			=> 'Mostra la pagina superiore',
+	'StickyTreeSiblings'		=> 'Mostra le pagine sorelle',
+	'StickyTreeChildren'		=> 'Mostra le pagine figlie',
+	'StickyTreeAncestors'		=> 'Mostra il percorso delle pagine superiori',
+	'StickyTreeDepth'			=> 'Profondità delle pagine figlie:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Gruppo di parametri responsabili per la messa a punto del sito. Non cambiarli a meno che non si è sicuri delle loro azioni.',

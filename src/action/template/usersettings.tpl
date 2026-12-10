@@ -152,6 +152,9 @@
 					</td>
 				</tr>
 				<tr>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
 					<th scope="row">[ ' _t: WikiEditToolbar ' ]</th>
 					<td>
 							<script src="[ ' db: base_path ' ]js/core/helpers.js"[ ' db: csp_nonce ' ]></script>
@@ -162,7 +165,6 @@
 							</a>
 					</td>
 				</tr>
-				<tr>
 				<tr>
 					<th scope="row">[ ' _t: ClearWeCache ' ]</th>
 					<td>
@@ -177,6 +179,110 @@
 					<td>
 						<input type="number" id="editor_height" name="editor_height" value="[ ' height ' ]" min="300" max="800" step="100" style="width:80px">
 						<span class="form-note">[ ' _t: UnitPixel ' ]</span>
+					</td>
+				</tr>
+				<tr>
+					<td>&nbsp;</td>
+					<td>
+						<br>
+						<button type="submit" class="btn btn-primary" id="submit" name="submit">[ ' _t: UpdateSettingsButton ' ]</button>
+					</td>
+				</tr>
+			</tbody>
+			</table>
+			</div>
+		</form>
+	=]
+	[= nav _ =
+		<form action="[ ' href: ' ]" method="post" name="user_settings_navigation">
+			[ ' csrf: user_settings_navigation ' ]
+			<div class="page-settings">
+			<table class="account form-tbl">
+				<colgroup>
+					<col span="1">
+					<col span="1">
+				</colgroup>
+			<tbody>
+				<tr>
+					<th scope="row">[ ' _t: StickyRails ' ]</th>
+					<td>
+						<input type="checkbox" id="sticky_rails" name="sticky_rails"[ ' rails | checkbox ' ]>
+						<label for="sticky_rails">[ ' _t: StickyRailsEnable ' ]</label>
+					</td>
+				</tr>
+				<tr>
+					<td>&nbsp;</td>
+					<td>
+						<label for="sticky_rail_mode">[ ' _t: StickyRailMode ' ]</label><br>
+						<select id="sticky_rail_mode" name="sticky_rail_mode">
+							<option value="0"[ ' railmode | select 0 ' ]>[ ' _t: StickyRailModeAuto ' ]</option>
+							<option value="1"[ ' railmode | select 1 ' ]>[ ' _t: StickyRailModeOutside ' ]</option>
+							<option value="2"[ ' railmode | select 2 ' ]>[ ' _t: StickyRailModeInside ' ]</option>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<th scope="row">[ ' _t: StickyToc ' ]</th>
+					<td>
+						<input type="checkbox" id="sticky_toc" name="sticky_toc"[ ' toc | checkbox ' ]>
+						<label for="sticky_toc">[ ' _t: StickyTocEnable ' ]</label>
+					</td>
+				</tr>
+				<tr>
+					<td>&nbsp;</td>
+					<td>
+						<input type="checkbox" id="sticky_toc_comments" name="sticky_toc_comments"[ ' toccomments | checkbox ' ]>
+						<label for="sticky_toc_comments">[ ' _t: StickyTocComments ' ]</label>
+					</td>
+				</tr>
+				<tr>
+					<td>&nbsp;</td>
+					<td>
+						<label for="sticky_toc_neighbours">[ ' _t: StickyTocNeighbours ' ]</label><br>
+						<input type="number" id="sticky_toc_neighbours" name="sticky_toc_neighbours"
+							min="0" max="50" value="[ ' neighbours | e attr ' ]" size="4">
+						<small>[ ' _t: StickyTocNeighboursTip ' ]</small>
+					</td>
+				</tr>
+				<tr>
+					<td>&nbsp;</td>
+				</tr>
+				<tr>
+					<th scope="row">[ ' _t: StickyTree ' ]</th>
+					<td>
+						<input type="checkbox" id="sticky_tree" name="sticky_tree"[ ' tree | checkbox ' ]>
+						<label for="sticky_tree">[ ' _t: StickyTreeEnable ' ]</label>
+					</td>
+				</tr>
+				<tr>
+					<td>&nbsp;</td>
+					<td>
+						<input type="checkbox" id="sticky_tree_parent" name="sticky_tree_parent"[ ' parent | checkbox ' ]>
+						<label for="sticky_tree_parent">[ ' _t: StickyTreeParent ' ]</label>
+					</td>
+				</tr>
+				<tr>
+					<td>&nbsp;</td>
+					<td>
+						<input type="checkbox" id="sticky_tree_siblings" name="sticky_tree_siblings"[ ' siblings | checkbox ' ]>
+						<label for="sticky_tree_siblings">[ ' _t: StickyTreeSiblings ' ]</label>
+					</td>
+				</tr>
+				<tr>
+					<td>&nbsp;</td>
+					<td>
+						<input type="checkbox" id="sticky_tree_children" name="sticky_tree_children"[ ' children | checkbox ' ]>
+						<label for="sticky_tree_children">[ ' _t: StickyTreeChildren ' ]</label>
+					</td>
+				</tr>
+				<tr>
+					<td>&nbsp;</td>
+					<td>
+						<input type="checkbox" id="sticky_tree_ancestors" name="sticky_tree_ancestors"[ ' ancestors | checkbox ' ]>
+						<label for="sticky_tree_ancestors">[ ' _t: StickyTreeAncestors ' ]</label>
 					</td>
 				</tr>
 				<tr>

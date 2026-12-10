@@ -434,14 +434,13 @@ if ($form)
 
 		if ($this->db->multilanguage)
 		{
-			$languages	= $this->_t_set('LanguageArray');
 			$langs		= $this->http->available_languages();
 			$tpl->options_l_selected = $lang ? null : ' selected';
 
 			foreach ($langs as $iso)
 			{
 				$tpl->options_l_o_iso	= $iso;
-				$tpl->options_l_o_lang	= $languages[$iso];
+				$tpl->options_l_o_lang	= $this->language_name($iso);
 
 				if ($iso == $lang)
 				{

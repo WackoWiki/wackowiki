@@ -84,6 +84,12 @@ if (!function_exists('move'))
 			{
 				$log->log_n_l_message = $engine->_t('InvalidWikiName');
 			}
+			else if ($error = $engine->check_page_tag_length($new_tag))
+			{
+				// The name of the page is too long: the page keeps its
+				// name.
+				$log->log_n_l_message = $error;
+			}
 			else if ($old_tag == $new_tag)
 			{
 				$log->log_n_l_message = Ut::perc_replace($engine->_t('AlreadyNamed'), '<strong>' . $engine->link($new_tag) . '</strong>');
@@ -225,6 +231,14 @@ if ($registered
 				}
 			}
 
+			// The name of the page is long: the page is renamed, the
+			// visitor gets a warning about the name and about the address
+			// of the page.
+			if ($warning = $this->check_page_tag_length_warning($new_tag))
+			{
+				$this->set_message($warning, 'note');
+			}
+
 			// rename single page
 			if (empty($selected_subpages) && !$is_mass)
 			{
@@ -288,9 +302,7 @@ if ($registered
 			// form display
 			if ($this->db->multilanguage)
 			{
-				$languages			= $this->_t_set('LanguageArray');
-
-				$tpl->l_language	= $languages[$this->page_lang];
+				$tpl->l_language	= $this->language_name($this->page_lang);
 				$tpl->l_lang		= $this->page_lang;
 			}
 

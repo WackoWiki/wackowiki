@@ -46,14 +46,23 @@ $sort		??= 'asc';
 $system		??= 0;
 $title		??= 1;
 
+// the rail of the tree of the pages
+$tpl->heading	= $this->_t('Cluster') ?: 'Nearby';
+
+// A rail without an entry is not shown: the style of the theme hides it.
+// The variable is set once: the template draws the rail once.
+$empty = ' is-empty';
+
 if ($help)
 {
 	$tpl->help = $this->help($info, 'stickytree');
+	$tpl->empty = $empty;
 	return;
 }
 
 if (!$this->page || !empty($this->page['comment_on_id']) || $this->method !== 'show')
 {
+	$tpl->empty = $empty;
 	return;
 }
 
@@ -174,6 +183,7 @@ $child_rows		= $children ? $prepare($load_by_parent($current_id)) : [];
 
 if (!$ancestor_rows && !$parent_row && !$sibling_rows && !$child_rows)
 {
+	$tpl->empty = $empty;
 	return;
 }
 
@@ -182,7 +192,8 @@ if (!$ancestor_rows && !$parent_row && !$sibling_rows && !$child_rows)
 // enter()/leave() only prefix $tpl->__set names (TemplatestUser::enter).
 // Repeating a variable on the same pattern auto-commits the previous item.
 
-$tpl->heading = $this->_t('Cluster') ?: 'Nearby';
+// the tree has entries: the rail is shown
+$tpl->empty = '';
 
 foreach ($ancestor_rows as $row)
 {

@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon es más grande que 64 × 64px.',
 	'ThemeColor'				=> 'Color del tema para la barra de direcciones:',
 	'ThemeColorInfo'			=> 'El navegador establecerá el color de la barra de direcciones de cada página de acuerdo con el color CSS proporcionado.',
+	'ColorScheme'				=> 'Esquema de color:',
+	'ColorSchemeInfo'			=> 'El esquema de color del wiki. Los invitados y los usuarios nuevos ven este esquema; los usuarios registrados pueden cambiarlo en sus preferencias.',
+	'ColorSchemeAuto'			=> 'Automático (sistema)',
+	'ColorSchemeLight'			=> 'Claro',
+	'ColorSchemeDark'			=> 'Oscuro',
 
 	'LayoutSection'				=> 'Diseño',
 	'Theme'						=> 'Tema:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Seleccione los temas permitidos, que el usuario puede elegir, de lo contrario se permiten todos los temas disponibles.',
 	'ThemesPerPage'				=> 'Temas por página:',
 	'ThemesPerPageInfo'			=> 'Permitir temas por página, que el propietario de la página puede elegir a través de las propiedades de la página.',
+
+
+	'StickyRails'				=> 'Paneles laterales fijos:',
+	'StickyRailsInfo'			=> 'Valor por defecto del wiki para el árbol de páginas de la izquierda y la tabla de contenidos de la derecha. Los usuarios conectados pueden cambiarlo en Preferencias de usuario → Navegación.',
+
+	'StickyRailMode'			=> 'Modo de disposición de los paneles:',
+	'StickyRailModeInfo'		=> 'La posición de los paneles con respecto a la columna principal del contenido.',
+	'StickyRailModeAuto'		=> 'Automático',
+	'StickyRailModeOutside'		=> 'Fuera',
+	'StickyRailModeInside'		=> 'Dentro',
+
+	'StickyRailWidth'			=> 'Ancho de los paneles:',
+	'StickyRailWidthInfo'		=> 'Ancho de cada panel lateral en píxeles (para todo el wiki; no se puede cambiar por usuario).',
+
+	'StickyToc'					=> 'Tabla de contenidos:',
+	'StickyTocInfo'				=> 'Valor por defecto de la tabla de contenidos fija de la derecha.',
+	'StickyTocEnable'			=> 'Activar por defecto',
+	'StickyTocComments'			=> 'Incluir los títulos de los comentarios',
+	'StickyTocNeighbours'		=> 'Entradas visibles:',
+	'StickyTocNeighboursTip'	=> '(0 = mostrar todo)',
+	'StickyTocMin'				=> 'Número mínimo de títulos antes de mostrar:',
+
+	'StickyTree'				=> 'Árbol de páginas:',
+	'StickyTreeInfo'			=> 'Valor por defecto del árbol de páginas fijo de la izquierda.',
+	'StickyTreeEnable'			=> 'Activar por defecto',
+	'StickyTreeParent'			=> 'Mostrar la página superior',
+	'StickyTreeSiblings'		=> 'Mostrar las páginas hermanas',
+	'StickyTreeChildren'		=> 'Mostrar las páginas hijas',
+	'StickyTreeAncestors'		=> 'Mostrar la ruta de las páginas superiores',
+	'StickyTreeDepth'			=> 'Profundidad de las páginas hijas:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Grupo de parámetros responsables de la plataforma de ajuste fino. No los cambie a menos que tenga confianza en sus acciones.',

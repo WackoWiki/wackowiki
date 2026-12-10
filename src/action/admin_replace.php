@@ -383,14 +383,13 @@ $search_form = function (array $o) use ($tpl)
 
 		if ($this->db->multilanguage)
 		{
-			$languages			= $this->_t_set('LanguageArray');
 			$langs				= $this->http->available_languages();
 			$tpl->l_selected	= $o['lang'] ? null : ' selected';
 
 			foreach ($langs as $iso)
 			{
 				$tpl->l_o_iso	= $iso;
-				$tpl->l_o_lang	= $languages[$iso];
+				$tpl->l_o_lang	= $this->language_name($iso);
 
 				if ($iso == $o['lang'])
 				{

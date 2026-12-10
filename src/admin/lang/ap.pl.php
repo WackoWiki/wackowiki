@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon jest większy niż 64 × 64px.',
 	'ThemeColor'				=> 'Kolor motywu dla paska adresu:',
 	'ThemeColorInfo'			=> 'Przeglądarka ustawi kolor paska adresu każdej strony zgodnie z podanym kolorem CSS.',
+	'ColorScheme'				=> 'Schemat kolorów:',
+	'ColorSchemeInfo'			=> 'Schemat kolorów wiki. Goście i nowi użytkownicy widzą ten schemat; zarejestrowani użytkownicy mogą go zmienić w swoich ustawieniach.',
+	'ColorSchemeAuto'			=> 'Automatyczny (system)',
+	'ColorSchemeLight'			=> 'Jasny',
+	'ColorSchemeDark'			=> 'Ciemny',
 
 	'LayoutSection'				=> 'Układ',
 	'Theme'						=> 'Motyw:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Wybierz dozwolone motywy, które użytkownik może wybrać; w przeciwnym razie wszystkie dostępne motywy są dozwolone.',
 	'ThemesPerPage'				=> 'Motywy na stronę:',
 	'ThemesPerPageInfo'			=> 'Zezwalaj na szablony na stronę, którą właściciel strony może wybrać poprzez właściwości strony.',
+
+
+	'StickyRails'				=> 'Stałe paski boczne:',
+	'StickyRailsInfo'			=> 'Domyślne ustawienie wiki dla drzewa stron po lewej i spisu treści po prawej. Zalogowani użytkownicy mogą je zmienić w Ustawieniach użytkownika → Nawigacja.',
+
+	'StickyRailMode'			=> 'Tryb układu paneli:',
+	'StickyRailModeInfo'		=> 'Położenie paneli względem głównej kolumny treści.',
+	'StickyRailModeAuto'		=> 'Automatyczny',
+	'StickyRailModeOutside'		=> 'Na zewnątrz',
+	'StickyRailModeInside'		=> 'Wewnątrz',
+
+	'StickyRailWidth'			=> 'Szerokość paneli:',
+	'StickyRailWidthInfo'		=> 'Szerokość każdego paska bocznego w pikselach (dla całej wiki; nie można jej zmienić dla jednego użytkownika).',
+
+	'StickyToc'					=> 'Spis treści:',
+	'StickyTocInfo'				=> 'Domyślne ustawienie stałego spisu treści po prawej.',
+	'StickyTocEnable'			=> 'Włącz domyślnie',
+	'StickyTocComments'			=> 'Uwzględnij nagłówki komentarzy',
+	'StickyTocNeighbours'		=> 'Widoczne sąsiedztwa:',
+	'StickyTocNeighboursTip'	=> '(0 = pokaż wszystkie)',
+	'StickyTocMin'				=> 'Minimalna liczba nagłówków przed pokazaniem:',
+
+	'StickyTree'				=> 'Drzewo stron:',
+	'StickyTreeInfo'			=> 'Domyślne ustawienie stałego drzewa stron po lewej.',
+	'StickyTreeEnable'			=> 'Włącz domyślnie',
+	'StickyTreeParent'			=> 'Pokaż stronę nadrzędną',
+	'StickyTreeSiblings'		=> 'Pokaż strony rodzeństwa',
+	'StickyTreeChildren'		=> 'Pokaż strony podrzędne',
+	'StickyTreeAncestors'		=> 'Pokaż ścieżkę stron nadrzędnych',
+	'StickyTreeDepth'			=> 'Głębokość stron podrzędnych:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Grupa parametrów odpowiedzialnych za dostrojenie witryny. Nie zmieniaj ich, chyba że masz pewność co do ich działań.',

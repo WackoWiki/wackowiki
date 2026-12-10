@@ -338,7 +338,7 @@ class SessionFileStore extends Session
 				}
 
 				// destructive fix attempt
-				unlink($fname) || rmdir($fname);
+				@unlink($fname) || @rmdir($fname);
 				clearstatcache();
 
 				if (@file_exists($fname))
@@ -362,7 +362,7 @@ class SessionFileStore extends Session
 				if (!is_writable($dir) || is_link($dir) || !is_dir($dir))
 				{
 					// destructive fix attempt
-					unlink($dir) || rmdir($dir);
+					@unlink($dir) || @rmdir($dir);
 					clearstatcache();
 
 					if (@file_exists($dir))
@@ -372,19 +372,27 @@ class SessionFileStore extends Session
 				}
 			}
 
-			if (!@file_exists($dir))
-			{
-				mkdir($dir, ((($this->cf_file_mode >> 2) & 0111) | $this->cf_file_mode), true);
-			}
-			// delegate all erroring further, to fopen
+			// The directory of the file may be gone: the store creates it.
+			$this->make_session_dir($dir);
 		}
 
 		// open & lock jar while trying to avoid race condition
 		for ($try = 0; $try < 8; ++$try)
 		{
-			if (!($fd = fopen($fname, ($create? 'c+b' : 'r+b'))))
+			if (!($fd = $this->open_session_file($fname, $create)))
 			{
-				break;
+				if (!$create)
+				{
+					// The file of the session is gone: the visitor gets a new
+					// session, the store does not warn about it.
+					break;
+				}
+
+				// The file of the session may be gone and its directory with
+				// it: the store creates the directory and tries again.
+				$this->make_session_dir(dirname($fname));
+
+				continue;
 			}
 
 			if (!flock($fd, LOCK_EX))
@@ -398,13 +406,13 @@ class SessionFileStore extends Session
 			clearstatcache();
 
 			if (($stat0 = fstat($fd))
-				&& ($stat = stat($fname))
+				&& ($stat = @stat($fname))
 				&& $stat0['ino'] == $stat['ino'])
 			{
 				$this->fd = $fd;
 				$this->fd_name = $fname;
 				$this->fd_id = $id;
-				chmod($fname, $this->cf_file_mode);
+				@chmod($fname, $this->cf_file_mode);
 
 				return $fd;
 			}
@@ -414,6 +422,57 @@ class SessionFileStore extends Session
 		}
 
 		return null;
+	}
+
+	/**
+	 * Open the file of the session.
+	 *
+	 * The method is a seam: the tests of the store simulate the race that
+	 * the garbage collector of the store makes with the request of the
+	 * visitor. The file of the session may be gone when the store opens it:
+	 * the store must not warn about it, the visitor gets a new session.
+	 *
+	 * @param string	$fname	The name of the file of the session.
+	 * @param bool	$create	Whether the file of the session is created when
+	 *						it does not exist.
+	 *
+	 * @return resource|false	The file of the session, false when the file
+	 *						cannot be opened.
+	 */
+	protected function open_session_file(string $fname, bool $create)
+	{
+		return @fopen($fname, ($create? 'c+b' : 'r+b'));
+	}
+
+	/**
+	 * Create the directory of the files of the sessions.
+	 *
+	 * The directory of the file of a session may be gone: the garbage
+	 * collector of the store removes the directories that are empty, the
+	 * hand of the administrator may remove them too. The store creates the
+	 * directory again, so that the session of the visitor is not lost.
+	 *
+	 * @param string	$dir		The directory of the files of the sessions.
+	 *
+	 * @return bool	Whether the store created the directory.
+	 */
+	private function make_session_dir(string $dir): bool
+	{
+		if (@file_exists($dir))
+		{
+			// The directory is there: the file of the session is the problem.
+			return false;
+		}
+
+		$mode = ((($this->cf_file_mode >> 2) & 0111) | $this->cf_file_mode);
+
+		if (@mkdir($dir, $mode, true))
+		{
+			return true;
+		}
+
+		// Another request may have created the directory in the meantime.
+		return is_dir($dir);
 	}
 
 	// session store encryption	  ====================================================

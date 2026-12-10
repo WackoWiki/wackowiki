@@ -407,6 +407,11 @@ Megakadályozza a keresőmotorokat ennek a webhelynek az indexelését, a keres�
 	'SiteFaviconTooBig'			=> 'A Favicon nagyobb, mint 64 × 64 képpont.',
 	'ThemeColor'				=> 'Téma színe a címsorhoz:',
 	'ThemeColorInfo'			=> 'A böngésző beállítja a címsor színét minden oldalon a megadott CSS szín alapján.',
+	'ColorScheme'				=> 'Színséma:',
+	'ColorSchemeInfo'			=> 'A wiki színsémája. A vendégek és az új felhasználók ezt a sémát látják; a regisztrált felhasználók a beállításaikban megváltoztathatják.',
+	'ColorSchemeAuto'			=> 'Automatikus (rendszer)',
+	'ColorSchemeLight'			=> 'Világos',
+	'ColorSchemeDark'			=> 'Sötét',
 
 	'LayoutSection'				=> 'Elrendezés',
 	'Theme'						=> 'Téma:',
@@ -418,6 +423,37 @@ Megakadályozza a keresőmotorokat ennek a webhelynek az indexelését, a keres�
 	'ThemesAllowedInfo'			=> 'Válassza ki azokat a témákat, amelyeket a felhasználók választhatnak, egyébként minden elérhető téma engedélyezett lesz.',
 	'ThemesPerPage'				=> 'Témák oldalanként:',
 	'ThemesPerPageInfo'			=> 'Engedélyezze a témákat oldalanként, amelyeket az oldal tulajdonosa az oldal tulajdonságain keresztül választhat.',
+
+
+	'StickyRails'				=> 'Rögzített oldalsávok:',
+	'StickyRailsInfo'			=> 'A wiki alapértelmezett értéke a bal oldali oldaltérképhez és a jobb oldali tartalomjegyzékhez. A bejelentkezett felhasználók a „Felhasználói beállítások → Navigáció” menüben módosíthatják.',
+
+	'StickyRailMode'			=> 'A panelek elrendezési módja:',
+	'StickyRailModeInfo'		=> 'Hogyan helyezkednek el a panelek a tartalmi főoszlophoz képest.',
+	'StickyRailModeAuto'		=> 'Automatikus',
+	'StickyRailModeOutside'		=> 'Kívül',
+	'StickyRailModeInside'		=> 'Belül',
+
+	'StickyRailWidth'			=> 'A panelek szélessége:',
+	'StickyRailWidthInfo'		=> 'Az egyes oldalsávok szélessége képpontban (a teljes wikire; felhasználónként nem változtatható).',
+
+	'StickyToc'					=> 'Tartalomjegyzék:',
+	'StickyTocInfo'				=> 'A jobb oldali rögzített tartalomjegyzék alapértelmezett értéke.',
+	'StickyTocEnable'			=> 'Alapértelmezés szerint bekapcsolva',
+	'StickyTocComments'			=> 'A hozzászólások címeinek belevétele',
+	'StickyTocNeighbours'		=> 'Látható szomszédos bejegyzések:',
+	'StickyTocNeighboursTip'	=> '(0 = minden megjelenítése)',
+	'StickyTocMin'				=> 'A megjelenítéshez szükséges legkevesebb cím:',
+
+	'StickyTree'				=> 'Oldaltérkép:',
+	'StickyTreeInfo'			=> 'A bal oldali rögzített oldaltérkép alapértelmezett értéke.',
+	'StickyTreeEnable'			=> 'Alapértelmezés szerint bekapcsolva',
+	'StickyTreeParent'			=> 'Szülőoldal megjelenítése',
+	'StickyTreeSiblings'		=> 'Testvéroldalak megjelenítése',
+	'StickyTreeChildren'		=> 'Gyermekoldalak megjelenítése',
+	'StickyTreeAncestors'		=> 'Az ősoldalak útvonalának megjelenítése',
+	'StickyTreeDepth'			=> 'A gyermekoldalak mélysége:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'A platform finomhangolásáért felelős paramétercsoport. Ne változtasson rajtuk, hacsak nem biztos a hatásukban.',

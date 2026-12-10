@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'O Favicon é maior do que 64 x 64 px.',
 	'ThemeColor'				=> 'Cor do tema para a barra de endereços:',
 	'ThemeColorInfo'			=> 'O navegador definirá a cor da barra de endereço de cada página de acordo com a cor CSS fornecida.',
+	'ColorScheme'				=> 'Esquema de cores:',
+	'ColorSchemeInfo'			=> 'O esquema de cores do wiki. Visitantes e usuários novos veem este esquema; usuários cadastrados podem alterá-lo em suas preferências.',
+	'ColorSchemeAuto'			=> 'Automático (sistema)',
+	'ColorSchemeLight'			=> 'Claro',
+	'ColorSchemeDark'			=> 'Escuro',
 
 	'LayoutSection'				=> 'Disposição',
 	'Theme'						=> 'Tema:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Selecione os temas permitidos que o usuário pode escolher. Caso contrário, todos os temas disponíveis são permitidos.',
 	'ThemesPerPage'				=> 'Temas por página:',
 	'ThemesPerPageInfo'			=> 'Permitir temas por página, que o proprietário da página pode escolher através das propriedades da página.',
+
+
+	'StickyRails'				=> 'Painéis laterais fixos:',
+	'StickyRailsInfo'			=> 'Padrão do wiki para a árvore de páginas à esquerda e o sumário à direita. Usuários conectados podem alterá-lo em Preferências do usuário → Navegação.',
+
+	'StickyRailMode'			=> 'Modo de disposição dos painéis:',
+	'StickyRailModeInfo'		=> 'A posição dos painéis em relação à coluna principal do conteúdo.',
+	'StickyRailModeAuto'		=> 'Automático',
+	'StickyRailModeOutside'		=> 'Fora',
+	'StickyRailModeInside'		=> 'Dentro',
+
+	'StickyRailWidth'			=> 'Largura dos painéis:',
+	'StickyRailWidthInfo'		=> 'Largura de cada painel lateral em pixels (para todo o wiki; não pode ser alterada por usuário).',
+
+	'StickyToc'					=> 'Sumário:',
+	'StickyTocInfo'				=> 'Padrão do sumário fixo à direita.',
+	'StickyTocEnable'			=> 'Ativar por padrão',
+	'StickyTocComments'			=> 'Incluir os títulos dos comentários',
+	'StickyTocNeighbours'		=> 'Entradas visíveis:',
+	'StickyTocNeighboursTip'	=> '(0 = mostrar tudo)',
+	'StickyTocMin'				=> 'Número mínimo de títulos antes de exibir:',
+
+	'StickyTree'				=> 'Árvore de páginas:',
+	'StickyTreeInfo'			=> 'Padrão da árvore de páginas fixa à esquerda.',
+	'StickyTreeEnable'			=> 'Ativar por padrão',
+	'StickyTreeParent'			=> 'Mostrar a página superior',
+	'StickyTreeSiblings'		=> 'Mostrar as páginas irmãs',
+	'StickyTreeChildren'		=> 'Mostrar as páginas filhas',
+	'StickyTreeAncestors'		=> 'Mostrar o caminho das páginas superiores',
+	'StickyTreeDepth'			=> 'Profundidade das páginas filhas:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Grupo de parâmetros responsáveis por afinar o site. Não altere, a menos que você confie em suas ações.',

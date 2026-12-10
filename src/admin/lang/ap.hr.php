@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon je veći od 64 × 64 px.',
 	'ThemeColor'				=> 'Boja teme za adresnu traku:',
 	'ThemeColorInfo'			=> 'Preglednik će postaviti boju adresne trake svake stranice prema navedenoj CSS boji.',
+	'ColorScheme'				=> 'Shema boja:',
+	'ColorSchemeInfo'			=> 'Shema boja wikija. Posjetitelji i novi korisnici vide ovu shemu; registrirani korisnici mogu je promijeniti u svojim postavkama.',
+	'ColorSchemeAuto'			=> 'Automatski (sustav)',
+	'ColorSchemeLight'			=> 'Svijetla',
+	'ColorSchemeDark'			=> 'Tamna',
 
 	'LayoutSection'				=> 'Raspored',
 	'Theme'						=> 'Tema:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Odaberite dopuštene teme koje korisnik može izabrati; inače su sve dostupne teme dopuštene.',
 	'ThemesPerPage'				=> 'Tema po stranici:',
 	'ThemesPerPageInfo'			=> 'Dozvoli temu po stranici, koju vlasnik stranice može odabrati preko svojstava stranice.',
+
+
+	'StickyRails'				=> 'Fiksne bočne ploče:',
+	'StickyRailsInfo'			=> 'Zadana vrijednost wikija za stablo stranica lijevo i sadržaj desno. Prijavljeni korisnici mogu je promijeniti u Postavkama korisnika → Navigacija.',
+
+	'StickyRailMode'			=> 'Način rasporeda ploča:',
+	'StickyRailModeInfo'		=> 'Položaj ploča u odnosu na glavni stupac sadržaja.',
+	'StickyRailModeAuto'		=> 'Automatski',
+	'StickyRailModeOutside'		=> 'Izvan',
+	'StickyRailModeInside'		=> 'Unutar',
+
+	'StickyRailWidth'			=> 'Širina ploča:',
+	'StickyRailWidthInfo'		=> 'Širina svake bočne ploče u pikselima (za cijeli wiki; ne može se mijenjati po korisniku).',
+
+	'StickyToc'					=> 'Sadržaj:',
+	'StickyTocInfo'				=> 'Zadana vrijednost za fiksni sadržaj desno.',
+	'StickyTocEnable'			=> 'Uključi prema zadanom',
+	'StickyTocComments'			=> 'Uključi naslove komentara',
+	'StickyTocNeighbours'		=> 'Vidljivi susjedi:',
+	'StickyTocNeighboursTip'	=> '(0 = prikaži sve)',
+	'StickyTocMin'				=> 'Najmanji broj naslova prije prikaza:',
+
+	'StickyTree'				=> 'Stablo stranica:',
+	'StickyTreeInfo'			=> 'Zadana vrijednost za fiksno stablo stranica lijevo.',
+	'StickyTreeEnable'			=> 'Uključi prema zadanom',
+	'StickyTreeParent'			=> 'Prikaži nadređenu stranicu',
+	'StickyTreeSiblings'		=> 'Prikaži srodne stranice',
+	'StickyTreeChildren'		=> 'Prikaži podstranice',
+	'StickyTreeAncestors'		=> 'Prikaži put nadređenih stranica',
+	'StickyTreeDepth'			=> 'Dubina podstranica:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Skup parametara odgovoran za fino podešavanje stranice. Ne mijenjajte ih ako niste sigurni u učinke.',

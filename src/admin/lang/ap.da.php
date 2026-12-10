@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon er større end 64 × 64px.',
 	'ThemeColor'				=> 'Temafarve for adresselinjen:',
 	'ThemeColorInfo'			=> 'Browseren indstiller farven på adresselinjen på hver side i overensstemmelse med den angivne CSS-farve.',
+	'ColorScheme'				=> 'Farveskema:',
+	'ColorSchemeInfo'			=> 'Wikiens farveskema. Gæster og nye brugere ser dette skema; registrerede brugere kan ændre det i deres indstillinger.',
+	'ColorSchemeAuto'			=> 'Automatisk (system)',
+	'ColorSchemeLight'			=> 'Lys',
+	'ColorSchemeDark'			=> 'Mørk',
 
 	'LayoutSection'				=> 'Layout',
 	'Theme'						=> 'Tema:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Vælg de tilladte temaer, som brugeren kan vælge; ellers er alle tilgængelige temaer tilladt.',
 	'ThemesPerPage'				=> 'Temaer pr. side:',
 	'ThemesPerPageInfo'			=> 'Tillad temaer pr. side, som sideejeren kan vælge via sideegenskaber.',
+
+
+	'StickyRails'				=> 'Faste sidepaneler:',
+	'StickyRailsInfo'			=> 'Wikiens standard for sidetræet til venstre og indholdsfortegnelsen til højre. Loggede brugere kan ændre det under Brugerindstillinger → Navigation.',
+
+	'StickyRailMode'			=> 'Layouttilstand for panelerne:',
+	'StickyRailModeInfo'		=> 'Hvordan panelerne placerer sig i forhold til indholdets hovedspalte.',
+	'StickyRailModeAuto'		=> 'Automatisk',
+	'StickyRailModeOutside'		=> 'Uden for',
+	'StickyRailModeInside'		=> 'Inden for',
+
+	'StickyRailWidth'			=> 'Panelernes bredde:',
+	'StickyRailWidthInfo'		=> 'Bredden på hvert sidepanel i pixel (for hele wikien; kan ikke ændres pr. bruger).',
+
+	'StickyToc'					=> 'Indholdsfortegnelse:',
+	'StickyTocInfo'				=> 'Standard for den faste indholdsfortegnelse til højre.',
+	'StickyTocEnable'			=> 'Aktiver som standard',
+	'StickyTocComments'			=> 'Tag overskrifter fra kommentarer med',
+	'StickyTocNeighbours'		=> 'Synlige naboer:',
+	'StickyTocNeighboursTip'	=> '(0 = vis alle)',
+	'StickyTocMin'				=> 'Mindste antal overskrifter, før den vises:',
+
+	'StickyTree'				=> 'Sidetræ:',
+	'StickyTreeInfo'			=> 'Standard for det faste sidetræ til venstre.',
+	'StickyTreeEnable'			=> 'Aktiver som standard',
+	'StickyTreeParent'			=> 'Vis overordnet side',
+	'StickyTreeSiblings'		=> 'Vis søskendesider',
+	'StickyTreeChildren'		=> 'Vis undersider',
+	'StickyTreeAncestors'		=> 'Vis stien til overordnede sider',
+	'StickyTreeDepth'			=> 'Dybde på undersiderne:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Gruppe af parametre, der er ansvarlige for finjustering af webstedet. Ændr dem ikke, medmindre du er sikker på deres handlinger.',

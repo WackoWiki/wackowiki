@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon lớn hơn 64 × 64 px.',
 	'ThemeColor'				=> 'Màu chủ đề cho thanh địa chỉ:',
 	'ThemeColorInfo'			=> 'Trình duyệt sẽ đặt màu thanh địa chỉ của trang theo màu CSS được cung cấp.',
+	'ColorScheme'				=> 'Bảng màu:',
+	'ColorSchemeInfo'			=> 'Bảng màu của wiki. Khách và người dùng mới thấy bảng màu này; người dùng đã đăng ký có thể đổi trong cài đặt của họ.',
+	'ColorSchemeAuto'			=> 'Tự động (hệ thống)',
+	'ColorSchemeLight'			=> 'Sáng',
+	'ColorSchemeDark'			=> 'Tối',
 
 	'LayoutSection'				=> 'Bố cục',
 	'Theme'						=> 'Chủ đề:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Chọn các chủ đề người dùng được phép chọn; nếu không, tất cả chủ đề khả dụng sẽ được cho phép.',
 	'ThemesPerPage'				=> 'Chủ đề theo trang:',
 	'ThemesPerPageInfo'			=> 'Cho phép chủ đề theo trang, chủ sở hữu trang có thể chọn qua thuộc tính trang.',
+
+
+	'StickyRails'				=> 'Bảng bên cố định:',
+	'StickyRailsInfo'			=> 'Mặc định của wiki cho cây trang bên trái và mục lục bên phải. Người dùng đã đăng nhập có thể đổi tại Cài đặt người dùng → Điều hướng.',
+
+	'StickyRailMode'			=> 'Chế độ bố trí bảng bên:',
+	'StickyRailModeInfo'		=> 'Cách các bảng bên nằm so với cột nội dung chính.',
+	'StickyRailModeAuto'		=> 'Tự động',
+	'StickyRailModeOutside'		=> 'Bên ngoài',
+	'StickyRailModeInside'		=> 'Bên trong',
+
+	'StickyRailWidth'			=> 'Bề rộng bảng bên:',
+	'StickyRailWidthInfo'		=> 'Bề rộng của mỗi bảng bên theo pixel (cho toàn wiki; không đổi được riêng cho từng người dùng).',
+
+	'StickyToc'					=> 'Mục lục:',
+	'StickyTocInfo'				=> 'Mặc định của mục lục cố định bên phải.',
+	'StickyTocEnable'			=> 'Bật theo mặc định',
+	'StickyTocComments'			=> 'Bao gồm tiêu đề của các bình luận',
+	'StickyTocNeighbours'		=> 'Các mục lân cận nhìn thấy:',
+	'StickyTocNeighboursTip'	=> '(0 = hiện tất cả)',
+	'StickyTocMin'				=> 'Số tiêu đề tối thiểu trước khi hiện:',
+
+	'StickyTree'				=> 'Cây trang:',
+	'StickyTreeInfo'			=> 'Mặc định của cây trang cố định bên trái.',
+	'StickyTreeEnable'			=> 'Bật theo mặc định',
+	'StickyTreeParent'			=> 'Hiện trang cha',
+	'StickyTreeSiblings'		=> 'Hiện các trang cùng cấp',
+	'StickyTreeChildren'		=> 'Hiện các trang con',
+	'StickyTreeAncestors'		=> 'Hiện đường dẫn của các trang tổ tiên',
+	'StickyTreeDepth'			=> 'Độ sâu của các trang con:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Nhóm tham số chịu trách nhiệm tinh chỉnh hệ thống. Không thay đổi trừ khi bạn hiểu rõ tác động.',

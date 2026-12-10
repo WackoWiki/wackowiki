@@ -206,7 +206,10 @@ if (!defined('IN_WACKO'))
  * @property int	$max_image_width               The value of the configuration.
  * @property int	$max_login_attempts            The value of the configuration.
  * @property int	$max_page_size                 The value of the configuration.
+ * @property int	$max_tag_length                The value of the configuration.
+ * @property int	$max_tag_length_hard           The value of the configuration.
  * @property int	$max_thumb_width               The value of the configuration.
+ * @property int	$max_url_reserve               The value of the configuration.
  * @property int	$menu_items                    The value of the configuration.
  * @property int	$min_thumbnail_distance        The value of the configuration.
  * @property int	$minor_edit                    The value of the configuration.

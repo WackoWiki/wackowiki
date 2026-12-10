@@ -296,13 +296,12 @@ else
 
 	if ($this->db->multilanguage)
 	{
-		$languages	= $this->_t_set('LanguageArray');
 		$sel		= $this->http->user_agent_language();
 
 		foreach ($this->http->available_languages() as $lang)
 		{
 			$tpl->multi_l_lang		= $lang;
-			$tpl->multi_l_name		= $languages[$lang];
+			$tpl->multi_l_name		= $this->language_name($lang);
 			$tpl->multi_l_selected	= ($sel == $lang);
 		}
 	}

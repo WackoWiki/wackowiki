@@ -37,6 +37,13 @@ if (@$_POST['_action'] === 'clone_page')
 		$this->reload_me();
 	}
 
+	// The name of the page is long: the page is cloned, the visitor gets
+	// a warning about the name and about the address of the page.
+	if ($warning = $this->check_page_tag_length_warning($to))
+	{
+		$this->set_message($warning, 'note');
+	}
+
 	if (isset($_POST['edit_note']))
 	{
 		$edit_note = (string) $_POST['edit_note'];

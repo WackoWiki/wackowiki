@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon ni kubwa kuliko 64 × 64 px.',
 	'ThemeColor'				=> 'Rangi ya mandhari kwa mstari wa anwani:',
 	'ThemeColorInfo'			=> 'Kivinjari kitapangilia rangi ya mstari wa anwani wa kila kurasa kulingana na rangi ya CSS iliyotolewa.',
+	'ColorScheme'				=> 'Mpangilio wa rangi:',
+	'ColorSchemeInfo'			=> 'Mpangilio wa rangi wa wiki. Wageni na watumizi wapya huona mpangilio huu; watumizi waliosajiliwa wanaweza kubadilisha katika mipangilio yao.',
+	'ColorSchemeAuto'			=> 'Moja kwa moja (mfumo)',
+	'ColorSchemeLight'			=> 'Nyeupe',
+	'ColorSchemeDark'			=> 'Nyeusi',
 
 	'LayoutSection'				=> 'Mpangilio',
 	'Theme'						=> 'Mandhari:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Chagua mandhari zinazoruhusiwa, ambazo mtumiaji anaweza kuchagua; vinginevyo, mandhari zote zinapatikana zinaruhusiwa.',
 	'ThemesPerPage'				=> 'Mandhari kwa kila kurasa:',
 	'ThemesPerPageInfo'			=> 'Ruhusu mandhari kwa kila kurasa, ambayo mmiliki wa kurasa anaweza kuchagua kupitia sifa za kurasa.',
+
+
+	'StickyRails'				=> 'Paneli za pembe za kudumu:',
+	'StickyRailsInfo'			=> 'Thibiti ya kawaida ya wiki kwa mwanzo wa kurasa kushoto na yaliyomo kulia. Watumizi walioingia wanaweza kubadilisha hii katika Mipangilio ya mtumizi → Usanidi.',
+
+	'StickyRailMode'			=> 'Hali ya mpangilio wa paneli:',
+	'StickyRailModeInfo'		=> 'Jinsi paneli zinavyokaa kuhusu safu kuu ya maudhui.',
+	'StickyRailModeAuto'		=> 'Moja kwa moja',
+	'StickyRailModeOutside'		=> 'Nje ya safu',
+	'StickyRailModeInside'		=> 'Ndani ya safu',
+
+	'StickyRailWidth'			=> 'Upana wa paneli:',
+	'StickyRailWidthInfo'		=> 'Upana wa kila paneli ya pembe kwa pikseli (kwa wiki nzima; hawezi kubadilishwa kwa mtumizi mmoja).',
+
+	'StickyToc'					=> 'Yaliyomo:',
+	'StickyTocInfo'				=> 'Thibiti ya kawaida ya yaliyomo la kudumu kulia.',
+	'StickyTocEnable'			=> 'Iwashwe kwa chaguo-msingi',
+	'StickyTocComments'			=> 'Jumuisha majina ya maoni',
+	'StickyTocNeighbours'		=> 'Maingizo yanayoonekana:',
+	'StickyTocNeighboursTip'	=> '(0 = onyesha yote)',
+	'StickyTocMin'				=> 'Idadi ya chini ya majina kabla ya kuonyesha:',
+
+	'StickyTree'				=> 'Mwanzo wa kurasa:',
+	'StickyTreeInfo'			=> 'Thibiti ya kawaida ya mwanzo wa kurasa wa kudumu kushoto.',
+	'StickyTreeEnable'			=> 'Iwashwe kwa chaguo-msingi',
+	'StickyTreeParent'			=> 'Onyesha kurasa ya mzazi',
+	'StickyTreeSiblings'		=> 'Onyesha kurasa za ndugu',
+	'StickyTreeChildren'		=> 'Onyesha kurasa za mtoto',
+	'StickyTreeAncestors'		=> 'Onyesha njia ya kurasa za wa zamani',
+	'StickyTreeDepth'			=> 'Kina cha kurasa za mtoto:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Kundi la vigezo vinavyowajibika kwa kurekebisha kwa uangalifu tovuti. Usibadilishe hadi uhakikishe matokeo yake.',

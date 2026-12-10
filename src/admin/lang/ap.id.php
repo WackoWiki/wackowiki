@@ -407,6 +407,11 @@ Mencegah mesin pencari untuk mengindeks situs ini. Terserah mesin pencari untuk 
 	'SiteFaviconTooBig'			=> 'Favicon lebih besar dari 64 × 64 px.',
 	'ThemeColor'				=> 'Warna tema untuk bilah alamat:',
 	'ThemeColorInfo'			=> 'Browser akan mengatur warna bilah alamat setiap halaman sesuai dengan warna CSS yang diberikan.',
+	'ColorScheme'				=> 'Skema warna:',
+	'ColorSchemeInfo'			=> 'Skema warna wiki. Tamu dan pengguna baru melihat skema ini; pengguna terdaftar dapat mengubahnya dalam pengaturan mereka.',
+	'ColorSchemeAuto'			=> 'Otomatis (sistem)',
+	'ColorSchemeLight'			=> 'Terang',
+	'ColorSchemeDark'			=> 'Gelap',
 
 	'LayoutSection'				=> 'Tata letak',
 	'Theme'						=> 'Tema:',
@@ -418,6 +423,37 @@ Mencegah mesin pencari untuk mengindeks situs ini. Terserah mesin pencari untuk 
 	'ThemesAllowedInfo'			=> 'Pilih tema yang diizinkan yang dapat dipilih pengguna; jika tidak, semua tema yang tersedia diizinkan.',
 	'ThemesPerPage'				=> 'Tema per halaman:',
 	'ThemesPerPageInfo'			=> 'Izinkan tema per halaman, yang dapat dipilih pemilik halaman melalui properti halaman.',
+
+
+	'StickyRails'				=> 'Panel samping tetap:',
+	'StickyRailsInfo'			=> 'Bawaan wiki untuk pohon halaman di kiri dan daftar isi di kanan. Pengguna yang masuk dapat mengubahnya di Pengaturan pengguna → Navigasi.',
+
+	'StickyRailMode'			=> 'Mode tata letak panel:',
+	'StickyRailModeInfo'		=> 'Cara panel Diletakkan relatif terhadap kolom konten utama.',
+	'StickyRailModeAuto'		=> 'Otomatis',
+	'StickyRailModeOutside'		=> 'Di luar',
+	'StickyRailModeInside'		=> 'Di dalam',
+
+	'StickyRailWidth'			=> 'Lebar panel:',
+	'StickyRailWidthInfo'		=> 'Lebar setiap panel samping dalam piksel (untuk seluruh wiki; tidak dapat diubah per pengguna).',
+
+	'StickyToc'					=> 'Daftar isi:',
+	'StickyTocInfo'				=> 'Bawaan untuk daftar isi tetap di kanan.',
+	'StickyTocEnable'			=> 'Aktifkan sebagai bawaan',
+	'StickyTocComments'			=> 'Sertakan judul dari komentar',
+	'StickyTocNeighbours'		=> 'Tetangga yang terlihat:',
+	'StickyTocNeighboursTip'	=> '(0 = tampilkan semua)',
+	'StickyTocMin'				=> 'Jumlah judul minimum sebelum ditampilkan:',
+
+	'StickyTree'				=> 'Pohon halaman:',
+	'StickyTreeInfo'			=> 'Bawaan untuk pohon halaman tetap di kiri.',
+	'StickyTreeEnable'			=> 'Aktifkan sebagai bawaan',
+	'StickyTreeParent'			=> 'Tampilkan halaman induk',
+	'StickyTreeSiblings'		=> 'Tampilkan halaman saudara',
+	'StickyTreeChildren'		=> 'Tampilkan halaman anak',
+	'StickyTreeAncestors'		=> 'Tampilkan jalur halaman leluhur',
+	'StickyTreeDepth'			=> 'Kedalaman halaman anak:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Kelompok parameter yang bertanggung jawab untuk penyetelan halus situs. Jangan mengubahnya kecuali Anda yakin dengan tindakannya.',

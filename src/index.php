@@ -11,6 +11,9 @@ $db = new Settings();
 
 if ($db->ext_bad_behaviour)
 {
+	// The adapter of the library takes the data layer of the wiki: the
+	// library names the surface of the database that it needs, the data
+	// layer of the wiki answers it.
 	$adapter = new WackoWikiAdapter($db);
 	$bb = BadBehaviour::with_adapter($adapter);
 

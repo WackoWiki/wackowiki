@@ -1706,6 +1706,30 @@ class Wacko
 		return is_array($text) ? $text : [];
 	}
 
+	/**
+	 * The name of a language in the language of the visitor.
+	 *
+	 * The catalogue of the language of the visitor does not know every language
+	 * of the wiki: the names of English are the names that the catalogue of the
+	 * visitor completes. The code of the language is the name that no catalogue
+	 * knows.
+	 *
+	 * @param string	$language	The code of the language.
+	 *
+	 * @return string	The name of the language.
+	 */
+	function language_name(string $language): string
+	{
+		$names = $this->_t_set('LanguageArray');
+
+		if (!isset($names[$language]))
+		{
+			$names = $this->_t_set('LanguageArray', 'en');
+		}
+
+		return $names[$language] ?? $language;
+	}
+
 	// wrapper for get and format message set translation
 	function format_t(string $name, string|int $lang = ''): string
 	{
@@ -2097,6 +2121,26 @@ class Wacko
 		$this->db->invalidate_sql_cache();
 
 		return $n;
+	}
+
+	/**
+	 * Invalidate the whole published cache of the wiki.
+	 *
+	 * The core publishes the pages of the wiki in the cache of the web
+	 * server: a change of the look of the wiki (the theme, the color scheme,
+	 * the panels of the sticky rail) is in every answer of that cache, the
+	 * core invalidates all of them.
+	 *
+	 * @return int The number of the files of the cache that are stale.
+	 */
+	function invalidate_published_cache_all(): int
+	{
+		if (!$this->db->cache)
+		{
+			return 0;
+		}
+
+		return $this->http->invalidate_all();
 	}
 
 	/**
@@ -6818,6 +6862,12 @@ class Wacko
 			return $this->_t('InvalidWikiName');
 		}
 
+		// The name of the page is too long: the page is not created.
+		if ($error = $this->check_page_tag_length($tag))
+		{
+			return $error;
+		}
+
 		if ($result = $this->validate_reserved_words($tag))
 		{
 			return $result;
@@ -6837,6 +6887,66 @@ class Wacko
 		}
 
 		return null; // it's ok :)
+	}
+
+	/**
+	 * The error of a name of a page that is too long.
+	 *
+	 * The name of a page is the name of the address of the page: a name
+	 * that is too long makes an address that the servers and the browsers
+	 * cannot handle. The wiki refuses such a name, the page is not created.
+	 *
+	 * @param string	$tag		The name of the page.
+	 *
+	 * @return string|null	The text of the error, null when the name is short enough.
+	 */
+	function check_page_tag_length(string $tag): ?string
+	{
+		$length = mb_strlen($tag);
+		$limit = $this->db->get_int('max_tag_length_hard', 800);
+
+		if ($limit > 0 && $length > $limit)
+		{
+			return Ut::perc_replace($this->_t('PageTagTooLongError'), $limit, $length);
+		}
+
+		return null;
+	}
+
+	/**
+	 * The warning about a name of a page that is too long.
+	 *
+	 * The wiki warns about a name that is longer than the wiki recommends:
+	 * the page is created, but the name is hard to read. The wiki warns as
+	 * well when the name of the page needs more space than the address of
+	 * the page reserves for it: the address of the page becomes too long
+	 * for some servers and browsers.
+	 *
+	 * @param string	$tag		The name of the page.
+	 *
+	 * @return string|null	The text of the warning, null when the name is short enough.
+	 */
+	function check_page_tag_length_warning(string $tag): ?string
+	{
+		$length = mb_strlen($tag);
+		$limit = $this->db->get_int('max_tag_length', 400);
+
+		if ($limit > 0 && $length > $limit)
+		{
+			return Ut::perc_replace($this->_t('PageTagTooLong'), $limit, $length);
+		}
+
+		// The space that the name of the page takes in the address of the
+		// page: the special characters of the name are encoded there.
+		$reserve = $this->db->get_int('max_url_reserve', 400);
+		$url_length = strlen(rawurlencode($tag));
+
+		if ($reserve > 0 && $url_length > $reserve)
+		{
+			return Ut::perc_replace($this->_t('PageTagUrlTooLong'), $reserve, $url_length);
+		}
+
+		return null;
 	}
 
 	/**
@@ -13224,7 +13334,6 @@ class Wacko
 	{
 		$out		= '';
 		$langs		= [];
-		$languages	= [];
 
 		if ($label)
 		{
@@ -13233,14 +13342,13 @@ class Wacko
 
 		$out .= '<select id="' . $name . '" name="' . $name . '">' . "\n";
 
-		$languages	= $this->_t_set('LanguageArray');
 		$langs		= $this->db->multilanguage
 						? $this->http->available_languages()
 						: [$this->db->language];
 
 		foreach ($langs as $_lang)
 		{
-			$out .= '<option value="' . $_lang . '" ' . ($lang == $_lang ? 'selected ' : '') . '>' . $languages[$_lang] . ' (' . $_lang . ")</option>\n";
+			$out .= '<option value="' . $_lang . '" ' . ($lang == $_lang ? 'selected ' : '') . '>' . $this->language_name($_lang) . ' (' . $_lang . ")</option>\n";
 		}
 
 		$out .= "</select>\n";

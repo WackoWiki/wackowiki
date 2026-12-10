@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon är större än 64 x 64 px.',
 	'ThemeColor'				=> 'Temafärg för adressfältet:',
 	'ThemeColorInfo'			=> 'Webbläsaren kommer att ställa in adressfältets färg på varje sida enligt den angivna CSS-färgen.',
+	'ColorScheme'				=> 'Färgschema:',
+	'ColorSchemeInfo'			=> 'Wikins färgschema. Gäster och nya användare ser det här schemat; registrerade användare kan ändra det i sina inställningar.',
+	'ColorSchemeAuto'			=> 'Automatiskt (system)',
+	'ColorSchemeLight'			=> 'Ljust',
+	'ColorSchemeDark'			=> 'Mörkt',
 
 	'LayoutSection'				=> 'Layout',
 	'Theme'						=> 'Tema:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Välj tillåtna teman, som användaren kan välja; annars är alla tillgängliga teman tillåtna.',
 	'ThemesPerPage'				=> 'Teman per sida:',
 	'ThemesPerPageInfo'			=> 'Tillåt teman per sida, som sidägaren kan välja via sidegenskaper.',
+
+
+	'StickyRails'				=> 'Fasta sidopaneler:',
+	'StickyRailsInfo'			=> 'Wikins standard för sidträdet till vänster och innehållsförteckningen till höger. Inloggade användare kan ändra det under Användarinställningar → Navigering.',
+
+	'StickyRailMode'			=> 'Layoutläge för panelerna:',
+	'StickyRailModeInfo'		=> 'Hur panelerna sitter i förhållande till innehållets huvudkolumn.',
+	'StickyRailModeAuto'		=> 'Automatiskt',
+	'StickyRailModeOutside'		=> 'Utanför',
+	'StickyRailModeInside'		=> 'Innanför',
+
+	'StickyRailWidth'			=> 'Panelernas bredd:',
+	'StickyRailWidthInfo'		=> 'Bredden på varje sidopanel i pixlar (för hela wikin; kan inte ändras per användare).',
+
+	'StickyToc'					=> 'Innehållsförteckning:',
+	'StickyTocInfo'				=> 'Standard för den fasta innehållsförteckningen till höger.',
+	'StickyTocEnable'			=> 'Aktivera som standard',
+	'StickyTocComments'			=> 'Ta med rubriker från kommentarerna',
+	'StickyTocNeighbours'		=> 'Synliga grannar:',
+	'StickyTocNeighboursTip'	=> '(0 = visa alla)',
+	'StickyTocMin'				=> 'Minsta antal rubriker innan den visas:',
+
+	'StickyTree'				=> 'Sidträd:',
+	'StickyTreeInfo'			=> 'Standard för det fasta sidträdet till vänster.',
+	'StickyTreeEnable'			=> 'Aktivera som standard',
+	'StickyTreeParent'			=> 'Visa överordnad sida',
+	'StickyTreeSiblings'		=> 'Visa sysksidor',
+	'StickyTreeChildren'		=> 'Visa undersidor',
+	'StickyTreeAncestors'		=> 'Visa sökvägen till överordnade sidor',
+	'StickyTreeDepth'			=> 'Djup på undersidorna:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Grupp av parametrar som ansvarar för finjustering av webbplatsen. Ändra inte dem om du inte är säker på deras handlingar.',

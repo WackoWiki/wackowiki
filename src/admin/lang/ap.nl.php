@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon is groter dan 64 × 64px.',
 	'ThemeColor'				=> 'Thema kleur voor adresbalk:',
 	'ThemeColorInfo'			=> 'De browser zal de kleur van de adresbalk van elke pagina instellen volgens de opgegeven CSS kleur.',
+	'ColorScheme'				=> 'Kleurenschema:',
+	'ColorSchemeInfo'			=> 'Het kleurenschema van de wiki. Gasten en nieuwe gebruikers zien dit schema; geregistreerde gebruikers kunnen het in hun instellingen wijzigen.',
+	'ColorSchemeAuto'			=> 'Automatisch (systeem)',
+	'ColorSchemeLight'			=> 'Licht',
+	'ColorSchemeDark'			=> 'Donker',
 
 	'LayoutSection'				=> 'Indeling',
 	'Theme'						=> 'Thema:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Selecteer de toegestane thema\'s, die de gebruiker kan kiezen; anders zijn alle beschikbare thema\'s toegestaan.',
 	'ThemesPerPage'				=> 'Thema\'s per pagina:',
 	'ThemesPerPageInfo'			=> 'Sta thema\'s per pagina toe, welke de pagina-eigenaar kan kiezen via pagina-eigenschappen.',
+
+
+	'StickyRails'				=> 'Vaste zijpanelen:',
+	'StickyRailsInfo'			=> 'Standaard van de wiki voor de paginaboom links en de inhoudsopgave rechts. Ingelogde gebruikers kunnen dit wijzigen bij Gebruikersinstellingen → Navigatie.',
+
+	'StickyRailMode'			=> 'Lay-outmodus van de panelen:',
+	'StickyRailModeInfo'		=> 'Hoe de panelen staan ten opzichte van de hoofdkolom van de inhoud.',
+	'StickyRailModeAuto'		=> 'Automatisch',
+	'StickyRailModeOutside'		=> 'Buiten',
+	'StickyRailModeInside'		=> 'Binnen',
+
+	'StickyRailWidth'			=> 'Breedte van de panelen:',
+	'StickyRailWidthInfo'		=> 'Breedte van elk zijpaneel in pixels (voor de hele wiki; niet per gebruiker te wijzigen).',
+
+	'StickyToc'					=> 'Inhoudsopgave:',
+	'StickyTocInfo'				=> 'Standaard voor de vaste inhoudsopgave rechts.',
+	'StickyTocEnable'			=> 'Standaard inschakelen',
+	'StickyTocComments'			=> 'Koppen van de reacties meenemen',
+	'StickyTocNeighbours'		=> 'Zichtbare buren:',
+	'StickyTocNeighboursTip'	=> '(0 = alles tonen)',
+	'StickyTocMin'				=> 'Minimum aantal koppen voor de weergave:',
+
+	'StickyTree'				=> 'Paginaboom:',
+	'StickyTreeInfo'			=> 'Standaard voor de vaste paginaboom links.',
+	'StickyTreeEnable'			=> 'Standaard inschakelen',
+	'StickyTreeParent'			=> 'Bovenliggende pagina tonen',
+	'StickyTreeSiblings'		=> 'Zusterpagina’s tonen',
+	'StickyTreeChildren'		=> 'Onderliggende pagina’s tonen',
+	'StickyTreeAncestors'		=> 'Pad van de bovenliggende pagina’s tonen',
+	'StickyTreeDepth'			=> 'Diepte van de onderliggende pagina’s:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Groep parameters die verantwoordelijk zijn voor het afstemmen van de site. Wijzig deze alleen als u vertrouwen heeft in hun acties.',

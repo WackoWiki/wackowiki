@@ -607,6 +607,27 @@ $wacko_translation = [
 	'UserSettingsGeneral'		=> 'General',
 	'UserSettingsNotifications'	=> 'Notifications',
 	'UserSettingsEditor'		=> 'Editor',
+	'UserSettingsNavigation'	=> 'Navigation',
+
+	'StickyRails'				=> 'Side panels',
+	'StickyRailsEnable'			=> 'Show sticky side panels',
+	'StickyRailMode'			=> 'Layout mode',
+	'StickyRailModeAuto'		=> 'Automatic',
+	'StickyRailModeOutside'		=> 'Outside',
+	'StickyRailModeInside'		=> 'Inside',
+
+	'StickyToc'					=> 'Table of contents',
+	'StickyTocEnable'			=> 'Show sticky table of contents',
+	'StickyTocComments'			=> 'Include headings from comments',
+	'StickyTocNeighbours'		=> 'Visible entries around the active heading',
+	'StickyTocNeighboursTip'	=> '0 = show all headings',
+
+	'StickyTree'				=> 'Page tree',
+	'StickyTreeEnable'			=> 'Show sticky neighbourhood tree',
+	'StickyTreeParent'			=> 'Show parent page',
+	'StickyTreeSiblings'		=> 'Show sibling pages',
+	'StickyTreeChildren'		=> 'Show child pages',
+	'StickyTreeAncestors'		=> 'Show ancestor path',
 
 	'NotifyMinorEdit'			=> 'Notify also minor edit',
 	'NotifyPageEdit'			=> 'Edit',
@@ -989,6 +1010,9 @@ $wacko_translation = [
 
 	'RegistrationLang'			=> 'Your language',
 	'InvalidWikiName'			=> 'Chosen name is invalid',
+	'PageTagTooLong'			=> 'The name of the page is long: it has %2 characters, the wiki recommends at most %1. The address of the page may be too long for some servers and browsers.',
+	'PageTagUrlTooLong'			=> 'The name of the page is long: it takes %2 characters of the address of the page, the wiki reserves %1. The address of the page may be too long for some servers and browsers.',
+	'PageTagTooLongError'			=> 'The name of the page is too long: it has %2 characters, the wiki allows at most %1. The wiki did not accept the name.',
 	'InvalidUserName'			=> 'Chosen user name is invalid',
 	'Bookmarks'					=> 'Bookmarks',
 	'ReallyDeleteComment'		=> 'Do you really want to DELETE this comment?<br>There is no undo for this action!',

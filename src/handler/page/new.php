@@ -71,11 +71,24 @@ if (isset($_POST['tag']) && $new_tag = utf8_trim($_POST['tag'], '.-/ '))
 
 		$this->set_message($message);
 	}
+	// the name of the page is too long
+	else if ($error = $this->check_page_tag_length($prefix . $new_tag))
+	{
+		$this->set_message($error, 'error');
+	}
 	else
 	{
 		// check new page write access
 		if ($this->has_access('create', $this->get_page_id($prefix . $new_tag)))
 		{
+			// The name of the page is long: the page is created, the
+			// visitor gets a warning about the name and about the
+			// address of the page.
+			if ($warning = $this->check_page_tag_length_warning($prefix . $new_tag))
+			{
+				$this->set_message($warning, 'note');
+			}
+
 			// keep the original input for page title
 			$this->sess->title = $this->create_title_from_tag($title);
 

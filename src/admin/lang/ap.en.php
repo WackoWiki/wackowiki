@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon is bigger than 64 × 64 px.',
 	'ThemeColor'				=> 'Theme color for address bar:',
 	'ThemeColorInfo'			=> 'The browser will set the address bar color of every page according to the provided CSS color.',
+	'ColorScheme'				=> 'Color scheme:',
+	'ColorSchemeInfo'			=> 'The color scheme of the wiki. Guests and new users see this scheme; registered users can change it in their settings.',
+	'ColorSchemeAuto'			=> 'Automatic (system)',
+	'ColorSchemeLight'			=> 'Light',
+	'ColorSchemeDark'			=> 'Dark',
 
 	'LayoutSection'				=> 'Layout',
 	'Theme'						=> 'Theme:',
@@ -417,6 +422,36 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Select the allowed themes, which the user can choose; otherwise, all available themes are allowed.',
 	'ThemesPerPage'				=> 'Themes per page:',
 	'ThemesPerPageInfo'			=> 'Allow themes per page, which the page owner can choose via page properties.',
+
+
+	'StickyRails'				=> 'Sticky side panels:',
+	'StickyRailsInfo'			=> 'Site default for the left page tree and right table of contents. Logged-in users can override this under User settings → Navigation.',
+
+	'StickyRailMode'			=> 'Panel layout mode:',
+	'StickyRailModeInfo'		=> 'How the panels sit relative to the main content column.',
+	'StickyRailModeAuto'		=> 'Automatic',
+	'StickyRailModeOutside'		=> 'Outside',
+	'StickyRailModeInside'		=> 'Inside',
+
+	'StickyRailWidth'			=> 'Panel width:',
+	'StickyRailWidthInfo'		=> 'Width of each side panel in pixels (site-wide; not overridable per user).',
+
+	'StickyToc'					=> 'Table of contents:',
+	'StickyTocInfo'				=> 'Default for the sticky table of contents on the right.',
+	'StickyTocEnable'			=> 'Enable by default',
+	'StickyTocComments'			=> 'Include headings from comments',
+	'StickyTocNeighbours'		=> 'Visible neighbours:',
+	'StickyTocNeighboursTip'	=> '(0 = show all)',
+	'StickyTocMin'				=> 'Minimum headings before showing:',
+
+	'StickyTree'				=> 'Page tree:',
+	'StickyTreeInfo'			=> 'Default for the sticky neighbourhood tree on the left.',
+	'StickyTreeEnable'			=> 'Enable by default',
+	'StickyTreeParent'			=> 'Show parent page',
+	'StickyTreeSiblings'		=> 'Show sibling pages',
+	'StickyTreeChildren'		=> 'Show child pages',
+	'StickyTreeAncestors'		=> 'Show ancestor path',
+	'StickyTreeDepth'			=> 'Child depth:',
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Group of parameters responsible for fine-tuning the site. Do not change them unless you are confident in their actions.',

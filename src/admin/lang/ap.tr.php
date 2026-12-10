@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon 64 × 64 px\'den büyük.',
 	'ThemeColor'				=> 'Adres çubuğu için tema rengi:',
 	'ThemeColorInfo'			=> 'Tarayıcı, sağlanan CSS rengine göre her sayfanın adres çubuğu rengini ayarlar.',
+	'ColorScheme'				=> 'Renk şeması:',
+	'ColorSchemeInfo'			=> 'Vikinin renk şeması. Misafirler ve yeni kullanıcılar bu şemayı görür; kayıtlı kullanıcılar kendi ayarlarından değiştirebilir.',
+	'ColorSchemeAuto'			=> 'Otomatik (sistem)',
+	'ColorSchemeLight'			=> 'Açık',
+	'ColorSchemeDark'			=> 'Koyu',
 
 	'LayoutSection'				=> 'Yerleşim',
 	'Theme'						=> 'Tema:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'Kullanıcının seçebileceği izin verilen temaları seçin; aksi takdirde tüm mevcut temalara izin verilir.',
 	'ThemesPerPage'				=> 'Sayfa başına tema:',
 	'ThemesPerPageInfo'			=> 'Sayfa sahibi tarafından sayfa özellikleri yoluyla seçilebilen tema sayısını izin ver.',
+
+
+	'StickyRails'				=> 'Sabit yan paneller:',
+	'StickyRailsInfo'			=> 'Soldaki sayfa ağacı ve sağdaki içindekiler için vikinin varsayılan ayarı. Oturum açmış kullanıcılar bunu Kullanıcı ayarları → Gezinme altından değiştirebilir.',
+
+	'StickyRailMode'			=> 'Panel yerleşim kipi:',
+	'StickyRailModeInfo'		=> 'Panellerin ana içerik sütununa göre konumu.',
+	'StickyRailModeAuto'		=> 'Otomatik',
+	'StickyRailModeOutside'		=> 'Dışarıda',
+	'StickyRailModeInside'		=> 'İçeride',
+
+	'StickyRailWidth'			=> 'Panel genişliği:',
+	'StickyRailWidthInfo'		=> 'Her yan panelin piksel cinsinden genişliği (vikinin tamamı için; kullanıcı başına değiştirilemez).',
+
+	'StickyToc'					=> 'İçindekiler:',
+	'StickyTocInfo'				=> 'Sağdaki sabit içindekiler için varsayılan ayar.',
+	'StickyTocEnable'			=> 'Varsayılan olarak etkin',
+	'StickyTocComments'			=> 'Yorum başlıklarını dahil et',
+	'StickyTocNeighbours'		=> 'Görünür komşular:',
+	'StickyTocNeighboursTip'	=> '(0 = hepsini göster)',
+	'StickyTocMin'				=> 'Gösterilmeden önceki en az başlık sayısı:',
+
+	'StickyTree'				=> 'Sayfa ağacı:',
+	'StickyTreeInfo'			=> 'Soldaki sabit sayfa ağacı için varsayılan ayar.',
+	'StickyTreeEnable'			=> 'Varsayılan olarak etkin',
+	'StickyTreeParent'			=> 'Üst sayfayı göster',
+	'StickyTreeSiblings'		=> 'Kardeş sayfaları göster',
+	'StickyTreeChildren'		=> 'Alt sayfaları göster',
+	'StickyTreeAncestors'		=> 'Üst sayfaların yolunu göster',
+	'StickyTreeDepth'			=> 'Alt sayfa derinliği:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'Sitenin ince ayarından sorumlu parametreler grubudur. Ne yaptıklarından emin değilseniz değiştirmeyin.',

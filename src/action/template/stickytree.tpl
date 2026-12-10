@@ -1,6 +1,6 @@
 [ === main === ]
 	[ ' help ' ]
-	<nav id="ww-sticky-tree" class="ww-sticky-rail ww-sticky-tree" aria-label="[ ' heading | e attr ' ]">
+	<nav id="ww-sticky-tree" class="ww-sticky-rail ww-sticky-tree[ ' empty ' ]" aria-label="[ ' heading | e attr ' ]">
 		<p class="ww-sticky-rail__title">[ ' heading | e ' ]</p>
 		<ul class="ww-sticky-tree__list">
 			[= a _ =

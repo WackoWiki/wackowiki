@@ -38,12 +38,12 @@
 		"wackowiki/diff" : "^1.0",
 		"wackowiki/freecap" : "^1.5.0",
 		"wackowiki/safehtml" : "^1.4.2",
-		"wackowiki/templatest" : "^0.9"
+		"wackowiki/templatest" : "^1.0"
 	},
 	"require-dev" : {
-		"nikic/php-parser": "^5.0",
-		"phpstan/phpstan": "^2.0",
-		"phpunit/phpunit": "^12.0"
+		"nikic/php-parser" : "^5.0",
+		"phpstan/phpstan" : "^2.0",
+		"phpunit/phpunit" : "^12.0"
 	},
 	"autoload-dev" : {
 		"psr-4" : {
@@ -56,9 +56,7 @@
 	"prefer-stable" : true,
 	"scripts" : {
 		"test" : "phpunit",
-		"phpstan" : [
-			"cd src && vendor/bin/phpstan analyse -c ../phpstan.neon.dist --no-progress --memory-limit=1G"
-		],
+		"phpstan" : "cd src && vendor/bin/phpstan analyse -c ../phpstan.neon.dist --no-progress --memory-limit=1G",
 		"lint-lang" : "php tools/bin/check-lang-files.php"
 	},
 	"config" : {

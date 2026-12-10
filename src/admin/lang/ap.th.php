@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon มีขนาดใหญ่กว่า 64 × 64 พิกเซล',
 	'ThemeColor'				=> 'สีธีมสำหรับแถบที่อยู่:',
 	'ThemeColorInfo'			=> 'เบราว์เซอร์จะตั้งค่าสีแถบที่อยู่ของแต่ละหน้าตามค่าสี CSS ที่ให้มา',
+	'ColorScheme'				=> 'ชุดสี:',
+	'ColorSchemeInfo'			=> 'ชุดสีของวิกิ ผู้เยี่ยมชมและผู้ใช้ใหม่จะเห็นชุดสีนี้ ผู้ใช้ที่ลงทะเบียนแล้วสามารถเปลี่ยนได้ในการตั้งค่าของตน',
+	'ColorSchemeAuto'			=> 'อัตโนมัติ (ตามระบบ)',
+	'ColorSchemeLight'			=> 'สว่าง',
+	'ColorSchemeDark'			=> 'มืด',
 
 	'LayoutSection'				=> 'เค้าโครง',
 	'Theme'						=> 'ธีม:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'เลือกธีมที่อนุญาตให้ผู้ใช้เลือก มิฉะนั้นธีมที่มีทั้งหมดจะถูกอนุญาต',
 	'ThemesPerPage'				=> 'ธีมต่อหน้า:',
 	'ThemesPerPageInfo'			=> 'อนุญาตธีมต่อหน้า ที่เจ้าของหน้าสามารถเลือกได้ผ่านคุณสมบัติของหน้า',
+
+
+	'StickyRails'				=> 'แผงด้านข้างแบบติดหนึบ:',
+	'StickyRailsInfo'			=> 'ค่าเริ่มต้นของวิกิสำหรับแผนผังหน้าทางซ้ายและสารบัญทางขวา ผู้ใช้ที่เข้าสู่ระบบแล้วสามารถเปลี่ยนได้ที่ การตั้งค่าผู้ใช้ → การนำทาง',
+
+	'StickyRailMode'			=> 'โหมดการจัดวางแผง:',
+	'StickyRailModeInfo'		=> 'ตำแหน่งของแผงเมื่อเทียบกับคอลัมน์เนื้อหาหลัก',
+	'StickyRailModeAuto'		=> 'อัตโนมัติ',
+	'StickyRailModeOutside'		=> 'ภายนอก',
+	'StickyRailModeInside'		=> 'ภายใน',
+
+	'StickyRailWidth'			=> 'ความกว้างของแผง:',
+	'StickyRailWidthInfo'		=> 'ความกว้างของแต่ละแผงด้านข้างเป็นพิกเซล (ใช้กับทั้งวิกิ เปลี่ยนแยกรายผู้ใช้ไม่ได้)',
+
+	'StickyToc'					=> 'สารบัญ:',
+	'StickyTocInfo'				=> 'ค่าเริ่มต้นของสารบัญแบบติดหนึบทางขวา',
+	'StickyTocEnable'			=> 'เปิดใช้งานโดยค่าเริ่มต้น',
+	'StickyTocComments'			=> 'รวมหัวข้อของความคิดเห็น',
+	'StickyTocNeighbours'		=> 'รายการที่มองเห็น:',
+	'StickyTocNeighboursTip'	=> '(0 = แสดงทั้งหมด)',
+	'StickyTocMin'				=> 'จำนวนหัวข้อขั้นต่ำก่อนแสดง:',
+
+	'StickyTree'				=> 'แผนผังหน้า:',
+	'StickyTreeInfo'			=> 'ค่าเริ่มต้นของแผนผังหน้าแบบติดหนึบทางซ้าย',
+	'StickyTreeEnable'			=> 'เปิดใช้งานโดยค่าเริ่มต้น',
+	'StickyTreeParent'			=> 'แสดงหน้าแม่',
+	'StickyTreeSiblings'		=> 'แสดงหน้าพี่น้อง',
+	'StickyTreeChildren'		=> 'แสดงหน้าลูก',
+	'StickyTreeAncestors'		=> 'แสดงเส้นทางของหน้าบรรพบุรุษ',
+	'StickyTreeDepth'			=> 'ความลึกของหน้าลูก:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'กลุ่มพารามิเตอร์ที่รับผิดชอบการปรับแต่งรายละเอียดของไซต์ อย่าเปลี่ยนเว้นแต่คุณมั่นใจในการกระทำ',

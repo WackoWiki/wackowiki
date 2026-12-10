@@ -111,6 +111,10 @@ $wacko_config_defaults = [
 	'allow_themes_per_page'			=> 0,
 	'theme_color'					=> '',
 
+	// The color scheme of the wiki: 0 = automatic, 1 = light, 2 = dark.
+	// It is the scheme of the guests and the scheme that a new user gets.
+	'color_scheme'					=> 0,
+
 	'site_logo'						=> 'wacko_logo.png',
 	'logo_display'					=> 0,
 	'logo_height'					=> 50,
@@ -118,6 +122,17 @@ $wacko_config_defaults = [
 	'site_favicon'					=> '',
 
 	'max_page_size'					=> 2048 * 1024,
+
+	// The name of a page is the name of the address of the page.
+	// A name that is longer than the limit that the wiki recommends warns
+	// the visitor, a name that is longer than the hard limit is refused.
+	// The reserve is the space of the address that the wiki keeps for the
+	// name of the page: a name that needs more space makes an address that
+	// the servers and the browsers cannot handle.
+	'max_tag_length'				=> 400,
+	'max_tag_length_hard'			=> 800,
+	'max_url_reserve'				=> 400,
+
 	'edit_summary'					=> 0,
 	'minor_edit'					=> 0,
 	'section_edit'					=> 1,

@@ -20,6 +20,16 @@ class Email
 	 */
 	public Wacko $engine;
 
+	/**
+	 * The time in seconds that the mail server has to answer.
+	 *
+	 * The mail of the wiki is sent while the request of the visitor runs:
+	 * a mail server that does not answer must not stall the wiki. The
+	 * default of the mailer is five minutes, the wiki gives the server a
+	 * few seconds only.
+	 */
+	public int $timeout = 10;
+
 	// CONSTRUCTOR
 
 	/**
@@ -68,20 +78,12 @@ class Email
 	}
 
 	/**
-	 * Hand the mail to the mail server.
+	 * Set the mailer up for the way the wiki sends its mail.
 	 *
-	 * @param string						$email_to		The address of the recipient.
-	 * @param string						$name_to		The name of the recipient.
-	 * @param string						$email_from	The address that the mail comes from.
-	 * @param string						$name_from	The name that the mail comes from.
-	 * @param string						$subject		The subject of the mail.
-	 * @param string						$body			The text of the mail.
-	 * @param array<string, string>|string	$xtra_headers	The headers of the mail.
+	 * @param PHPMailer	$mail	The mailer of the wiki.
 	 */
-	function php_mailer(string $email_to, string $name_to, string $email_from, string $name_from, string $subject, string $body, array|string $xtra_headers = ''): bool
+	protected function setup_mailer(PHPMailer $mail): void
 	{
-		$mail = new PHPMailer(true); // the true param means it will throw exceptions on errors, which we need to catch
-
 		$mail->setLanguage($this->engine->db->language, 'language/');
 
 		// Select the method to send mail
@@ -107,6 +109,12 @@ class Email
 				// 2 = client and server messages
 				# $mail->SMTPDebug	= 2;	// enables SMTP debug information (for testing)
 
+				// The mail server must not hold the request of the visitor:
+				// the connection to the server is given a short time to
+				// answer. A server that does not answer must not stall the
+				// page of the visitor.
+				$mail->Timeout = $this->timeout;
+
 				$smtp_username = $this->engine->db->get_string('smtp_username');
 
 				if (!Ut::is_blank($smtp_username))
@@ -130,14 +138,44 @@ class Email
 				}
 
 				$mail->Port = $this->engine->db->get_int('smtp_port');
+				$mail->Host = $this->engine->db->get_string('smtp_host');		// SMTP server
 
 				break;
 		}
+	}
+
+	/**
+	 * Hand the mail to the mail server.
+	 *
+	 * The method is a seam: the tests of the wiki do not send a mail, they
+	 * make the mailer fail and look at what the wiki does with the failure.
+	 *
+	 * @param PHPMailer	$mail	The mailer of the wiki.
+	 */
+	protected function deliver_to_server(PHPMailer $mail): void
+	{
+		$mail->send();
+	}
+
+	/**
+	 * Hand the mail to the mail server.
+	 *
+	 * @param string						$email_to		The address of the recipient.
+	 * @param string						$name_to		The name of the recipient.
+	 * @param string						$email_from	The address that the mail comes from.
+	 * @param string						$name_from	The name that the mail comes from.
+	 * @param string						$subject		The subject of the mail.
+	 * @param string						$body			The text of the mail.
+	 * @param array<string, string>|string	$xtra_headers	The headers of the mail.
+	 */
+	function php_mailer(string $email_to, string $name_to, string $email_from, string $name_from, string $subject, string $body, array|string $xtra_headers = ''): bool
+	{
+		$mail = new PHPMailer(true); // the true param means it will throw exceptions on errors, which we need to catch
+
+		$this->setup_mailer($mail);
 
 		try
 		{
-			$mail->Host			= $this->engine->db->get_string('smtp_host');		// SMTP server
-
 			$mail->addCustomHeader('X-Wacko: ' . $this->engine->db->base_url);
 			$mail->addCustomHeader('Auto-Submitted: auto-generated');	// RFC3834
 			$mail->addCustomHeader('X-Auto-Response-Suppress: All');	// Microsoft Exchange
@@ -178,14 +216,17 @@ class Email
 				}
 			}
 
-			$mail->send();
+			$this->deliver_to_server($mail);
 
 			$send_ok = true;
 		}
 
 		catch (Exception $e)
 		{
-			echo $e->errorMessage(); // Pretty error messages from PHPMailer
+			// The mail server could not be reached: the request of the visitor
+			// goes on, the error goes into the log of the server. The error
+			// message of the mailer must not become a part of the page.
+			error_log('[Mail] Unable to send the mail: ' . $e->getMessage());
 			$send_ok = false;
 		}
 

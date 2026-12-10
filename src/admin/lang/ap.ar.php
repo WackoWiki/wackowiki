@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'فافيكون أكبر من 64 × 64 بكسل.',
 	'ThemeColor'				=> 'لون السمة لشريط العنوان:',
 	'ThemeColorInfo'			=> 'سيقوم المتصفح بتعيين لون شريط العناوين لكل صفحة وفقا للون CSS المتوفرة.',
+	'ColorScheme'				=> 'نظام الألوان:',
+	'ColorSchemeInfo'			=> 'نظام ألوان الويكي. يرى الزوار والمستخدمون الجدد هذا النظام؛ ويمكن للمستخدمين المسجلين تغييره في إعداداتهم.',
+	'ColorSchemeAuto'			=> 'تلقائي (النظام)',
+	'ColorSchemeLight'			=> 'فاتح',
+	'ColorSchemeDark'			=> 'داكن',
 
 	'LayoutSection'				=> 'تخطيط',
 	'Theme'						=> 'السمة:',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> 'حدد السمات المسموح بها، والتي يمكن للمستخدم أن يختارها؛ وإلا فإن جميع السمات المتاحة مسموح بها.',
 	'ThemesPerPage'				=> 'السمات لكل صفحة:',
 	'ThemesPerPageInfo'			=> 'السماح بالسمات لكل صفحة، والتي يمكن لمالك الصفحة أن يختارها عبر خصائص الصفحة.',
+
+
+	'StickyRails'				=> 'الألواح الجانبية الثابتة:',
+	'StickyRailsInfo'			=> 'الإعداد الافتراضي للويكي لشجرة الصفحات على اليسار وفهرس المحتويات على اليمين. يمكن للمستخدمين المسجلين تغييره في إعدادات المستخدم ← التنقل.',
+
+	'StickyRailMode'			=> 'نمط تخطيط الألواح:',
+	'StickyRailModeInfo'		=> 'كيف تستقر الألواح بالنسبة إلى عمود المحتوى الرئيسي.',
+	'StickyRailModeAuto'		=> 'تلقائي',
+	'StickyRailModeOutside'		=> 'خارجي',
+	'StickyRailModeInside'		=> 'داخلي',
+
+	'StickyRailWidth'			=> 'عرض الألواح:',
+	'StickyRailWidthInfo'		=> 'عرض كل لوح جانبي بالبكسل (للويكي كله؛ لا يمكن تغييره لكل مستخدم).',
+
+	'StickyToc'					=> 'فهرس المحتويات:',
+	'StickyTocInfo'				=> 'الإعداد الافتراضي لفهرس المحتويات الثابت على اليمين.',
+	'StickyTocEnable'			=> 'تفعيله افتراضيًا',
+	'StickyTocComments'			=> 'تضمين عناوين التعليقات',
+	'StickyTocNeighbours'		=> 'الجيران الظاهرون:',
+	'StickyTocNeighboursTip'	=> '(0 = إظهار الكل)',
+	'StickyTocMin'				=> 'أدنى عدد من العناوين قبل الإظهار:',
+
+	'StickyTree'				=> 'شجرة الصفحات:',
+	'StickyTreeInfo'			=> 'الإعداد الافتراضي لشجرة الصفحات الثابتة على اليسار.',
+	'StickyTreeEnable'			=> 'تفعيله افتراضيًا',
+	'StickyTreeParent'			=> 'إظهار الصفحة الأصل',
+	'StickyTreeSiblings'		=> 'إظهار الصفحات الشقيقة',
+	'StickyTreeChildren'		=> 'إظهار الصفحات الفرعية',
+	'StickyTreeAncestors'		=> 'إظهار مسار الصفحات الأصلية',
+	'StickyTreeDepth'			=> 'عمق الصفحات الفرعية:',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> 'مجموعة من المعلمات المسؤولة عن ضبط الموقع. لا تقم بتغييرها إلا إذا كنت واثقا من أعمالها.',

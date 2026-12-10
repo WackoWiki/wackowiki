@@ -69,6 +69,10 @@ function admin_config_appearance(Wacko $engine, string $module): void
 			}
 
 			$engine->db->_set($config);
+
+			// The look of the wiki has changed: the answers that the cache
+			// of the web server holds are stale.
+			$engine->invalidate_published_cache_all();
 		}
 		else
 		{
@@ -156,6 +160,10 @@ function admin_config_appearance(Wacko $engine, string $module): void
 
 					$engine->db->_set($config);
 
+					// The look of the wiki has changed: the answers that
+					// the cache of the web server holds are stale.
+					$engine->invalidate_published_cache_all();
+
 					$engine->set_message($engine->_t('UploadDone'), 'success');
 				}
 				else
@@ -211,6 +219,21 @@ function admin_config_appearance(Wacko $engine, string $module): void
 		$config['logo_display']				= (int) ($_POST['logo_display'] ?? null);
 		$config['theme_color']				= (string) $valid_color(($_POST['theme_color'] ?? null));
 		$config['theme']					= (string) $engine->validate_theme(($_POST['theme'] ?? null));
+		$config['color_scheme']				= max(0, min(2, (int) ($_POST['color_scheme'] ?? 0)));
+
+		$config['sticky_rails']				= (int) isset($_POST['sticky_rails']);
+		$config['sticky_rail_mode']			= max(0, min(2, (int) ($_POST['sticky_rail_mode'] ?? 0)));
+		$config['sticky_rail_width']		= max(120, min(400, (int) ($_POST['sticky_rail_width'] ?? 220)));
+		$config['sticky_toc']				= (int) isset($_POST['sticky_toc']);
+		$config['sticky_tree']				= (int) isset($_POST['sticky_tree']);
+		$config['sticky_toc_neighbours']	= max(0, min(50, (int) ($_POST['sticky_toc_neighbours'] ?? 5)));
+		$config['sticky_toc_min']			= max(1, min(20, (int) ($_POST['sticky_toc_min'] ?? 2)));
+		$config['sticky_toc_comments']		= (int) isset($_POST['sticky_toc_comments']);
+		$config['sticky_tree_parent']		= (int) isset($_POST['sticky_tree_parent']);
+		$config['sticky_tree_siblings']		= (int) isset($_POST['sticky_tree_siblings']);
+		$config['sticky_tree_children']		= (int) isset($_POST['sticky_tree_children']);
+		$config['sticky_tree_ancestors']	= (int) isset($_POST['sticky_tree_ancestors']);
+		$config['sticky_tree_depth']		= max(1, min(5, (int) ($_POST['sticky_tree_depth'] ?? 1)));
 
 		if (isset($_POST['allow_themes']) && is_array($_POST['allow_themes']))
 		{
@@ -232,6 +255,10 @@ function admin_config_appearance(Wacko $engine, string $module): void
 		$config['allow_themes_per_page']	= (int) ($_POST['themes_per_page'] ?? null);
 
 		$engine->db->_set($config);
+
+		// The look of the wiki has changed: the answers that the cache of
+		// the web server holds are stale.
+		$engine->invalidate_published_cache_all();
 
 		$engine->log(1, $engine->_t('AppearanceSettingsUpdated', SYSTEM_LANG));
 		$engine->set_message($engine->_t('AppearanceSettingsUpdated'), 'success');
@@ -335,6 +362,22 @@ function admin_config_appearance(Wacko $engine, string $module): void
 				<input type="color" id="theme_color" name="theme_color" value="<?php echo Ut::html($engine->db->theme_color);?>">
 			</td>
 		</tr>
+		<tr class="lined">
+			<td colspan="2"></td>
+		</tr>
+		<tr class="hl-setting">
+			<td class="label">
+				<label for="color_scheme"><strong><?php echo $engine->_t('ColorScheme');?></strong><br>
+				<small><?php echo $engine->_t('ColorSchemeInfo');?></small></label>
+			</td>
+			<td>
+				<select id="color_scheme" name="color_scheme" style="width: 200px;">
+					<option value="0"<?php echo ((int) ($engine->db->color_scheme ?? 0) === 0 ? ' selected' : '');?>><?php echo $engine->_t('ColorSchemeAuto');?></option>
+					<option value="1"<?php echo ((int) ($engine->db->color_scheme ?? 0) === 1 ? ' selected' : '');?>><?php echo $engine->_t('ColorSchemeLight');?></option>
+					<option value="2"<?php echo ((int) ($engine->db->color_scheme ?? 0) === 2 ? ' selected' : '');?>><?php echo $engine->_t('ColorSchemeDark');?></option>
+				</select>
+			</td>
+		</tr>
 		<tr>
 			<th colspan="2">
 				<br>
@@ -411,6 +454,102 @@ function admin_config_appearance(Wacko $engine, string $module): void
 				<label for="themes_per_page_on"><?php echo $engine->_t('On');?></label>
 				<input type="radio" id="themes_per_page_off" name="themes_per_page" value="0"<?php echo ($engine->db->allow_themes_per_page == 0 ? ' checked' : '');?>>
 				<label for="themes_per_page_off"><?php echo $engine->_t('Off');?></label>
+			</td>
+		</tr>
+		<tr>
+			<th colspan="2">
+				<br>
+				<?php echo $engine->_t('NavigationSection');?>
+			</th>
+		</tr>
+		<tr class="hl-setting">
+			<td class="label">
+				<strong><?php echo $engine->_t('StickyRails');?></strong><br>
+				<small><?php echo $engine->_t('StickyRailsInfo');?></small>
+			</td>
+			<td>
+				<input type="checkbox" id="sticky_rails" name="sticky_rails" value="1"<?php echo (!empty($engine->db->sticky_rails) ? ' checked' : '');?>>
+				<label for="sticky_rails"><?php echo $engine->_t('On');?></label>
+			</td>
+		</tr>
+		<tr class="lined">
+			<td colspan="2"></td>
+		</tr>
+		<tr class="hl-setting">
+			<td class="label">
+				<label for="sticky_rail_mode"><strong><?php echo $engine->_t('StickyRailMode');?></strong><br>
+				<small><?php echo $engine->_t('StickyRailModeInfo');?></small></label>
+			</td>
+			<td>
+				<select id="sticky_rail_mode" name="sticky_rail_mode" style="width: 280px;">
+					<option value="0"<?php echo ((int) ($engine->db->sticky_rail_mode ?? 0) === 0 ? ' selected' : '');?>><?php echo $engine->_t('StickyRailModeAuto');?></option>
+					<option value="1"<?php echo ((int) ($engine->db->sticky_rail_mode ?? 0) === 1 ? ' selected' : '');?>><?php echo $engine->_t('StickyRailModeOutside');?></option>
+					<option value="2"<?php echo ((int) ($engine->db->sticky_rail_mode ?? 0) === 2 ? ' selected' : '');?>><?php echo $engine->_t('StickyRailModeInside');?></option>
+				</select>
+			</td>
+		</tr>
+		<tr class="lined">
+			<td colspan="2"></td>
+		</tr>
+		<tr class="hl-setting">
+			<td class="label">
+				<label for="sticky_rail_width"><strong><?php echo $engine->_t('StickyRailWidth');?></strong><br>
+				<small><?php echo $engine->_t('StickyRailWidthInfo');?></small></label>
+			</td>
+			<td>
+				<input type="number" id="sticky_rail_width" name="sticky_rail_width" min="120" max="400" value="<?php echo (int) ($engine->db->sticky_rail_width ?? 220);?>" size="4">
+				<?php echo $engine->_t('UnitPixel');?>
+			</td>
+		</tr>
+		<tr class="lined">
+			<td colspan="2"></td>
+		</tr>
+		<tr class="hl-setting">
+			<td class="label">
+				<strong><?php echo $engine->_t('StickyToc');?></strong><br>
+				<small><?php echo $engine->_t('StickyTocInfo');?></small>
+			</td>
+			<td>
+				<input type="checkbox" id="sticky_toc" name="sticky_toc" value="1"<?php echo (!empty($engine->db->sticky_toc) ? ' checked' : '');?>>
+				<label for="sticky_toc"><?php echo $engine->_t('StickyTocEnable');?></label>
+				<br>
+				<input type="checkbox" id="sticky_toc_comments" name="sticky_toc_comments" value="1"<?php echo (!empty($engine->db->sticky_toc_comments) ? ' checked' : '');?>>
+				<label for="sticky_toc_comments"><?php echo $engine->_t('StickyTocComments');?></label>
+				<br>
+				<label for="sticky_toc_neighbours"><?php echo $engine->_t('StickyTocNeighbours');?></label>
+				<input type="number" id="sticky_toc_neighbours" name="sticky_toc_neighbours" min="0" max="50" value="<?php echo (int) ($engine->db->sticky_toc_neighbours ?? 5);?>" size="3">
+				<small><?php echo $engine->_t('StickyTocNeighboursTip');?></small>
+				<br>
+				<label for="sticky_toc_min"><?php echo $engine->_t('StickyTocMin');?></label>
+				<input type="number" id="sticky_toc_min" name="sticky_toc_min" min="1" max="20" value="<?php echo (int) ($engine->db->sticky_toc_min ?? 2);?>" size="3">
+			</td>
+		</tr>
+		<tr class="lined">
+			<td colspan="2"></td>
+		</tr>
+		<tr class="hl-setting">
+			<td class="label">
+				<strong><?php echo $engine->_t('StickyTree');?></strong><br>
+				<small><?php echo $engine->_t('StickyTreeInfo');?></small>
+			</td>
+			<td>
+				<input type="checkbox" id="sticky_tree" name="sticky_tree" value="1"<?php echo (!empty($engine->db->sticky_tree) ? ' checked' : '');?>>
+				<label for="sticky_tree"><?php echo $engine->_t('StickyTreeEnable');?></label>
+				<br>
+				<input type="checkbox" id="sticky_tree_parent" name="sticky_tree_parent" value="1"<?php echo (!empty($engine->db->sticky_tree_parent) ? ' checked' : '');?>>
+				<label for="sticky_tree_parent"><?php echo $engine->_t('StickyTreeParent');?></label>
+				<br>
+				<input type="checkbox" id="sticky_tree_siblings" name="sticky_tree_siblings" value="1"<?php echo (!empty($engine->db->sticky_tree_siblings) ? ' checked' : '');?>>
+				<label for="sticky_tree_siblings"><?php echo $engine->_t('StickyTreeSiblings');?></label>
+				<br>
+				<input type="checkbox" id="sticky_tree_children" name="sticky_tree_children" value="1"<?php echo (!empty($engine->db->sticky_tree_children) ? ' checked' : '');?>>
+				<label for="sticky_tree_children"><?php echo $engine->_t('StickyTreeChildren');?></label>
+				<br>
+				<input type="checkbox" id="sticky_tree_ancestors" name="sticky_tree_ancestors" value="1"<?php echo (!empty($engine->db->sticky_tree_ancestors) ? ' checked' : '');?>>
+				<label for="sticky_tree_ancestors"><?php echo $engine->_t('StickyTreeAncestors');?></label>
+				<br>
+				<label for="sticky_tree_depth"><?php echo $engine->_t('StickyTreeDepth');?></label>
+				<input type="number" id="sticky_tree_depth" name="sticky_tree_depth" min="1" max="5" value="<?php echo (int) ($engine->db->sticky_tree_depth ?? 1);?>" size="3">
 			</td>
 		</tr>
 	</table>

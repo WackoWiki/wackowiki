@@ -1,11 +1,17 @@
 /**
  * WackoWiki Sticky Table of Contents
  *
- * - Builds / enhances a sidebar ToC from existing heading anchors
- *   (page body + comments).
+ * - Enhances the table of contents that the server has drawn: it adds the
+ *   headings of the comments and the active state of the section that the
+ *   visitor reads.
  * - Highlights the active section via Intersection Observer.
  * - Optionally limits visible items around the active entry
  *   for very long documents.
+ * - Opens the drawer of the table on a small screen: the button that the
+ *   server has drawn shows the table at the bottom of the screen.
+ *
+ * The panel itself is drawn by the server: the browser never moves it, a
+ * visitor without a script reads the table as it is.
  *
  * Does NOT replace {{toc}}; it is an independent navigation aid.
  */
@@ -46,10 +52,12 @@
 		tocRoot: '#ww-sticky-toc',
 		/** List inside sidebar */
 		tocList: '#ww-sticky-toc-list',
-		/** Mobile toggle button */
+		/** The button that opens the table on a small screen */
 		tocToggle: '#ww-sticky-toc-toggle',
 		/** Min headings before sidebar is shown */
 		minHeadings: 2,
+		/** Include the headings of the comments in the table */
+		includeComments: true,
 	};
 
 	function qs(sel, ctx) {
@@ -69,6 +77,16 @@
 		qsa('a.self-link, a.edit-section', clone).forEach((a) => a.remove());
 		// Also drop any leftover empty anchors / pure whitespace nodes noise
 		return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+	}
+
+	/**
+	 * The name of the anchor that a link of the table points to.
+	 */
+	function anchorId(link) {
+		const href = link.getAttribute('href') || '';
+		const hash = href.indexOf('#');
+
+		return hash === -1 ? '' : decodeURIComponent(href.slice(hash + 1));
 	}
 
 	/**
@@ -133,29 +151,45 @@
 		});
 
 		// 2) Comments: title first, then body headings under that comment
-		const commentItems = qsa(
-			'#header-comments li.comment[id], li.comment[id^="Comment"]'
-		);
+		if (CONFIG.includeComments) {
+			const commentItems = qsa(
+				'#header-comments li.comment[id], li.comment[id^="Comment"]'
+			);
 
-		if (commentItems.length) {
-			commentItems.forEach((li) => {
-				const titleEl = qs('header.comment-title h2, .comment-title h2', li);
-				const commentId = li.id; // e.g. Comment621
+			if (commentItems.length) {
+				commentItems.forEach((li) => {
+					const titleEl = qs('header.comment-title h2, .comment-title h2', li);
+					const commentId = li.id; // e.g. Comment621
 
-				if (titleEl && commentId) {
-					const text = headingText(titleEl);
-					if (text) {
-						push({
-							id: commentId,
-							text,
-							level: 2,
-							isCommentTitle: true,
-							el: titleEl,
-						});
+					if (titleEl && commentId) {
+						const text = headingText(titleEl);
+						if (text) {
+							push({
+								id: commentId,
+								text,
+								level: 2,
+								isCommentTitle: true,
+								el: titleEl,
+							});
+						}
 					}
-				}
 
-				qsa(CONFIG.commentBodyHeadingSelector, li).forEach((el) => {
+					qsa(CONFIG.commentBodyHeadingSelector, li).forEach((el) => {
+						const text = headingText(el);
+						if (!el.id || !text) {
+							return;
+						}
+						push({
+							id: el.id,
+							text,
+							level: parseInt(el.tagName.charAt(1), 10) || 2,
+							isCommentTitle: false,
+							el,
+						});
+					});
+				});
+			} else {
+				qsa(CONFIG.commentBodyHeadingSelector).forEach((el) => {
 					const text = headingText(el);
 					if (!el.id || !text) {
 						return;
@@ -168,60 +202,90 @@
 						el,
 					});
 				});
-			});
-		} else {
-			qsa(CONFIG.commentBodyHeadingSelector).forEach((el) => {
-				const text = headingText(el);
-				if (!el.id || !text) {
-					return;
-				}
-				push({
-					id: el.id,
-					text,
-					level: parseInt(el.tagName.charAt(1), 10) || 2,
-					isCommentTitle: false,
-					el,
-				});
-			});
+			}
 		}
 
 		return entries;
 	}
 
 	/**
-	 * Build nested-looking flat list HTML into the sidebar.
+	 * The table of the server is the base of the list of the browser: the
+	 * entries that the server knows keep their place, the entries that the
+	 * server does not know (the headings of the comments) are added, the
+	 * entries that the body of the page does not have any more are gone.
 	 */
-	function buildTocList(headings, listEl) {
-		listEl.innerHTML = '';
-		let commentLabelAdded = false;
+	function reconcileList(headings, listEl) {
+		const serverItems = qsa('.ww-sticky-toc__item', listEl);
+		const known = new Map();
 
-		headings.forEach((h, index) => {
-			if (h.isCommentTitle && !commentLabelAdded) {
+		serverItems.forEach((li) => {
+			const link = qs('a', li);
+			const id = link ? anchorId(link) : '';
+
+			if (id) {
+				known.set(id, li);
+			}
+		});
+
+		const ordered = [];
+		const used = new Set();
+
+		headings.forEach((h) => {
+			const li = known.get(h.id);
+
+			if (li) {
+				used.add(li);
+				ordered.push({ li, heading: h });
+			} else {
+				ordered.push({ li: document.createElement('li'), heading: h });
+			}
+		});
+
+		// the entries that the body of the page does not have any more are gone
+		serverItems.forEach((li) => {
+			if (!used.has(li)) {
+				li.remove();
+			}
+		});
+
+		// the label of the comments is placed again
+		const oldLabel = qs('.ww-sticky-toc__group-label', listEl);
+		if (oldLabel) {
+			oldLabel.remove();
+		}
+
+		let labelAdded = false;
+
+		ordered.forEach((entry, index) => {
+			const h = entry.heading;
+			const li = entry.li;
+
+			li.className = 'ww-sticky-toc__item' + (h.isCommentTitle ? ' is-comment' : '');
+			li.dataset.level = String(h.level);
+			li.dataset.index = String(index);
+			li.dataset.tocKey = h.key;
+
+			let link = qs('a', li);
+			if (!link) {
+				link = document.createElement('a');
+				li.appendChild(link);
+			}
+			link.href = '#' + h.id;
+			link.textContent = h.text;
+			link.title = h.text;
+			link.dataset.targetId = h.id;
+			link.dataset.tocKey = h.key;
+
+			if (h.isCommentTitle && !labelAdded) {
+				labelAdded = true;
+
 				const label = document.createElement('li');
 				label.className = 'ww-sticky-toc__group-label';
 				label.textContent = listEl.dataset.commentsLabel || 'Comments';
 				label.setAttribute('role', 'presentation');
 				listEl.appendChild(label);
-				commentLabelAdded = true;
 			}
 
-			const li = document.createElement('li');
-			li.className = 'ww-sticky-toc__item';
-			li.dataset.level = String(h.level);
-			li.dataset.index = String(index);
-			li.dataset.tocKey = h.key;
-			if (h.isCommentTitle) {
-				li.classList.add('is-comment');
-			}
-
-			const a = document.createElement('a');
-			a.href = '#' + h.id;
-			a.textContent = h.text;
-			a.title = h.text;
-			a.dataset.targetId = h.id;
-			a.dataset.tocKey = h.key;
-
-			li.appendChild(a);
 			listEl.appendChild(li);
 		});
 	}
@@ -333,28 +397,6 @@
 	}
 
 	/**
-	 * Restore document scroll to location.hash after DOM rearrangements
-	 * (ensureShell moves #header-comments, which cancels the browser's
-	 * initial hash scroll).
-	 */
-	function restoreHashScroll() {
-		const hash = location.hash;
-		if (!hash || hash.length < 2) {
-			return;
-		}
-		const id = decodeURIComponent(hash.slice(1));
-		if (!id) {
-			return;
-		}
-		const target = document.getElementById(id);
-		if (!target) {
-			return;
-		}
-		// Instant jump after layout; avoid smooth so it does not fight observer
-		target.scrollIntoView({ block: 'start', behavior: 'auto' });
-	}
-
-	/**
 	 * Intersection Observer for active section tracking.
 	 * Maps observed DOM nodes → unique ToC keys (not HTML ids), so two
 	 * headings that share the same id string still highlight independently.
@@ -423,21 +465,29 @@
 	}
 
 	/**
-	 * Mobile drawer toggle.
+	 * The drawer of the table of contents on a small screen: the button
+	 * that the server has drawn opens the table at the bottom of the
+	 * screen, the table closes itself when the visitor chooses a link.
+	 *
+	 * The button is not shown on a wide screen: the style of the theme
+	 * hides it there.
 	 */
 	function bindMobileToggle(tocRoot, toggleBtn) {
 		if (!toggleBtn || !tocRoot) {
 			return;
 		}
 
+		const isSmallScreen = () =>
+			window.getComputedStyle(toggleBtn).display !== 'none';
+
 		toggleBtn.addEventListener('click', () => {
 			const open = tocRoot.classList.toggle('is-open');
 			toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
 		});
 
-		// Close when a link is chosen (mobile)
+		// the table closes itself when the visitor chooses a link
 		tocRoot.addEventListener('click', (e) => {
-			if (e.target.closest('a[data-target-id]') && window.matchMedia('(max-width: 900px)').matches) {
+			if (e.target.closest('a[data-target-id]') && isSmallScreen()) {
 				tocRoot.classList.remove('is-open');
 				toggleBtn.setAttribute('aria-expanded', 'false');
 			}
@@ -445,95 +495,33 @@
 	}
 
 	/**
-	 * Read optional config from data attributes on the root element.
+	 * Read optional config from data attributes on the body element (the
+	 * settings of the wiki and of the visitor) and from the root element.
 	 */
 	function readConfig(root) {
-		if (!root) {
-			return;
-		}
-		const n = parseInt(root.dataset.neighbourLimit, 10);
+		const body = document.body;
+		const data = (body && body.dataset) || {};
+
+		const n = parseInt(data.stickyTocNeighbours || (root && root.dataset.neighbourLimit), 10);
 		if (!isNaN(n) && n >= 0) {
 			CONFIG.neighbourLimit = n;
 		}
-		const min = parseInt(root.dataset.minHeadings, 10);
+		const min = parseInt(data.stickyTocMin || (root && root.dataset.minHeadings), 10);
 		if (!isNaN(min) && min >= 1) {
 			CONFIG.minHeadings = min;
 		}
-	}
-
-	/**
-	 * Auto-mount ToC shell as a sibling of #mainwrapper (outside <main>),
-	 * so gutter/rails CSS can position it left/right of the content box.
-	 * Does NOT wrap or move #page-show.
-	 */
-	function ensureShell() {
-		let tocRoot = qs(CONFIG.tocRoot);
-
-		// Legacy: shell was injected inside main via .ww-layout-with-toc — move it out
-		if (tocRoot) {
-			const main = document.getElementById('mainwrapper');
-			const layout = tocRoot.closest('.ww-layout-with-toc');
-			if (main && tocRoot.closest('#mainwrapper')) {
-				if (main.nextSibling) {
-					main.parentElement.insertBefore(tocRoot, main.nextSibling);
-				} else {
-					main.parentElement.appendChild(tocRoot);
-				}
-			}
-			if (layout) {
-				// unwrap primary content back to where it was
-				const parent = layout.parentElement;
-				while (layout.firstChild) {
-					parent.insertBefore(layout.firstChild, layout);
-				}
-				layout.remove();
-			}
-			tocRoot.classList.add('ww-sticky-rail');
-			return;
-		}
-
-		const main = document.getElementById('mainwrapper');
-		if (!main || !main.parentElement) {
-			return;
-		}
-
-		const nav = document.createElement('nav');
-		nav.id = 'ww-sticky-toc';
-		nav.className = 'ww-sticky-rail ww-sticky-toc';
-		nav.setAttribute('aria-label', 'Contents');
-		nav.dataset.neighbourLimit = String(CONFIG.neighbourLimit);
-		nav.dataset.minHeadings = String(CONFIG.minHeadings);
-		nav.dataset.commentsLabel = 'Comments';
-		nav.innerHTML =
-			'<p class="ww-sticky-rail__title ww-sticky-toc__title">Contents</p>' +
-			'<ul id="ww-sticky-toc-list" class="ww-sticky-toc__list"></ul>';
-
-		if (main.nextSibling) {
-			main.parentElement.insertBefore(nav, main.nextSibling);
-		} else {
-			main.parentElement.appendChild(nav);
-		}
-
-		if (!qs(CONFIG.tocToggle)) {
-			const btn = document.createElement('button');
-			btn.type = 'button';
-			btn.id = 'ww-sticky-toc-toggle';
-			btn.className = 'ww-sticky-toc-toggle';
-			btn.setAttribute('aria-controls', 'ww-sticky-toc');
-			btn.setAttribute('aria-expanded', 'false');
-			btn.setAttribute('title', 'Contents');
-			btn.textContent = '☰';
-			document.body.appendChild(btn);
+		const comments = parseInt(data.stickyTocComments || (root && root.dataset.includeComments), 10);
+		if (!isNaN(comments)) {
+			CONFIG.includeComments = comments === 1;
 		}
 	}
 
 	function init() {
-		ensureShell();
-
 		const tocRoot = qs(CONFIG.tocRoot);
 		const listEl = qs(CONFIG.tocList);
 		const toggleBtn = qs(CONFIG.tocToggle);
 
+		// the panel is drawn by the server: the browser does not create it
 		if (!tocRoot || !listEl) {
 			return;
 		}
@@ -543,19 +531,22 @@
 		const headings = collectHeadings();
 
 		if (headings.length < CONFIG.minHeadings) {
+			// the table of the server is not shown either
+			tocRoot.classList.add('is-empty');
 			tocRoot.hidden = true;
 			if (toggleBtn) {
 				toggleBtn.hidden = true;
 			}
-			// Unwrap layout class if present
-			const layout = tocRoot.closest('.ww-layout-with-toc');
-			if (layout) {
-				layout.classList.remove('ww-layout-with-toc');
-			}
 			return;
 		}
 
-		buildTocList(headings, listEl);
+		tocRoot.classList.remove('is-empty');
+		tocRoot.hidden = false;
+		if (toggleBtn) {
+			toggleBtn.hidden = false;
+		}
+
+		reconcileList(headings, listEl);
 		observeSections(headings, listEl);
 		bindMobileToggle(tocRoot, toggleBtn);
 
@@ -564,16 +555,6 @@
 			? decodeURIComponent(location.hash.slice(1))
 			: '';
 		setActive(listEl, keyFromHash(headings, hashId));
-
-		// ensureShell() may have moved #header-comments after the browser
-		// already applied the URL hash scroll → re-apply it once layout is done
-		if (hashId) {
-			requestAnimationFrame(() => {
-				restoreHashScroll();
-				// Second frame: fonts/images/sticky layout can still shift
-				requestAnimationFrame(restoreHashScroll);
-			});
-		}
 	}
 
 	if (document.readyState === 'loading') {

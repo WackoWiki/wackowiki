@@ -106,7 +106,12 @@ if ($u_doubleclick
 	$tpl->doubleclick_href = $this->href('edit');
 }
 
-$tpl->mode = match ((int) ($user['color_scheme'] ?? 0)){
+// The color scheme of the page: the setting of the visitor when the
+// visitor has one, the setting of the wiki for a guest. The modes are the
+// ones of the settings of the visitor: 0 = automatic, 1 = light, 2 = dark.
+$color_scheme = (int) ($user['color_scheme'] ?? $this->db->color_scheme ?? 0);
+
+$tpl->mode = match ($color_scheme) {
 	1		=> 'light',
 	2		=> 'dark',
 	default	=> 'auto',

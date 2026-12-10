@@ -35,7 +35,8 @@ $tabs			= [
 					'menu'			=> 'Bookmarks',
 					'notification'	=> 'UserSettingsNotifications',
 					'editor'		=> 'UserSettingsEditor',
-					'extended'		=> 'UserSettingsExtended'
+					'navigation'	=> 'UserSettingsNavigation',
+					'extended'		=> 'UserSettingsExtended',
 				];
 $mode			= $_GET[$mod_selector] ?? (@$_POST['_user_menu'] ? 'menu' : '');
 
@@ -123,7 +124,30 @@ else if ($user = $this->get_user())
 		'noid_pubs			= ' . (int) isset($_POST['noid_pubs']) . ', ' .
 		'session_length		= ' . (int) @$_POST['session_length'] . ' '; // @ to normalize possible discrepancy
 	}
-	if ($action == 'user_settings_editor')
+	else if ($action == 'user_settings_navigation')
+	{
+		// the mode of the rails: 0 = automatic, 1 = outside, 2 = inside
+		$mode_map = ['auto' => 0, 'outside' => 1, 'inside' => 2];
+		$rail_mode = $_POST['sticky_rail_mode'] ?? 0;
+		$rail_mode = $mode_map[$rail_mode] ?? (int) $rail_mode;
+		$rail_mode = max(0, min(2, (int) $rail_mode));
+
+		$neighbours = (int) ($_POST['sticky_toc_neighbours'] ?? 5);
+		$neighbours = max(0, min(50, $neighbours));
+
+		$sql =
+		'sticky_rails			= ' . (int) isset($_POST['sticky_rails']) . ', ' .
+		'sticky_rail_mode		= ' . $rail_mode . ', ' .
+		'sticky_toc				= ' . (int) isset($_POST['sticky_toc']) . ', ' .
+		'sticky_tree			= ' . (int) isset($_POST['sticky_tree']) . ', ' .
+		'sticky_toc_neighbours	= ' . $neighbours . ', ' .
+		'sticky_toc_comments	= ' . (int) isset($_POST['sticky_toc_comments']) . ', ' .
+		'sticky_tree_parent		= ' . (int) isset($_POST['sticky_tree_parent']) . ', ' .
+		'sticky_tree_siblings	= ' . (int) isset($_POST['sticky_tree_siblings']) . ', ' .
+		'sticky_tree_children	= ' . (int) isset($_POST['sticky_tree_children']) . ', ' .
+		'sticky_tree_ancestors	= ' . (int) isset($_POST['sticky_tree_ancestors']) . ' ';
+	}
+	else if ($action == 'user_settings_editor')
 	{
 		// the data is passed as a JSON string
 		$toolbar		= json_decode((string) ($_POST['wikiedit_toolbar'] ?? ''), true);
@@ -204,12 +228,19 @@ else if ($user = $this->get_user())
 		$preference = (string) ($user['date_preference'] ?? '');
 		$this->sess->date_pattern[$this->user_lang] = $this->available_date_formats()[$preference] ?? $this->db->date_format;
 
-		$this->set_message($this->_t('UserSettingsStored', @$_POST['user_lang']), 'success');
+		// The language of the visitor: the form of the general tab carries it,
+		// the other tabs do not. The message is shown in the language of the
+		// visitor when the form does not carry one.
+		$this->set_message($this->_t('UserSettingsStored', (string) ($_POST['user_lang'] ?? '')), 'success');
 
 		// forward
 		if ($action == 'user_settings_extended')
 		{
 			$tab = 'extended';
+		}
+		else if ($action == 'user_settings_navigation')
+		{
+			$tab = 'navigation';
 		}
 		else if ($action == 'user_settings_editor')
 		{
@@ -283,6 +314,25 @@ else if ($user = $this->get_user())
 		$tpl->toolbar			= $user['wikiedit_toolbar'];
 
 		$tpl->leave();
+	}
+	else if ($mode == 'navigation' || $action == 'user_settings_navigation')
+	{
+		$tpl->enter('nav_');
+
+		// the settings of the visitor, the settings of the wiki when the
+		// visitor has none of them
+		$tpl->rails			= (int) ($user['sticky_rails'] ?? $this->db->sticky_rails ?? 0);
+		$tpl->railmode		= (int) ($user['sticky_rail_mode'] ?? $this->db->sticky_rail_mode ?? 0);
+		$tpl->toc			= (int) ($user['sticky_toc'] ?? $this->db->sticky_toc ?? 1);
+		$tpl->tree			= (int) ($user['sticky_tree'] ?? $this->db->sticky_tree ?? 1);
+		$tpl->neighbours	= (int) ($user['sticky_toc_neighbours'] ?? $this->db->sticky_toc_neighbours ?? 5);
+		$tpl->toccomments	= (int) ($user['sticky_toc_comments'] ?? $this->db->sticky_toc_comments ?? 1);
+		$tpl->parent		= (int) ($user['sticky_tree_parent'] ?? $this->db->sticky_tree_parent ?? 1);
+		$tpl->siblings		= (int) ($user['sticky_tree_siblings'] ?? $this->db->sticky_tree_siblings ?? 1);
+		$tpl->children		= (int) ($user['sticky_tree_children'] ?? $this->db->sticky_tree_children ?? 1);
+		$tpl->ancestors		= (int) ($user['sticky_tree_ancestors'] ?? $this->db->sticky_tree_ancestors ?? 0);
+
+		$tpl->leave(); // nav_
 	}
 	// EXTENDED
 	else if ($mode == 'extended' || $action == 'user_settings_extended')

@@ -374,6 +374,40 @@ class Http implements ResponseLayer
 	}
 
 	/**
+	 * Invalidate the whole cache of the pages.
+	 *
+	 * The cache of the web server holds the answers of the pages of the wiki:
+	 * the look of the wiki (the theme, the color scheme, the panels of the
+	 * sticky rail) is in every answer of that cache. The files of the cache
+	 * are touched with a time in the past: the server of the wiki does not
+	 * serve them any more.
+	 *
+	 * The rows of the table of the cache stay: they are the index that tells
+	 * the file of a page, the invalidation of a single page needs them.
+	 *
+	 * @return int The number of the files of the cache that are stale.
+	 */
+	public function invalidate_all(): int
+	{
+		$n = 0;
+
+		if ($this->db->cache)
+		{
+			$past = time() - $this->db->cache_ttl - 1;
+
+			foreach (Ut::file_glob(CACHE_PAGE_DIR, '*') as $file)
+			{
+				if (@touch($file, $past))
+				{
+					++$n;
+				}
+			}
+		}
+
+		return $n;
+	}
+
+	/**
 	 * The name of the page and the hash of the name.
 	 *
 	 * @param string    $page The name of the page.

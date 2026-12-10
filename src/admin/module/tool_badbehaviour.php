@@ -100,7 +100,7 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 			$engine->http->redirect($back);
 		}
 
-		$adapter = new \BadBehaviour\Adapter\WackoWikiAdapter($engine->db);
+		$adapter = bb_adapter($engine);
 		if ($adapter->delete_log_bulk($ids))
 		{
 			$engine->db->invalidate_sql_cache();
@@ -126,7 +126,7 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 			$engine->http->redirect($back);
 		}
 
-		$adapter = new \BadBehaviour\Adapter\WackoWikiAdapter($engine->db);
+		$adapter = bb_adapter($engine);
 		$added = $adapter->whitelist_ips_from_logs_bulk($ids);
 
 		if ($added > 0)
@@ -153,7 +153,7 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 			$engine->http->redirect($back);
 		}
 
-		$adapter = new \BadBehaviour\Adapter\WackoWikiAdapter($engine->db);
+		$adapter = bb_adapter($engine);
 		if ($adapter->set_log_resolved_bulk($ids, true))
 		{
 			$engine->set_message(Ut::perc_replace($engine->_t('BbBulkResolved'), '<strong>' . count($ids) . '</strong>'));
@@ -178,7 +178,7 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 			$engine->http->redirect($back);
 		}
 
-		$adapter = new \BadBehaviour\Adapter\WackoWikiAdapter($engine->db);
+		$adapter = bb_adapter($engine);
 		if ($adapter->set_log_resolved_bulk($ids, false))
 		{
 			$engine->set_message(Ut::perc_replace($engine->_t('BbBulkUnresolved'), '<strong>' . count($ids) . '</strong>'));
@@ -203,7 +203,7 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 			$engine->http->redirect($back);
 		}
 
-		$adapter = new \BadBehaviour\Adapter\WackoWikiAdapter($engine->db);
+		$adapter = bb_adapter($engine);
 		if ($adapter->set_log_check_bulk($ids, true))
 		{
 			$engine->set_message(Ut::perc_replace($engine->_t('BbBulkChecked'), '<strong>' . count($ids) . '</strong>'));
@@ -228,7 +228,7 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 			$engine->http->redirect($back);
 		}
 
-		$adapter = new \BadBehaviour\Adapter\WackoWikiAdapter($engine->db);
+		$adapter = bb_adapter($engine);
 		if ($adapter->set_log_check_bulk($ids, false))
 		{
 			$engine->set_message(Ut::perc_replace($engine->_t('BbBulkUnchecked'), '<strong>' . count($ids) . '</strong>'));
@@ -280,7 +280,7 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 
 		if ($id > 0)
 		{
-			$adapter = new \BadBehaviour\Adapter\WackoWikiAdapter($engine->db);
+			$adapter = bb_adapter($engine);
 			$new_state = ($action === 'bb_check');
 			$adapter->set_log_check($id, $new_state);
 			$engine->set_message($new_state
@@ -361,6 +361,22 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 }
 
 /**
+ * The adapter of the library of the bad behaviour.
+ *
+ * The adapter of the library takes the data layer of the wiki: the library
+ * names the surface of the database that it needs, the data layer of the
+ * wiki answers it.
+ *
+ * @param Wacko	$engine	The engine of the wiki.
+ *
+ * @return \BadBehaviour\Adapter\WackoWikiAdapter	The adapter of the library.
+ */
+function bb_adapter(Wacko $engine): \BadBehaviour\Adapter\WackoWikiAdapter
+{
+	return new \BadBehaviour\Adapter\WackoWikiAdapter($engine->db);
+}
+
+/**
  * Build a lookup table: status_code => ['response', 'explanation', 'log'].
  * All ResultCode enum values are pre-populated; legacy 2.x hex codes
  * fall back to a '__unknown__' entry.
@@ -376,8 +392,11 @@ function bb_get_responses(Wacko $engine): array
 		$localized_key = 'BbStatus_' . $code->value;
 		$translated = $engine->_t($localized_key);
 
-		$explanation = ($translated === $localized_key)
-			? ($code->getMessage() ?? '')
+		// The wiki knows no message for a code that the library has added
+		// after the message set of the panel was written: the text of the
+		// library is the text of the code then.
+		$explanation = ($translated === '')
+			? ($code->get_message() ?? '')
 			: $translated;
 
 		$map[$code->value] = [
@@ -450,7 +469,7 @@ function bb_ensure_log_table(Wacko $engine): bool
 		return true;
 	}
 
-	$adapter = new \BadBehaviour\Adapter\WackoWikiAdapter($engine->db);
+	$adapter = bb_adapter($engine);
 
 	foreach ($adapter->get_table_schema($engine->prefix . 'bad_behaviour') as $query)
 	{
@@ -572,7 +591,7 @@ function var_representation($value, int $indent = 0): string
  */
 function bb_read_settings(Wacko $engine): array
 {
-	$adapter = new \BadBehaviour\Adapter\WackoWikiAdapter($engine->db);
+	$adapter = bb_adapter($engine);
 	$user_config = $adapter->get_settings();
 
 	// Sparse bb_config.php means user_config only has overrides.
@@ -1871,7 +1890,7 @@ function bb_set_nested(array &$arr, array $path, mixed $value): void
  */
 function bb_read_whitelist(Wacko $engine): array
 {
-	$adapter = new \BadBehaviour\Adapter\WackoWikiAdapter($engine->db);
+	$adapter = bb_adapter($engine);
 	return $adapter->get_whitelist();
 }
 

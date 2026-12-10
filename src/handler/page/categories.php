@@ -35,9 +35,7 @@ if (   $this->is_owner()
 	// indicate page language, categories were defined per lang
 	if ($this->db->multilanguage)
 	{
-		$languages			= $this->_t_set('LanguageArray');
-
-		$tpl->l_language	= $languages[$this->page_lang];
+		$tpl->l_language	= $this->language_name($this->page_lang);
 		$tpl->l_lang		= $this->page_lang;
 	}
 

@@ -1275,7 +1275,6 @@ final class UserUsersAdmin
 
 	private static function render_language_options(Wacko $engine, string $current): void
 	{
-		$languages = (array) $engine->_t_set('LanguageArray');
 		$langs     = (array) $engine->http->available_languages();
 		$default   = (string) $engine->db->language;
 
@@ -1283,7 +1282,7 @@ final class UserUsersAdmin
 		{
 			$selected = ($current !== '' ? $current : $default) === $lang ? ' selected' : '';
 			echo '<option value="' . Ut::html($lang) . '"' . $selected . '>'
-				. Ut::html($languages[$lang] ?? $lang)
+				. Ut::html($engine->language_name($lang))
 				. ' (' . Ut::html($lang) . ')'
 				. '</option>' . "\n";
 		}

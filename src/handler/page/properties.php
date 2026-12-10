@@ -147,12 +147,10 @@ else
 			$clang = $this->db->language;
 		}
 
-		$languages = $this->_t_set('LanguageArray');
-
 		foreach ($langs as $lang)
 		{
 			$tpl->o_lang	= $lang;
-			$tpl->o_name	= $languages[$lang];
+			$tpl->o_name	= $this->language_name($lang);
 			$tpl->o_sel		= (int) ($clang == $lang);
 		}
 

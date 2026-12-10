@@ -348,12 +348,11 @@ if ($can_view)
 			if ($this->db->multilanguage)
 			{
 				$langs		= $this->http->available_languages();
-				$languages	= $this->_t_set('LanguageArray');
 
 				foreach ($langs as $_lang)
 				{
 					$tpl->lang_o_lang	= $_lang;
-					$tpl->lang_o_name	= $languages[$_lang];
+					$tpl->lang_o_name	= $this->language_name($_lang);
 					$tpl->lang_o_sel	= (int) ($lang == $_lang);
 				}
 			}

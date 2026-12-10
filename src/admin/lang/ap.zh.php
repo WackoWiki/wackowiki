@@ -406,6 +406,11 @@ $ap_translation = [
 	'SiteFaviconTooBig'			=> 'Favicon 大于 64 × 64px。',
 	'ThemeColor'				=> '地址栏的主题颜色：',
 	'ThemeColorInfo'			=> '浏览器会根据所提供的CSS颜色来设置每个页面的地址栏颜色。',
+	'ColorScheme'				=> '配色方案：',
+	'ColorSchemeInfo'			=> '本维基的配色方案。访客和新用户看到这一方案；已注册用户可以在自己的设置中更改。',
+	'ColorSchemeAuto'			=> '自动（跟随系统）',
+	'ColorSchemeLight'			=> '浅色',
+	'ColorSchemeDark'			=> '深色',
 
 	'LayoutSection'				=> '布局',
 	'Theme'						=> '主题：',
@@ -417,6 +422,37 @@ $ap_translation = [
 	'ThemesAllowedInfo'			=> '选择允许的主题，用户可以选择，否则允许所有可用的主题。',
 	'ThemesPerPage'				=> '每页主题：',
 	'ThemesPerPageInfo'			=> '允许每个页面的主题，页面所有者可以通过页面属性进行选择。',
+
+
+	'StickyRails'				=> '固定侧边面板：',
+	'StickyRailsInfo'			=> '维基对左侧页面树和右侧目录的默认设置。已登录的用户可以在“用户设置 → 导航”中更改。',
+
+	'StickyRailMode'			=> '面板布局模式：',
+	'StickyRailModeInfo'		=> '面板相对于正文主栏的位置。',
+	'StickyRailModeAuto'		=> '自动',
+	'StickyRailModeOutside'		=> '栏外',
+	'StickyRailModeInside'		=> '栏内',
+
+	'StickyRailWidth'			=> '面板宽度：',
+	'StickyRailWidthInfo'		=> '每个侧边面板的宽度（以像素计），对整个维基生效，不能按用户更改。',
+
+	'StickyToc'					=> '目录：',
+	'StickyTocInfo'				=> '右侧固定目录的默认设置。',
+	'StickyTocEnable'			=> '默认启用',
+	'StickyTocComments'			=> '包含评论中的标题',
+	'StickyTocNeighbours'		=> '可见的相邻条目：',
+	'StickyTocNeighboursTip'	=> '（0 = 显示全部）',
+	'StickyTocMin'				=> '显示之前的最小标题数：',
+
+	'StickyTree'				=> '页面树：',
+	'StickyTreeInfo'			=> '左侧固定页面树的默认设置。',
+	'StickyTreeEnable'			=> '默认启用',
+	'StickyTreeParent'			=> '显示父页面',
+	'StickyTreeSiblings'		=> '显示同级页面',
+	'StickyTreeChildren'		=> '显示子页面',
+	'StickyTreeAncestors'		=> '显示祖先页面路径',
+	'StickyTreeDepth'			=> '子页面深度：',
+
 
 	// System settings
 	'SystemSettingsInfo'		=> '负责微调平台的参数组。 除非你对他们的行为有信心，否则不要改变他们。',
