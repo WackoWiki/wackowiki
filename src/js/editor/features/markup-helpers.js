@@ -397,6 +397,62 @@ function overlapsRegion(regions, start, end) {
   return regions.some(r => r.start < end && start < r.end);
 }
 
+/**
+ * Checks whether one of the borders of the selection lies inside a code
+ * region whose content is literal.
+ *
+ * The content of a code region is literal: the markup may not be applied
+ * inside it. The markup of the selection is applied at its borders, so the
+ * operation is possible when the borders are outside the regions. A
+ * selection that *contains* a region is fine: the region stays as it is.
+ *
+ * A text wrapper (a block with the option 'wacko wrapper=') holds markup
+ * and not literal content: it does not block the operation.
+ *
+ * @param {Array<object>} regions
+ * @param {number} start
+ * @param {number} end
+ * @returns {boolean}
+ */
+function borderInsideCodeRegion(regions, start, end) {
+  return regions.some(r =>
+    r.literal !== false &&
+    ((r.start < start && start < r.end) || (r.start < end && end < r.end)));
+}
+
+/**
+ * Checks whether the selection lies inside the content of a code region or
+ * crosses the border of a region.
+ *
+ * The content of a code region is literal: it must not be changed. A
+ * selection that *contains* a region does not change its content: the
+ * region becomes a part of the new markup.
+ *
+ * @param {Array<object>} regions
+ * @param {number} start
+ * @param {number} end
+ * @returns {boolean}
+ */
+function selectionInCodeContent(regions, start, end) {
+  if (start === end) {
+    // A cursor: it must not be inside a region
+    return regions.some(r => r.start < start && start < r.end);
+  }
+
+  return regions.some(r => {
+    // The selection lies inside the content of the region: the content is
+    // literal and must not be changed. The whole region may be selected:
+    // it becomes a part of the new markup.
+    if (r.literal !== false && r.start <= start && end <= r.end &&
+        !(r.start === start && r.end === end)) {
+      return true;
+    }
+
+    // The selection crosses the border of the region
+    return (r.start < start && start < r.end) || (r.start < end && end < r.end);
+  });
+}
+
 // ── Inline selection helpers ─────────────────────────────────────
 
 /**
@@ -561,24 +617,20 @@ function lineIndexAt(offset, lineStarts) {
 }
 
 /**
- * Determines which lines of the given text are inside a code region.
- *
- * The content of an inline code span or of a code block is literal: it is
- * shown as typed and must not be touched by any other markup rule
- * (no bold, no italic, no list indent, no typography).
+ * Scans the text of the editor for the code regions.
  *
  * The text may contain the editor's begin/end markers; the markers are
  * removed before the scan (they look like an inline code span themselves)
- * and the selection range is mapped back to the original coordinates.
+ * and the bounds of the selection are mapped back to the coordinates of
+ * the text without the markers.
  *
  * @param {object} editor
  * @param {string} text text (possibly with the begin/end markers)
- * @returns {boolean[]} one flag per line
+ * @returns {{regions: Array<object>, text: string, selStart: number, selEnd: number}}
+ *          the regions, the text without the markers and the bounds of the
+ *          selection in the coordinates of that text
  */
-function computeCodeProtectedLines(editor, text) {
-  const lines = text.split('\n');
-  const protectedLines = new Array(lines.length).fill(false);
-
+function scanEditorCode(editor, text) {
   const beginMarker = editor.begin || '';
   const endMarker = editor.end || '';
 
@@ -599,17 +651,58 @@ function computeCodeProtectedLines(editor, text) {
                text.slice(endPos + endMarker.length);
   }
 
-  const regions = scanCodeRegions(original);
+  return {
+    regions: scanCodeRegions(original),
+    text: original,
+    selStart,
+    selEnd
+  };
+}
+
+/**
+ * Returns the offsets of the beginnings of the lines of the text.
+ * @param {string} text
+ * @returns {number[]}
+ */
+function lineStartOffsets(text) {
+  const lineStarts = [0];
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '\n') lineStarts.push(i + 1);
+  }
+  return lineStarts;
+}
+
+/**
+ * Determines which lines of the text are inside a literal code block.
+ *
+ * The content of a code block is literal: it is shown as typed and must
+ * not be touched by any other markup rule (no bold, no italic, no list
+ * indent, no typography).
+ *
+ * An inline code span protects its own content only: the rest of the line
+ * stays editable, the markup of the line may be applied to it. The borders
+ * of the selection are checked instead (see borderInsideCodeRegion()).
+ *
+ * @param {Array<object>} regions the code regions of the text
+ * @param {string} text the text (without the markers of the editor)
+ * @param {number} selStart the start of the selection
+ * @param {number} selEnd the end of the selection
+ * @returns {boolean[]} one flag per line
+ */
+function protectedCodeLines(regions, text, selStart, selEnd) {
+  const lines = text.split('\n');
+  const protectedLines = new Array(lines.length).fill(false);
   if (!regions.length) return protectedLines;
 
-  // Line start offsets of the original text (the markers contain no line
-  // break, so the line numbering of both texts is identical).
-  const lineStarts = [0];
-  for (let i = 0; i < original.length; i++) {
-    if (original[i] === '\n') lineStarts.push(i + 1);
-  }
+  // Line start offsets of the text (the markers of the editor contain no
+  // line break, so the line numbering of both texts is identical).
+  const lineStarts = lineStartOffsets(text);
 
   for (const region of regions) {
+    // An inline code span does not protect the line: it protects its own
+    // content, the borders of the selection are checked instead.
+    if (region.type === 'inline') continue;
+
     const from = Math.max(region.start, selStart);
     const to = Math.min(region.end, selEnd);
     if (from >= to) continue;
@@ -624,6 +717,41 @@ function computeCodeProtectedLines(editor, text) {
   return protectedLines;
 }
 
+/**
+ * Checks whether one of the borders of the selection lies on a line that
+ * is protected by a literal code block.
+ *
+ * The markup is written into the line of the border. A protected line is
+ * left as it is, so the tag of such a border would be missing and the
+ * markup of the selection would not be balanced.
+ *
+ * @param {Array<object>} regions the code regions of the text
+ * @param {string} text the text (without the markers of the editor)
+ * @param {number} start
+ * @param {number} end
+ * @returns {boolean}
+ */
+function borderOnProtectedLine(regions, text, start, end) {
+  const lineStarts = lineStartOffsets(text);
+  const protectedLines = protectedCodeLines(regions, text, 0, text.length);
+
+  return Boolean(protectedLines[lineIndexAt(start, lineStarts)]) ||
+         Boolean(protectedLines[lineIndexAt(end, lineStarts)]);
+}
+
+/**
+ * Determines which lines of the given text are inside a code block.
+ *
+ * @param {object} editor
+ * @param {string} text text (possibly with the begin/end markers)
+ * @returns {boolean[]} one flag per line
+ */
+function computeCodeProtectedLines(editor, text) {
+  const { regions, text: original, selStart, selEnd } = scanEditorCode(editor, text);
+
+  return protectedCodeLines(regions, original, selStart, selEnd);
+}
+
 // ── Main MarkUp logic (broken into manageable chunks) ────────────
 
 /**
@@ -634,8 +762,9 @@ function computeCodeProtectedLines(editor, text) {
  * - Region/block awareness
  * - Strip mode (removes existing markup)
  *
- * Code regions (inline code and code blocks) are skipped: their content is
- * literal and must be shown as typed.
+ * Code blocks are skipped: their content is literal and must be shown as
+ * typed. An inline code span protects its own content only, the markup of
+ * the line may be applied to it.
  *
  * @param {object} editor - Editor instance
  * @param {string} tag - Opening tag
@@ -903,6 +1032,19 @@ function insTag(editor, tag, tag2, onNewLine = 0, expand = 0, strip = 0) {
   const tag2Len = tag2.length;
   let applied = false;
 
+  // The content of a code region is literal: the markup may not be applied
+  // inside it. The markup of the toggle mode is applied at the borders of
+  // the selection, so the operation is possible when the borders are
+  // outside the regions and their lines are not protected. The other modes
+  // work on whole lines, the lines of a code block are protected by the
+  // line protection.
+  if (!isIndentOrListOp) {
+    const { regions, text: original, selStart, selEnd } = scanEditorCode(editor, editor.str);
+
+    if (borderInsideCodeRegion(regions, selStart, selEnd)) return true;
+    if (borderOnProtectedLine(regions, original, selStart, selEnd)) return true;
+  }
+
   // ── Toggle mode: remove existing tags ─────────────────────────
   if (!isIndentOrListOp && editor.sel &&
       editor.sel.length >= tagLen + tag2Len &&
@@ -954,12 +1096,10 @@ function insBlockWrapper(editor, openTag, closeTag = '%%') {
   t.focus();
   editor.getDefines();
 
-  // The selection is inside a literal code region → do not touch it
+  // The content of a code region is literal: the wrapper is written at the
+  // borders of the selection, so the borders must not lie inside a region.
   const regions = scanCodeRegions(editor.area.value);
-  const inside = regions.some(r => r.literal !== false &&
-    r.start <= editor.ss && editor.se <= r.end &&
-    !(r.start === editor.ss && r.end === editor.se));
-  if (inside) return true;
+  if (borderInsideCodeRegion(regions, editor.ss, editor.se)) return true;
 
   const openWithNl = openTag + '\n';
   const closeWithNl = '\n' + closeTag;
@@ -1022,7 +1162,7 @@ function unindent(editor) {
   let fIn = false;
   const lines = editor.str.split('\n');
 
-  // Code regions are literal – their lines must not be re-indented
+  // Code blocks are literal – their lines must not be re-indented
   const codeLines = computeCodeProtectedLines(editor, editor.str);
 
   for (let i = 0; i < lines.length; i++) {
@@ -1348,8 +1488,10 @@ function insCodeBlock(editor) {
     return unwrapCodeBlock(editor, block);
   }
 
-  // The selection touches a code region → literal content, ignore
-  if (overlapsRegion(regions, selStart, selEnd)) return true;
+  // The content of a code region is literal: the selection must not lie
+  // inside a region and must not cross its border. A selection that
+  // contains a region is fine: the region becomes a part of the block.
+  if (selectionInCodeContent(regions, selStart, selEnd)) return true;
 
   return wrapCodeBlock(editor, selStart, selEnd);
 }
