@@ -108,7 +108,7 @@ lang = {
 	Ctrl: 'Ctrl',
 	Alt: 'Alt',
 	Shift: 'Shift',
-	Space: 'Space',
+	Space: 'இடைவெளி',
 	Close: 'மூடு',
 	JustNow: 'இப்போது',
 	MinuteAgo: '1 நிமிடத்திற்கு முன்',

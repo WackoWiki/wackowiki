@@ -56,7 +56,7 @@ $ap_translation = [
 	'Remove'					=> 'Enlever',
 	'Enabled'					=> 'Activé',
 	'Disabled'					=> 'Désactivé',
-	'None'						=> 'none',
+	'None'						=> 'Aucun',
 	'Mandatory'					=> 'Obligatoire',
 	'Admin'						=> 'Administrateur',
 	'Min'						=> 'Min',
@@ -377,7 +377,7 @@ $ap_translation = [
 	'XmlSitemapTimeInfo'		=> 'Génère le Sitemap une seule fois dans le nombre de jours donné, zéro signifie à chaque changement de page.',
 
 	'SearchSection'				=> 'Recherche',
-	'OpenSearch'				=> 'OpenSearch :',
+	'OpenSearch'				=> 'OpenSearch:',
 	'OpenSearchInfo'			=> 'Crée le fichier de description OpenSearch dans le dossier XML et active la découverte automatique du plugin de recherche dans l’en-tête HTML.',
 	'SearchEngineVisibility'	=> 'Bloquer les moteurs de recherche (Visibilité sur les moteurs de recherche) :',
 	'SearchEngineVisibilityInfo'=> 'Bloquer les moteurs de recherche, mais permettre aux visiteurs normaux. Remplace les paramètres de page. <br>Décourager les moteurs de recherche d’indexer ce site, c’est aux moteurs de recherche d’honorer cette demande.',
@@ -698,7 +698,7 @@ $ap_translation = [
 	'FormatterSettingsInfo'		=> 'Groupe de paramètres responsable de la plate-forme de réglage fin. Ne les changez pas à moins d’avoir confiance en leurs actions.',
 	'FormatterSettingsUpdated'	=> 'Mise à jour des paramètres de formatage',
 
-	'TextHandlerSection'		=> 'Text Handler ',
+	'TextHandlerSection'		=> 'Gestionnaire de texte :',
 	'Typografica'				=> 'Relecteur typographique :',
 	'TypograficaInfo'			=> 'Désactiver cette option accélérera les processus d’ajout de commentaires et d’enregistrement des pages.',
 	'Paragrafica'				=> 'Marquages de paragrafica :',
@@ -717,7 +717,7 @@ $ap_translation = [
 	'BracketsLinksInfo'			=> 'Désactive <code>[[lien]]</code> et <code>((lien))</code> syntaxe.',
 	'Formatters'				=> 'Désactiver les Formateurs :',
 	'FormattersInfo'			=> 'Désactive la syntaxe <code>%%code%%</code> utilisée pour les surligneurs.',
-	'LegacyInlineCode'			=> 'Parse inline code',
+	'LegacyInlineCode'			=> 'Analyser le code en ligne',
 	'LegacyInlineCodeInfo'		=> 'Analyser le marquage du wiki à l\'intérieur de <code>##code##</code> (<span class="cite">déprécié, sera supprimé</span>)',
 
 	'DateFormatsSection'		=> 'Formats de date',
@@ -738,9 +738,9 @@ $ap_translation = [
 	'CanonicalInfo'				=> 'Tous les liens sont créés sous forme d’URL absolues sous la forme %1. Les URL relatives à la racine du serveur sous la forme %2 doivent être préférées.',
 	'LinkTarget'				=> 'Où des liens externes s\'ouvrent :',
 	'LinkTargetInfo'			=> 'Ouvre chaque lien externe dans une nouvelle fenêtre de navigateur. Ajoute <code>target="_blank"</code> à la syntaxe du lien.',
-	'Noreferrer'				=> 'noreferrer :',
+	'Noreferrer'				=> 'noreferrer:',
 	'NoreferrerInfo'			=> 'Exige que le navigateur n’envoie pas d’en-tête de référence HTTP si l’utilisateur suit l’hyperlien. Ajoute <code>rel="noreferrer"</code> à la syntaxe du lien.',
-	'Nofollow'					=> 'nofollow :',
+	'Nofollow'					=> 'nofollow:',
 	'NofollowInfo'				=> 'Indiquez à certains moteurs de recherche que l’hyperlien ne doit pas influencer le classement des liens ciblés dans l’index des moteurs de recherche. Ajoute <code>rel="nofollow"</code> à la syntaxe du lien.',
 	'UrlsUnderscores'			=> 'Adresses du formulaire (URLs) avec des underscores :',
 	'UrlsUnderscoresInfo'		=> 'Par exemple, %1 devient %2 avec cette option.',
@@ -970,7 +970,7 @@ $ap_translation = [
 	'TranslitCaseFolding'		=> 'Convertir les noms de fichiers en minuscules :',
 	'TranslitCaseFoldingInfo'	=> 'Cette option n’est efficace qu’en cas de translittération active.',
 
-	'Thumbnails'				=> 'Thumbnails',
+	'Thumbnails'				=> 'Miniatures',
 	'CreateThumbnail'			=> 'Générer des miniatures :',
 	'CreateThumbnailInfo'		=> 'Génère des miniatures dans toutes les situations possibles.',
 	'ImageQuality'				=> 'Préréglage de la qualité de l\'image :',
@@ -1032,7 +1032,7 @@ $ap_translation = [
 	'LogTo'                => 'À',
 	'LogSupportKey'        => 'Clé de support',
 	'LogContext'           => 'Contexte',
-	'LogTarget'            => 'Target',
+	'LogTarget'            => 'Cible',
 	'LogUserAgent'         => 'Agent utilisateur',
 	'LogReferer'           => 'Référent',
 	'LogTotal'             => 'Total',
@@ -1212,7 +1212,7 @@ $ap_translation = [
 	'UsersInfo'					=> 'Ici, vous pouvez modifier les informations de vos utilisateurs et certaines options spécifiques.',
 
 	'UsersAdded'				=> 'Utilisateur ajouté',
-	'UsersDeleteInfo'			=> '[User delete Info here..]',
+	'UsersDeleteInfo'			=> 'Supprimer l’utilisateur :',
 	'EditButton'				=> 'Éditer',
 	'UsersAddNew'				=> 'Ajouter un utilisateur',
 	'UsersDelete'				=> 'Êtes-vous sûr de vouloir supprimer l’utilisateur %1 ?',
@@ -1296,7 +1296,7 @@ $ap_translation = [
 	'ServerOS'					=> 'Système d\'exploitation',
 	'ServerName'				=> 'Nom du serveur',
 	'WebServer'					=> 'Serveur Web',
-	'HttpProtocol'				=> 'HTTP Protocol',
+	'HttpProtocol'				=> 'Protocole HTTP',
 	'DbVersion'					=> 'Base de données',
 	'SqlModesGlobal'			=> 'Modes SQL globaux',
 	'SqlModesSession'			=> 'Session en mode SQL',
@@ -1307,7 +1307,7 @@ $ap_translation = [
 	'PostMaxSize'				=> 'Taille maximale de la publication',
 	'MaxExecutionTime'			=> 'Temps maximum d\'exécution',
 	'SessionPath'				=> 'Chemin de session',
-	'PhpDefaultCharset'			=> 'PHP default charset',
+	'PhpDefaultCharset'			=> 'Jeu de caractères par défaut de PHP',
 	'GZipCompression'			=> 'Compression GZip',
 	'PhpExtensions'				=> 'Extensions PHP',
 	'ApacheModules'				=> 'Modules Apache',
@@ -1469,7 +1469,7 @@ $ap_translation = [
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => 'Activer les vérifications DNSBL',
 	'BbDnsblLists'           => 'Listes DNSBL (une par ligne)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => 'Par défaut : zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => 'Limitation des taux',
 	'BbRateLimitEnabled'     => 'Activer la limitation de débit',
@@ -1512,7 +1512,7 @@ $ap_translation = [
 	'BbAdvancedHint'      => 'La plupart des opérateurs ne devraient pas avoir à les changer.',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => 'Préréglage de robots',
 	'BbPresetInfo'        => 'Les bots à reconnaître. "minimal" (par défaut) est plus rapide; "full" est le plus complet.',
 	'BbStrictness'        => 'Postule de blocage',
 	'BbStrictnessInfo'    => 'les logs uniquement pour le moniteur, mais ne bloque rien; les blocs normaux des attaquants vérifiés; les blocs stricts agressivement.',
@@ -1610,7 +1610,7 @@ $ap_translation = [
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => 'Ralentir seulement',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => 'Plage de dates',
 	'BbChipResolved'         => 'Résolu',
 	'BbChipStatusCode' => 'Code de statut',
 	'BbChipIp'         => 'IP',
@@ -1643,7 +1643,7 @@ $ap_translation = [
 	'BbAdvancedFilters'     => 'Filtres avancés',
 	'BbDateFrom'            => 'A partir de',
 	'BbDateTo'              => 'À',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'Empreinte JA3',
 	'BbSlowOnly'            => 'Demandes lentes seulement (>1s)',
 
 	// === Resolved workflow ===
@@ -1707,8 +1707,8 @@ $ap_translation = [
 	'BbPresetMinimal'        => 'Minimal (par défaut)',
 	'BbPresetFull'           => 'Plein',
 	'BbPresetVerifiedOnly'   => 'Vérifié uniquement',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => 'Sans IA',
+	'BbPresetNoSeo'          => 'Sans SEO',
 	'BbPresetEuOnly'         => 'UE- seulement',
 	'BbPresetHumanOnly'      => 'Uniquement humain',
 	'BbPresetCustom'         => 'Personnalisé',
@@ -1719,10 +1719,10 @@ $ap_translation = [
 	'BbStrictnessStrict'      => 'Stricte',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => 'Intégré (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
-	'BbChallengeProviderTurnstile' => 'Turnstile de Fusée nuageuse',
+	'BbChallengeProviderTurnstile' => 'Cloudflare Turnstile',
 
 	// === Head Request Detection (newly translated form labels) ===
 	'BbEnableHeadRequest'        => 'Activer la détection des demandes de tête',
@@ -1742,7 +1742,7 @@ $ap_translation = [
 	// === On-demand IP Refresh ===
 	'BbEnableOnDemandRefresh'    => 'Activer le rafraîchissement à la demande',
 	'BbOnDemandRefreshInfo'      => 'Rafraîchir le cache de l\'intervalle d\'adresses IP lors des requêtes. À utiliser lorsque vous n\'avez pas d\'accès cron.',
-	'BbOnDemandBotIdsPlaceholder' => 'googlebot, gptbot, clause…',
+	'BbOnDemandBotIdsPlaceholder' => 'googlebot, gptbot, claude…',
 
 	// === Fingerprint field labels ===
 	'BbFpBadJa3'          => 'Mauvais JA3',
@@ -1759,7 +1759,7 @@ $ap_translation = [
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'Moteur de recherche',
-	'BbCatAiCrawler'       => 'AI Crawler',
+	'BbCatAiCrawler'       => 'Robot d\'IA',
 	'BbCatSocialCrawler'   => 'Crawler Social',
 	'BbCatSeoCrawler'      => 'Récolteur SEO',
 	'BbCatArchiveCrawler'  => 'Crawler des archives',

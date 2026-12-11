@@ -56,7 +56,7 @@ $ap_translation = [
 	'Remove'					=> 'Remover',
 	'Enabled'					=> 'Habilitar',
 	'Disabled'					=> 'Deshabilitar',
-	'None'						=> 'none',
+	'None'						=> 'Ninguno',
 	'Mandatory'					=> 'Obligatorio',
 	'Admin'						=> 'Admin',
 	'Min'						=> 'Mínimo',
@@ -377,7 +377,7 @@ $ap_translation = [
 	'XmlSitemapTimeInfo'		=> 'Genera el mapa del sitio sólo una vez en el número de días dado, cero significa en cada cambio de página.',
 
 	'SearchSection'				=> 'Buscar',
-	'OpenSearch'				=> 'Búsqueda abierta:',
+	'OpenSearch'				=> 'OpenSearch:',
 	'OpenSearchInfo'			=> 'Crea el archivo de descripción de OpenSearch en la carpeta XML y habilita el Autodiscovery del plugin de búsqueda en la cabecera HTML.',
 	'SearchEngineVisibility'	=> 'Bloquear los motores de búsqueda (Search Engine Visibility):',
 	'SearchEngineVisibilityInfo'=> 'Bloquee los motores de búsqueda, pero permita que los visitantes normales. Anula la configuración de la página. <br>Desalentar a los motores de búsqueda para que no indexen este sitio, es responsabilidad de los motores de búsqueda cumplir con esta petición.',
@@ -696,7 +696,7 @@ $ap_translation = [
 	'FormatterSettingsInfo'		=> 'Grupo de parámetros responsables de la plataforma de puesta a punto. No los cambie a menos que tenga confianza en sus acciones.',
 	'FormatterSettingsUpdated'	=> 'Configuración de formato actualizada',
 
-	'TextHandlerSection'		=> 'Manejador de texto',
+	'TextHandlerSection'		=> 'Manejador de texto:',
 	'Typografica'				=> 'Corrector tipográfico:',
 	'TypograficaInfo'			=> 'El desajuste acelera ligeramente el proceso de añadir comentarios y guardar la página.',
 	'Paragrafica'				=> 'Marcas paragrafica:',
@@ -715,7 +715,7 @@ $ap_translation = [
 	'BracketsLinksInfo'			=> 'Desactiva la sintaxis <code>[[link]]</code> y <code>((link))</code>.',
 	'Formatters'				=> 'Deshabilitar formateadores:',
 	'FormattersInfo'			=> 'Deshabilita la sintaxis <code>%%code%%</code>, que se usa para resaltadores.',
-	'LegacyInlineCode'			=> 'Parse inline code',
+	'LegacyInlineCode'			=> 'Analizar código en línea',
 	'LegacyInlineCodeInfo'		=> 'Analizar el marcado wiki dentro de <code>##code##</code> (<span class="cite">desaprobado, se eliminará</span>)',
 
 	'DateFormatsSection'		=> 'Formatos de fecha',
@@ -1030,7 +1030,7 @@ $ap_translation = [
 	'LogTo'                => 'A',
 	'LogSupportKey'        => 'Clave de soporte',
 	'LogContext'           => 'Contexto',
-	'LogTarget'            => 'Target',
+	'LogTarget'            => 'Destino',
 	'LogUserAgent'         => 'Agente de usuario',
 	'LogReferer'           => 'Referidor',
 	'LogTotal'             => 'Total',
@@ -1210,7 +1210,7 @@ $ap_translation = [
 	'UsersInfo'					=> 'Aquí puede cambiar la información de sus usuarios y ciertas opciones específicas.',
 
 	'UsersAdded'				=> 'Usuario agregado',
-	'UsersDeleteInfo'			=> '[El usuario puede borrar la información aquí..]',
+	'UsersDeleteInfo'			=> 'Eliminar usuario:',
 	'EditButton'				=> 'Editar',
 	'UsersAddNew'				=> 'Nuevo usuario',
 	'UsersDelete'				=> '¿Estás seguro de que quieres eliminar el usuario %1?',
@@ -1462,12 +1462,12 @@ $ap_translation = [
 	'BbStrictAi'             => 'Modo de IA estricto (bloque incluso verificado IA no permitida)',
 	'BbStrictAiInfo'         => 'Bloquea TODOS los raspadores de IA no incluidos en la lista permitida, incluso si son verificados.',
 	'BbAllowedAiCrawlers'    => 'Permitidas fichas de raspador de IA (una por línea)',
-	'BbAllowedAiCrawlersInfo' => 'Tokens: GPTBot, ClaudeBot, Google-Extended, PerplexityBot, Meta-ExternalAgent, Applebot-Extended, CCBot, ia_archiver',
+	'BbAllowedAiCrawlersInfo' => 'Tokens de IA: GPTBot, ClaudeBot, Google-Extended, PerplexityBot, Meta-ExternalAgent, Applebot-Extended, CCBot, ia_archiver',
 
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => 'Habilitar comprobaciones DNSBL',
 	'BbDnsblLists'           => 'Listas DNSBL (una por línea)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => 'Por defecto: zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => 'Limitar tasa',
 	'BbRateLimitEnabled'     => 'Habilitar límite de tasa',
@@ -1510,14 +1510,14 @@ $ap_translation = [
 	'BbAdvancedHint'      => 'La mayoría de los operadores no deberían tener que cambiarlos.',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => 'Preajuste de bots',
 	'BbPresetInfo'        => 'Que bots reconocer. "mínimo" (por defecto) es más rápido; "full" es más completo.',
 	'BbStrictness'        => 'Postura de bloqueo',
 	'BbStrictnessInfo'    => 'sólo los registros de monitoreo pero no bloquea nada; los bloques normales verificaron a los atacantes; estrictos bloquean agresivamente.',
 	'BbLoggingMode'       => 'Loggando',
 	'BbLoggingModeInfo'   => 'Normal (recomendado), detallado (registro cada petición), apagado',
 	'BbLogModeNormal'     => 'Normal',
-	'BbLogModeVerbose'    => 'Verbose',
+	'BbLogModeVerbose'    => 'Detallado',
 	'BbLogModeOff'        => 'Apagado',
 	'BbBehindProxy'       => 'El sitio está detrás de un proxy inverso o CDN',
 	'BbBehindProxyInfo'   => 'Activar si está detrás de Cloudflare, AWS, GCP, por último, etc. Debe añadir rangos IP proxies en Advanced — sin ellos, no se puede determinar la dirección real del cliente.',
@@ -1608,7 +1608,7 @@ $ap_translation = [
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => 'Solo lento',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => 'Rango de fechas',
 	'BbChipResolved'         => 'Resuelto',
 	'BbChipStatusCode' => 'Código de estado',
 	'BbChipIp'         => 'IP',
@@ -1641,7 +1641,7 @@ $ap_translation = [
 	'BbAdvancedFilters'     => 'Filtros avanzados',
 	'BbDateFrom'            => 'De',
 	'BbDateTo'              => 'A',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'Hash JA3',
 	'BbSlowOnly'            => 'Solo solicitudes lentas (>1s)',
 
 	// === Resolved workflow ===
@@ -1705,8 +1705,8 @@ $ap_translation = [
 	'BbPresetMinimal'        => 'Mínimo (por defecto)',
 	'BbPresetFull'           => 'Lleno',
 	'BbPresetVerifiedOnly'   => 'Sólo verificado',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => 'Sin IA',
+	'BbPresetNoSeo'          => 'Sin SEO',
 	'BbPresetEuOnly'         => 'Únicamente UE',
 	'BbPresetHumanOnly'      => 'Sólo para humanos',
 	'BbPresetCustom'         => 'Personalizado',
@@ -1717,10 +1717,10 @@ $ap_translation = [
 	'BbStrictnessStrict'      => 'Estricto',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => 'Integrado (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
-	'BbChallengeProviderTurnstile' => 'Turnstil de cloudflare',
+	'BbChallengeProviderTurnstile' => 'Cloudflare Turnstile',
 
 	// === Head Request Detection (newly translated form labels) ===
 	'BbEnableHeadRequest'        => 'Habilitar detección de head request',
@@ -1757,7 +1757,7 @@ $ap_translation = [
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'Motor de búsqueda',
-	'BbCatAiCrawler'       => 'AI Crawler',
+	'BbCatAiCrawler'       => 'Rastreador de IA',
 	'BbCatSocialCrawler'   => 'Cortador social',
 	'BbCatSeoCrawler'      => 'Bailarín SEO',
 	'BbCatArchiveCrawler'  => 'Archivar rastreador',

@@ -56,7 +56,7 @@ $ap_translation = [
 	'Remove'					=> 'Αφαίρεση',
 	'Enabled'					=> 'Ενεργοποίηση',
 	'Disabled'					=> 'Απενεργοποιημένο',
-	'None'						=> 'none',
+	'None'						=> 'Καμία',
 	'Mandatory'					=> 'Υποχρεωτικό',
 	'Admin'						=> 'Διαχειριστής',
 	'Min'						=> 'Ελάχιστο',
@@ -296,7 +296,7 @@ $ap_translation = [
 	'TagsPanel'					=> 'Πίνακας ετικετών:',
 	'TagsPanelInfo'				=> 'Η προεπιλεγμένη εμφάνιση του πίνακα ετικετών στο κάτω μέρος της σελίδας.',
 
-	'NavigationSection'			=> 'Navigation',
+	'NavigationSection'			=> 'Πλοήγηση',
 	'ShowPermalink'				=> 'Εμφάνιση permalink:',
 	'ShowPermalinkInfo'			=> 'Η προεπιλεγμένη εμφάνιση του permalink για την τρέχουσα έκδοση της σελίδας.',
 	'TocPanel'					=> 'Πίνακας περιεχομένων:',
@@ -393,15 +393,15 @@ $ap_translation = [
 	'LogoAndTitle'				=> 'λογότυπο και τίτλος',
 
 	'LogoSection'				=> 'Λογότυπο',
-	'SiteLogo'					=> 'Site logo:',
+	'SiteLogo'					=> 'Λογότυπο ιστότοπου:',
 	'SiteLogoInfo'				=> 'Το λογότυπό σας θα εμφανίζεται συνήθως στην επάνω αριστερή γωνία της εφαρμογής. Το μέγιστο μέγεθος είναι 2 MiB. Οι βέλτιστες διαστάσεις είναι 255 pixel με ύψος 55 pixel.',
 	'LogoDimensions'			=> 'Διαστάσεις λογότυπου:',
 	'LogoDimensionsInfo'		=> 'Πλάτος και ύψος του εμφανιζόμενου λογότυπου.',
 	'LogoDisplayMode'			=> 'Λειτουργία οθόνης λογότυπου:',
 	'LogoDisplayModeInfo'		=> 'Καθορίζει την εμφάνιση του λογότυπου. Η προεπιλογή είναι απενεργοποιημένη.',
 
-	'FaviconSection'			=> 'Αγαπημένο',
-	'SiteFavicon'				=> 'Site favicon:',
+	'FaviconSection'			=> 'Favicon',
+	'SiteFavicon'				=> 'Favicon ιστότοπου:',
 	'SiteFaviconInfo'			=> 'Το εικονίδιο συντόμευσης, ή το favicon, εμφανίζεται στη γραμμή διευθύνσεων, στις καρτέλες και στους σελιδοδείκτες των περισσότερων προγραμμάτων περιήγησης. Αυτό θα αντικαταστήσει το εικονίδιο του θέματός σας.',
 	'SiteFaviconTooBig'			=> 'Το Favicon είναι μεγαλύτερο από 64 × 64px.',
 	'ThemeColor'				=> 'Χρώμα θέματος για τη γραμμή διευθύνσεων:',
@@ -482,7 +482,7 @@ $ap_translation = [
 	'CacheSqlTtl'				=> 'Χρόνος για προσωρινά ερωτήματα SQL:',
 	'CacheSqlTtlInfo'			=> 'Τα αποτελέσματα της προσωρινής μνήμης των ερωτημάτων SQL για όχι περισσότερο από τον καθορισμένο αριθμό δευτερολέπτων. Τιμές μεγαλύτερες από 1200 δεν είναι επιθυμητές.',
 
-	'LogSection'				=> 'Log Settings',
+	'LogSection'				=> 'Ρυθμίσεις καταγραφής',
 	'LogLevelUsage'				=> 'Χρήση καταγραφής:',
 	'LogLevelUsageInfo'			=> 'Η ελάχιστη προτεραιότητα των γεγονότων που καταγράφονται στο ημερολόγιο.',
 	'LogThresholds'	=> [
@@ -521,12 +521,7 @@ $ap_translation = [
 									σε μια κεφαλίδα διαφορετική από την X-Forwarded-For. Η επικεφαλίδα "X-Forwarded-For"
 									είναι μια λίστα διευθύνσεων IP που διαχωρίζεται με κόμμα και κενό, και μόνο η τελευταία (η πιο αριστερή) θα χρησιμοποιηθεί.',
 	'ReverseProxyAddresses'		=> 'reverse_proxy δέχεται μια σειρά διευθύνσεων IP:',
-	'ReverseProxyAddressesInfo'	=> 'Each element of this array is the IP address of any of your reverse
-									 proxies. If using this array, WackoWiki will trust the information stored
-									 in the X-Forwarded-For headers only if the Remote IP address is one of
-									 these, that is, the request reaches the web server from one of your
-									 reverse proxies. Otherwise, the client could directly connect to
-									 your web server by spoofing the X-Forwarded-For headers.',
+	'ReverseProxyAddressesInfo'	=> "Κάθε στοιχείο αυτού του πίνακα είναι η διεύθυνση IP οποιουδήποτε από τους\n									 reverse proxy σας. Εάν χρησιμοποιείτε αυτόν τον πίνακα, το WackoWiki εμπιστεύεται τις πληροφορίες που αποθηκεύονται\n									 στις κεφαλίδες X-Forwarded-For μόνο αν η διεύθυνση IP του απομακρυσμένου υπολογιστή είναι μία από\n									 αυτές, δηλαδή αν το αίτημα φτάνει στον διακομιστή ιστού από έναν από τους\n									 reverse proxy σας. Διαφορετικά, ο πελάτης θα μπορούσε να συνδεθεί απευθείας\n									 με τον διακομιστή ιστού σας παραποιώντας τις κεφαλίδες X-Forwarded-For.",
 
 	'SessionSection'				=> 'Χειρισμός Συνεδρίας',
 	'SessionStorage'				=> 'Αποθηκευτικός χώρος συνεδρίας:',
@@ -619,7 +614,7 @@ $ap_translation = [
 	'TlsSection'				=> 'Ρυθμίσεις TLS',
 	'TlsConnection'				=> 'Σύνδεση TLS:',
 	'TlsConnectionInfo'			=> 'Χρησιμοποιήστε σύνδεση με ασφάλεια TLS. <span class="cite">Ενεργοποιήστε το απαιτούμενο προεγκατεστημένο πιστοποιητικό TLS στον διακομιστή, διαφορετικά θα χάσετε την πρόσβαση στον πίνακα διαχείρισης!</span><br>Επίσης, καθορίζει εάν έχει οριστεί η σημαία ασφαλούς cookie: Η σημαία <code>secure</code> καθορίζει εάν τα cookie θα πρέπει να αποστέλλονται μόνο μέσω ασφαλών συνδέσεων.',
-	'TlsImplicit'				=> 'Mandatory TLS:',
+	'TlsImplicit'				=> 'Υποχρεωτικό TLS:',
 	'TlsImplicitInfo'			=> 'Αναγκαστική επανασύνδεση του πελάτη από HTTP σε HTTPS. Με την επιλογή απενεργοποιημένη, ο πελάτης μπορεί να περιηγηθεί στον ιστότοπο μέσω ενός ανοικτού καναλιού HTTP.',
 
 	'HttpSecurityHeaders'		=> 'Κεφαλίδες Ασφαλείας HTTP',
@@ -677,7 +672,7 @@ $ap_translation = [
 	'FormTokenTime'				=> 'Μέγιστος χρόνος υποβολής εντύπων:',
 	'FormTokenTimeInfo'			=> 'Η ώρα που ο χρήστης πρέπει να υποβάλει μια φόρμα (σε δευτερόλεπτα). <br> Λάβετε υπόψη ότι μια φόρμα ενδέχεται να καταστεί άκυρη εάν λήξει η περίοδος σύνδεσης, ανεξάρτητα από αυτήν τη ρύθμιση.',
 
-	'SessionLength'				=> 'Session cookie expiration:',
+	'SessionLength'				=> 'Λήξη cookie συνεδρίας:',
 	'SessionLengthInfo'			=> 'Η διάρκεια ζωής του cookie συνεδρίας χρήστη από προεπιλογή (σε ημέρες).',
 	'CommentDelay'				=> 'Αντιπλημμυρικές πλημμύρες για σχόλια:',
 	'CommentDelayInfo'			=> 'Η ελάχιστη καθυστέρηση μεταξύ της δημοσίευσης νέων σχολίων χρήστη (σε δευτερόλεπτα).',
@@ -705,12 +700,12 @@ $ap_translation = [
 	'X11colorsInfo'				=> 'Επεκτείνει τα διαθέσιμα χρώματα για <code>??(color) φόντο??</code> και <code>!!(color) κείμενο!!</code>Η απενεργοποίηση αυτής της επιλογής επιταχύνει τις διαδικασίες προσθήκης σχολίων και αποθήκευσης σελίδων.',
 	'WikiLinks'					=> 'Απενεργοποίηση συνδέσμων wiki:',
 	'WikiLinksInfo'				=> 'Απενεργοποιεί τη σύνδεση για <code>CamelCaseWords</code>: Οι λέξεις CamelCase δεν θα συνδέονται πλέον απευθείας με μια νέα σελίδα. Αυτό είναι χρήσιμο όταν εργάζεστε σε διαφορετικούς χώρους ονομάτων/συστοιχίες. Από προεπιλογή είναι απενεργοποιημένο.',
-	'BracketsLinks'				=> 'Disable bracketed links:',
+	'BracketsLinks'				=> 'Απενεργοποίηση συνδέσεων σε αγκύλες:',
 	'BracketsLinksInfo'			=> 'Απενεργοποιεί τη σύνταξη <code>[[link]]</code> και <code>((σύνδεσμο))</code>.',
-	'Formatters'				=> 'Disable formatters:',
+	'Formatters'				=> 'Απενεργοποίηση μορφοποιητών:',
 	'FormattersInfo'			=> 'Απενεργοποιεί τη σύνταξη <code>%%code%%</code> , που χρησιμοποιείται για τα highlighters.',
-	'LegacyInlineCode'			=> 'Parse inline code',
-	'LegacyInlineCodeInfo'		=> 'Parse wiki markup inside <code>##code##</code> (<span class="cite">deprecated, will be removed</span>)',
+	'LegacyInlineCode'			=> 'Ανάλυση κώδικα εντός γραμμής',
+	'LegacyInlineCodeInfo'		=> 'Ανάλυση σήμανσης wiki μέσα στο <code>##κώδικας##</code> (<span class="cite">καταργημένο, θα αφαιρεθεί</span>)',
 
 	'DateFormatsSection'		=> 'Μορφές Ημερομηνίας',
 	'DateFormat'				=> 'Η μορφή της ημερομηνίας:',
@@ -730,7 +725,7 @@ $ap_translation = [
 	'CanonicalInfo'				=> 'Όλοι οι σύνδεσμοι δημιουργούνται ως απόλυτα URL με τη μορφή %1. Οι διευθύνσεις URL που σχετίζονται με τη ρίζα του διακομιστή με τη μορφή %2 θα πρέπει να προτιμώνται.',
 	'LinkTarget'				=> 'Όπου ανοίγουν εξωτερικοί σύνδεσμοι:',
 	'LinkTargetInfo'			=> 'Ανοίγει κάθε εξωτερικό σύνδεσμο σε ένα νέο παράθυρο του προγράμματος περιήγησης. Προσθέτει <code>target="_ blank"</code> στη σύνταξη του συνδέσμου.',
-	'Noreferrer'				=> 'noreferr:',
+	'Noreferrer'				=> 'noreferrer:',
 	'NoreferrerInfo'			=> 'Απαιτεί ότι ο περιηγητής δεν θα πρέπει να στέλνει μια κεφαλίδα HTTP referer αν ο χρήστης ακολουθεί τον υπερσύνδεσμο. Προσθέτει <code>rel="noreferrer"</code> στη σύνταξη συνδέσμων.',
 	'Nofollow'					=> 'nofollow:',
 	'NofollowInfo'				=> 'Διδάξτε σε ορισμένες μηχανές αναζήτησης ότι ο υπερσύνδεσμος δεν πρέπει να επηρεάζει την κατάταξη του στόχου συνδέσμων στο ευρετήριο των μηχανών αναζήτησης. Προσθέτει <code>rel="nofollow"</code> στη σύνταξη του συνδέσμου.',
@@ -759,7 +754,7 @@ $ap_translation = [
 	'CommentsCountInfo'			=> 'Αριθμός σχολίων που εμφανίζονται στη λίστα σχολίων κάθε σελίδας. Αυτό ισχύει για όλα τα σχόλια στην ιστοσελίδα, όχι μόνο για τα αναρτημένα στο φόρουμ.',
 
 	'NewsSection'				=> 'Ενότητα Ειδήσεων',
-	'NewsCluster'				=> 'Cluster for the news:',
+	'NewsCluster'				=> 'Κλάστερ για τις ειδήσεις:',
 	'NewsClusterInfo'			=> 'Σύμπλεγμα ρίζας για την ενότητα ειδήσεων (δράση %1).',
 	'NewsStructure'				=> 'Δομή συστάδων ειδήσεων:',
 	'NewsStructureInfo'			=> 'Αποθηκεύει τα άρθρα προαιρετικά σε υπο-συμπλέγματα ανά έτος/μήνα ή εβδομάδα (π.χ. <code>[cluster]/[year]/[month]</code>).',
@@ -767,29 +762,29 @@ $ap_translation = [
 	'LicenseSection'			=> 'Άδεια',
 	'DefaultLicense'			=> 'Προεπιλεγμένη άδεια:',
 	'DefaultLicenseInfo'		=> 'Κάτω από την οποία άδεια χρήσης το περιεχόμενό σας μπορεί να κυκλοφορήσει.',
-	'EnableLicense'				=> 'Enable license:',
+	'EnableLicense'				=> 'Ενεργοποίηση άδειας:',
 	'EnableLicenseInfo'			=> 'Ενεργοποιήστε για να εμφανίσετε πληροφορίες άδειας χρήσης.',
 	'LicensePerPage'			=> 'Άδεια ανά σελίδα:',
 	'LicensePerPageInfo'		=> 'Να επιτρέπεται η άδεια χρήσης ανά σελίδα, την οποία ο ιδιοκτήτης της σελίδας μπορεί να επιλέξει μέσω ιδιοτήτων σελίδας.',
 
-	'ServicePagesSection'		=> 'Service Pages',
+	'ServicePagesSection'		=> 'Σελίδες υπηρεσιών',
 	'RootPage'					=> 'Αρχική σελίδα:',
 	'RootPageInfo'				=> 'Η ετικέτα της κύριας σελίδας σας ανοίγει αυτόματα όταν ένας χρήστης επισκέπτεται τον ιστότοπό σας.',
 
 	'PrivacyPage'				=> 'Πολιτική προσωπικών δεδομένων:',
 	'PrivacyPageInfo'			=> 'Η σελίδα με την Πολιτική Απορρήτου του ιστότοπου.',
 
-	'TermsPage'					=> 'Policies and regulations:',
+	'TermsPage'					=> 'Πολιτικές και κανονισμοί:',
 	'TermsPageInfo'				=> 'Η σελίδα με τους κανόνες του ιστότοπου.',
 
 	'SearchPage'				=> 'Αναζήτηση:',
 	'SearchPageInfo'			=> 'Σελίδα με τη φόρμα αναζήτησης (δράση %1).',
 	'RegistrationPage'			=> 'Εγγραφή:',
-	'RegistrationPageInfo'		=> 'Page for new user registration (action %1).',
+	'RegistrationPageInfo'		=> 'Σελίδα εγγραφής νέων χρηστών (ενέργεια %1).',
 	'LoginPage'					=> 'Σύνδεση χρήστη:',
 	'LoginPageInfo'				=> 'Συνδεθείτε στη σελίδα στον ιστότοπο (δράση %1).',
 	'SettingsPage'				=> 'Ρυθμίσεις Χρήστη:',
-	'SettingsPageInfo'			=> 'Page to customize the user profile (action %1).',
+	'SettingsPageInfo'			=> 'Σελίδα προσαρμογής του προφίλ χρήστη (ενέργεια %1).',
 	'PasswordPage'				=> 'Αλλαγή Κωδικού Πρόσβασης:',
 	'PasswordPageInfo'			=> 'Σελίδα με φόρμα για αλλαγή / ερώτηση κωδικού πρόσβασης χρήστη (ενέργεια %1).',
 	'UsersPage'					=> 'Λίστα χρηστών:',
@@ -810,7 +805,7 @@ $ap_translation = [
 	'WantedPageInfo'			=> 'Σελίδα με μια λίστα από σελίδες που λείπουν και αναφέρονται (δράση %1).',
 	'OrphanedPage'				=> 'Ορφανές σελίδες:',
 	'OrphanedPageInfo'			=> 'Η σελίδα με μια λίστα με τις υπάρχουσες σελίδες δεν σχετίζεται μέσω συνδέσμων σε οποιαδήποτε άλλη σελίδα (ενέργεια %1).',
-	'SandboxPage'				=> 'Sandbox:',
+	'SandboxPage'				=> 'Αμμόδοξο:',
 	'SandboxPageInfo'			=> 'Σελίδα όπου οι χρήστες μπορούν να εξασκήσουν τις ικανότητές τους wiki markup.',
 	'HelpPage'					=> 'Βοήθεια:',
 	'HelpPageInfo'				=> 'Το τμήμα τεκμηρίωσης για την εργασία με εργαλεία του ιστότοπου.',
@@ -898,7 +893,7 @@ $ap_translation = [
 	'UseSmtpInfo'				=> 'Επιλέξτε <code>SMTP</code> εάν θέλετε ή πρέπει να στείλετε μήνυμα ηλεκτρονικού ταχυδρομείου μέσω ενός έγκυρου διακομιστή (SMTP), αντί της λειτουργίας τοπικού ταχυδρομείου (λειτουργία PHP).',
 
 	'EnableEmail'				=> 'Ενεργοποίηση emails:',
-	'EnableEmailInfo'			=> 'Enable sending of emails.',
+	'EnableEmailInfo'			=> 'Ενεργοποίηση αποστολής email.',
 
 	'EmailIdentitySettings'		=> 'Ιστοσελίδα Emails Ταυτότητα',
 	'FromEmailName'				=> 'From Name:',
@@ -940,7 +935,7 @@ $ap_translation = [
 	'FileUploadsSection'		=> 'Ανέβασμα Αρχείων',
 	'RegisteredUsers'			=> 'εγγεγραμμένοι χρήστες',
 	'RightToUpload'				=> 'Δικαιώματα για μεταφόρτωση αρχείων:',
-	'RightToUploadInfo'			=> '<code>admins</code> means that only users belonging to the admins group can upload  files. <code>1</code> means that uploading is opened to registered users. <code>0</code> means that upload disabled.',
+	'RightToUploadInfo'			=> '<code>admins</code> σημαίνει ότι μόνο οι χρήστες που ανήκουν στην ομάδα admins μπορούν να ανεβάσουν αρχεία. <code>1</code> σημαίνει ότι το ανέβασμα είναι ανοιχτό σε εγγεγραμμένους χρήστες. <code>0</code> σημαίνει ότι το ανέβασμα είναι απενεργοποιημένο.',
 	'UploadMaxFilesize'			=> 'Μέγιστο μέγεθος αρχείου:',
 	'UploadMaxFilesizeInfo'		=> 'Μέγιστο μέγεθος του κάθε αρχείου. Εάν η τιμή είναι 0, το μέγεθος του προς φόρτωση αρχείου περιορίζεται μόνο από τις ρυθμίσεις του PHP σας.',
 	'UploadQuota'				=> 'Συνολική ποσόστωση συνημμένων:',
@@ -962,7 +957,7 @@ $ap_translation = [
 	'TranslitCaseFolding'		=> 'Μετατροπή ονομάτων αρχείων σε πεζά:',
 	'TranslitCaseFoldingInfo'	=> 'Αυτή η επιλογή είναι αποτελεσματική μόνο με ενεργή μεταγραφή.',
 
-	'Thumbnails'				=> 'Thumbnails',
+	'Thumbnails'				=> 'Μικρογραφίες',
 	'CreateThumbnail'			=> 'Δημιουργία μικρογραφίας:',
 	'CreateThumbnailInfo'		=> 'Δημιουργία μιας μικρογραφίας σε όλες τις δυνατές θέσεις.',
 	'ImageQuality'				=> 'Προεπιλογή Ποιότητας Εικόνας:',
@@ -985,7 +980,7 @@ $ap_translation = [
 	'FilterSettingsInfo'		=> 'Λέξεις που θα λογοκρίνονται αυτόματα στο Wiki σας.',
 	'FilterSettingsUpdated'		=> 'Ενημέρωση ρυθμίσεων φίλτρου spam',
 
-	'WordCensoringSection'		=> 'Word Censoring',
+	'WordCensoringSection'		=> 'Φιλτράρισμα λέξεων',
 	'SPAMFilter'				=> 'Φίλτρο ανεπιθύμητων:',
 	'SPAMFilterInfo'			=> 'Ενεργοποίηση Φίλτρου Ανεπιθύμητων',
 	'WordList'					=> 'Λίστα λέξεων:',
@@ -1024,9 +1019,9 @@ $ap_translation = [
 	'LogTo'                => 'Προς',
 	'LogSupportKey'        => 'Πλήκτρο υποστήριξης',
 	'LogContext'           => 'Πλαίσιο',
-	'LogTarget'            => 'Target',
+	'LogTarget'            => 'Στόχος',
 	'LogUserAgent'         => 'Παράγοντας χρήστη',
-	'LogReferer'           => 'Διαιτητής',
+	'LogReferer'           => 'Referer',
 	'LogTotal'             => 'Σύνολο',
 	'LogFilteredBy'        => 'Φιλτραρισμένο από',
 	'LogClearFilter'       => 'Καθαρισμός φίλτρου',
@@ -1161,7 +1156,7 @@ $ap_translation = [
 	'IgnoreDuplicatedKeys'		=> 'Παράβλεψη διπλότυπων πλήκτρων',
 	'IgnoreDuplicatedFiles'		=> 'Παράβλεψη διπλότυπων αρχείων',
 	'SavedCluster'				=> 'Αποθηκευμένο σύμπλεγμα',
-	'DataProtection'			=> 'Data Protection - %1 omitted',
+	'DataProtection'			=> 'Προστασία δεδομένων - παραλείφθηκαν %1',
 	'AssumeDropTable'			=> 'Υποθέστε %1',
 	'RestoreSQLiteDatabase'		=> 'Επαναφορά της βάσης δεδομένων SQLite',
 	'SQLiteDatabaseRestored'	=> 'Η βάση δεδομένων επαναφέρθηκε επιτυχώς από:',
@@ -1204,7 +1199,7 @@ $ap_translation = [
 	'UsersInfo'					=> 'Εδώ μπορείτε να αλλάξετε τις πληροφορίες των χρηστών σας και ορισμένες συγκεκριμένες επιλογές.',
 
 	'UsersAdded'				=> 'Ο χρήστης προστέθηκε',
-	'UsersDeleteInfo'			=> '[User delete Info here..]',
+	'UsersDeleteInfo'			=> 'Διαγραφή χρήστη:',
 	'EditButton'				=> 'Επεξεργασία',
 	'UsersAddNew'				=> 'Προσθήκη νέου χρήστη',
 	'UsersDelete'				=> 'Είστε βέβαιοι ότι θέλετε να καταργήσετε το χρήστη %1;',
@@ -1288,7 +1283,7 @@ $ap_translation = [
 	'ServerOS'					=> 'OS',
 	'ServerName'				=> 'Όνομα διακομιστή',
 	'WebServer'					=> 'Διακομιστής ιστού',
-	'HttpProtocol'				=> 'HTTP Protocol',
+	'HttpProtocol'				=> 'Πρωτόκολλο HTTP',
 	'DbVersion'					=> 'Βάση Δεδομένων',
 	'SqlModesGlobal'			=> 'Καθολικές Λειτουργίες SQL',
 	'SqlModesSession'			=> 'Συνεδρία Λειτουργιών Sql',
@@ -1299,7 +1294,7 @@ $ap_translation = [
 	'PostMaxSize'				=> 'Μέγιστο μέγεθος ανάρτησης',
 	'MaxExecutionTime'			=> 'Μέγιστος χρόνος εκτέλεσης',
 	'SessionPath'				=> 'Διαδρομή συνεδρίας',
-	'PhpDefaultCharset'			=> 'PHP default charset',
+	'PhpDefaultCharset'			=> 'Προεπιλεγμένο σύνολο χαρακτήρων PHP',
 	'GZipCompression'			=> 'Συμπίεση GZip',
 	'PhpExtensions'				=> 'Επεκτάσεις PHP',
 	'ApacheModules'				=> 'Apache αρθρώματα',
@@ -1410,7 +1405,7 @@ $ap_translation = [
 	// --> Settings
 	'BbSettingsUpdated'			=> 'Ενημερώθηκαν οι εσφαλμένες ρυθμίσεις συμπεριφοράς',
 	'BbLogRequest'				=> 'Καταγραφή αιτήματος HTTP',
-	'BbLogVerbose'				=> 'Verbose',
+	'BbLogVerbose'				=> 'Αναλυτικό',
 	'BbLogNormal'				=> 'Κανονικό (συνιστάται)',
 	'BbLogOff'					=> 'Μην καταγράφετε (δεν συνιστάται)',
 	'BbSecurity'				=> 'Ασφάλεια',
@@ -1456,12 +1451,12 @@ $ap_translation = [
 	'BbStrictAi'             => 'Αυστηρή λειτουργία τεχνητής νοημοσύνης (μπλοκ ακόμη και επαληθευμένο μη επιτρεπόμενο AI)',
 	'BbStrictAiInfo'         => 'Αποκλεισμός ΟΛΩΝ των ερπυστριών AI δεν στην επιτρεπόμενη λίστα, ακόμη και αν επαληθευτεί.',
 	'BbAllowedAiCrawlers'    => 'Επιτρεπόμενες μάρκες AI crawler (ένα ανά γραμμή)',
-	'BbAllowedAiCrawlersInfo' => 'Tokens: GPTBot, ClaudeBot, Google-Extended, PerplexityBot, Meta-ExternalAgent, Applebot-Extended, CCBot, ia_archiver',
+	'BbAllowedAiCrawlersInfo' => 'Tokens IA: GPTBot, ClaudeBot, Google-Extended, PerplexityBot, Meta-ExternalAgent, Applebot-Extended, CCBot, ia_archiver',
 
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => 'Ενεργοποίηση ελέγχων DNSBL',
 	'BbDnsblLists'           => 'Λίστες DNSBL (μία ανά γραμμή)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => 'Προεπιλογή: zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => 'Περιορισμός Αξιολόγησης',
 	'BbRateLimitEnabled'     => 'Ενεργοποίηση περιορισμού τιμής',
@@ -1479,7 +1474,7 @@ $ap_translation = [
 	'BbChallengeProvider'    => 'Πάροχος πρόκλησης',
 	'BbChallengeSiteKey'     => 'Κλειδί ιστοσελίδας',
 	'BbChallengeSecretKey'   => 'Μυστικό κλειδί',
-	'BbRecaptchaMinScore'    => 'reCAPTCHA v3 min score',
+	'BbRecaptchaMinScore'    => 'Ελάχιστη βαθμολογία reCAPTCHA v3',
 
 	'BbPerformance'          => 'Επιδόσεις',
 	'BbSkipExtensions'       => 'Παράλειψη επεκτάσεων (μία ανά γραμμή)',
@@ -1504,14 +1499,14 @@ $ap_translation = [
 	'BbAdvancedHint'      => 'Οι περισσότεροι φορείς εκμετάλλευσης δεν πρέπει να τις αλλάξουν.',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => 'Προεπιλογή bots',
 	'BbPresetInfo'        => 'Ποια bots να αναγνωρίσει. "ελάχιστη" (προεπιλογή) είναι γρηγορότερα; "πλήρη" είναι πιο διεξοδική.',
 	'BbStrictness'        => 'Κλείδωμα της στάσης',
 	'BbStrictnessInfo'    => 'αρχεία καταγραφής μόνο παρακολούθησης, αλλά δεν αποκλείει τίποτα· φυσιολογικοί φραγμοί επαληθευμένοι επιτιθέμενοι; αυστηροί φραγμοί επιθετικά.',
 	'BbLoggingMode'       => 'Καταγραφή',
 	'BbLoggingModeInfo'   => 'Κανονική (συνιστάται), Verbose (καταγράφει κάθε αίτηση), Off',
 	'BbLogModeNormal'     => 'Κανονικό',
-	'BbLogModeVerbose'    => 'Verbose',
+	'BbLogModeVerbose'    => 'Αναλυτικό',
 	'BbLogModeOff'        => 'Ανενεργό',
 	'BbBehindProxy'       => 'Η ιστοσελίδα βρίσκεται πίσω από έναν αντίστροφο διακομιστή μεσολάβησης ή CDN',
 	'BbBehindProxyInfo'   => 'Ενεργοποιήστε αν πίσω από το Cloudflare, AWS, GCP, Fastly, κλπ. Πρέπει να προσθέσετε εύρος IP διακομιστή μεσολάβησης στα Advanced — χωρίς αυτά, δεν μπορούν να καθοριστούν πραγματικές IPs πελάτη.',
@@ -1540,7 +1535,7 @@ $ap_translation = [
 	'BbCloudProviderAws'        => 'AWS',
 	'BbCloudProviderCloudflare' => 'Cloudflare',
 	'BbCloudProviderFastly'     => 'Γρήγορα',
-	'BbCloudProviderGcp'        => 'Σύννεφο Google',
+	'BbCloudProviderGcp'        => 'Google Cloud',
 	'BbCloudProvidersInfo'      => 'Περιορίζει την ανανέωση κατά παραγγελία σε συγκεκριμένους παρόχους. Κενό = και τα τέσσερα.',
 
 	// === Log retention ===
@@ -1602,7 +1597,7 @@ $ap_translation = [
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => 'Μόνο αργά',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => 'Εύρος ημερομηνιών',
 	'BbChipResolved'         => 'Επιλυμένο',
 	'BbChipStatusCode' => 'Κωδικός κατάστασης',
 	'BbChipIp'         => 'IP',
@@ -1635,7 +1630,7 @@ $ap_translation = [
 	'BbAdvancedFilters'     => 'Προηγμένα φίλτρα',
 	'BbDateFrom'            => 'Από',
 	'BbDateTo'              => 'Προς',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'Hash JA3',
 	'BbSlowOnly'            => 'Μόνο αργά αιτήματα (>1s)',
 
 	// === Resolved workflow ===
@@ -1699,8 +1694,8 @@ $ap_translation = [
 	'BbPresetMinimal'        => 'Ελάχιστο (προεπιλογή)',
 	'BbPresetFull'           => 'Πλήρης',
 	'BbPresetVerifiedOnly'   => 'Μόνο επαληθευμένα',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => 'Χωρίς AI',
+	'BbPresetNoSeo'          => 'Χωρίς SEO',
 	'BbPresetEuOnly'         => 'Μόνο ΕΕ',
 	'BbPresetHumanOnly'      => 'Μόνον',
 	'BbPresetCustom'         => 'Προσαρμοσμένο',
@@ -1711,7 +1706,7 @@ $ap_translation = [
 	'BbStrictnessStrict'      => 'Αυστηρό',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => 'Ενσωματωμένο (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
 	'BbChallengeProviderTurnstile' => 'Turnstile Cloudflare',
@@ -1751,9 +1746,9 @@ $ap_translation = [
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'Μηχανή Αναζήτησης',
-	'BbCatAiCrawler'       => 'AI Crawler',
+	'BbCatAiCrawler'       => 'Crawler AI',
 	'BbCatSocialCrawler'   => 'Ανιχνευτής Κοινωνικής Δικτύωσης',
-	'BbCatSeoCrawler'      => 'SEO Crawler',
+	'BbCatSeoCrawler'      => 'Crawler SEO',
 	'BbCatArchiveCrawler'  => 'Αρχείο Crawler',
 	'BbCatMonitoring'      => 'Παρακολούθηση',
 	'BbCatFeedReader'      => 'Αναγνώστης Ροών',
@@ -1765,7 +1760,7 @@ $ap_translation = [
 	'BbCatUnknown'         => 'Άγνωστο',
 
 	// === Placeholders ===
-	'BbJa3Placeholder' => '32-char hash',
+	'BbJa3Placeholder' => 'Hash 32 χαρακτήρων',
 
 	// === Summary severity group labels ===
 	'BbSevAttackPatterns' => 'Πρότυπα επίθεσης',

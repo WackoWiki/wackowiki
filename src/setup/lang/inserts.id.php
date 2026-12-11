@@ -3,11 +3,7 @@
 $insert = [
 	'lang'				=> 'id',
 
-	'home_page_body'		=> 'file:/wacko_logo.png?right' . "\n" .
-			'**Welcome to your ((WackoWiki:Doc/English WackoWiki)) site!**' . "\n\n" .
-			'Click after you have ((/Login logged in)) on the "Edit this page" link at the bottom to get started.' . "\n\n" .
-			'Documentation can be found at WackoWiki:Doc/English.' . "\n" .
-			'Useful pages: ((WackoWiki:Doc/English/Formatting Formatting)), ((/Search Search)).' . "\n\n",
+	'home_page_body'		=> "file:/wacko_logo.png?right\n**Selamat datang di situs ((WackoWiki:Doc/English WackoWiki)) Anda!**\n\nSetelah Anda ((/Login masuk)), klik tautan \"Sunting halaman ini\" di bagian bawah halaman untuk memulai.\n\nDokumentasi dapat ditemukan di WackoWiki:Doc/English.\nHalaman yang berguna: ((WackoWiki:Doc/English/Formatting Format)), ((/Cari Cari)).\n\n",
 	'root_page'			=> 'Halaman Beranda',
 	'tools_page'		=> 'Alat admin',
 
@@ -25,10 +21,10 @@ $insert = [
 	'login_page'		=> 'Log masuk',
 	'account_page'		=> 'Pengaturan',
 
-	'whatsnew_page'		=> 'Whats New',
+	'whatsnew_page'		=> 'Apa yang Baru',
 	'changes_page'		=> 'Perubahan terbaru',
-	'comments_page'		=> 'Recently Commented',
-	'index_page'		=> 'Page Index',
+	'comments_page'		=> 'Baru Dikomentari',
+	'index_page'		=> 'Indeks Halaman',
 	'random_page'		=> 'Halaman sembarang',
 
 	'tools_page_bm'		=> 'Alat',
@@ -36,5 +32,5 @@ $insert = [
 	'changes_page_bm'	=> 'Perubahan',
 	'comments_page_bm'	=> 'Komentar',
 	'index_page_bm'		=> 'Indeks',
-	'random_page_bm'	=> 'Random',
+	'random_page_bm'	=> 'Acak',
 ];

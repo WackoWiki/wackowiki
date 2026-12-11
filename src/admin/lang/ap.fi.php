@@ -56,8 +56,8 @@ $ap_translation = [
 	'Remove'					=> 'Poista',
 	'Enabled'					=> 'Käytössä',
 	'Disabled'					=> 'Pois Käytöstä',
-	'None'						=> 'none',
-	'Mandatory'					=> 'Mandatory',
+	'None'						=> 'Ei Mitään',
+	'Mandatory'					=> 'Pakollinen',
 	'Admin'						=> 'Ylläpitäjä',
 	'Min'						=> 'Minimi',
 	'Max'						=> 'Maksimi',
@@ -109,7 +109,7 @@ $ap_translation = [
 
 	// Config Formatter module
 	'config_formatter'		=> [
-		'name'		=> 'Formatter',
+		'name'		=> 'Muotoilija',
 		'title'		=> 'Alustuksen asetukset',
 	],
 
@@ -254,7 +254,7 @@ $ap_translation = [
 	// Main module
 	'MainNote'					=> 'Huomautus: On suositeltavaa, että pääsy sivustolle estetään väliaikaisesti hallinnollista ylläpitoa varten.',
 
-	'PurgeSessions'				=> 'Purge',
+	'PurgeSessions'				=> 'Tyhjennä',
 	'PurgeSessionsTip'			=> 'Tyhjennä kaikki istunnot',
 	'PurgeSessionsConfirm'		=> 'Oletko varma, että haluat puhdistaa kaikki istunnot? Tämä kirjautuu ulos kaikilta käyttäjiltä.',
 	'PurgeSessionsExplain'		=> 'Tyhjennä kaikki istunnot. Tämä kirjautuu ulos kaikista käyttäjistä katkaisemalla auth_token taulukko.',
@@ -296,7 +296,7 @@ $ap_translation = [
 	'TagsPanel'					=> 'Tunnisteet paneeli:',
 	'TagsPanelInfo'				=> 'Tämän sivun alareunassa oleva tagipaneelin oletuksena oleva näyttö. @ action: button',
 
-	'NavigationSection'			=> 'Navigation',
+	'NavigationSection'			=> 'Navigointi',
 	'ShowPermalink'				=> 'Näytä permalink:',
 	'ShowPermalinkInfo'			=> 'The default display of the permalink for the current version of the page. (Automatic Copy)',
 	'TocPanel'					=> 'Paneelin sisältötaulukko:',
@@ -308,7 +308,7 @@ $ap_translation = [
 	'MenuItems'					=> 'Valikon nimikkeet:',
 	'MenuItemsInfo'				=> 'Oletusmäärä näytettyjä valikkonimikkeitä (saattaa tarvita tukea malleissa).',
 
-	'HandlerSection'			=> 'Handlers',
+	'HandlerSection'			=> 'Käsittelijät',
 	'HideRevisions'				=> 'Piilota versiot:',
 	'HideRevisionsInfo'			=> 'Oletus näyttö versioiden sivu. @ info: whatsthis',
 	'AttachmentHandler'			=> 'Ota liitteiden käsittelijä käyttöön:',
@@ -369,7 +369,7 @@ $ap_translation = [
 		'4'		=> 'nykyinen sivu',
 	],
 
-	'XmlSitemap'				=> 'XML sitemap:',
+	'XmlSitemap'				=> 'XML-sitemap:',
 	'XmlSitemapInfo'			=> 'Luo XML-tiedoston nimeltä %1 sisällä xml kansioon. Voit lisätä polun sivustokartta vuonna robots.txt tiedosto oman root hakemistoon seuraavasti:',
 	'XmlSitemapGz'				=> 'XML-sivukartan pakkaus:',
 	'XmlSitemapGzInfo'			=> 'Jos haluat, voit pakata sitemap text file using gzip to reduce your kaistanleveys vaatimus.',
@@ -570,7 +570,7 @@ $ap_translation = [
 	'RemoveOnlyAdminsInfo'		=> 'Kiellä kaikki, paitsi ylläpitäjät, kyky poistaa sivuja. Ensimmäinen raja koskee omistajia tavalliset sivut.',
 	'OwnersRemoveComments'		=> 'Sivujen omistajat voivat poistaa kommentteja:',
 	'OwnersRemoveCommentsInfo'	=> 'Salli sivun omistajien hillitä kommentteja sivuillaan.',
-	'OwnersEditCategories'		=> 'Omistajat voivat muokata sivukategorioita',
+	'OwnersEditCategories'		=> 'Omistajat voivat muokata sivukategorioita:',
 	'OwnersEditCategoriesInfo'	=> 'Salli omistajien muokata sivujen kategoria luettelo sivustosi (lisää sanoja, poista sanat), määrittää sivulle.',
 	'TermHumanModeration'		=> 'Ihmisen maltillinen poistuminen:',
 	'TermHumanModerationInfo'	=> 'Moderaattorit voivat muokata kommentteja vain, jos ne on luotu enintään tämän monta päivää sitten (tämä rajoitus ei koske viimeistä kommenttia aiheesta).',
@@ -617,7 +617,7 @@ $ap_translation = [
 	'TlsSection'				=> 'Tls- Asetukset',
 	'TlsConnection'				=> 'TLS-yhteys:',
 	'TlsConnectionInfo'			=> 'Käytä TLS-suojattua yhteyttä. <span class="cite">Aktivoi tarvittava esiasennettu TLS sertifikaatti palvelimelle, muuten menetät pääsyn hallintapaneeliin!</span><br>Se määrittää myös, onko Cookie Secure Flag asetettu: <code>turvallinen</code> lippu määrittää, pitäisikö evästeet lähettää vain suojatuissa yhteyksissä.',
-	'TlsImplicit'				=> 'Mandatory TLS:',
+	'TlsImplicit'				=> 'Pakollinen TLS:',
 	'TlsImplicitInfo'			=> 'Kytke asiakas nopeasti uudelleen HTTP:stä HTTPS:ään. Kun optio ei ole käytössä, asiakas voi selata sivustoa avoimen HTTP-kanavan kautta.',
 
 	'HttpSecurityHeaders'		=> 'Http Suojausotsakkeet',
@@ -681,7 +681,7 @@ $ap_translation = [
 	'CommentDelayInfo'			=> 'Vähimmäisviive uusien käyttäjien kommenttien julkaisemisen välillä (sekunneissa).',
 	'IntercomDelay'				=> 'Tulvantorjunta henkilökohtaiseen viestintään:',
 	'IntercomDelayInfo'			=> 'Vähimmäisviive yksityisten viestien lähettämisen välillä (sekunneissa).',
-	'RegistrationDelay'			=> 'Rekisteröitymisen aikaraja',
+	'RegistrationDelay'			=> 'Rekisteröitymisen aikaraja:',
 	'RegistrationDelayInfo'		=> 'Vähimmäisaika rekisteröintilomakkeen toimittamisen välillä, jotta rekisteröintibotteja ei kannusteta (sekunneissa).',
 
 	// Formatter settings
@@ -698,7 +698,7 @@ $ap_translation = [
 	'SafeHtml'					=> 'Suodatetaan HTML:',
 	'SafeHtmlInfo'				=> 'Estää vaarallisten HTML-objektien tallentamisen. Suodattimen sammuttaminen avoimella sivustolla HTML-tuella on <span class="underline">erittäin</span> ei toivottavaa!',
 
-	'WackoFormatterSection'		=> 'Wiki Text Formatter (Wacko Formatter)',
+	'WackoFormatterSection'		=> 'Wikitekstimuotoilija (Wacko Formatter)',
 	'X11colors'					=> 'X11 värien käyttö:',
 	'X11colorsInfo'				=> 'Laajentaa saatavilla olevat värit <code>??(väri) taustalle??</code> ja <code>!!(väri) teksti!!</code>Tämän asetuksen poistaminen käytöstä nopeuttaa kommentteja lisäämisen ja sivujen tallentamisen prosesseja.',
 	'WikiLinks'					=> 'Poista wiki-linkit käytöstä:',
@@ -707,7 +707,7 @@ $ap_translation = [
 	'BracketsLinksInfo'			=> 'Poistaa <code>[[link]]</code> ja <code>((link))</code> syntaksin.',
 	'Formatters'				=> 'Poista formaatit käytöstä:',
 	'FormattersInfo'			=> 'Poistaa käytöstä <code>%%code%%%</code>-syntaksin, jota käytetään korostimissa.',
-	'LegacyInlineCode'			=> 'Parse inline code',
+	'LegacyInlineCode'			=> 'Jäsennä sisäinen koodi',
 	'LegacyInlineCodeInfo'		=> 'Parse wiki markup sisällä <code>##code##</code> (<span class="cite">vanhentunut, poistetaan</span>)',
 
 	'DateFormatsSection'		=> 'Päivämäärän Muodot',
@@ -719,7 +719,7 @@ $ap_translation = [
 	'TimeFormatSecondsInfo'		=> '(tuntia, minuuttia, sekuntia)',
 	'NameDateMacro'				=> '<code>: :@::</code> makro:',
 	'NameDateMacroInfo'			=> '(nimi, aika), esim. <code>Käyttäjätunnus (17.11.2016 16:48)</code>',
-	'Timezone'					=> 'Timezone:',
+	'Timezone'					=> 'Aikavyöhyke:',
 	'TimezoneInfo'				=> 'Aikavyöhyke, jota käytetään aikojen näyttämiseen käyttäjille, jotka eivät ole kirjautuneet sisään (vieraille). Kirjautuneet käyttäjät voivat muuttaa aikavyöhykettään käyttäjän asetuksissa.',
 	'AmericanDate'				=> 'Amerikan pvm:',
 	'AmericanDateInfo'			=> 'Käyttää amerikkalaista päivämäärän muotoa oletuksena englanniksi.',
@@ -775,7 +775,7 @@ $ap_translation = [
 	'RootPageInfo'				=> 'Tunniste pääsivustasi, avautuu automaattisesti, kun käyttäjä vierailee sivustollasi.',
 
 	'PrivacyPage'				=> 'Yksityisyyden suoja:',
-	'PrivacyPageInfo'			=> 'The page with the Privacy Policy of the site.',
+	'PrivacyPageInfo'			=> 'Sivuston tietosuojakäytännön sisältävä sivu.',
 
 	'TermsPage'					=> 'Politiikat ja määräykset:',
 	'TermsPageInfo'				=> 'Sivu, jossa on sivuston säännöt.',
@@ -847,7 +847,7 @@ $ap_translation = [
 	'AllowMassemailDefaultInfo'	=> 'Lähetä viestejä vain niille käyttäjille, jotka ovat sallineet järjestelmänvalvojien lähettää heille tietoja.',
 
 	// Resync settings
-	'Synchronize'				=> 'Synchronize',
+	'Synchronize'				=> 'Synkronoi',
 	'UserStatsSynched'			=> 'Käyttäjän tilastot synkronoitu.',
 	'PageStatsSynched'			=> 'Sivutilastot synkronoitu.',
 	'FeedsUpdated'				=> 'RSS-syötteet päivitetty.',
@@ -871,7 +871,7 @@ $ap_translation = [
 
 	'Feeds'						=> 'Syötteet',
 	'FeedsInfo'					=> 'Kun kyseessä on tietokannan sivujen suora muokkaus, RSS-syötteiden sisältö ei välttämättä vastaa tehtyjä muutoksia. <br>Tämä toiminto synkronoi RSS-kanavat tietokannan nykyisen tilan kanssa.',
-	'XmlSiteMap'				=> 'XML Sitemap',
+	'XmlSiteMap'				=> 'XML-sitemap',
 	'XmlSiteMapInfo'			=> 'Tämä toiminto synkronoi XML-sivukartan tietokannan nykyisen tilan kanssa.',
 	'XmlSiteMapPeriod'			=> 'Jakso %1 päivää. Viimeksi kirjoitettu %2.',
 	'XmlSiteMapView'			=> 'Näytä sivukartta uudessa ikkunassa.',
@@ -960,10 +960,10 @@ $ap_translation = [
 	'TranslitCaseFolding'		=> 'Muunna tiedostonimet pieniksi kirjaimiksi:',
 	'TranslitCaseFoldingInfo'	=> 'Tämä vaihtoehto on tehokas vain aktiivisen translitteroinnin avulla.',
 
-	'Thumbnails'				=> 'Thumbnails',
-	'CreateThumbnail'			=> 'Create thumbnail:',
+	'Thumbnails'				=> 'Pikkukuvat',
+	'CreateThumbnail'			=> 'Luo pikkukuva:',
 	'CreateThumbnailInfo'		=> 'Luo pikkukuva kaikissa mahdollisissa tilanteissa.',
-	'ImageQuality'				=> 'Kuvan Laatu Esiasetus',
+	'ImageQuality'				=> 'Kuvan laatuasetus:',
 	'ImageQualityInfo'			=> 'Laatu pienoiskuvan skaalautuessa. Esimerkit, jotka valitsevat koodekkiarvot, jotka tuottavat vastaavan havaintotuloksen.',
 	'MaxImageArea'				=> 'Kuvan enimmäisalue:',
 	'MaxImageAreaInfo'			=> 'Suurin sallittu määrä pikseleitä, joita lähdekuvassa voi olla. Tämä tarjoaa rajan muistin käytölle kuvan skaalauksen purkupuolella.<br><code>-1</code> tarkoittaa, että se ei tarkista kuvan kokoa ennen kuin yritetään skaalata. <code>0</code> tarkoittaa, että se määrittää arvon automaattisesti.',
@@ -1022,7 +1022,7 @@ $ap_translation = [
 	'LogTo'                => 'Vastaanottaja',
 	'LogSupportKey'        => 'Tukea avain',
 	'LogContext'           => 'Konteksti',
-	'LogTarget'            => 'Target',
+	'LogTarget'            => 'Kohde',
 	'LogUserAgent'         => 'Käyttäjän agentti',
 	'LogReferer'           => 'Viittaaja',
 	'LogTotal'             => 'Yhteensä',
@@ -1286,7 +1286,7 @@ $ap_translation = [
 	'ServerOS'					=> 'Käyttöjärjestelmä',
 	'ServerName'				=> 'Palvelimen nimi',
 	'WebServer'					=> 'Web-palvelin',
-	'HttpProtocol'				=> 'HTTP Protocol',
+	'HttpProtocol'				=> 'HTTP-protokolla',
 	'DbVersion'					=> 'Tietokanta',
 	'SqlModesGlobal'			=> 'Sql-Tilat Globaalit',
 	'SqlModesSession'			=> 'Sql-Tilan Istunto',
@@ -1297,7 +1297,7 @@ $ap_translation = [
 	'PostMaxSize'				=> 'Viestin enimmäiskoko',
 	'MaxExecutionTime'			=> 'Maksimi suoritusaika',
 	'SessionPath'				=> 'Istunnon polku',
-	'PhpDefaultCharset'			=> 'PHP default charset',
+	'PhpDefaultCharset'			=> 'PHP:n oletusmerkistö',
 	'GZipCompression'			=> 'GZip pakkaus',
 	'PhpExtensions'				=> 'PHP laajennukset',
 	'ApacheModules'				=> 'Apachen moduulit',
@@ -1341,7 +1341,7 @@ $ap_translation = [
 	'BbEnableInfo'				=> 'Kaikki muut asetukset voidaan muuttaa asetuskansiossa %1.',
 	'BbStats'					=> 'Bad Behaviour on estänyt %1 pääsyn viimeisen 7 päivän kuluessa.',
 
-	'BbSummary'					=> 'Summary',
+	'BbSummary'					=> 'Yhteenveto',
 	'BbLog'						=> 'Loki',
 	'BbSettings'				=> 'Asetukset',
 	'BbWhitelist'				=> 'Sallitut',
@@ -1408,7 +1408,7 @@ $ap_translation = [
 	// --> Settings
 	'BbSettingsUpdated'			=> 'Bad Behaviour -asetukset päivitetty',
 	'BbLogRequest'				=> 'Ladataan HTTP-pyyntöä',
-	'BbLogVerbose'				=> 'Verbose',
+	'BbLogVerbose'				=> 'Yksityiskohtainen',
 	'BbLogNormal'				=> 'Normaali (suositeltava)',
 	'BbLogOff'					=> 'Älä loki (ei suositeltu)',
 	'BbSecurity'				=> 'Turvallisuus',
@@ -1445,8 +1445,8 @@ $ap_translation = [
 	'BbEnableAgenticInfo'      => 'Tunnista tekoälyn agenttikuviot: ajatus-sitten-nouto, epälineaarinen navigointi, tarkkuuskohdentaminen.',
 	'BbStrictSearchEngines'    => 'Tiukat hakukoneet',
 	'BbStrictSearchEnginesInfo' => 'Käytä tiukempia tarkastuksia vahvistamattomiin hakukonebokseihin (Googlebot, Bingbot, …) ennen kuin sallit niiden läpi.',
-	'BbEnableDynamicIp'        => 'Enable Dynamic IP Range Fetching',
-	'BbEnableDynamicIpInfo'    => 'Fetch official IP ranges from Google, Bing, OpenAI, Anthropic, Apple, etc. (cached 24h, stale fallback 7 days).',
+	'BbEnableDynamicIp'        => 'Ota käyttöön dynaamisten IP-alueiden haku',
+	'BbEnableDynamicIpInfo'    => 'Hae viralliset IP-alueet Googlelta, Bingiltä, OpenAI:lta, Anthropicilta, Applelta jne. (välimuisti 24 h, vanhentunut varaväli 7 päivää).',
 
 	'BbAiCrawlers'           => 'Ai Crawler Ohjaus',
 	'BbBlockUnverifiedAi'    => 'Estä vahvistamattomat tekoälyn indeksit',
@@ -1459,7 +1459,7 @@ $ap_translation = [
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => 'Ota DNSBL-tarkistukset käyttöön',
 	'BbDnsblLists'           => 'DNSBL luettelot (yksi per rivi)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => 'Oletus: zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => 'Arvostele Rajoitus',
 	'BbRateLimitEnabled'     => 'Ota nopeusrajoitus käyttöön',
@@ -1489,12 +1489,12 @@ $ap_translation = [
 	'BbBlockedCountries'     => 'Estetyt maat (ISO-koodit, yksi per rivi)',
 	'BbBlockedAsns'          => 'Estetyt ASN:t (yksi per rivi)',
 
-	'BbBlockPage'                  => 'Block Page',
-	'BbShowDetailedBlockPage'      => 'Show detailed block page',
-	'BbShowDetailedBlockPageInfo'  => 'Show reason, request URI, and technical support key on the block page. Recommended for production.',
-	'BbShowContactInfo'            => 'Show contact info on block page',
-	'BbShowContactInfoInfo'        => 'Show admin email on the block page (only takes effect when detailed block page is enabled).',
-	'BbSettingsSaveFailed'         => 'Failed to save Bad Behaviour settings',
+	'BbBlockPage'                  => 'Estosivu',
+	'BbShowDetailedBlockPage'      => 'Näytä yksityiskohtainen estosivu',
+	'BbShowDetailedBlockPageInfo'  => 'Näytä estosivulla syy, pyynnön URI ja tekninen tukiavain. Suositellaan tuotannossa.',
+	'BbShowContactInfo'            => 'Näytä yhteystiedot estosivulla',
+	'BbShowContactInfoInfo'        => 'Näytä ylläpidon sähköpostiosoite estosivulla (vaikuttaa vain, kun yksityiskohtainen estosivu on käytössä).',
+	'BbSettingsSaveFailed'         => 'Bad Behaviour -asetusten tallennus epäonnistui',
 
 	// === Basic section ===
 	'BbBasicSection'      => 'Perusasetukset',
@@ -1502,14 +1502,14 @@ $ap_translation = [
 	'BbAdvancedHint'      => 'Useimpien toimijoiden ei pitäisi joutua muuttamaan niitä.',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => 'Bot-esiasetus',
 	'BbPresetInfo'        => 'Joka botteja tunnistaa. "minimal" (oletus) on nopein; "täynnä" on kaikkein perusteellisin.',
 	'BbStrictness'        => 'Estää asentoa',
 	'BbStrictnessInfo'    => 'vain monitor-lokit mutta estää mitään; normaalit lohkot todennettu hyökkääjiä; tiukat estää aggressiivisesti.',
 	'BbLoggingMode'       => 'Kirjautuminen',
 	'BbLoggingModeInfo'   => 'Normaali (suositeltu), Verbose (lokit jokainen pyyntö), Pois',
 	'BbLogModeNormal'     => 'Normaali',
-	'BbLogModeVerbose'    => 'Verbose',
+	'BbLogModeVerbose'    => 'Yksityiskohtainen',
 	'BbLogModeOff'        => 'Pois',
 	'BbBehindProxy'       => 'Sivusto on käänteisen välityspalvelimen tai CDN:n takana',
 	'BbBehindProxyInfo'   => 'Ota käyttöön jos Cloudflare, AWS, GCP, Nopeasti jne. Sinun täytyy lisätä välityspalvelimen IP-alueet Advanced — ilman niitä, oikeita IP-osoitteita ei voi määrittää.',
@@ -1517,7 +1517,7 @@ $ap_translation = [
 	// === Advanced section headers ===
 	'BbAdvCore'           => 'Ydin',
 	'BbAdvReverseProxy'   => 'Käänteinen Välityspalvelin',
-	'BbAdvAiCrawlers'     => 'AI Crawlers',
+	'BbAdvAiCrawlers'     => 'AI-crawlers',
 	'BbAdvBotCategories'  => 'Botti Kategoriat',
 	'BbAdvDnsVerification'=> 'DNS Vahvistus',
 	'BbAdvRateLimits'     => 'Arvostele Rajoitus',
@@ -1600,7 +1600,7 @@ $ap_translation = [
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => 'Vain hidas',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => 'Päivämääräväli',
 	'BbChipResolved'         => 'Ratkaistu',
 	'BbChipStatusCode' => 'Tilan koodi',
 	'BbChipIp'         => 'IP',
@@ -1621,19 +1621,19 @@ $ap_translation = [
 	'BbChars'                => 'merkkiä',
 
 	// === Custom rules ===
-	'BbCustomRules'                => 'Custom Rules',
-	'BbCustomRulesLabel'           => 'Custom rules (one JSON object per line)',
-	'BbCustomRulesInfo'            => 'Each line is a JSON object with keys: type (ip|ua_regex|ua_contains|asn|country|header), value, action (allow|block|challenge|log), and id. Example: {"type":"ua_regex","value":"/Googlebot/i","action":"log","id":"audit_googlebot"}',
+	'BbCustomRules'                => 'Mukautetut säännöt',
+	'BbCustomRulesLabel'           => 'Mukautetut säännöt (yksi JSON-objekti riviä kohti)',
+	'BbCustomRulesInfo'            => 'Jokainen rivi on JSON-objekti, jossa on avaimet: type (ip|ua_regex|ua_contains|asn|country|header), value, action (allow|block|challenge|log) ja id. Esimerkki: {"type":"ua_regex","value":"/Googlebot/i","action":"log","id":"audit_googlebot"}',
 
 	// === Body scan ===
-	'BbBodyScanSkipFields'         => 'Body scan skip fields',
-	'BbBodyScanSkipFieldsInfo'     => 'One field name per line. Fields listed are skipped during SQL/XSS body inspection.',
+	'BbBodyScanSkipFields'         => 'Ohitettavat kentät rungon tarkistuksessa',
+	'BbBodyScanSkipFieldsInfo'     => 'Yksi kentän nimi riviä kohti. Luetellut kentät ohitetaan SQL/XSS-rungon tarkistuksessa.',
 
 	// === Advanced filters ===
 	'BbAdvancedFilters'     => 'Edistyneet suodattimet',
 	'BbDateFrom'            => 'Alkaen',
 	'BbDateTo'              => 'Vastaanottaja',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'JA3-tiiviste',
 	'BbSlowOnly'            => 'Vain hitaat pyynnöt (>1s)',
 
 	// === Resolved workflow ===
@@ -1697,8 +1697,8 @@ $ap_translation = [
 	'BbPresetMinimal'        => 'Minimaali (oletus)',
 	'BbPresetFull'           => 'Täysi',
 	'BbPresetVerifiedOnly'   => 'Vain Todennetut',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => 'Ei AI:ta',
+	'BbPresetNoSeo'          => 'Ei SEO:ta',
 	'BbPresetEuOnly'         => 'Vain EU',
 	'BbPresetHumanOnly'      => 'Vain Ihminen',
 	'BbPresetCustom'         => 'Mukautettu',
@@ -1709,7 +1709,7 @@ $ap_translation = [
 	'BbStrictnessStrict'      => 'Tiukka',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => 'Sisäänrakennettu (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
 	'BbChallengeProviderTurnstile' => 'Cloudflare Turnstile',
@@ -1749,9 +1749,9 @@ $ap_translation = [
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'Hakukone',
-	'BbCatAiCrawler'       => 'AI Crawler',
+	'BbCatAiCrawler'       => 'AI-crawler',
 	'BbCatSocialCrawler'   => 'Sosiaalinen Crawler',
-	'BbCatSeoCrawler'      => 'SEO Crawler',
+	'BbCatSeoCrawler'      => 'SEO-crawler',
 	'BbCatArchiveCrawler'  => 'Arkistoi Crawler',
 	'BbCatMonitoring'      => 'Seuranta',
 	'BbCatFeedReader'      => 'Syötteen Lukija',

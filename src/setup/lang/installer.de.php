@@ -40,7 +40,7 @@ $lang = [
 /*
    Generic Page Text
 */
-'TitleInstallation'				=> 'WackoWiki Installation',
+'TitleInstallation'				=> 'WackoWiki-Installation',
 'TitleUpdate'					=> 'WackoWiki Aktualisierung',
 'Continue'						=> 'Weiter',
 'Back'							=> 'Zurück',

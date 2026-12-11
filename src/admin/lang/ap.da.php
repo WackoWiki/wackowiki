@@ -56,7 +56,7 @@ $ap_translation = [
 	'Remove'					=> 'Fjern',
 	'Enabled'					=> 'Aktiveret',
 	'Disabled'					=> 'Deaktiveret',
-	'None'						=> 'none',
+	'None'						=> 'Ingen',
 	'Mandatory'					=> 'Obligatorisk',
 	'Admin'						=> 'Administrator',
 	'Min'						=> 'Min.',
@@ -182,7 +182,7 @@ $ap_translation = [
 	// Dashboard module
 	'main'		=> [
 		'name'		=> 'Hovedmenu',
-		'title'		=> 'WackoWiki Administration',
+		'title'		=> 'WackoWiki-administration',
 	],
 
 	// Inconsistencies module
@@ -211,8 +211,8 @@ $ap_translation = [
 
 	// System Info module
 	'system_info'		=> [
-		'name'		=> 'System Info',
-		'title'		=> 'System Information',
+		'name'		=> 'Systeminfo',
+		'title'		=> 'Systemoplysninger',
 	],
 
 	// System log module
@@ -293,7 +293,7 @@ $ap_translation = [
 	'CommentsPanelInfo'			=> 'Standard visningen af kommentarer nederst på siden.',
 	'FilePanel'					=> 'Fil panel:',
 	'FilePanelInfo'				=> 'Standard visningen af vedhæftede filer nederst på siden.',
-	'TagsPanel'					=> 'Tags panel:',
+	'TagsPanel'					=> 'Tagpanel:',
 	'TagsPanelInfo'				=> 'Standard visningen af tag-panelet nederst på siden.',
 
 	'NavigationSection'			=> 'Navigation',
@@ -350,7 +350,7 @@ $ap_translation = [
 	'EnableReferrersInfo'		=> 'Tillader oprettelse og visning af eksterne henvisninger.',
 	'ReferrersPurgeTime'		=> 'Opbevaringstid for henviserede:',
 	'ReferrersPurgeTimeInfo'	=> 'Opbevar historien om henvisning til eksterne sider ikke længere end et givet antal dage. Nul betyder evig lagring, men for et aktivt besøgt websted kan dette føre til databaseoverløb.',
-	'EnableCounters'			=> 'Hit Counters:',
+	'EnableCounters'			=> 'Tællere for hits:',
 	'EnableCountersInfo'		=> 'Tillader per side hit tællere og muliggør visning af simpel statistik. Visninger af sideejeren er ikke medregnet.',
 
 	// Syndication settings
@@ -377,7 +377,7 @@ $ap_translation = [
 	'XmlSitemapTimeInfo'		=> 'Genererer sitemap kun én gang i det givne antal dage, nul betyder ved hver sideændring.',
 
 	'SearchSection'				=> 'Søg',
-	'OpenSearch'				=> 'Åbensøg:',
+	'OpenSearch'				=> 'OpenSearch:',
 	'OpenSearchInfo'			=> 'Opretter OpenSearch-beskrivelsesfilen i XML-mappen og aktiverer Autodiscovery of search plugin i HTML-headeren.',
 	'SearchEngineVisibility'	=> 'Bloker søgemaskiner (søgemaskine synlighed):',
 	'SearchEngineVisibilityInfo'=> 'Blokér søgemaskiner, men tillad normale besøgende. Tilsidesætter sideindstillinger. <br>Afvis søgemaskiner fra at indeksere dette websted. Det er op til søgemaskiner at honorere denne anmodning.',
@@ -626,7 +626,7 @@ $ap_translation = [
 	'TlsSection'				=> 'TLS Indstillinger',
 	'TlsConnection'				=> 'TLS- forbindelse:',
 	'TlsConnectionInfo'			=> 'Brug TLS-sikret forbindelse. <span class="cite">Aktiver det forudinstallerede TLS-certifikat på serveren, ellers mister du adgang til admin-panelet!</span><br>Det afgør også, om Cookie Secure Flag er indstillet: <code>sikker</code> markering angiver, om cookies kun skal sendes over sikre forbindelser.',
-	'TlsImplicit'				=> 'Mandatory TLS:',
+	'TlsImplicit'				=> 'Obligatorisk TLS:',
 	'TlsImplicitInfo'			=> 'Forstærket genforbinde klienten fra HTTP til HTTPS. Med indstillingen deaktiveret, kan klienten gennemse webstedet gennem en åben HTTP-kanal.',
 
 	'HttpSecurityHeaders'		=> 'Http Sikkerheds Headers',
@@ -697,7 +697,7 @@ $ap_translation = [
 	'FormatterSettingsInfo'		=> 'Gruppe af parametre, der er ansvarlige for finjustering af webstedet. Ændr dem ikke, medmindre du er sikker på deres handlinger.',
 	'FormatterSettingsUpdated'	=> 'Opdaterede formateringsindstillinger',
 
-	'TextHandlerSection'		=> 'Text Handler ',
+	'TextHandlerSection'		=> 'Tekstbehandler:',
 	'Typografica'				=> 'Typografisk korrekturlæser:',
 	'TypograficaInfo'			=> 'Deaktivering af denne indstilling vil fremskynde processen med at tilføje kommentarer og gemme sider.',
 	'Paragrafica'				=> 'Paragrafica markeringer:',
@@ -716,7 +716,7 @@ $ap_translation = [
 	'BracketsLinksInfo'			=> 'Deaktiverer <code>[[link]]</code> og <code>((link))</code> syntaks.',
 	'Formatters'				=> 'Deaktiver formattere:',
 	'FormattersInfo'			=> 'Deaktiverer syntaks <code>%%code%%</code> , der bruges til fremhævninger.',
-	'LegacyInlineCode'			=> 'Parse inline code',
+	'LegacyInlineCode'			=> 'Analysér inline-kode',
 	'LegacyInlineCodeInfo'		=> 'Parse wiki markup inde i <code>##code##</code> (<span class="cite">udfaset, vil blive fjernet</span>)',
 
 	'DateFormatsSection'		=> 'Dato Formater',
@@ -737,7 +737,7 @@ $ap_translation = [
 	'CanonicalInfo'				=> 'Alle links oprettes som absolutte URL\'er i formularen %1. URL\'er i forhold til serverroden i formularen %2 bør foretrækkes.',
 	'LinkTarget'				=> 'Hvis eksterne links åbner:',
 	'LinkTargetInfo'			=> 'Åbner hvert eksterne link i et nyt browservindue. Tilføjer <code>target="_blank"</code> til linksyntaxen.',
-	'Noreferrer'				=> 'noreferer:',
+	'Noreferrer'				=> 'noreferrer:',
 	'NoreferrerInfo'			=> 'Kræver at browseren ikke skal sende en HTTP referer header hvis brugeren følger hyperlinket. Tilføjer <code>rel="noreferrer"</code> til linksyntaksen.',
 	'Nofollow'					=> 'nofollow:',
 	'NofollowInfo'				=> 'Instruer nogle søgemaskiner, at hyperlinket ikke skal have indflydelse på rangeringen af linksmålet i søgemaskinens indeks. Tilføjer <code>rel="nofollow"</code> til linksyntaxen.',
@@ -1031,7 +1031,7 @@ $ap_translation = [
 	'LogTo'                => 'Til',
 	'LogSupportKey'        => 'Support nøgle',
 	'LogContext'           => 'Kontekst',
-	'LogTarget'            => 'Target',
+	'LogTarget'            => 'Mål',
 	'LogUserAgent'         => 'Bruger agent',
 	'LogReferer'           => 'Henviser',
 	'LogTotal'             => 'I Alt',
@@ -1211,7 +1211,7 @@ $ap_translation = [
 	'UsersInfo'					=> 'Her kan du ændre dine brugeres information og visse specifikke indstillinger.',
 
 	'UsersAdded'				=> 'Bruger tilføjet',
-	'UsersDeleteInfo'			=> '[User delete Info here..]',
+	'UsersDeleteInfo'			=> 'Slet bruger:',
 	'EditButton'				=> 'Redigere',
 	'UsersAddNew'				=> 'Tilføj ny bruger',
 	'UsersDelete'				=> 'Er du sikker på, at du vil fjerne bruger %1?',
@@ -1295,7 +1295,7 @@ $ap_translation = [
 	'ServerOS'					=> 'OS',
 	'ServerName'				=> 'Server navn',
 	'WebServer'					=> 'Webserver',
-	'HttpProtocol'				=> 'HTTP Protocol',
+	'HttpProtocol'				=> 'HTTP-protokol',
 	'DbVersion'					=> 'Database',
 	'SqlModesGlobal'			=> 'Sql Tilstande Globalt',
 	'SqlModesSession'			=> 'Session Af Sql- Tilstande',
@@ -1306,7 +1306,7 @@ $ap_translation = [
 	'PostMaxSize'				=> 'Maks. størrelse på indlæg',
 	'MaxExecutionTime'			=> 'Maks. udførelsestid',
 	'SessionPath'				=> 'Session sti',
-	'PhpDefaultCharset'			=> 'PHP default charset',
+	'PhpDefaultCharset'			=> 'PHP-standardtegnsæt',
 	'GZipCompression'			=> 'GZip komprimering',
 	'PhpExtensions'				=> 'PHP udvidelser',
 	'ApacheModules'				=> 'Apache moduler',
@@ -1350,7 +1350,7 @@ $ap_translation = [
 	'BbEnableInfo'				=> 'Alle andre indstillinger kan ændres i konfigurationsmappen %1.',
 	'BbStats'					=> 'Bad Adfærd har blokeret %1 adgang forsøg i de sidste 7 dage.',
 
-	'BbSummary'					=> 'Summary',
+	'BbSummary'					=> 'Resumé',
 	'BbLog'						=> 'Log',
 	'BbSettings'				=> 'Indstillinger',
 	'BbWhitelist'				=> 'Hvidliste',
@@ -1417,7 +1417,7 @@ $ap_translation = [
 	// --> Settings
 	'BbSettingsUpdated'			=> 'Opdaterede indstillinger for dårlig adfærd',
 	'BbLogRequest'				=> 'Logning af HTTP anmodning',
-	'BbLogVerbose'				=> 'Verbose',
+	'BbLogVerbose'				=> 'Detaljeret',
 	'BbLogNormal'				=> 'Normal (anbefalet)',
 	'BbLogOff'					=> 'Log ikke (ikke anbefalet)',
 	'BbSecurity'				=> 'Sikkerhed',
@@ -1463,12 +1463,12 @@ $ap_translation = [
 	'BbStrictAi'             => 'Streng AI tilstand (blok selv verificeret ikke tilladt AI)',
 	'BbStrictAiInfo'         => 'Blokerer ALLE AI crawlere ikke på tilladt liste, selv hvis verificeret.',
 	'BbAllowedAiCrawlers'    => 'Tilladte AI crawler tokens (en pr. linje)',
-	'BbAllowedAiCrawlersInfo' => 'Tokens: GPTBot, ClaudeBot, Google-Extended, PerplexityBot, Meta-ExternalAgent, Applebot-Extended, CCBot, ia_archiver',
+	'BbAllowedAiCrawlersInfo' => 'AI-tokens: GPTBot, ClaudeBot, Google-Extended, PerplexityBot, Meta-ExternalAgent, Applebot-Extended, CCBot, ia_archiver',
 
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => 'Aktiver DNSBL tjek',
 	'BbDnsblLists'           => 'DNSBL lister (en pr. linje)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => 'Standard: zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => 'Begrænsning Af Sats',
 	'BbRateLimitEnabled'     => 'Aktiver hastighedsbegrænsning',
@@ -1486,7 +1486,7 @@ $ap_translation = [
 	'BbChallengeProvider'    => 'Udbyder af udfordring',
 	'BbChallengeSiteKey'     => 'Websted nøgle',
 	'BbChallengeSecretKey'   => 'Hemmelig nøgle',
-	'BbRecaptchaMinScore'    => 'reCAPTCHA v3 min score',
+	'BbRecaptchaMinScore'    => 'reCAPTCHA v3 minimumsscore',
 
 	'BbPerformance'          => 'Ydeevne',
 	'BbSkipExtensions'       => 'Spring over udvidelser (en pr. linje)',
@@ -1511,14 +1511,14 @@ $ap_translation = [
 	'BbAdvancedHint'      => 'De fleste operatører bør ikke have behov for at ændre disse.',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => 'Bot-præsæt',
 	'BbPresetInfo'        => 'Hvilke bots at genkende. "minimal" (standard) er hurtigst; "full" er mest grundigt.',
 	'BbStrictness'        => 'Blokering kropsholdning',
 	'BbStrictnessInfo'    => 'overvåger kun logfiler, men blokerer intet; normale blokke verificerede angribere; strenge blokerer aggressivt.',
 	'BbLoggingMode'       => 'Logning',
 	'BbLoggingModeInfo'   => 'Normal (anbefales), Verbose (logger hver anmodning), Fra',
 	'BbLogModeNormal'     => 'Normal',
-	'BbLogModeVerbose'    => 'Verbose',
+	'BbLogModeVerbose'    => 'Detaljeret',
 	'BbLogModeOff'        => 'Fra',
 	'BbBehindProxy'       => 'Webstedet står bag en omvendt proxy eller CDN',
 	'BbBehindProxyInfo'   => 'Aktiverer, hvis bag Cloudflare, AWS, GCP, Hurtigt osv. Du skal tilføje proxy IP-intervaller i Advanced - uden dem, rigtige klient IP\'er kan ikke bestemmes.',
@@ -1526,7 +1526,7 @@ $ap_translation = [
 	// === Advanced section headers ===
 	'BbAdvCore'           => 'Kerne',
 	'BbAdvReverseProxy'   => 'Omvendt Proxy',
-	'BbAdvAiCrawlers'     => 'AI Crawlers',
+	'BbAdvAiCrawlers'     => 'AI-crawlere',
 	'BbAdvBotCategories'  => 'Bot Kategorier',
 	'BbAdvDnsVerification'=> 'DNS Verifikation',
 	'BbAdvRateLimits'     => 'Begrænsning Af Sats',
@@ -1609,7 +1609,7 @@ $ap_translation = [
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => 'Kun langsomt',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => 'Datointerval',
 	'BbChipResolved'         => 'Løst',
 	'BbChipStatusCode' => 'Status kode',
 	'BbChipIp'         => 'IP',
@@ -1642,7 +1642,7 @@ $ap_translation = [
 	'BbAdvancedFilters'     => 'Avancerede filtre',
 	'BbDateFrom'            => 'Fra',
 	'BbDateTo'              => 'Til',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'JA3-hash',
 	'BbSlowOnly'            => 'Kun langsomme forespørgsler (>1s)',
 
 	// === Resolved workflow ===
@@ -1683,8 +1683,8 @@ $ap_translation = [
 	'BbStatus_blocked.seo_crawler'        => 'SEO crawler blokeret',
 	'BbStatus_blocked.malicious_ua'       => 'Ondsindede Bruger-Agent',
 	'BbStatus_blocked.attack_pattern'     => 'Angreb nyttelast fundet',
-	'BbStatus_blocked.dnsbl'              => 'DNSBL match',
-	'BbStatus_blocked.httpbl'             => 'http:BL match',
+	'BbStatus_blocked.dnsbl'              => 'DNSBL-match',
+	'BbStatus_blocked.httpbl'             => 'http:BL-match',
 	'BbStatus_blocked.behavioral'         => 'Adfærdsmæssig anomali',
 	'BbStatus_blocked.fingerprint'        => 'Dårligt fingeraftryk',
 	'BbStatus_blocked.rate_limit'         => 'Sats grænse overskredet',
@@ -1706,8 +1706,8 @@ $ap_translation = [
 	'BbPresetMinimal'        => 'Minimal (standard)',
 	'BbPresetFull'           => 'Fuld',
 	'BbPresetVerifiedOnly'   => 'Kun verificeret',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => 'Uden AI',
+	'BbPresetNoSeo'          => 'Uden SEO',
 	'BbPresetEuOnly'         => 'Kun EU',
 	'BbPresetHumanOnly'      => 'Kun Til Mennesker',
 	'BbPresetCustom'         => 'Tilpasset',
@@ -1718,7 +1718,7 @@ $ap_translation = [
 	'BbStrictnessStrict'      => 'Streng',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => 'Indbygget (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
 	'BbChallengeProviderTurnstile' => 'Cloudflare Turnstile',
@@ -1758,13 +1758,13 @@ $ap_translation = [
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'Søgemaskine',
-	'BbCatAiCrawler'       => 'AI Crawler',
-	'BbCatSocialCrawler'   => 'Social Crawler',
-	'BbCatSeoCrawler'      => 'SEO Crawler',
+	'BbCatAiCrawler'       => 'AI-crawler',
+	'BbCatSocialCrawler'   => 'Social crawler',
+	'BbCatSeoCrawler'      => 'SEO-crawler',
 	'BbCatArchiveCrawler'  => 'Arkivér Crawler',
 	'BbCatMonitoring'      => 'Overvågning',
 	'BbCatFeedReader'      => 'Feed Læser',
-	'BbCatShoppingCrawler' => 'Shopping Crawler',
+	'BbCatShoppingCrawler' => 'Shoppingcrawler',
 	'BbCatCloudInfra'      => 'Cloud Infrastruktur',
 	'BbCatSecurityScanner' => 'Sikkerhedsscanner',
 	'BbCatResidentialProxy'=> 'Plejeproxy',
@@ -1772,7 +1772,7 @@ $ap_translation = [
 	'BbCatUnknown'         => 'Ukendt',
 
 	// === Placeholders ===
-	'BbJa3Placeholder' => '32-char hash',
+	'BbJa3Placeholder' => 'hash på 32 tegn',
 
 	// === Summary severity group labels ===
 	'BbSevAttackPatterns' => 'Angrib mønstre',

@@ -41,7 +41,7 @@ $lang = [
    Generic Page Text
 */
 'TitleInstallation'				=> 'WackoWiki Installatie',
-'TitleUpdate'					=> 'WackoWiki Update',
+'TitleUpdate'					=> 'WackoWiki-update',
 'Continue'						=> 'Verder gaan',
 'Back'							=> 'Terug',
 'Recommended'					=> 'aanbevolen',
@@ -140,7 +140,7 @@ $lang = [
 'DbSqlModeDesc'					=> 'De SQL modus die u wilt gebruiken.',
 'DbVendor'						=> 'Leverancier',
 'DbVendorDesc'					=> 'De database-leverancier die u gebruikt.',
-'DbCharset'						=> 'Charset',
+'DbCharset'						=> 'Tekenset',
 'DbCharsetDesc'					=> 'De database karakterset die u wilt gebruiken.',
 'DbEngine'						=> 'Motor',
 'DbEngineDesc'					=> 'De database-engine die u wilt gebruiken.',

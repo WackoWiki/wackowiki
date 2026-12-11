@@ -25,10 +25,10 @@ $insert = [
 	'login_page'		=> 'ورود به سامانه',
 	'account_page'		=> 'تنظیمات',
 
-	'whatsnew_page'		=> 'Whats New',
+	'whatsnew_page'		=> 'تازه‌ها',
 	'changes_page'		=> 'تغییرات اخیر',
 	'comments_page'		=> 'دیدگاه‌های اخیر',
-	'index_page'		=> 'Page Index',
+	'index_page'		=> 'فهرست صفحه‌ها',
 	'random_page'		=> 'صفحه تصادفی',
 
 	'tools_page_bm'		=> 'ابزارها',

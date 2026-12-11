@@ -29,7 +29,7 @@ $wacko_translation = [
 	'DeleteButton'				=> 'Radera',
 	'RemoveButton'				=> 'Radera',
 	'RenameButton'				=> 'Döp om',
-	'ResetButton'				=> 'Reset',
+	'ResetButton'				=> 'Återställ',
 	'RestoreButton'				=> 'Återställ',
 	'SaveButton'				=> 'Spara',
 	'SearchButton'				=> 'Sök',
@@ -69,7 +69,7 @@ $wacko_translation = [
 	'NewAccountAdminCreated'	=> 'Användaren %1 har skapat ett konto för dig med användarnamn "%2". För att slutföra din registrering, besök följande URL (se till att den anges som den enda raden) och ange ditt eget lösenord för åtkomst:',
 	'NewAccountUsername'		=> 'Användarnamn:',
 	'AccountLanguage'			=> 'Språk:',
-	'NewAccountEmail'			=> 'Email:',
+	'NewAccountEmail'			=> 'E-post:',
 	'NewAccountIP'				=> 'Fjärr-IP-adress:',
 	'NewAccountSignupInfo'		=> 'Följande konto har skapats:',
 
@@ -270,7 +270,7 @@ $wacko_translation = [
 	'AccessCustom'				=> 'anpassad',
 
 	// purge handler
-	'PurgePage'					=> 'Purge page',
+	'PurgePage'					=> 'Rensa sidan',
 	'NotOwnerAndCantPurge'		=> 'Du är inte ägare av sidan och du kan inte rensa den.',
 	'ReallyPurge'				=> 'OBSERVERA: Att trycka på sidan är oåterkalleligt!',
 	'SelectPurgeOptions'		=> 'Välj nödvändiga rensningsalternativ:',
@@ -280,7 +280,7 @@ $wacko_translation = [
 	'FilesPurged'				=> 'Alla bifogade filer har tagits bort.',
 	'PurgeRevisions'			=> 'Rensa alla revisioner av sidan',
 	'RevisionsPurged'			=> 'Revideringarna rensades.',
-	'PurgeButton'				=> 'Purge',
+	'PurgeButton'				=> 'Rensa',
 
 	// categories handler
 	'Categories'				=> 'Kategorier',
@@ -791,7 +791,7 @@ $wacko_translation = [
 	'UsersContact'				=> 'Kontakt',
 	'UsersList'					=> 'Visa hela listan över användare',
 	'UsersNA'					=> '[inte satt]',
-	'UsersNA2'					=> '[No]',
+	'UsersNA2'					=> '[Inga]',
 	'UsersSignupDate'			=> 'Registreringsdatum',
 	'UsersGroupMembership'		=> 'Grupp medlemskap',
 	'UsersPersonalInfo'			=> 'Personlig information',
@@ -804,7 +804,7 @@ $wacko_translation = [
 	'UsersChangesSortAsc'		=> '[Sortera stigande]',
 	'UsersChangesSortDesc'		=> '[Sortera nedåt]',
 	'UsersSessionNA'			=> '[inte registrerad]',
-	'UsersSessionHidden'		=> '[hidden]',
+	'UsersSessionHidden'		=> '[dold]',
 	'IntercomSubject'			=> 'Ämne:',
 	'IntercomMessage'			=> 'Meddelande:',
 	'IntercomCopy'				=> 'Skicka en kopia till mig',
@@ -885,7 +885,7 @@ $wacko_translation = [
 	'SettingsRename'			=> 'Döp om',
 	'MassRename'				=> 'för hela klustret',
 	'SettingsRemove'			=> 'Radera',
-	'SettingsPurge'				=> 'Purge',
+	'SettingsPurge'				=> 'Rensa',
 	'SettingsModerate'			=> 'Måttlig',
 	'SettingsPermissions'		=> 'Behörigheter',
 	'AclForEntireCluster'		=> 'för hela klustret',
@@ -1068,9 +1068,9 @@ $wacko_translation = [
 		'4'		=> 'Erkännande-DelaLika',
 		'5'		=> 'Erkännande-Icke-Kommersiell',
 		'6'		=> 'Erkännande',
-		'7'		=> 'CC0 1.0 Universal',
-		'8'		=> 'GNU Free Documentation License',
-		'9'		=> 'Public Domain / Free Use',
+		'7'		=> 'CC0 1.0 Universell',
+		'8'		=> 'GNU-licens för fri dokumentation',
+		'9'		=> 'Public domain / Fri användning',
 		'10'	=> 'Alla rättigheter reserverade',
 	],
 	'LicenseMeta'				=> [
@@ -1085,16 +1085,16 @@ $wacko_translation = [
 	'ConfigCache'				=> 'Konfigurera cache',
 	'FeedCache'					=> 'Flöde cache',
 	'PageCache'					=> 'Sidans cache',
-	'SQLCache'					=> 'SQL cache',
+	'SQLCache'					=> 'SQL-cache',
 	'TemplateCache'				=> 'Mall cache',
-	'ThumbCache'				=> 'Thumbnail cache',
+	'ThumbCache'				=> 'Miniatyr-cache',
 
 	// Embed
 	'EmbedNoURL'				=> 'Vänligen ange en adress till resursen med parametern URL. (t.ex. {{embed url="https://example.com/embed/video.mp4"}} )',
 
 	// Feed
 	'FeedTitle'					=> 'Rubrik för flöde',
-	'FeedMulti'					=> 'Multi-Feed',
+	'FeedMulti'					=> 'Multi-feed',
 	'FeedNoURL'					=> 'Ange ett flöde med Parameter URL. (t.ex. {{feed url="https://example.com/feed.xml"}} )',
 	'FeedError'					=> 'Kunde inte ladda eller tolka flödet',
 	'FeedSource'				=> 'Källa:',
@@ -1250,7 +1250,7 @@ $wacko_translation = [
 	'PasswordSameAsUsername'	=> 'Ditt lösenord är samma som ditt användarnamn.',
 	'PasswordSameAsEmail'		=> 'Ditt lösenord är samma som din e-post.',
 
-	'Timezone'					=> 'Timezone',
+	'Timezone'					=> 'Tidszon',
 	'DateFormat'				=> 'Datumformat',
 
 	'LanguageArray'	=> [
@@ -1281,7 +1281,7 @@ $wacko_translation = [
 		'ro' => 'Romanska',
 		'ru' => 'Ryska',
 		'sv' => 'Svenska',
-		'ta' => 'Tamil',
+		'ta' => 'tamil',
 		'th' => 'Thailändska',
 		'tr' => 'Turkiska',
 		'uk' => 'Ukrainska',
@@ -1327,11 +1327,11 @@ $wacko_translation = [
 	'InYears'		=> 'om %1 år',
 
 	// norm multiples
-	'ByteDecimalShort'			=> ['B', 'kB', 'MB', 'GB', 'Tuberkulos', 'PB', 'EB', 'ZB', 'YB'],
+	'ByteDecimalShort'			=> ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
 	'ByteDecimalLong'			=> ['Byte', 'Kilobyte', 'Megabyte', 'Gigabyte', 'Terabyte', 'Petabyte', 'Exabyte', 'Zettabyte', 'Yottabyte'],
 	'ByteBinaryShort'			=> ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'],
 	'ByteBinaryLong'			=> ['Byte', 'Kibibyte', 'Mebibyte', 'Gibibyte', 'Tebibyte', 'Pebibyte', 'Exbibyte', 'Zebibyte', 'Yobibyte'],
-	'PixelDecimalShort'			=> ['px', 'KP', 'MT', 'GP', 'TP', 'PP', 'EP', 'ZP', 'YP'],
+	'PixelDecimalShort'			=> ['px', 'KP', 'MP', 'GP', 'TP', 'PP', 'EP', 'ZP', 'YP'],
 	'PixelDecimalLong'			=> ['pixel', 'Kpx', 'Mpx', 'Gpx', 'Tpx', 'Ppx', 'Epx', 'Zpx', 'Ypx'],
 
 	// loading error

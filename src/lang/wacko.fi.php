@@ -29,7 +29,7 @@ $wacko_translation = [
 	'DeleteButton'				=> 'Poista',
 	'RemoveButton'				=> 'Poista',
 	'RenameButton'				=> 'Uudelleennimeä',
-	'ResetButton'				=> 'Reset',
+	'ResetButton'				=> 'Palauta',
 	'RestoreButton'				=> 'Palauta',
 	'SaveButton'				=> 'Tallenna',
 	'SearchButton'				=> 'Etsi',
@@ -69,7 +69,7 @@ $wacko_translation = [
 	'NewAccountAdminCreated'	=> 'Käyttäjä %1 on luonut sinulle käyttäjätunnuksella "%2". Jotta voit suorittaa rekisteröinnin, käy seuraava URL (varmista, että se on syötetty yhtenä rivinä) ja aseta oma käyttöoikeussalasana:',
 	'NewAccountUsername'		=> 'Käyttäjätunnus:',
 	'AccountLanguage'			=> 'Kieli:',
-	'NewAccountEmail'			=> 'Email:',
+	'NewAccountEmail'			=> 'Sähköposti:',
 	'NewAccountIP'				=> 'IP-osoitteen etäosoite:',
 	'NewAccountSignupInfo'		=> 'Seuraava tili on luotu:',
 
@@ -270,7 +270,7 @@ $wacko_translation = [
 	'AccessCustom'				=> 'mukautettu',
 
 	// purge handler
-	'PurgePage'					=> 'Purge page',
+	'PurgePage'					=> 'Puhdista sivu',
 	'NotOwnerAndCantPurge'		=> 'Et ole sivun omistaja etkä voi puhdistaa sitä.',
 	'ReallyPurge'				=> 'HUOMIO: Sivun poistaminen on peruuttamaton!',
 	'SelectPurgeOptions'		=> 'Valitse tarvittavat tyhjennysasetukset:',
@@ -280,7 +280,7 @@ $wacko_translation = [
 	'FilesPurged'				=> 'Kaikki liitetyt tiedostot poistettiin.',
 	'PurgeRevisions'			=> 'Poista kaikki sivun versiot',
 	'RevisionsPurged'			=> 'Tarkistukset poistettiin.',
-	'PurgeButton'				=> 'Purge',
+	'PurgeButton'				=> 'Tyhjennä',
 
 	// categories handler
 	'Categories'				=> 'Kategoriat',
@@ -580,7 +580,7 @@ $wacko_translation = [
 	'MassClone'					=> 'Kloonaa koko ryhmä',
 	'MassCloning'				=> 'Kloonaus klusteri.',
 	'CloneCannotRead'			=> 'Lukukelvoton sivu %1.',
-	'CloneCannotCreate'			=> 'Uncreatable page %1.',
+	'CloneCannotCreate'			=> 'Sivua %1 ei voi luoda.',
 
 	'CommentOffset'				=> 'Kommenttien sivu',
 	'CommentOffsetFirst'		=> 'ensimmäinen sivu',
@@ -651,12 +651,12 @@ $wacko_translation = [
 	'CreateNewPageTip'			=> 'Luo uusi sivu',
 
 	'CreateRandomPage'			=> 'Luo satunnainen sivu:',
-	'CreateSubPage'				=> 'Luo alasivu klusteriin: @ info: whatsthis',
+	'CreateSubPage'				=> 'Luo alasivu klusteriin:',
 	'CreatePageParentCluster'	=> 'Luo sivu ylemmän tason ryhmään:',
 	'CreatePageDenied'			=> 'Sinulla ei ole tarvittavia käyttöoikeuksia.',
 	'CreatePageDeniedAddress'	=> 'Sinulla ei ole oikeutta luoda sivua tähän osoitteeseen.',
 	'PageAlreadyExists'			=> 'Osoitteen mukaan, jos sivu %1 on jo olemassa.',
-	'PageAlreadyExistsEdit'		=> 'Do you want %1 it?',
+	'PageAlreadyExistsEdit'		=> 'Haluatko %1 sen?',
 	'PageAlreadyExistsEdit2'	=> 'muokkaa',
 	'PageAlreadyExistsEditDenied'	=> 'Et voi muokata sitä.',
 
@@ -720,7 +720,7 @@ $wacko_translation = [
 	'EmailForgotMessage'		=> 'Joku (ehkä sinä) unohti salasanasi %1:lle.' . "\n" . 'Kirjautumisesi: %2'."\n\n" . 'Klikkaa linkkiä tai kopioi se selaimen osoiteriville vaihtaaksesi salasanaa.' . "\n" . '%3'."\n\n",
 	'CodeWasSent'				=> 'Salasanan palautus ohjeet lähetettiin sinulle sähköpostitse.',
 	'WrongCode'					=> 'Väärä koodi',
-	'ChangePasswordForUser'		=> '%1\'s password change',
+	'ChangePasswordForUser'		=> '%1 salasanan vaihto',
 
 	'Watchers'					=> 'Luettelo seuraajista %1',
 	'WatchersFor'				=> 'Tarkkailijat',
@@ -791,7 +791,7 @@ $wacko_translation = [
 	'UsersContact'				=> 'Yhteystieto',
 	'UsersList'					=> 'Näytä koko luettelo käyttäjistä',
 	'UsersNA'					=> '[ei asetettu]',
-	'UsersNA2'					=> '[No]',
+	'UsersNA2'					=> '[Ei mitään]',
 	'UsersSignupDate'			=> 'Ilmoittautuminen päivämäärä',
 	'UsersGroupMembership'		=> 'Ryhmän jäsenyys',
 	'UsersPersonalInfo'			=> 'Henkilökohtaiset tiedot',
@@ -804,11 +804,11 @@ $wacko_translation = [
 	'UsersChangesSortAsc'		=> '[Lajittele nousevaksi]',
 	'UsersChangesSortDesc'		=> '[Lajittele laskevaksi]',
 	'UsersSessionNA'			=> '[ei tallennettu]',
-	'UsersSessionHidden'		=> '[hidden]',
+	'UsersSessionHidden'		=> '[piilotettu]',
 	'IntercomSubject'			=> 'Aihe:',
 	'IntercomMessage'			=> 'Viesti:',
 	'IntercomCopy'				=> 'Lähetä minulle kopio',
-	'IntercomSubjectN'			=> '[start a new topic]',
+	'IntercomSubjectN'			=> '[aloita uusi keskustelu]',
 	'IntercomDisabled'			=> 'Valitettavasti et halua tai et voi vastaanottaa henkilökohtaisia viestejä.',
 	'IntercomHint'				=> 'Ole hyvä ja kirjaudu ensin ja seuraa linkkiä uudelleen, jos haluat vastata vastaanottamaasi henkilökohtaiseen viestiin.',
 	'IntercomDesc'				=> 'Huomautus: Lähettämällä sähköpostin vastaanottajalle siirrettyjä henkilökohtaisia viestejä paljastamatta osoitetta. Vastaanottaja voi vastata sinulle käyttämällä samanlaista lomaketta profiilisi sivulla. ',
@@ -885,7 +885,7 @@ $wacko_translation = [
 	'SettingsRename'			=> 'Uudelleennimeä',
 	'MassRename'				=> 'koko klusterille',
 	'SettingsRemove'			=> 'Poista',
-	'SettingsPurge'				=> 'Purge',
+	'SettingsPurge'				=> 'Tyhjennä',
 	'SettingsModerate'			=> 'Kohtalainen',
 	'SettingsPermissions'		=> 'Käyttöoikeudet',
 	'AclForEntireCluster'		=> 'koko klusterille',
@@ -1068,8 +1068,8 @@ $wacko_translation = [
 		'4'		=> 'Nimeä-Jaalike',
 		'5'		=> 'Nimeä-EiKaupallinen',
 		'6'		=> 'Nimeä',
-		'7'		=> 'CC0 1.0 Universal',
-		'8'		=> 'GNU Free Documentation License',
+		'7'		=> 'CC0 1.0 Yleinen',
+		'8'		=> 'GNU:n vapaa dokumentaatioilisenssi',
 		'9'		=> 'Julkinen Verkkotunnus / Vapaa Käyttö',
 		'10'	=> 'Kaikki Oikeudet Pidätetään',
 	],
@@ -1087,7 +1087,7 @@ $wacko_translation = [
 	'PageCache'					=> 'Sivun välimuisti',
 	'SQLCache'					=> 'SQL välimuisti',
 	'TemplateCache'				=> 'Sivupohjan välimuisti',
-	'ThumbCache'				=> 'Thumbnail cache',
+	'ThumbCache'				=> 'Pikkukuvien välimuisti',
 
 	// Embed
 	'EmbedNoURL'				=> 'Määritä resurssin osoite parametrin URL-osoitteella. (esim. {{embed url="https://example.com/embed/video.mp4"}} )',
@@ -1250,7 +1250,7 @@ $wacko_translation = [
 	'PasswordSameAsUsername'	=> 'Salasanasi on sama kuin käyttäjänimesi.',
 	'PasswordSameAsEmail'		=> 'Salasanasi on sama kuin sähköpostiosoitteesi.',
 
-	'Timezone'					=> 'Timezone',
+	'Timezone'					=> 'Aikavyöhyke',
 	'DateFormat'				=> 'Päivämäärän muoto',
 
 	'LanguageArray'	=> [
@@ -1281,11 +1281,11 @@ $wacko_translation = [
 		'ro' => 'Roomaani',
 		'ru' => 'Venäjä',
 		'sv' => 'Ruotsi',
-		'ta' => 'Tamil',
+		'ta' => 'tamilli',
 		'th' => 'Thaimaalainen',
 		'tr' => 'Turkki',
 		'uk' => 'Ukraina',
-		'vi' => 'Vietnamese',
+		'vi' => 'vietnamilainen',
 		'zh' => 'Kiina',
 		'zh-tw' => 'Kiina',
 	],
@@ -1328,11 +1328,11 @@ $wacko_translation = [
 
 	// norm multiples
 	'ByteDecimalShort'			=> ['B', 'kt', 'Mt', 'Gt', 'Tt', 'Pt', 'Et', 'ZB', 'YB'],
-	'ByteDecimalLong'			=> ['Tavu', 'Kilobyte', 'Megabyte', 'Gigabyte', 'Terabyte', 'Petabyte', 'Exabyte', 'Zettabyte', 'Yottabyte'],
+	'ByteDecimalLong'			=> ['Tavu', 'Kilotavu', 'Megatavu', 'Gigatavu', 'Teratavu', 'Petatavu', 'Eksatavu', 'Zettatavu', 'Yottatavu'],
 	'ByteBinaryShort'			=> ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'],
-	'ByteBinaryLong'			=> ['Tavu', 'Kibibyte', 'Mebibyte', 'Gibibyte', 'Tebibyte', 'Pebibyte', 'Exbibyte', 'Zebibyte', 'Yobibyte'],
+	'ByteBinaryLong'			=> ['Tavu', 'Kibitavu', 'Mebitavu', 'Gibitavu', 'Tebitavu', 'Pebitavu', 'Eksbitavu', 'Zebitavu', 'Yobitavu'],
 	'PixelDecimalShort'			=> ['px', 'KP', 'MP', 'GP', 'TP', 'PP', 'EP', 'ZP', 'YP'],
-	'PixelDecimalLong'			=> ['pikseli', 'Kpx', 'Mpx', 'Gpx', 'TPX', 'PPX', 'Epx', 'Zpx', 'Ypx'],
+	'PixelDecimalLong'			=> ['pikseli', 'Kpx', 'Mpx', 'Gpx', 'Tpx', 'Ppx', 'Epx', 'Zpx', 'Ypx'],
 
 	// loading error
 	'UnknownAction'				=> 'Tuntematon toiminto',

@@ -3,38 +3,34 @@
 $insert = [
 	'lang'				=> 'tr',
 
-	'home_page_body'		=> 'file:/wacko_logo.png?right' . "\n" .
-			'**Welcome to your ((WackoWiki:Doc/English WackoWiki)) site!**' . "\n\n" .
-			'Click after you have ((/Login logged in)) on the "Edit this page" link at the bottom to get started.' . "\n\n" .
-			'Documentation can be found at WackoWiki:Doc/English.' . "\n" .
-			'Useful pages: ((WackoWiki:Doc/English/Formatting Formatting)), ((/Search Search)).' . "\n\n",
-	'root_page'			=> 'Home Page',
+	'home_page_body'		=> "file:/wacko_logo.png?right\n**((WackoWiki:Doc/English WackoWiki)) sitenize hoş geldiniz!**\n\n((/Giriş yap) giriş yaptıktan sonra başlamak için sayfanın altındaki \"Bu sayfayı düzenle\" bağlantısına tıklayın.\n\nBelgeler WackoWiki:Doc/English adresinde bulunabilir.\nFaydalı sayfalar: ((WackoWiki:Doc/English/Formatting Biçimlendirme)), ((/Ara Ara)).\n\n",
+	'root_page'			=> 'Ana Sayfa',
 	'tools_page'		=> 'Yönetici araçları',
 
-	'category_page'		=> 'Category',
-	'groups_page'		=> 'Groups',
-	'users_page'		=> 'Users',
+	'category_page'		=> 'Kategori',
+	'groups_page'		=> 'Gruplar',
+	'users_page'		=> 'Kullanıcılar',
 
-	'help_page'			=> 'Help',
-	'terms_page'		=> 'Terms of Use',
-	'privacy_page'		=> 'Privacy policy',
+	'help_page'			=> 'Yardım',
+	'terms_page'		=> 'Kullanım Koşulları',
+	'privacy_page'		=> 'Gizlilik Politikası',
 
-	'registration_page'	=> 'Registration',
+	'registration_page'	=> 'Kayıt',
 	'password_page'		=> 'Şifre',
 	'search_page'		=> 'Ara',
-	'login_page'		=> 'Login',
+	'login_page'		=> 'Giriş',
 	'account_page'		=> 'Ayarlar',
 
-	'whatsnew_page'		=> 'Whats New',
-	'changes_page'		=> 'Recent Changes',
-	'comments_page'		=> 'Recently Commented',
-	'index_page'		=> 'Page Index',
-	'random_page'		=> 'Random Page',
+	'whatsnew_page'		=> 'Yenilikler',
+	'changes_page'		=> 'Son Değişiklikler',
+	'comments_page'		=> 'Yorumlananlar',
+	'index_page'		=> 'Sayfa Dizini',
+	'random_page'		=> 'Rastgele Sayfa',
 
 	'tools_page_bm'		=> 'Araçlar',
-	'whatsnew_page_bm'	=> 'Changes',
-	'changes_page_bm'	=> 'Changes',
-	'comments_page_bm'	=> 'Comments',
-	'index_page_bm'		=> 'Index',
-	'random_page_bm'	=> 'Random',
+	'whatsnew_page_bm'	=> 'Değişiklikler',
+	'changes_page_bm'	=> 'Değişiklikler',
+	'comments_page_bm'	=> 'Yorumlar',
+	'index_page_bm'		=> 'Dizin',
+	'random_page_bm'	=> 'Rastgele',
 ];

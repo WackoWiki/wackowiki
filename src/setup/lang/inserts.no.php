@@ -25,7 +25,7 @@ $insert = [
 	'login_page'		=> 'Innlogging',
 	'account_page'		=> 'Innstillinger',
 
-	'whatsnew_page'		=> 'Whats New',
+	'whatsnew_page'		=> 'Hva er nytt',
 	'changes_page'		=> 'Nylige endringer',
 	'comments_page'		=> 'Nylig kommentert',
 	'index_page'		=> 'Side indeks',

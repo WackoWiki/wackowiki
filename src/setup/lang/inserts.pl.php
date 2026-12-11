@@ -35,6 +35,6 @@ $insert = [
 	'whatsnew_page_bm'	=> 'Zmiany',
 	'changes_page_bm'	=> 'Zmiany',
 	'comments_page_bm'	=> 'Komentowane',
-	'index_page_bm'		=> 'Index',
+	'index_page_bm'		=> 'Indeks',
 	'random_page_bm'	=> 'Losową',
 ];

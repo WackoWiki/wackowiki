@@ -56,8 +56,8 @@ $ap_translation = [
 	'Remove'					=> 'Radera',
 	'Enabled'					=> 'Aktiverad',
 	'Disabled'					=> 'Inaktiverad',
-	'None'						=> 'none',
-	'Mandatory'					=> 'Mandatory',
+	'None'						=> 'Ingen',
+	'Mandatory'					=> 'Obligatorisk',
 	'Admin'						=> 'Administratör',
 	'Min'						=> 'Minsta',
 	'Max'						=> 'Max',
@@ -182,7 +182,7 @@ $ap_translation = [
 	// Dashboard module
 	'main'		=> [
 		'name'		=> 'Huvudmeny',
-		'title'		=> 'WackoWiki Administration',
+		'title'		=> 'WackoWiki-administration',
 	],
 
 	// Inconsistencies module
@@ -254,7 +254,7 @@ $ap_translation = [
 	// Main module
 	'MainNote'					=> 'Obs: Det rekommenderas att åtkomst till webbplatsen tillfälligt blockeras för administrativt underhåll.',
 
-	'PurgeSessions'				=> 'Purge',
+	'PurgeSessions'				=> 'Rensa',
 	'PurgeSessionsTip'			=> 'Rensa alla sessioner',
 	'PurgeSessionsConfirm'		=> 'Är du säker på att du vill rensa alla sessioner? Detta kommer att logga ut alla användare.',
 	'PurgeSessionsExplain'		=> 'Rensa alla sessioner. Detta kommer att logga ut alla användare genom att trunkera auth_token tabellen.',
@@ -308,7 +308,7 @@ $ap_translation = [
 	'MenuItems'					=> 'Menyobjekt:',
 	'MenuItemsInfo'				=> 'Standard antal visade menyobjekt (kan behöva stöd i mallarna).',
 
-	'HandlerSection'			=> 'Handlers',
+	'HandlerSection'			=> 'Hanterare',
 	'HideRevisions'				=> 'Dölj revisioner:',
 	'HideRevisionsInfo'			=> 'Standardvisning av revisioner av sidan.',
 	'AttachmentHandler'			=> 'Aktivera bilaga-hanterare:',
@@ -369,7 +369,7 @@ $ap_translation = [
 		'4'		=> 'den aktuella sidan',
 	],
 
-	'XmlSitemap'				=> 'XML sitemap:',
+	'XmlSitemap'				=> 'XML-sitemap:',
 	'XmlSitemapInfo'			=> 'Skapar en XML-fil som heter %1 i XML-mappen. Du kan lägga till sökvägen till webbplatskartan i robots.txt-filen i din rotkatalog enligt följande:',
 	'XmlSitemapGz'				=> 'Komprimering av XML-webbplatskarta:',
 	'XmlSitemapGzInfo'			=> 'Om du vill, kan du komprimera din webbplatskarta textfil med gzip för att minska ditt bandbreddskrav.',
@@ -617,10 +617,10 @@ $ap_translation = [
 	'TlsSection'				=> 'TLS inställningar',
 	'TlsConnection'				=> 'TLS anslutning:',
 	'TlsConnectionInfo'			=> 'Använd TLS-säkrad anslutning. <span class="cite">Aktivera det förinstallerade TLS-certifikatet på servern, annars förlorar du åtkomst till adminpanelen!</span><br>Det avgör också om flaggan för Cookie Secure Flag är satt: <code>Secure</code> -flaggan anger om cookies endast ska skickas över säkra anslutningar.',
-	'TlsImplicit'				=> 'Mandatory TLS:',
+	'TlsImplicit'				=> 'Obligatorisk TLS:',
 	'TlsImplicitInfo'			=> 'Återanslut klienten från HTTP till HTTPS. Med alternativet inaktiverat kan klienten bläddra genom en öppen HTTP-kanal.',
 
-	'HttpSecurityHeaders'		=> 'HTTP Security Headers',
+	'HttpSecurityHeaders'		=> 'HTTP-säkerhetshuvud',
 	'EnableSecurityHeaders'		=> 'Aktivera säkerhetsrubriker:',
 	'EnableSecurityHeadersinfo'	=> 'Ställ in säkerhetshuvuden (frame busting, clickjacking/XSS/CSRF-skydd). <br>CSP kan orsaka problem i vissa situationer (t.ex. under utveckling), eller när du använder plugins som förlitar sig på externa resurser som bilder eller skript. <br>Inaktivera innehållets säkerhetspolicy är en säkerhetsrisk!',
 	'Csp'						=> 'Säkerhetspolicy för innehåll (CSP):',
@@ -698,7 +698,7 @@ $ap_translation = [
 	'SafeHtml'					=> 'Filtrerar HTML:',
 	'SafeHtmlInfo'				=> 'Förhindrar att farliga HTML-objekt sparas. Att stänga av filtret på en öppen webbplats med HTML-stöd är <span class="underline">extremt</span> oönskat!',
 
-	'WackoFormatterSection'		=> 'Wiki Text Formatter (Wacko Formatter)',
+	'WackoFormatterSection'		=> 'Wiki-textformaterare (Wacko Formatter)',
 	'X11colors'					=> 'X11 färger användning:',
 	'X11colorsInfo'				=> 'Utökar de tillgängliga färgerna för <code>??(färg) bakgrund??</code> och <code>!!(färg) text!!</code>Inaktivera detta alternativ snabbar upp processerna för att lägga till kommentarer och spara sidor.',
 	'WikiLinks'					=> 'Inaktivera wikisänkar:',
@@ -707,7 +707,7 @@ $ap_translation = [
 	'BracketsLinksInfo'			=> 'Inaktiverar <code>[[link]]</code> och <code>((link))</code> syntax.',
 	'Formatters'				=> 'Inaktivera format:',
 	'FormattersInfo'			=> 'Inaktiverar <code>%%code%%</code> syntax, används för highlighters.',
-	'LegacyInlineCode'			=> 'Parse inline code',
+	'LegacyInlineCode'			=> 'Tolka inline-kod',
 	'LegacyInlineCodeInfo'		=> 'Tolka wiki-markering inuti <code>##kod##</code> (<span class="cite">föråldrat, kommer att tas bort</span>)',
 
 	'DateFormatsSection'		=> 'Datumformat',
@@ -719,7 +719,7 @@ $ap_translation = [
 	'TimeFormatSecondsInfo'		=> '(timmar, minuter, sekunder)',
 	'NameDateMacro'				=> 'Formatet på <code>::@::</code> makron:',
 	'NameDateMacroInfo'			=> '(namn, tid), t.ex. <code>Användarnamn (17.11.2016 16:48)</code>',
-	'Timezone'					=> 'Timezone:',
+	'Timezone'					=> 'Tidszon:',
 	'TimezoneInfo'				=> 'Tidszon att använda för att visa tider för användare som inte är inloggade (gäster). Inloggade användare kan ändra sin tidszon i sina användarinställningar.',
 	'AmericanDate'				=> 'Amerikansk datum:',
 	'AmericanDateInfo'			=> 'Använder amerikanskt datumformat som standard för engelska.',
@@ -812,7 +812,7 @@ $ap_translation = [
 	'SandboxPageInfo'			=> 'Sida där användare kan öva sina wiki-markeringsfärdigheter.',
 	'HelpPage'					=> 'Hjälp:',
 	'HelpPageInfo'				=> 'Sektionen för dokumentation för att arbeta med webbplatsverktyg.',
-	'IndexPage'					=> 'Index:',
+	'IndexPage'					=> 'Innehållsförteckning:',
 	'IndexPageInfo'				=> 'Sida med en lista över alla sidor (åtgärd %1).',
 	'RandomPage'				=> 'Slumpmässig:',
 	'RandomPageInfo'			=> 'Laddar en slumpmässig sida (åtgärd %1).',
@@ -824,7 +824,7 @@ $ap_translation = [
 
 	'EmailNotification'			=> 'E-postmeddelande:',
 	'EmailNotificationInfo'		=> 'Tillåt e-postavisering. Sätt till Aktiverad för att aktivera e-postaviseringar, inaktiverad för att inaktivera dem. Observera att inaktivering av e-postmeddelanden inte har någon effekt på e-post som genereras som en del av användarens registreringsprocess.',
-	'Autosubscribe'				=> 'Autosubscribe:',
+	'Autosubscribe'				=> 'Prenumerera automatiskt:',
 	'AutosubscribeInfo'			=> 'Meddela automatiskt ägaren av sidändringar.',
 
 	'NotificationSection'		=> 'Standardinställningar för användaraviseringar',
@@ -847,7 +847,7 @@ $ap_translation = [
 	'AllowMassemailDefaultInfo'	=> 'Skicka endast meddelanden till de användare som har tillåtit administratörer att skicka information till dem.',
 
 	// Resync settings
-	'Synchronize'				=> 'Synchronize',
+	'Synchronize'				=> 'Synkronisera',
 	'UserStatsSynched'			=> 'Användarstatistik synkroniserad.',
 	'PageStatsSynched'			=> 'Sidstatistik synkroniserad.',
 	'FeedsUpdated'				=> 'RSS-flöden uppdaterade.',
@@ -871,7 +871,7 @@ $ap_translation = [
 
 	'Feeds'						=> 'Flöden',
 	'FeedsInfo'					=> 'När det gäller direkt redigering av sidor i databasen kan innehållet i RSS-flöden inte återspegla de ändringar som gjorts. <br>Denna funktion synkroniserar RSS-kanalerna med databasens aktuella tillstånd.',
-	'XmlSiteMap'				=> 'XML Sitemap',
+	'XmlSiteMap'				=> 'XML-sitemap',
 	'XmlSiteMapInfo'			=> 'Denna funktion synkroniserar XML-Sitemap med det aktuella tillståndet i databasen.',
 	'XmlSiteMapPeriod'			=> 'Period %1 dagar. Senast skriven %2.',
 	'XmlSiteMapView'			=> 'Visa sajtkarta i ett nytt fönster.',
@@ -949,19 +949,19 @@ $ap_translation = [
 	'FileTypes'					=> 'Typer av fil',
 	'UploadOnlyImages'			=> 'Tillåt endast uppladdning av bilder:',
 	'UploadOnlyImagesInfo'		=> 'Tillåt endast uppladdning av bildfiler på sidan.',
-	'AllowedUploadExts'			=> 'Tillåtna filtyper',
+	'AllowedUploadExts'			=> 'Tillåtna filtyper:',
 	'AllowedUploadExtsInfo'		=> 'Tillåtna tillägg för att ladda upp filer, kommaseparerade (dvs. <code>png, ogg, mp4</code>); annars är alla filtillägg tillåtna.<br>Du bör begränsa de tillåtna filtilläggen till det minimum som krävs för att din webbplats ska fungera korrekt.',
 	'CheckMimetype'				=> 'Kontrollera MIME-typ:',
 	'CheckMimetypeInfo'			=> 'Vissa webbläsare kan luras att anta en felaktig mimetyp för uppladdade filer. Detta alternativ säkerställer att sådana filer som kan orsaka detta avvisas.',
-	'SvgSanitizer'				=> 'SVG sanitizer:',
+	'SvgSanitizer'				=> 'SVG-rensare:',
 	'SvgSanitizerInfo'			=> 'Detta gör det möjligt att sanera SVG-filer för att förhindra att SVG/XML-sårbarheter laddas upp.',
 	'TranslitFileName'			=> 'Translitterera filnamn:',
 	'TranslitFileNameInfo'		=> 'Om det är tillämpligt och det inte finns något behov av att ha Unicode-tecken, rekommenderas det starkt att endast acceptera alfanumeriska tecken i filnamn.',
 	'TranslitCaseFolding'		=> 'Konvertera filnamn till gemensamt:',
 	'TranslitCaseFoldingInfo'	=> 'Detta alternativ är endast effektivt med aktiv translitteration.',
 
-	'Thumbnails'				=> 'Thumbnails',
-	'CreateThumbnail'			=> 'Create thumbnail:',
+	'Thumbnails'				=> 'Miniatyrer',
+	'CreateThumbnail'			=> 'Skapa miniatyrbild:',
 	'CreateThumbnailInfo'		=> 'Skapa en miniatyrbild i alla tänkbara situationer.',
 	'ImageQuality'				=> 'Förinställd bildkvalitet:',
 	'ImageQualityInfo'			=> 'Kvalitet vid skalning av en miniatyrbild. Förinställningar som plockar per-codec värden som ger ett jämförbart perceptuellt resultat.',
@@ -1005,7 +1005,7 @@ $ap_translation = [
 		'1'		=> 'kritisk',
 		'2'		=> 'högsta',
 		'3'		=> 'hög',
-		'4'		=> 'medium',
+		'4'		=> 'medel',
 		'5'		=> 'låg',
 		'6'		=> 'lägsta',
 		'7'		=> 'felsökning',
@@ -1022,7 +1022,7 @@ $ap_translation = [
 	'LogTo'                => 'Till',
 	'LogSupportKey'        => 'Support nyckel',
 	'LogContext'           => 'Kontext',
-	'LogTarget'            => 'Target',
+	'LogTarget'            => 'Mål',
 	'LogUserAgent'         => 'Användar agent',
 	'LogReferer'           => 'Referens',
 	'LogTotal'             => 'Totalt',
@@ -1286,7 +1286,7 @@ $ap_translation = [
 	'ServerOS'					=> 'OS',
 	'ServerName'				=> 'Serverns namn',
 	'WebServer'					=> 'Webbserver',
-	'HttpProtocol'				=> 'HTTP Protocol',
+	'HttpProtocol'				=> 'HTTP-protokoll',
 	'DbVersion'					=> 'Databas',
 	'SqlModesGlobal'			=> 'Globala SQL-lägen',
 	'SqlModesSession'			=> 'Session för SQL-lägen',
@@ -1297,7 +1297,7 @@ $ap_translation = [
 	'PostMaxSize'				=> 'Posta max storlek',
 	'MaxExecutionTime'			=> 'Max körningstid',
 	'SessionPath'				=> 'Sessionens sökväg',
-	'PhpDefaultCharset'			=> 'PHP default charset',
+	'PhpDefaultCharset'			=> 'PHP:s standardteckenkodning',
 	'GZipCompression'			=> 'GZip-komprimering',
 	'PhpExtensions'				=> 'PHP-tillägg',
 	'ApacheModules'				=> 'Apache-moduler',
@@ -1341,13 +1341,13 @@ $ap_translation = [
 	'BbEnableInfo'				=> 'Alla andra inställningar kan ändras i konfigurationsmappen %1.',
 	'BbStats'					=> 'Bad Behaviour har stoppat %1 tillgång försök under de senaste 7 dagarna.',
 
-	'BbSummary'					=> 'Summary',
+	'BbSummary'					=> 'Sammanfattning',
 	'BbLog'						=> 'Logg',
 	'BbSettings'				=> 'Inställningar',
 	'BbWhitelist'				=> 'Vitlista',
 
 	// --> Log
-	'BbHits'					=> 'Hits',
+	'BbHits'					=> 'Träffar',
 	'BbRecordsFiltered'			=> 'Visar %1 av %2 poster filtrerade av',
 	'BbStatus'					=> 'Status',
 	'BbBlocked'					=> 'Blockerad',
@@ -1408,7 +1408,7 @@ $ap_translation = [
 	// --> Settings
 	'BbSettingsUpdated'			=> 'Uppdaterade Bad Behaviour inställningar',
 	'BbLogRequest'				=> 'HTTP-begäran för loggning',
-	'BbLogVerbose'				=> 'Verbose',
+	'BbLogVerbose'				=> 'Detaljerad',
 	'BbLogNormal'				=> 'Normal (rekommenderas)',
 	'BbLogOff'					=> 'Logg ej (rekommenderas inte)',
 	'BbSecurity'				=> 'Säkerhet',
@@ -1445,8 +1445,8 @@ $ap_translation = [
 	'BbEnableAgenticInfo'      => 'Detektera AI-agent mönster: think-då-fetch, icke-linjär navigering, precision targeting.',
 	'BbStrictSearchEngines'    => 'Stränga sökmotorer',
 	'BbStrictSearchEnginesInfo' => 'Tillämpa strängare kontroller för overifierade sökmotorrobotar (Googlebot, Bingbot, …) innan de släpps igenom.',
-	'BbEnableDynamicIp'        => 'Enable Dynamic IP Range Fetching',
-	'BbEnableDynamicIpInfo'    => 'Fetch official IP ranges from Google, Bing, OpenAI, Anthropic, Apple, etc. (cached 24h, stale fallback 7 days).',
+	'BbEnableDynamicIp'        => 'Hämta dynamiska IP-intervall',
+	'BbEnableDynamicIpInfo'    => 'Hämta officiella IP-intervall från Google, Bing, OpenAI, Anthropic, Apple med flera (cachas 24 timmar, föråldrad återgång 7 dagar).',
 
 	'BbAiCrawlers'           => 'AI Crawler kontroll',
 	'BbBlockUnverifiedAi'    => 'Blockera overifierade AI-sökare',
@@ -1454,12 +1454,12 @@ $ap_translation = [
 	'BbStrictAi'             => 'Strikt AI-läge (block även verifierat otillåtet AI)',
 	'BbStrictAiInfo'         => 'Blockerar ALLA AI-krypskyttar som inte är tillåtna i listan även om de är verifierade.',
 	'BbAllowedAiCrawlers'    => 'Tillåtna AI crawler-tokens (en per rad)',
-	'BbAllowedAiCrawlersInfo' => 'Tokens: GPTBot, ClaudeBot, Google-Extended, PerplexityBot, Meta-ExternalAgent, Applebot-Extended, CCBot, ia_archiver',
+	'BbAllowedAiCrawlersInfo' => 'Token: GPTBot, ClaudeBot, Google-Extended, PerplexityBot, Meta-ExternalAgent, Applebot-Extended, CCBot, ia_archiver',
 
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => 'Aktivera DNSBL-kontroller',
 	'BbDnsblLists'           => 'DNSBL listor (en per rad)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => 'Standard: zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => 'Betygsätt Begränsning',
 	'BbRateLimitEnabled'     => 'Aktivera hastighetsbegränsning',
@@ -1489,12 +1489,12 @@ $ap_translation = [
 	'BbBlockedCountries'     => 'Blockerade länder (ISO-koder, en per rad)',
 	'BbBlockedAsns'          => 'Blockerade ASNs (en per rad)',
 
-	'BbBlockPage'                  => 'Block Page',
-	'BbShowDetailedBlockPage'      => 'Show detailed block page',
-	'BbShowDetailedBlockPageInfo'  => 'Show reason, request URI, and technical support key on the block page. Recommended for production.',
-	'BbShowContactInfo'            => 'Show contact info on block page',
-	'BbShowContactInfoInfo'        => 'Show admin email on the block page (only takes effect when detailed block page is enabled).',
-	'BbSettingsSaveFailed'         => 'Failed to save Bad Behaviour settings',
+	'BbBlockPage'                  => 'Blockeringssida',
+	'BbShowDetailedBlockPage'      => 'Visa detaljerad blockeringssida',
+	'BbShowDetailedBlockPageInfo'  => 'Visa orsak, begärans URI och teknisk supportnyckel på blockeringssidan. Rekommenderas i produktion.',
+	'BbShowContactInfo'            => 'Visa kontaktuppgifter på blockeringssidan',
+	'BbShowContactInfoInfo'        => 'Visa administratörens e-postadress på blockeringssidan (gäller endast när den detaljerade blockeringssidan är aktiverad).',
+	'BbSettingsSaveFailed'         => 'Kunde inte spara inställningarna för Bad Behaviour',
 
 	// === Basic section ===
 	'BbBasicSection'      => 'Grundläggande inställningar',
@@ -1502,14 +1502,14 @@ $ap_translation = [
 	'BbAdvancedHint'      => 'De flesta operatörer bör inte behöva ändra på dessa.',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => 'Förinställning för botar',
 	'BbPresetInfo'        => 'Vilka robotar att känna igen. "minimal" (standard) är snabbast; "full" är mest grundläggande.',
 	'BbStrictness'        => 'Blockerar hållning',
 	'BbStrictnessInfo'    => 'monitor-only loggar men blockerar ingenting; normala block verifierade attackerare; strikta block aggressivt.',
 	'BbLoggingMode'       => 'Loggar',
 	'BbLoggingModeInfo'   => 'Normal (rekommenderas), Verbose (loggar varje begäran), Av',
 	'BbLogModeNormal'     => 'Normal',
-	'BbLogModeVerbose'    => 'Verbose',
+	'BbLogModeVerbose'    => 'Detaljerad',
 	'BbLogModeOff'        => 'Av',
 	'BbBehindProxy'       => 'Webbplatsen är bakom en omvänd proxy eller CDN',
 	'BbBehindProxyInfo'   => 'Aktivera om bakom Cloudflare, AWS, GCP, Snabbt, etc. Du måste lägga till proxy IP-intervall i Avancerat — utan dem kan verkliga klient-IP-adresser inte fastställas.',
@@ -1517,7 +1517,7 @@ $ap_translation = [
 	// === Advanced section headers ===
 	'BbAdvCore'           => 'Kärna',
 	'BbAdvReverseProxy'   => 'Omvänd proxy',
-	'BbAdvAiCrawlers'     => 'AI Crawlers',
+	'BbAdvAiCrawlers'     => 'AI-crawlers',
 	'BbAdvBotCategories'  => 'Bot Kategorier',
 	'BbAdvDnsVerification'=> 'Verifiering av DNS',
 	'BbAdvRateLimits'     => 'Betygsätt Begränsning',
@@ -1600,7 +1600,7 @@ $ap_translation = [
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => 'Endast långsamt',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => 'Datumintervall',
 	'BbChipResolved'         => 'Löst',
 	'BbChipStatusCode' => 'Statuskod',
 	'BbChipIp'         => 'IP',
@@ -1621,19 +1621,19 @@ $ap_translation = [
 	'BbChars'                => 'tecken',
 
 	// === Custom rules ===
-	'BbCustomRules'                => 'Custom Rules',
-	'BbCustomRulesLabel'           => 'Custom rules (one JSON object per line)',
-	'BbCustomRulesInfo'            => 'Each line is a JSON object with keys: type (ip|ua_regex|ua_contains|asn|country|header), value, action (allow|block|challenge|log), and id. Example: {"type":"ua_regex","value":"/Googlebot/i","action":"log","id":"audit_googlebot"}',
+	'BbCustomRules'                => 'Egna regler',
+	'BbCustomRulesLabel'           => 'Egna regler (ett JSON-objekt per rad)',
+	'BbCustomRulesInfo'            => 'Varje rad är ett JSON-objekt med nycklarna: type (ip|ua_regex|ua_contains|asn|country|header), value, action (allow|block|challenge|log) och id. Exempel: {"type":"ua_regex","value":"/Googlebot/i","action":"log","id":"audit_googlebot"}',
 
 	// === Body scan ===
-	'BbBodyScanSkipFields'         => 'Body scan skip fields',
-	'BbBodyScanSkipFieldsInfo'     => 'One field name per line. Fields listed are skipped during SQL/XSS body inspection.',
+	'BbBodyScanSkipFields'         => 'Fält som hoppas över vid bodygenomsökning',
+	'BbBodyScanSkipFieldsInfo'     => 'Ett fältnamn per rad. De angivna fälten hoppas över vid kontroll av SQL/XSS i brödtexten.',
 
 	// === Advanced filters ===
 	'BbAdvancedFilters'     => 'Avancerade filter',
 	'BbDateFrom'            => 'Från',
 	'BbDateTo'              => 'Till',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'JA3-hash',
 	'BbSlowOnly'            => 'Endast långsamma förfrågningar (>1s)',
 
 	// === Resolved workflow ===
@@ -1642,7 +1642,7 @@ $ap_translation = [
 	'BbResolvedAll'         => 'Aktiv + löst',
 	'BbResolved'            => 'löst',
 	'BbActionResolve'       => 'lösa',
-	'BbActionUnresolve'     => 'unresolve',
+	'BbActionUnresolve'     => 'markera som olöst',
 	'BbRowResolved'         => 'Loggpost markerad löst',
 	'BbRowUnresolved'       => 'Loggpost markerade olösta',
 
@@ -1674,13 +1674,13 @@ $ap_translation = [
 	'BbStatus_blocked.seo_crawler'        => 'SEO crawler blockerad',
 	'BbStatus_blocked.malicious_ua'       => 'Skadlig användaragent',
 	'BbStatus_blocked.attack_pattern'     => 'Attack nyttolast upptäckt',
-	'BbStatus_blocked.dnsbl'              => 'DNSBL match',
-	'BbStatus_blocked.httpbl'             => 'http:BL match',
+	'BbStatus_blocked.dnsbl'              => 'DNSBL-träff',
+	'BbStatus_blocked.httpbl'             => 'http:BL-träff',
 	'BbStatus_blocked.behavioral'         => 'Beteende anomali',
 	'BbStatus_blocked.fingerprint'        => 'Felaktigt fingeravtryck',
 	'BbStatus_blocked.rate_limit'         => 'Betygsgränsen överskriden',
 	'BbStatus_blocked.custom_rule'        => 'Anpassad regelmatch',
-	'BbStatus_blocked.geoip'              => 'GeoIP block',
+	'BbStatus_blocked.geoip'              => 'GeoIP-blockering',
 	'BbStatus_blocked.residential_proxy'  => 'Bostadens proxy blockerad',
 	'BbStatus_challenge.required'         => 'Utmaning krävs',
 	'BbStatus_challenge.failed'           => 'Utmaningen misslyckades',
@@ -1697,8 +1697,8 @@ $ap_translation = [
 	'BbPresetMinimal'        => 'Minimal (standard)',
 	'BbPresetFull'           => 'Fullt',
 	'BbPresetVerifiedOnly'   => 'Verifierat endast',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => 'Ingen AI',
+	'BbPresetNoSeo'          => 'Ingen SEO',
 	'BbPresetEuOnly'         => 'Endast EU',
 	'BbPresetHumanOnly'      => 'Endast människor',
 	'BbPresetCustom'         => 'Anpassad',
@@ -1709,7 +1709,7 @@ $ap_translation = [
 	'BbStrictnessStrict'      => 'Strikt',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => 'Inbyggd (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
 	'BbChallengeProviderTurnstile' => 'Cloudflare Turnstile',
@@ -1749,13 +1749,13 @@ $ap_translation = [
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'Sökmotor',
-	'BbCatAiCrawler'       => 'AI Crawler',
-	'BbCatSocialCrawler'   => 'Social Crawler',
-	'BbCatSeoCrawler'      => 'SEO Crawler',
+	'BbCatAiCrawler'       => 'AI-crawler',
+	'BbCatSocialCrawler'   => 'Social crawler',
+	'BbCatSeoCrawler'      => 'SEO-crawler',
 	'BbCatArchiveCrawler'  => 'Arkivera Crawler',
 	'BbCatMonitoring'      => 'Övervakning',
 	'BbCatFeedReader'      => 'Feed Läsare',
-	'BbCatShoppingCrawler' => 'Shopping Crawler',
+	'BbCatShoppingCrawler' => 'Shoppingcrawler',
 	'BbCatCloudInfra'      => 'Molninfrastruktur',
 	'BbCatSecurityScanner' => 'Säkerhetsskanner',
 	'BbCatResidentialProxy'=> 'Bostadsproxy',
@@ -1763,7 +1763,7 @@ $ap_translation = [
 	'BbCatUnknown'         => 'Okänd',
 
 	// === Placeholders ===
-	'BbJa3Placeholder' => '32-char hash',
+	'BbJa3Placeholder' => '32-teckens hash',
 
 	// === Summary severity group labels ===
 	'BbSevAttackPatterns' => 'Attackera mönster',

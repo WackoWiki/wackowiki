@@ -45,7 +45,7 @@ $wacko_translation = [
 	// logged in panel
 	'AccountText'				=> 'Fiók',
 	'AccountTip'				=> 'Fiók beállítások',
-	'AdminText'					=> 'Admin',
+	'AdminText'					=> 'Adminisztráció',
 	'AdminTip'					=> 'Adminisztrátori vezérlőpult',
 	'LogoutLink'				=> 'Kijelentkezés',
 	'LogoutButton'				=> 'Kilépés',
@@ -140,7 +140,7 @@ $wacko_translation = [
 	'WordprocessorVersion'		=> 'Szövegszerkesztő verziója',
 
 	// notifications
-	'EmailHello'				=> 'Hello ',
+	'EmailHello'				=> 'Szia ',
 	'EmailModerator'			=> 'Moderátor',
 	'WatchedPageChanged'		=> 'A figyelt oldal megváltozott: ',
 	'SomeoneChangedThisPage'	=> ' megváltoztatta azt az oldalt, amelyet figyel: ',
@@ -190,7 +190,7 @@ $wacko_translation = [
 	'HideComments'				=> 'Megjegyzések / űrlap elrejtése',
 	'AddComment'				=> 'Csatoljon egy megjegyzést ehhez az oldalhoz:',
 	'AddCommentTitle'			=> 'Hozzászólás címe:',
-	'CommentTitleRe'			=> 'Re:',
+	'CommentTitleRe'			=> 'Vá:',
 	'AddCommentButton'			=> 'Megjegyzés csatolása',
 	'HereLink'					=> 'itt',
 	'PageHandlerMoreTip'		=> 'több',
@@ -511,7 +511,7 @@ $wacko_translation = [
 	// user settings
 	'EmailConfirmResent'		=> 'Ismételt e-mail megerősítő kódot küldött az Ön címére.',
 	'EmailConfirmNotSent'		=> 'Nem sikerült elküldeni a megerősítő kódot: az e-mail nincs megadva!',
-	'Hello'						=> 'Hello',
+	'Hello'						=> 'Szia',
 	'UserName'					=> 'Felhasználónév',
 	'EmailAddress'				=> 'E-mail cím',
 	'RealName'					=> 'Teljes név',
@@ -1068,8 +1068,8 @@ $wacko_translation = [
 		'4'		=> 'Hivatkozás–MegosztásAzonos feltételekkel',
 		'5'		=> 'Hivatkozás–NemKereskedelmi',
 		'6'		=> 'Hivatkozás',
-		'7'		=> 'CC0 1.0 Universal',
-		'8'		=> 'GNU Free Documentation License',
+		'7'		=> 'CC0 1.0 Univerzális',
+		'8'		=> 'GNU Szabad Dokumentációs Licenc',
 		'9'		=> 'Közösségi domén / Szabad használat',
 		'10'	=> 'Minden jog fenntartva',
 	],

@@ -184,7 +184,7 @@ $wacko_translation = [
 
 	'PrivacyPolicy'				=> 'Datenschutz',
 	'TermsOfUse'				=> 'Nutzungsbedingungen',
-	'AcceptTermsOfUse'			=> 'Ich akzeptiere',
+	'AcceptTermsOfUse'			=> 'Ich habe die Nutzungsbedingungen der Website gelesen, verstanden und akzeptiere sie.',
 
 	'ShowComments'				=> 'Zeige Kommentare',
 	'HideComments'				=> 'Verberge Kommentare',
@@ -1068,7 +1068,7 @@ $wacko_translation = [
 		'4'		=> 'Namensnennung - Weitergabe unter gleichen Bedingungen',
 		'5'		=> 'Namensnennung - Nicht kommerziell',
 		'6'		=> 'Namensnennung',
-		'7'		=> 'CC0 1.0 Universal',
+		'7'		=> 'CC0 1.0 Universell',
 		'8'		=> 'GNU Free Documentation Lizenz',
 		'9'		=> 'gemeinfrei',
 		'10'	=> 'Alle Rechte vorbehalten',
@@ -1094,7 +1094,7 @@ $wacko_translation = [
 
 	// Feed
 	'FeedTitle'					=> 'Feed Titel',
-	'FeedMulti'					=> 'Multi-Feed',
+	'FeedMulti'					=> 'Mehrfach-Feed',
 	'FeedNoURL'					=> 'Bitte gib einen Feed mit dem Parameter url an. (z.B. {{feed url="https://example.com/feed.xml"}}',
 	'FeedError'					=> 'Kann Feed nicht laden oder parsen',
 	'FeedSource'				=> 'Quelle:',
@@ -1285,7 +1285,7 @@ $wacko_translation = [
 		'th' => 'Thailändisch',
 		'tr' => 'Türkisch',
 		'uk' => 'Ukrainisch',
-		'vi' => 'Vietnamese',
+		'vi' => 'Vietnamesisch',
 		'zh' => 'Chinesisch',
 		'zh-tw' => 'Chinesisch',
 	],

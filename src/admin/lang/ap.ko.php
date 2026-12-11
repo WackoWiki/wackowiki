@@ -229,7 +229,7 @@ $ap_translation = [
 
 	// Bad Behaviour module
 	'tool_badbehaviour'		=> [
-		'name'		=> 'Bad Behaviour',
+		'name'		=> '악성 동작',
 		'title'		=> '악성 동작 차단',
 	],
 
@@ -604,7 +604,7 @@ $ap_translation = [
 	'CaptchaPageInfo'			=> '스팸 방지를 위해 비회원은 새 페이지를 생성하기 전에 캡차를 완료해야 합니다.',
 	'CaptchaEdit'				=> '페이지 편집:',
 	'CaptchaEditInfo'			=> '스팸 방지를 위해 비회원은 페이지를 편집하기 전에 캡차를 완료해야 합니다.',
-	'CaptchaRegistration'		=> '계정 생성',
+	'CaptchaRegistration'		=> '계정 생성:',
 	'CaptchaRegistrationInfo'	=> '스팸 방지를 위해 비회원은 등록하기 전에 캡차를 완료해야 합니다.',
 
 	'TlsSection'				=> 'TLS 설정',

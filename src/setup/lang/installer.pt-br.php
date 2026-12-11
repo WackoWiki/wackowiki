@@ -15,21 +15,21 @@ $lang = [
    localized page tags (no spaces)
 */
 'ConfigDefaults'	=> [
-	'category_page'		=> 'categoria',
-	'groups_page'		=> 'grupos',
+	'category_page'		=> 'Categoria',
+	'groups_page'		=> 'Grupos',
 	'users_page'		=> 'Utilizadores',
 	'tools_page'		=> 'Ferramentas',
 
 	'search_page'		=> 'Pesquisa',
 	'login_page'		=> 'Entrar',
-	'account_page'		=> 'Confirgurações',
+	'account_page'		=> 'Configurações',
 	'registration_page'	=> 'CriarConta',
 	'password_page'		=> 'Senha',
 
 	'whatsnew_page'		=> 'Novo',
 	'changes_page'		=> 'MudançasRecentes',
 	'comments_page'		=> 'RecentementeComentado',
-	'index_page'		=> 'PageIndex',
+	'index_page'		=> 'ÍndicePágina',
 
 	'random_page'		=> 'PáginaAleatória',
 	#'help_page'			=> 'Help',
@@ -140,7 +140,7 @@ $lang = [
 'DbSqlModeDesc'					=> 'O modo SQL que você deseja usar.',
 'DbVendor'						=> 'Fornecedor',
 'DbVendorDesc'					=> 'Fornecedor de banco de dados que você usa.',
-'DbCharset'						=> 'Charset',
+'DbCharset'						=> 'Conjunto de caracteres',
 'DbCharsetDesc'					=> 'O conjunto de gráficos do banco de dados que você deseja usar.',
 'DbEngine'						=> 'Mecanismo',
 'DbEngineDesc'					=> 'O motor de banco de dados que você quer usar.',

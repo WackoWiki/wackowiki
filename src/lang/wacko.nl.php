@@ -29,7 +29,7 @@ $wacko_translation = [
 	'DeleteButton'				=> 'Verwijder',
 	'RemoveButton'				=> 'Verwijderen',
 	'RenameButton'				=> 'Hernoem',
-	'ResetButton'				=> 'Reset',
+	'ResetButton'				=> 'Herstellen',
 	'RestoreButton'				=> 'Herstellen',
 	'SaveButton'				=> 'Bewaar',
 	'SearchButton'				=> 'Zoeken',
@@ -154,11 +154,11 @@ $wacko_translation = [
 	'TocTitle'					=> 'Inhoudsopgave ',
 	'OuterLink2'				=> 'Uitgaande link',
 	'FileLink'					=> '',
-	'PDFLink'					=> 'PDF Document',
-	'RDFLink'					=> 'RDF Document',
+	'PDFLink'					=> 'PDF-document',
+	'RDFLink'					=> 'RDF-document',
 	'EmailLink'					=> 'Stuur een email (start mijn e-mailprogramma)',
 	'GeoLink'					=> 'Toon deze locatie (kaart app launch)',
-	'JabberLink'				=> 'Chat via XMPP (Jabber client launch)',
+	'JabberLink'				=> 'Chat via XMPP (start Jabber-client)',
 	'TelLink'					=> 'Bel dit nummer (telefoon app launch)',
 	'PermaLink'					=> 'Permanente koppeling',
 	'PermaLinkTip'				=> 'Permanente koppeling naar deze versie van de pagina',
@@ -190,7 +190,7 @@ $wacko_translation = [
 	'HideComments'				=> 'Verberg reacties',
 	'AddComment'				=> 'Voeg een reactie toe aan deze pagina:',
 	'AddCommentTitle'			=> 'Titel van de reactie:',
-	'CommentTitleRe'			=> 'Re:',
+	'CommentTitleRe'			=> 'Ant.:',
 	'AddCommentButton'			=> 'Reactie toevoegen',
 	'HereLink'					=> 'hier',
 	'PageHandlerMoreTip'		=> 'meer',
@@ -270,7 +270,7 @@ $wacko_translation = [
 	'AccessCustom'				=> 'Aangepast',
 
 	// purge handler
-	'PurgePage'					=> 'Purge page',
+	'PurgePage'					=> 'Pagina opschonen',
 	'NotOwnerAndCantPurge'		=> 'U bent niet de eigenaar van de pagina en kunt deze niet opruimen.',
 	'ReallyPurge'				=> 'LET OP: Wissen van de pagina is onomkeerbaar!',
 	'SelectPurgeOptions'		=> 'Selecteer de benodigde opruimingsopties:',
@@ -280,7 +280,7 @@ $wacko_translation = [
 	'FilesPurged'				=> 'Alle bijgevoegde bestanden zijn verwijderd.',
 	'PurgeRevisions'			=> 'Alle herzieningen van de pagina wissen',
 	'RevisionsPurged'			=> 'Revisies zijn gewist.',
-	'PurgeButton'				=> 'Purge',
+	'PurgeButton'				=> 'Opschonen',
 
 	// categories handler
 	'Categories'				=> 'Categorieën',
@@ -579,7 +579,7 @@ $wacko_translation = [
 	'ClonedFrom'				=> 'Gekloond van %1.',
 	'MassClone'					=> 'Kloon hele cluster',
 	'MassCloning'				=> 'Klonen cluster.',
-	'CloneCannotRead'			=> 'Unreadable page %1.',
+	'CloneCannotRead'			=> 'Onleesbare pagina %1.',
 	'CloneCannotCreate'			=> 'Onbewerkbare pagina %1.',
 
 	'CommentOffset'				=> 'Reacties pagina',
@@ -791,7 +791,7 @@ $wacko_translation = [
 	'UsersContact'				=> 'Contactpersoon',
 	'UsersList'					=> 'Bekijk de volledige lijst van gebruikers',
 	'UsersNA'					=> '[niet gezet]',
-	'UsersNA2'					=> '[No]',
+	'UsersNA2'					=> '[Geen]',
 	'UsersSignupDate'			=> 'Aanmeldingsdatum',
 	'UsersGroupMembership'		=> 'Groepslidmaatschap',
 	'UsersPersonalInfo'			=> 'Persoonlijke informatie',
@@ -885,7 +885,7 @@ $wacko_translation = [
 	'SettingsRename'			=> 'Hernoemen',
 	'MassRename'				=> 'voor de gehele cluster',
 	'SettingsRemove'			=> 'Verwijderen',
-	'SettingsPurge'				=> 'Purge',
+	'SettingsPurge'				=> 'Opschonen',
 	'SettingsModerate'			=> 'Matig',
 	'SettingsPermissions'		=> 'Rechten',
 	'AclForEntireCluster'		=> 'voor de gehele cluster',
@@ -899,7 +899,7 @@ $wacko_translation = [
 	'SettingsXML'				=> 'Exporteren naar XML',
 	'NeedToChangeLang'			=> 'Niet-ondersteunde paginataal %1 moet worden gewijzigd.',
 	'SetLang'					=> 'Taal van deze pagina',
-	'SetMenuLabel'				=> 'Menu label',
+	'SetMenuLabel'				=> 'Menulabel',
 	'SetShowMenuLabel'			=> 'Weergeven in navigatie',
 
 	// upload
@@ -1068,7 +1068,7 @@ $wacko_translation = [
 		'4'		=> 'Naamsvermelding-GelijkDelen',
 		'5'		=> 'Naamsvermelding-NietCommercieel',
 		'6'		=> 'Naamsvermelding',
-		'7'		=> 'CC0 1.0 Universal',
+		'7'		=> 'CC0 1.0 Universeel',
 		'8'		=> 'GNU Free Documentatie Licentie',
 		'9'		=> 'Publiek domein / gratis gebruik',
 		'10'	=> 'Alle rechten voorbehouden',
@@ -1083,11 +1083,11 @@ $wacko_translation = [
 	'ClearCache'				=> 'Cache legen',
 	'CacheCleared'				=> 'Cache gewist.',
 	'ConfigCache'				=> 'Configuratie-cache',
-	'FeedCache'					=> 'Feed cache',
+	'FeedCache'					=> 'Feedcache',
 	'PageCache'					=> 'Pagina cache',
-	'SQLCache'					=> 'SQL cache',
+	'SQLCache'					=> 'SQL-cache',
 	'TemplateCache'				=> 'Sjabloon cache',
-	'ThumbCache'				=> 'Thumbnail cache',
+	'ThumbCache'				=> 'Miniaturencache',
 
 	// Embed
 	'EmbedNoURL'				=> 'Geef een adres van de bron op met de parameter url. (e.g. {{embed url="https://example.com/embed/video.mp4"}} )',
@@ -1285,7 +1285,7 @@ $wacko_translation = [
 		'th' => 'Thaise',
 		'tr' => 'Turks',
 		'uk' => 'Oekraïens',
-		'vi' => 'Vietnamese',
+		'vi' => 'Vietnamees',
 		'zh' => 'Chinees',
 		'zh-tw' => 'Chinees',
 	],
@@ -1327,11 +1327,11 @@ $wacko_translation = [
 	'InYears'		=> 'in %1 jaar',
 
 	// norm multiples
-	'ByteDecimalShort'			=> ['B', 'KB', 'Mb', 'GB', 'TB', 'PB', 'EB', 'ZB', 'JB'],
+	'ByteDecimalShort'			=> ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
 	'ByteDecimalLong'			=> ['Byte', 'Kilobyte', 'Megabyte', 'Gigabyte', 'Terabyte', 'Petabyte', 'Exabyte', 'Zettabyte', 'Yottabyte'],
 	'ByteBinaryShort'			=> ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'],
 	'ByteBinaryLong'			=> ['Byte', 'Kibibyte', 'Mebibyte', 'Gibibyte', 'Tebibyte', 'Pebibyte', 'Exbibyte', 'Zebibyte', 'Yobibyte'],
-	'PixelDecimalShort'			=> ['px', 'KP', 'MP', 'GP', 'TP', 'PP', 'EP', 'ZP', 'JP'],
+	'PixelDecimalShort'			=> ['px', 'KP', 'MP', 'GP', 'TP', 'PP', 'EP', 'ZP', 'YP'],
 	'PixelDecimalLong'			=> ['pixel', 'Kpx', 'Mpx', 'Gpx', 'Tpx', 'Ppx', 'Epx', 'Zpx', 'Ypx'],
 
 	// loading error
@@ -1408,7 +1408,7 @@ $wacko_translation = [
 	'LogCategoryDebundled'		=> 'Categorie ##%1## gedebundled',
 	'LogCategoryGrouped'		=> 'Categorie ##%1## gegroepeerd met het woord ##%2##',
 	'LogCategoryRemoved'		=> 'Categorie ##%1## verwijderd uit de database',
-	'LogThumbnailGeneration'	=> 'Thumbnail generation %1 sec.',
+	'LogThumbnailGeneration'	=> 'Miniaturen genereren %1 sec.',
 
 	'ErrorMinPHPVersion'		=> 'De PHP-versie moet groter zijn dan <strong>' . PHP_MIN_VERSION . '</strong>,' .
 									' uw server lijkt een <strong>' . PHP_VERSION . '</strong> te draaien.' .

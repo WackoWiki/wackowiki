@@ -37,7 +37,7 @@ $ap_translation = [
 	'ApLogOutTip'				=> 'Вийти з адміністрації системи і вийти з системи',
 
 	'TimeLeft'					=> 'Часу залишилося:  %1 хвилин(ів)',
-	'TimeLeftInfinity'			=> 'Time left:  %1 (developer mode)',
+	'TimeLeftInfinity'			=> 'Час, що залишився: %1 (режим розробника)',
 	'ApVersion'					=> 'версія',
 
 	'SiteOpen'					=> 'Відкриті',
@@ -56,8 +56,8 @@ $ap_translation = [
 	'Remove'					=> 'Видалити',
 	'Enabled'					=> 'Увімкнено',
 	'Disabled'					=> 'Вимкнено',
-	'None'						=> 'none',
-	'Mandatory'					=> 'Mandatory',
+	'None'						=> 'Немає',
+	'Mandatory'					=> 'Обов’язкове',
 	'Admin'						=> 'Адмін',
 	'Min'						=> 'Мін',
 	'Max'						=> 'Макс',
@@ -254,7 +254,7 @@ $ap_translation = [
 	// Main module
 	'MainNote'					=> 'Примітка: Рекомендується тимчасово заблокувати доступ до сайту для адміністративного обслуговування.',
 
-	'PurgeSessions'				=> 'Purge',
+	'PurgeSessions'				=> 'Очистити',
 	'PurgeSessionsTip'			=> 'Очистити всі сеанси',
 	'PurgeSessionsConfirm'		=> 'Ви дійсно бажаєте очистити всі сеанси? Всі користувачі. Це призведе до виходу всіх користувачів.',
 	'PurgeSessionsExplain'		=> 'Очищення всіх сесій. Після цього всі користувачі будуть виходити з системи автор токена.',
@@ -267,7 +267,7 @@ $ap_translation = [
 
 	'SiteName'					=> 'Назва сайту:',
 	'SiteNameInfo'				=> 'Назва цього сайту. З\'явиться з заголовка браузера, заголовка теми, електронною поштою та ін.',
-	'SiteDesc'					=> 'Опис',
+	'SiteDesc'					=> 'Опис:',
 	'SiteDescInfo'				=> 'Доповнювати до заголовку сайту, який відображається в заголовку сторінок. Роз\'являйте, кількома словами, про що цей сайт написано.',
 	'AdminName'					=> 'Адміністрування сайту:',
 	'AdminNameInfo'				=> 'Ім\'я користувача, який несе відповідальність за загальну підтримку сайту. Це ім\'я не використовується для визначення прав доступу, але це бажано відповідати імені головного адміністратора сайту.',
@@ -296,7 +296,7 @@ $ap_translation = [
 	'TagsPanel'					=> 'Панель міток:',
 	'TagsPanelInfo'				=> 'Типове відображення панелі тегів в нижній частині сторінки.',
 
-	'NavigationSection'			=> 'Navigation',
+	'NavigationSection'			=> 'Навігація',
 	'ShowPermalink'				=> 'Показати постійне посилання:',
 	'ShowPermalinkInfo'			=> 'Показ за замовчуванням постійного посилання для поточної версії сторінки.',
 	'TocPanel'					=> 'Панель данних вмісту:',
@@ -308,7 +308,7 @@ $ap_translation = [
 	'MenuItems'					=> 'Пункти меню:',
 	'MenuItemsInfo'				=> 'Кількість елементів меню за замовчуванням (може знадобитися підтримка в шаблонах).',
 
-	'HandlerSection'			=> 'Handlers',
+	'HandlerSection'			=> 'Обробники',
 	'HideRevisions'				=> 'Приховати редакції:',
 	'HideRevisionsInfo'			=> 'Показ за замовчуванням редакцій сторінки.',
 	'AttachmentHandler'			=> 'Увімкнути обробник вкладень:',
@@ -369,7 +369,7 @@ $ap_translation = [
 		'4'		=> 'поточна сторінка',
 	],
 
-	'XmlSitemap'				=> 'XML sitemap:',
+	'XmlSitemap'				=> 'XML-карта сайту:',
 	'XmlSitemapInfo'			=> 'Створити XML-файл під назвою %1 всередині теки для xml. Ви можете додати шлях до файлу сайту в кореневому каталозі robots.txt у вашому директорії наступним чином:',
 	'XmlSitemapGz'				=> 'Стискання XML сайт мапи:',
 	'XmlSitemapGzInfo'			=> 'Якщо ви хочете, ви можете стиснути ваш файл sitemap текстового файлу за допомогою gzip для зменшення вимог до пропускної спроможності.',
@@ -377,7 +377,7 @@ $ap_translation = [
 	'XmlSitemapTimeInfo'		=> 'Генерує мапу сайту тільки один раз протягом зазначеного числа днів. Встановіть в нуль для генерації на кожній зміні сторінки.',
 
 	'SearchSection'				=> 'Пошук',
-	'OpenSearch'				=> 'Відкритий пошук:',
+	'OpenSearch'				=> 'OpenSearch:',
 	'OpenSearchInfo'			=> 'Створює опис OpenSearch у папці XML і дозволяє автоматично відкривати пошуковий плагін в HTML заголовку.',
 	'SearchEngineVisibility'	=> 'Блокувати пошукові системи (видимість пошукової системи):',
 	'SearchEngineVisibilityInfo'=> 'Блокувати пошукові системи, але дозволити звичайним відвідувачам. Перевизначає налаштування сторінки. <br>Заборонити пошуковим системам індексувати цей сайт. Сайт – застосовувати пошукові системи, щоб виконати цей запит.',
@@ -517,16 +517,9 @@ $ap_translation = [
 	'ReverseProxy'				=> 'Використовувати зворотний проксі:',
 	'ReverseProxyInfo'			=> 'Увімкніть цей параметр для визначення правильної IP-адреси віддаленого клієнта, переглядаючи інформацію, яка зберігається у заголовках X-Forwarded-For X-направлені заголовки є стандартним механізмом визначення клієнтських систем, що з\'єднуються через зворотний проксі-сервер, такий як Squid або Pound. Зворотні проксі-сервери часто використовуються для підвищення продуктивності відвіданих сайтів, а також можуть надавати інші сайти кеша, безпека або меблі шифрування. Якщо ця установка WackoWiki працює за зворотним проксі, це налаштування слід увімкнути так, щоб у WackoWiki, було вилучено правильну інформацію про IP-адресу; якщо ви не впевнені в цих умовах, не маєте зворотного проксі, або WackoWiki працює у спільному хостинг-середовищі, це налаштування повинно залишатися вимкненим.',
 	'ReverseProxyHeader'		=> 'Зворотний заголовок проксі:',
-	'ReverseProxyHeaderInfo'	=> 'Set this value if your proxy server sends the client IP in a header
-									 other than X-Forwarded-For. The "X-Forwarded-For" header is a comma-delimited list of IP
-									 addresses; only the last one (the left-most) will be used.',
+	'ReverseProxyHeaderInfo'	=> 'Задайте це значення, якщо ваш проксі-сервер надсилає IP-адресу клієнта в заголовку, іншому ніж X-Forwarded-For. Заголовок "X-Forwarded-For" — це список IP-адрес, розділених комами; використовується лише остання з них (найлівіша).',
 	'ReverseProxyAddresses'		=> 'reverse_proxy приймає масив IP-адрес:',
-	'ReverseProxyAddressesInfo'	=> 'Each element of this array is the IP address of any of your reverse
-									 proxies. If using this array, WackoWiki will trust the information stored
-									 in the X-Forwarded-For headers only if the Remote IP address is one of
-									 these, that is, the request reaches the web server from one of your
-									 reverse proxies. Otherwise, the client could directly connect to
-									 your web server by spoofing the X-Forwarded-For headers.',
+	'ReverseProxyAddressesInfo'	=> 'Кожен елемент цього масиву — це IP-адреса одного з ваших зворотних проксі. Якщо використовується цей масив, WackoWiki довірятиме інформації, збереженій у заголовках X-Forwarded-For, лише тоді, коли IP-адреса віддаленого вузла належить цьому списку, тобто запит надходить до вебсервера через один із ваших зворотних проксі. Інакше клієнт зміг би підключитися до вашого вебсервера напряму, підробивши заголовки X-Forwarded-For.',
 
 	'SessionSection'				=> 'Обробка сесії',
 	'SessionStorage'				=> 'Сховище сеансу:',
@@ -563,7 +556,7 @@ $ap_translation = [
 	'RenameRightsInfo'			=> 'Список прав для вільно перейменування сторінок.',
 
 	'LockAcl'					=> 'Заблокувати всі ACL лише для читання:',
-	'LockAclInfo'				=> '<span class="cite">Overwrites the ACL settings for all pages to read only.</span><br>This might be useful if a project is finished, you want close editing for a period of time for security reasons, or as a emergency response to an exploit or vulnerability.',
+	'LockAclInfo'				=> '<span class="cite">Перезаписує налаштування ACL для всіх сторінок, роблячи їх лише для читання.</span><br>Це може бути корисним, якщо проект завершено, якщо ви хочете тимчасово закрити редагування з міркувань безпеки або якщо надзвичайна реакція на недолік чи вразливість.',
 	'HideLocked'				=> 'Приховати недоступні сторінки:',
 	'HideLockedInfo'			=> 'Якщо у користувача немає дозволу на читання сторінки, сховати його в різних списках сторінок (однак посилання в тексті все ще будуть видимі).',
 	'RemoveOnlyAdmins'			=> 'Тільки адміністратори можуть видаляти сторінки:',
@@ -617,7 +610,7 @@ $ap_translation = [
 	'TlsSection'				=> 'Налаштування TLS',
 	'TlsConnection'				=> 'З\'єднання TLS:',
 	'TlsConnectionInfo'			=> 'Використовувати TLS-secured з\'єднання. <span class="cite">Активуйте необхідний передвстановлений TLS сертифікат на сервері, інакше ви втратите доступ до панелі адміністратора!</span><br>також визначає, чи встановлено захищений прапор Cookie: <code>безпечний прапорець</code> визначає, чи слід надсилати куки лише через безпечні з’єднання.',
-	'TlsImplicit'				=> 'Mandatory TLS:',
+	'TlsImplicit'				=> 'Обов\'язковий TLS:',
 	'TlsImplicitInfo'			=> 'Примусово перепідключити клієнта з HTTP до HTTPS. Якщо опція вимкнена, клієнт може переглядати сайт через відкритий канал HTTP.',
 
 	'HttpSecurityHeaders'		=> 'Заголовки безпеки HTTP',
@@ -673,7 +666,7 @@ $ap_translation = [
 
 	'FormsSection'				=> 'Форми',
 	'FormTokenTime'				=> 'Максимальний час сабміту форм:',
-	'FormTokenTimeInfo'			=> 'The time a user has to submit a form (in seconds).<br> Note that a form might become invalid if the session expires, regardless of this setting.',
+	'FormTokenTimeInfo'			=> 'Час, протягом якого користувач має надіслати форму (у секундах).<br> Зверніть увагу: форма може стати недійсною, якщо завершиться сесія, незалежно від цього налаштування.',
 
 	'SessionLength'				=> 'Термін дії куків сесії закінчується:',
 	'SessionLengthInfo'			=> 'Тривалість життя куки коржика користувацької сесії за замовчуванням (в днях).',
@@ -707,8 +700,8 @@ $ap_translation = [
 	'BracketsLinksInfo'			=> 'Вимикання <code>[[link]]</code> and <code>(link))</code> синтаксис.',
 	'Formatters'				=> 'Вимкнути формати:',
 	'FormattersInfo'			=> 'Вимикає синтаксис <code>%%code%%</code>, який використовується для виділень.',
-	'LegacyInlineCode'			=> 'Parse inline code',
-	'LegacyInlineCodeInfo'		=> 'Parse wiki markup inside <code>##code##</code> (<span class="cite">deprecated, will be removed</span>)',
+	'LegacyInlineCode'			=> 'Розбирати вбудований код',
+	'LegacyInlineCodeInfo'		=> 'Розбирає розмітку wiki всередині <code>##код##</code> (<span class="cite">застаріло, буде видалено</span>)',
 
 	'DateFormatsSection'		=> 'Формат дати',
 	'DateFormat'				=> 'Формат дати:',
@@ -719,7 +712,7 @@ $ap_translation = [
 	'TimeFormatSecondsInfo'		=> '(години, хвилини, хвилини, сек)',
 	'NameDateMacro'				=> 'Формат <code>:@:::</code> макро:',
 	'NameDateMacroInfo'			=> '(ім\'я, час), напр. <code>Ім\'я користувача (17.11.2016 16:48)</code>',
-	'Timezone'					=> 'Timezone:',
+	'Timezone'					=> 'Часовий пояс:',
 	'TimezoneInfo'				=> 'Часовий пояс для відображення разів для користувачів, які не ввійшли до системи (гость). Користувачі, що увійшли, можуть змінити свій часовий пояс в налаштуваннях користувача.',
 	'AmericanDate'				=> 'Американська дата:',
 	'AmericanDateInfo'			=> 'Використовує формат дати american як стандартну англійську.',
@@ -847,7 +840,7 @@ $ap_translation = [
 	'AllowMassemailDefaultInfo'	=> 'Відправляйте повідомлення тільки тим користувачам, які дозволили адміністраторам надсилати їм інформацію.',
 
 	// Resync settings
-	'Synchronize'				=> 'Synchronize',
+	'Synchronize'				=> 'Синхронізувати',
 	'UserStatsSynched'			=> 'Статистика користувача синхронізовано.',
 	'PageStatsSynched'			=> 'Сторінку синхронізовано.',
 	'FeedsUpdated'				=> 'RSS-канали оновлено.',
@@ -871,14 +864,14 @@ $ap_translation = [
 
 	'Feeds'						=> 'Стрічки новин',
 	'FeedsInfo'					=> 'У разі прямого редагування сторінок у базі даних вміст RSS-каналів може не відображати внесені зміни. <br>Ця функція синхронізує RSS-канали з поточним станом бази даних.',
-	'XmlSiteMap'				=> 'XML Sitemap',
+	'XmlSiteMap'				=> 'XML-карта сайту',
 	'XmlSiteMapInfo'			=> 'Ця функція синхронізує пастку XML-Sitemap з поточним станом бази даних.',
-	'XmlSiteMapPeriod'			=> 'Period %1 days. Last written %2.',
+	'XmlSiteMapPeriod'			=> 'Період %1 днів. Останній запис %2.',
 	'XmlSiteMapView'			=> 'Показати карту сайту у новому вікні.',
 
 	'ReparseBody'				=> 'Повторний аналіз всіх сторінок',
-	'ReparseBodyInfo'			=> 'Empties <code>body_r</code> in page table, so that each page gets rendered again on the next page view. This may be useful if you modified the formatter or changed the domain of your wiki.',
-	'PreparsedBodyPurged'		=> 'Emptied <code>body_r</code> field in page table.',
+	'ReparseBodyInfo'			=> 'Очищає поле <code>body_r</code> у таблиці сторінок, щоб кожна сторінка знову відображалася при наступному перегляді. Це може бути корисним, якщо ви змінили форматувальник або домен вашої wiki.',
+	'PreparsedBodyPurged'		=> 'Поле <code>body_r</code> у таблиці сторінок очищено.',
 
 	'WikiLinksResync'			=> 'Wiki-посилання',
 	'WikiLinksResyncInfo'		=> 'Виконує повторний рендеринг для всіх внутрішніх посилань і відновлює вміст <code>page_link</code> та <code>file_link</code> у випадку пошкодження або перелокації (це може зайняти значний час).',
@@ -960,8 +953,8 @@ $ap_translation = [
 	'TranslitCaseFolding'		=> 'Перетворити назви файлів у нижній регістр:',
 	'TranslitCaseFoldingInfo'	=> 'Цей параметр ефективний лише для активного перекладу.',
 
-	'Thumbnails'				=> 'Thumbnails',
-	'CreateThumbnail'			=> 'Create thumbnail:',
+	'Thumbnails'				=> 'Мініатюри',
+	'CreateThumbnail'			=> 'Створити мініатюру:',
 	'CreateThumbnailInfo'		=> 'Створити мініатюру в усіх можливих ситуаціях.',
 	'ImageQuality'				=> 'Пресет якості зображення:',
 	'ImageQualityInfo'			=> 'Якість при масштабуванні мініатюри. Пресети, що вибирають значення окремого кодека, які дають порівнянний результат сприйняття.',
@@ -975,9 +968,7 @@ $ap_translation = [
 	'MaxImageWidthInfo'			=> 'Максимальна ширина зображення може бути на сторінках, інакше генерується зменшене зменшення.',
 
 	// Deleted module
-	'DeletedObjectsInfo'		=> 'List of removed pages, revisions and files.
-									Remove or restore the pages, revisions or files from the database by clicking on the link <em>Remove</em>
-									or <em>Restore</em> in the corresponding row. (Be careful, no delete confirmation is requested!)',
+	'DeletedObjectsInfo'		=> "Список видалених сторінок, версій і файлів.\n									Видаліть або відновіть сторінки, версії чи файли з бази даних, натиснувши посилання <em>Видалити</em>\n									or <em>Відновити</em> у відповідному рядку. (Обережно, підтвердження видалення не запитується!)",
 
 	// Filter module
 	'FilterSettingsInfo'		=> 'Слова, що будуть автоматично піддаватися цензурі на вашому Wiki.',
@@ -987,7 +978,7 @@ $ap_translation = [
 	'SPAMFilter'				=> 'Фільтр спаму:',
 	'SPAMFilterInfo'			=> 'Увімкнення фільтру спаму',
 	'WordList'					=> 'Список програм:',
-	'WordListInfo'				=> 'Word or phrase <code>fragment</code> to be blacklisted (one per line)',
+	'WordListInfo'				=> 'Слово або фраза <code>фрагмент</code>, яку слід додати до чорного списку (одна в рядку)',
 
 	// Log module
 	'LogFilterTip'				=> 'Фільтрувати події за критеріями:',
@@ -1022,7 +1013,7 @@ $ap_translation = [
 	'LogTo'                => 'На',
 	'LogSupportKey'        => 'Ключ підтримки',
 	'LogContext'           => 'Контекст',
-	'LogTarget'            => 'Target',
+	'LogTarget'            => 'Ціль',
 	'LogUserAgent'         => 'Клієнтський додаток',
 	'LogReferer'           => 'Реферал',
 	'LogTotal'             => 'Загальна сума замовлення',
@@ -1160,7 +1151,7 @@ $ap_translation = [
 	'IgnoreDuplicatedFiles'		=> 'Ігнорувати дубльовані файли',
 	'SavedCluster'				=> 'Збережений кластер',
 	'DataProtection'			=> 'Захист даних - %1 пропущено',
-	'AssumeDropTable'			=> 'Assume %1',
+	'AssumeDropTable'			=> 'Припускати %1',
 	'RestoreSQLiteDatabase'		=> 'Відновлення SQLite бази даних',
 	'SQLiteDatabaseRestored'	=> 'Базу даних успішно відновлена:',
 	'RestoreTableStructure'		=> 'Відновлення структури таблиці',
@@ -1286,7 +1277,7 @@ $ap_translation = [
 	'ServerOS'					=> 'ОС',
 	'ServerName'				=> 'Ім\'я сервера',
 	'WebServer'					=> 'Веб-сервер',
-	'HttpProtocol'				=> 'HTTP Protocol',
+	'HttpProtocol'				=> 'Протокол HTTP',
 	'DbVersion'					=> 'База даних',
 	'SqlModesGlobal'			=> 'SQL режими глобальних',
 	'SqlModesSession'			=> 'SQL режим сеансу',
@@ -1297,7 +1288,7 @@ $ap_translation = [
 	'PostMaxSize'				=> 'Максимальний розмір повідомлення',
 	'MaxExecutionTime'			=> 'Максимальний час виконання',
 	'SessionPath'				=> 'Шлях до сеансу',
-	'PhpDefaultCharset'			=> 'PHP default charset',
+	'PhpDefaultCharset'			=> 'Типовий набір символів PHP',
 	'GZipCompression'			=> 'Стиснення GZip',
 	'PhpExtensions'				=> 'Розширення PHP',
 	'ApacheModules'				=> 'Модулі Apache',
@@ -1341,7 +1332,7 @@ $ap_translation = [
 	'BbEnableInfo'				=> 'Усі інші параметри можуть бути змінені в папці конфігурації %1.',
 	'BbStats'					=> 'Помилкова поведінка заблокувала %1 спроби доступу в останні 7 днів.',
 
-	'BbSummary'					=> 'Summary',
+	'BbSummary'					=> 'Підсумок',
 	'BbLog'						=> 'Логотип',
 	'BbSettings'				=> 'Налаштування',
 	'BbWhitelist'				=> 'Додати в білий список',
@@ -1408,7 +1399,7 @@ $ap_translation = [
 	// --> Settings
 	'BbSettingsUpdated'			=> 'Оновлені неправильні налаштування поведінки',
 	'BbLogRequest'				=> 'Запис HTTP запитів HTTP',
-	'BbLogVerbose'				=> 'Verbose',
+	'BbLogVerbose'				=> 'Детально',
 	'BbLogNormal'				=> 'Нормально (рекомендовано)',
 	'BbLogOff'					=> 'Не зберігати (не рекомендовано)',
 	'BbSecurity'				=> 'Безпека',
@@ -1459,7 +1450,7 @@ $ap_translation = [
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => 'Увімкнути перевірку DNSBL',
 	'BbDnsblLists'           => 'Списки DNSBL (по одному в рядку)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => 'За замовчуванням: zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => 'Обмеження частоти',
 	'BbRateLimitEnabled'     => 'Увімкнути обмеження ставок',
@@ -1502,14 +1493,14 @@ $ap_translation = [
 	'BbAdvancedHint'      => 'Більшість операторів не повинні змінювати їх.',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => 'Пресет ботів',
 	'BbPresetInfo'        => 'Які боти для розпізнавання. "мінімальні" (за замовчуванням) найшвидше; "full" є найбільш ретельними.',
 	'BbStrictness'        => 'Блокує поставу',
 	'BbStrictnessInfo'    => 'журнали моніторингу лише, але нічого не блокує; звичайні блоки верифіковані нападники; суворі блоки агресивно.',
 	'BbLoggingMode'       => 'Заготівля лісу',
 	'BbLoggingModeInfo'   => 'Нормально (рекомендовано), функція Verbose (журнали кожен запит), вимк',
 	'BbLogModeNormal'     => 'Нормальний',
-	'BbLogModeVerbose'    => 'Verbose',
+	'BbLogModeVerbose'    => 'Детально',
 	'BbLogModeOff'        => 'Вимкнено',
 	'BbBehindProxy'       => 'Сайт знаходиться за зворотним проксі-сервером або CDN',
 	'BbBehindProxyInfo'   => 'Вмикає якщо позаду Cloudfle, AWS, GCP, Faste, і т.д. Ви повинні додати діапазон IP-адрес в розширених налаштуваннях — без них реальні IP-адреси клієнтів не можуть бути визначені.',
@@ -1538,7 +1529,7 @@ $ap_translation = [
 	'BbCloudProviderAws'        => 'AWS',
 	'BbCloudProviderCloudflare' => 'Хмарний',
 	'BbCloudProviderFastly'     => 'Особливо',
-	'BbCloudProviderGcp'        => 'Хмара Google',
+	'BbCloudProviderGcp'        => 'Google Cloud',
 	'BbCloudProvidersInfo'      => 'Обмеження на попит оновити до конкретних постачальників. Порожнє = всі чотири.',
 
 	// === Log retention ===
@@ -1600,7 +1591,7 @@ $ap_translation = [
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => 'Повільно',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => 'Діапазон дат',
 	'BbChipResolved'         => 'Вирішено',
 	'BbChipStatusCode' => 'Код статусу',
 	'BbChipIp'         => 'Адреса IP',
@@ -1633,7 +1624,7 @@ $ap_translation = [
 	'BbAdvancedFilters'     => 'Розширені фільтри',
 	'BbDateFrom'            => 'Від',
 	'BbDateTo'              => 'На',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'Хеш JA3',
 	'BbSlowOnly'            => 'Лише повільні запити (>1сек)',
 
 	// === Resolved workflow ===
@@ -1697,8 +1688,8 @@ $ap_translation = [
 	'BbPresetMinimal'        => 'Мінімальний (за замовчуванням)',
 	'BbPresetFull'           => 'Повна',
 	'BbPresetVerifiedOnly'   => 'Перевірено тільки',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => 'Без AI',
+	'BbPresetNoSeo'          => 'Без SEO',
 	'BbPresetEuOnly'         => 'Тільки для ЄС',
 	'BbPresetHumanOnly'      => 'З людиною',
 	'BbPresetCustom'         => 'Користувацька',
@@ -1709,10 +1700,10 @@ $ap_translation = [
 	'BbStrictnessStrict'      => 'Суворо',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => 'Вбудовано (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
-	'BbChallengeProviderTurnstile' => 'Хмарний катерний',
+	'BbChallengeProviderTurnstile' => 'Cloudflare Turnstile',
 
 	// === Head Request Detection (newly translated form labels) ===
 	'BbEnableHeadRequest'        => 'Увімкнути виявлення запиту голови',
@@ -1732,7 +1723,7 @@ $ap_translation = [
 	// === On-demand IP Refresh ===
 	'BbEnableOnDemandRefresh'    => 'Увімкнути оновлення на вимогу',
 	'BbOnDemandRefreshInfo'      => 'Оновити кеш IP-діапазону під час запитів. Використовуйте, коли у вас немає запиту на доступу.',
-	'BbOnDemandBotIdsPlaceholder' => 'googleбот, gptbot, claude…',
+	'BbOnDemandBotIdsPlaceholder' => 'googlebot, gptbot, claude…',
 
 	// === Fingerprint field labels ===
 	'BbFpBadJa3'          => 'Бад-ЯА3',
@@ -1749,7 +1740,7 @@ $ap_translation = [
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'Пошукова система',
-	'BbCatAiCrawler'       => 'AI Crawler',
+	'BbCatAiCrawler'       => 'Штучний інтелектний краулер',
 	'BbCatSocialCrawler'   => 'Соціальний робот',
 	'BbCatSeoCrawler'      => 'SEO Кролер',
 	'BbCatArchiveCrawler'  => 'Архівувати робот',

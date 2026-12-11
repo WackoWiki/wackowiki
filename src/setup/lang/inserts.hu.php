@@ -25,7 +25,7 @@ $insert = [
 	'login_page'		=> 'Bejelentkezés',
 	'account_page'		=> 'Beállítások',
 
-	'whatsnew_page'		=> 'Whats New',
+	'whatsnew_page'		=> 'Újdonságok',
 	'changes_page'		=> 'Friss változtatások',
 	'comments_page'		=> 'Utolsó megjegyzések',
 	'index_page'		=> 'Oldal Index',

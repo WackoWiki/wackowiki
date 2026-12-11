@@ -852,7 +852,7 @@ $wacko_translation = [
 
 	// Properties
 	'PropertiesFor'				=> 'Tréithe an leathanaigh do %1',
-	'MetaTag'					=> 'Tag',
+	'MetaTag'					=> 'Clib',
 	'MetaTitle'					=> 'Teideal',
 	'MetaKeywords'				=> 'Eochairfhocail',
 	'MetaDescription'			=> 'Cur síos',
@@ -1070,7 +1070,7 @@ $wacko_translation = [
 		'4'		=> 'Aithniú - Isteach le Cóipcheáil',
 		'5'		=> 'Aithniú - Neimhthráchtála',
 		'6'		=> 'Aithniú',
-		'7'		=> 'CC0 1.0 Universal',
+		'7'		=> 'CC0 1.0 Uile',
 		'8'		=> 'Ceadúnas Gaoibhneachta Saor GNU',
 		'9'		=> 'Fearann Poiblí / Úsáid Shaor',
 		'10'	=> 'Gach Cead Réamhshocraithe á chosaint',

@@ -229,8 +229,8 @@ $ap_translation = [
 
 	// Bad Behaviour module
 	'tool_badbehaviour'		=> [
-		'name'		=> 'Bad Behaviour',
-		'title'		=> 'Bad Behaviour',
+		'name'		=> 'Halb käitumine',
+		'title'		=> 'Halb käitumine',
 	],
 
 	// Registration Approval module
@@ -1023,7 +1023,7 @@ $ap_translation = [
 	'LogSupportKey'        => 'Tugivõti',
 	'LogContext'           => 'Kontekst',
 	'LogTarget'            => 'Sihtmärk',
-	'LogUserAgent'         => 'User agent',
+	'LogUserAgent'         => 'Kasutajaagent',
 	'LogReferer'           => 'Viitaja',
 	'LogTotal'             => 'Kokku',
 	'LogFilteredBy'        => 'Filtreeritud',
@@ -1402,7 +1402,7 @@ $ap_translation = [
 	'BbIpAddressInfo'			=> 'IP-aadress või CIDR vormingus aadressivahemikud, mis lisatakse valge nimekirja (üks rea kohta)',
 	'BbUrl'						=> 'URL',
 	'BbUrlInfo'					=> 'URL fragmendid, mis algavad sinu veebisaidi hostinime järel oleva /-ga (üks rea kohta)',
-	'BbUserAgent'				=> 'User Agent',
+	'BbUserAgent'				=> 'Kasutajaagent',
 	'BbUserAgentInfo'			=> 'User agent stringid, mis lisatakse valge nimekirja (üks rea kohta)',
 
 	// --> Settings

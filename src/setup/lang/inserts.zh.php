@@ -25,7 +25,7 @@ $insert = [
 	'login_page'		=> '登录',
 	'account_page'		=> '帐户设置',
 
-	'whatsnew_page'		=> 'Whats New',
+	'whatsnew_page'		=> '最新消息',
 	'changes_page'		=> '最近更改',
 	'comments_page'		=> '最近评论',
 	'index_page'		=> '页面索引',

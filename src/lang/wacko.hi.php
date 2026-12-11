@@ -21,10 +21,10 @@ $wacko_translation = [
 
 	// common
 	'AddButton'					=> 'जोड़ें',
-	'ArchiveButton'				=> 'Archive',
+	'ArchiveButton'				=> 'संग्रह',
 	'CancelButton'				=> 'रद्द करें',
 	'ContinueButton'			=> 'जारी रखें',
-	'ConvertButton'				=> 'Convert',
+	'ConvertButton'				=> 'रूपांतरित करें',
 	'CreateButton'				=> 'बनाएँ',
 	'DeleteButton'				=> 'मिटाएँ',
 	'RemoveButton'				=> 'निकालें',
@@ -34,13 +34,13 @@ $wacko_translation = [
 	'SaveButton'				=> 'सहेजें',
 	'SearchButton'				=> 'खोजें',
 	'SendButton'				=> 'भेजिए',
-	'SetButton'					=> 'Set',
+	'SetButton'					=> 'सेट करें',
 	'SubmitButton'				=> 'भेजें',
 	'UpdateButton'				=> 'बदलें',
 
 	'FormInvalid'				=> 'जमा किया गया फॉर्म अमान्य था। पुन: सबमिट करने का प्रयास करें।',
 	'UnitPixel'					=> 'px',
-	'Number'					=> 'Number',
+	'Number'					=> 'संख्या',
 
 	// logged in panel
 	'AccountText'				=> 'खाता',
@@ -49,7 +49,7 @@ $wacko_translation = [
 	'AdminTip'					=> 'प्रशासनिक पैनल',
 	'LogoutLink'				=> 'लॉगआउट',
 	'LogoutButton'				=> 'लॉगआउट',
-	'LogoutAreYouSure'			=> 'Do you really want to log out?',
+	'LogoutAreYouSure'			=> 'क्या आप वाकई लॉग आउट करना चाहते हैं?',
 
 	// registration panel
 	'RegistrationWelcome'		=> 'खाता बनाएँ:',
@@ -193,7 +193,7 @@ $wacko_translation = [
 	'HideComments'				=> 'टिप्पणियाँ/फॉर्म छिपाएं',
 	'AddComment'				=> 'इस पृष्ठ पर एक टिप्पणी जोड़ें:',
 	'AddCommentTitle'			=> 'टिप्पणी का शीर्षक: ',
-	'CommentTitleRe'			=> 'Re:',
+	'CommentTitleRe'			=> 'उत्तर:',
 	'AddCommentButton'			=> 'टिप्पणी जोड़ें ',
 	'HereLink'					=> 'यहाँ',
 	'PageHandlerMoreTip'		=> 'और',
@@ -246,7 +246,7 @@ $wacko_translation = [
 	'AclGaveOwnership'			=> ' और स्वामित्व %1 को दे दिया गया।',
 	'AclNoNewOwner'				=> 'पृष्ठ स्वामित्व स्थानांतरित नहीं किया गया, क्योंकि उपयोगकर्ता %1 नहीं मिला।',
 	'NewPageOwnership'			=> 'पृष्ठ स्वामित्व स्थानांतरित किया गया',
-	'YouAreNewOwner'			=> 'former owner %1 transferred ownership ' . "\n" . 'of following page to you',
+	'YouAreNewOwner'			=> 'पिछले मालिक %1 ने निम्नलिखित पृष्ठ का स्वामित्व आपको स्थानांतरित कर दिया',
 	'PageOwnershipInfo'			=> '',
 	'AclRead'					=> 'पढ़ने:',
 	'AclWrite'					=> 'संपादन:',
@@ -421,8 +421,8 @@ $
 	'NoDifferences'				=> 'कोई अंतर नहीं।',
 	'ReEditOldRevision'			=> 'इस पुराने संस्करण को पुनः संपादित करें',
 
-	'ExternalPages'				=> 'External pages linking to %1 (%2) (<a href="%3">see list of domains</a>):',
-	'ExternalPagesGlobal'		=> 'Sites linking to this WackoWiki (%2) (<a href="%1">see list of domains</a>):',
+	'ExternalPages'				=> '%1 से लिंक करने वाले बाहरी पृष्ठ (%2) (<a href="%3">डोमेन की सूची देखें</a>):',
+	'ExternalPagesGlobal'		=> 'इस WackoWiki से लिंक करने वाली साइटें (%2) (<a href="%1">डोमेन की सूची देखें</a>):',
 	'Last24Hours'				=> 'पिछले 24 घंटे',
 	'LastDays'					=> 'पिछले %1 दिन',
 	'DomainsSitesPages'			=> '%1 (%2) से लिंक करने वाले डोमेन/साइटें/पृष्ठ (विभिन्न URL की सूची देखें):',
@@ -1060,8 +1060,8 @@ $
 	'MassRenaming'				=> 'पूरे क्लस्टर का नाम बदलें',
 	'MassNewName'				=> 'इस क्लस्टर के लिए नया नाम दर्ज करें',
 	'MassNeedRedirect'			=> 'जिन पृष्ठों का नाम बदला गया है उनके लिए रीडायरेक्ट बनाएँ',
-	'SubpagesRenaming'			=> 'Rename selected sub-pages',
-	'RenameSubpagesOnly'		=> 'Rename selected sub-pages only',
+	'SubpagesRenaming'			=> 'चयनित उपपृष्ठों का नाम बदलें',
+	'RenameSubpagesOnly'		=> 'केवल चयनित उपपृष्ठों का नाम बदलें',
 
 	// pagination
 	'ToOverview'				=> 'अवलोकन पर वापस जाएं',
@@ -1236,10 +1236,10 @@ $
 
 सावधानी के तौर पर, मुद्दा अपने मूल रूप में संरक्षित रखा गया है।',
 	'ModerateCommentsMoved'		=> 'चयनित टिप्पणियाँ सफलतापूर्वक निर्दिष्ट पृष्ठ पर स्थानांतरित कर दी गईं।',
-	'ModerateConvertToPage'		=> 'Convert to page',
-	'ModerateConvertConfirm'	=> 'Convert comment to page',
-	'ModerateReassignFollowing'	=> 'Reassign all following comments to the new page',
-	'ModerateCommentConverted'	=> 'Selected comment converted to page.',
+	'ModerateConvertToPage'		=> 'पृष्ठ में परिवर्तित करें',
+	'ModerateConvertConfirm'	=> 'टिप्पणी को पृष्ठ में परिवर्तित करें',
+	'ModerateReassignFollowing'	=> 'सभी अगली टिप्पणियाँ नए पृष्ठ को सौंपें',
+	'ModerateCommentConverted'	=> 'चयनित टिप्पणी पृष्ठ में परिवर्तित कर दी गई।',
 
 	// forum
 	'ForumSubforums'			=> 'उप-मंच',
@@ -1396,7 +1396,7 @@ $
 	'LogRenamedPage2'			=> '. पुराने पृष्ठ को नए पृष्ठ का लिंक सेट किया गया',
 	'LogSplittedPage'			=> 'पृष्ठ [[/%1]] की टिप्पणियाँ पृष्ठ [[/%2]] पर विभाजित की गईं',
 	'LogMergedPages'			=> '%1 पृष्ठों को पृष्ठ [[/%2]] में विलय किया गया',
-	'LogCommentConvertedToPage'	=> 'Comment [[/%1]] converted to page [[/%2]]',
+	'LogCommentConvertedToPage'	=> 'टिप्पणी [[/%1]] पृष्ठ [[/%2]] में परिवर्तित की गई',
 	'LogUserPasswordReminded'	=> 'उपयोगकर्ता ##%1## ने पता ##%2## पर पासवर्ड पुनर्प्राप्ति प्रक्रिया का अनुरोध किया',
 	'LogUserPasswordRecovered'	=> 'उपयोगकर्ता ##%1## ने अपना भूला हुआ पासवर्ड सफलतापूर्वक पुनर्प्राप्त किया',
 	'LogUserPasswordChanged'	=> 'उपयोगकर्ता ##%1## ने अपना पासवर्ड सफलतापूर्वक अपडेट (बदला) किया',

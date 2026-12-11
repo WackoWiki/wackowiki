@@ -56,8 +56,8 @@ $ap_translation = [
 	'Remove'					=> 'Fjern',
 	'Enabled'					=> 'Aktivert',
 	'Disabled'					=> 'Deaktivert',
-	'None'						=> 'none',
-	'Mandatory'					=> 'Mandatory',
+	'None'						=> 'Ingen',
+	'Mandatory'					=> 'Påkrevd',
 	'Admin'						=> 'Administrator',
 	'Min'						=> 'Minimum',
 	'Max'						=> 'Maks',
@@ -254,7 +254,7 @@ $ap_translation = [
 	// Main module
 	'MainNote'					=> 'Merk: Det anbefales at tilgang til nettstedet midlertidig blokkeres for administrativt vedlikehold.',
 
-	'PurgeSessions'				=> 'Purge',
+	'PurgeSessions'				=> 'Tøm',
 	'PurgeSessionsTip'			=> 'Tøm alle økter',
 	'PurgeSessionsConfirm'		=> 'Er du sikker på at du vil rense alle øktene? Dette vil logge ut alle brukere.',
 	'PurgeSessionsExplain'		=> 'Tøm alle økter. Dette vil logge ut alle brukere ved å avkorte auth_token tabellen.',
@@ -296,7 +296,7 @@ $ap_translation = [
 	'TagsPanel'					=> 'Etiketter panel:',
 	'TagsPanelInfo'				=> 'Standard visning av knagg-panelet nederst på siden.',
 
-	'NavigationSection'			=> 'Navigation',
+	'NavigationSection'			=> 'Navigasjon',
 	'ShowPermalink'				=> 'Vis permalink:',
 	'ShowPermalinkInfo'			=> 'Standard visning av permalenke for den gjeldende versjonen av siden.',
 	'TocPanel'					=> 'Tabell over innholdspanel:',
@@ -308,7 +308,7 @@ $ap_translation = [
 	'MenuItems'					=> 'Menyelementer:',
 	'MenuItemsInfo'				=> 'Standard antall viste menyelementer (kan trenge støtte i malene).',
 
-	'HandlerSection'			=> 'Handlers',
+	'HandlerSection'			=> 'Håndterere',
 	'HideRevisions'				=> 'Skjul versjoner:',
 	'HideRevisionsInfo'			=> 'Standardvisningen av revisjoner av siden.',
 	'AttachmentHandler'			=> 'Aktiver vedlegg behandler:',
@@ -320,7 +320,7 @@ $ap_translation = [
 
 	'DiffModeSection'			=> 'Forskjell moduser',
 	'DefaultDiffModeSetting'	=> 'Standard diff modus:',
-	'DefaultDiffModeSettingInfo'=> 'Preselected diff mode.',
+	'DefaultDiffModeSettingInfo'=> 'Forhåndsvalgt diffmodus.',
 	'AllowedDiffMode'			=> 'Tillatte diff moduser:',
 	'AllowedDiffModeInfo'		=> 'Det anbefales å bare velge de forskjellige modusene du ønsker å bruke, hvis ikke alle disff moduser er valgt.',
 	'NotifyDiffMode'			=> 'Varsle diff modus:',
@@ -369,7 +369,7 @@ $ap_translation = [
 		'4'		=> 'den gjeldende siden',
 	],
 
-	'XmlSitemap'				=> 'XML sitemap:',
+	'XmlSitemap'				=> 'XML-sitemap:',
 	'XmlSitemapInfo'			=> 'Oppretter en XML-fil som heter %1 i xml-mappen. Du kan legge til stien i sidekartet i robots.txt-filen i din rotmappe som følger:',
 	'XmlSitemapGz'				=> 'XML sidekart kompresjon:',
 	'XmlSitemapGzInfo'			=> 'Hvis du ønsker det, kan du komprimere tekstfilen for nettstedskart med gzip for å redusere kravet til båndbredde.',
@@ -377,7 +377,7 @@ $ap_translation = [
 	'XmlSitemapTimeInfo'		=> 'Genererer kun sidekartet en gang i det angitte antall dager. Sett til null for å generere på hver side endring.',
 
 	'SearchSection'				=> 'Søk',
-	'OpenSearch'				=> 'OpenSøk:',
+	'OpenSearch'				=> 'OpenSearch:',
 	'OpenSearchInfo'			=> 'Oppretter OpenSearch beskrivelsesfilen i XML-mappen og gjør det mulig å oppdage søkeplugin automatisk i HTML-overskriften.',
 	'SearchEngineVisibility'	=> 'Blokker søkemotorer (søkemotorens synlighet):',
 	'SearchEngineVisibilityInfo'=> 'Blokker søkemotor, men tillatt normale besøkende. Overstyrer sideinnstillinger. <br>Oppmuntre søkemotorer fra å indekserer dette nettstedet. Det er opp til søkemotorer å hedre denne forespørselen.',
@@ -475,7 +475,7 @@ $ap_translation = [
 	'CachingSection'			=> 'Alternativer for hurtiglagring',
 	'Cache'						=> 'Cache gjengitte sider:',
 	'CacheInfo'					=> 'Lagre gjengitte sider i den lokale mellomlageret for å øke hastigheten på neste oppstart. Gyldig bare for uregistrerte besøkende.',
-	'CacheTtl'					=> 'Tid-til-live for bufrede sider',
+	'CacheTtl'					=> 'Tid-til-live for bufrede sider:',
 	'CacheTtlInfo'				=> 'Cachesider ikke mer enn et angitt antall sekunder.',
 	'CacheSql'					=> 'Cache DBMS spørringer:',
 	'CacheSqlInfo'				=> 'Oppretthold en lokal cache av resultatene av visse ressursrelaterte SQL-spørringer.',
@@ -592,7 +592,7 @@ $ap_translation = [
 	'UsernameLengthInfo'		=> 'Minimum og maksimum antall tegn i brukernavn.',
 
 	'EmailSection'				=> 'E-post',
-	'AllowEmailReuse'			=> 'Tillat gjenbruk av e-postadresse',
+	'AllowEmailReuse'			=> 'Tillat gjenbruk av e-postadresse:',
 	'AllowEmailReuseInfo'		=> 'Forskjellige brukere kan registrere seg med samme e-postadresse.',
 	'EmailConfirmation'			=> 'Bekreft fremheving av e-post:',
 	'EmailConfirmationInfo'		=> 'Krever at brukeren bekrefter sin e-postadresse før de kan logge på.',
@@ -616,7 +616,7 @@ $ap_translation = [
 	'TlsSection'				=> 'TLS innstillinger',
 	'TlsConnection'				=> 'TLS-tilkobling:',
 	'TlsConnectionInfo'			=> 'Bruk TLS-sikret tilkobling. <span class="cite">aktivere påkrevd forhåndsinstallert TLS-sertifikat på serveren, ellers vil du miste tilgang til adminpanelet!</span><br>Det avgjør også om Cookie Secure flagget er satt: <code>sikre</code> flagg angir om informasjonskapsler kun skal sendes over sikre tilkoblinger.',
-	'TlsImplicit'				=> 'Mandatory TLS:',
+	'TlsImplicit'				=> 'Obligatorisk TLS:',
 	'TlsImplicitInfo'			=> 'Forcibly koble klienten fra HTTP til HTTPS. Med valget er deaktivert, kan klienten bla gjennom nettstedet gjennom en åpen HTTP kanal.',
 
 	'HttpSecurityHeaders'		=> 'HTTP Security Hoder',
@@ -706,7 +706,7 @@ $ap_translation = [
 	'BracketsLinksInfo'			=> 'Deaktiverer <code>[[link]]</code> og <code>(link))</code> syntaks.',
 	'Formatters'				=> 'Deaktiver formatterer:',
 	'FormattersInfo'			=> 'Deaktiverer <code>%%code%%</code> syntaks, brukes for uthevet.',
-	'LegacyInlineCode'			=> 'Parse inline code',
+	'LegacyInlineCode'			=> 'Analyser innebygd kode',
 	'LegacyInlineCodeInfo'		=> 'Analyser wiki markup inne i <code>##code##</code> (<span class="cite">avvist, fjernes</span>)',
 
 	'DateFormatsSection'		=> 'Dato formater',
@@ -718,7 +718,7 @@ $ap_translation = [
 	'TimeFormatSecondsInfo'		=> '(timer, minutter, sekunder)',
 	'NameDateMacro'				=> 'Formatet til <code>:@::</code> makro:',
 	'NameDateMacroInfo'			=> '(navn, time), f.eks <code>BrukerNavn (17.11.2016 16:48)</code>',
-	'Timezone'					=> 'Timezone:',
+	'Timezone'					=> 'Tidssone:',
 	'TimezoneInfo'				=> 'Tidssone som skal brukes til å vise brukere som ikke er logget inn (gjester). Innloggede brukere kan endre tidssonen i brukerinnstillingene sine.',
 	'AmericanDate'				=> 'Amerikansk dato:',
 	'AmericanDateInfo'			=> 'Bruker amerikansk datoformat som standard for engelsk.',
@@ -805,7 +805,7 @@ $ap_translation = [
 	'RemovalsPageInfo'			=> 'Side med en liste over nylig slettede sider (handling %1).',
 	'WantedPage'				=> 'Ønsket sider:',
 	'WantedPageInfo'			=> 'Side med en liste over manglende sider som er referert (action %1).',
-	'OrphanedPage'				=> 'Foreldreløse sider',
+	'OrphanedPage'				=> 'Foreldreløse sider:',
 	'OrphanedPageInfo'			=> 'Side med en liste over eksisterende sider er ikke relatert via lenker til en annen side (handling %1).',
 	'SandboxPage'				=> 'Sandboks:',
 	'SandboxPageInfo'			=> 'Side der brukere kan øve på wiki-markeringsferdigheter.',
@@ -823,7 +823,7 @@ $ap_translation = [
 
 	'EmailNotification'			=> 'E-post melding:',
 	'EmailNotificationInfo'		=> 'Tillat e-postvarsling. Sett til Aktiver for å aktivere e-postvarslinger, deaktivert for å deaktivere dem. Merk at det ikke har noen effekt på e-post generert som en del av brukerregistreringsprosessen.',
-	'Autosubscribe'				=> 'Autosubscribe:',
+	'Autosubscribe'				=> 'Abonner automatisk:',
 	'AutosubscribeInfo'			=> 'varsle eieren om sideendringer automatisk',
 
 	'NotificationSection'		=> 'Standard innstillinger for brukervarsel',
@@ -846,7 +846,7 @@ $ap_translation = [
 	'AllowMassemailDefaultInfo'	=> 'Send bare meldinger til de brukere som har tillatt administratorer for å sende dem informasjon.',
 
 	// Resync settings
-	'Synchronize'				=> 'Synchronize',
+	'Synchronize'				=> 'Synkroniser',
 	'UserStatsSynched'			=> 'Brukerstatistikk er synkronisert.',
 	'PageStatsSynched'			=> 'Sidestatistikk er synkronisert.',
 	'FeedsUpdated'				=> 'RSS-strømmer oppdatert.',
@@ -870,7 +870,7 @@ $ap_translation = [
 
 	'Feeds'						=> 'Strøm',
 	'FeedsInfo'					=> 'Ved direkte redigering av sider i databasen kan ikke innholdet i RSS-strømmer gjenspeile endringene som er gjort. <br>Denne funksjonen synkroniserer RSS-kanalene med gjeldende tilstand i databasen.',
-	'XmlSiteMap'				=> 'XML Sitemap',
+	'XmlSiteMap'				=> 'XML-sitemap',
 	'XmlSiteMapInfo'			=> 'Denne funksjonen synkroniserer XML-Sidekartet med nåværende tilstand i databasen.',
 	'XmlSiteMapPeriod'			=> 'Periode %1 dager. Sist skrevet %2.',
 	'XmlSiteMapView'			=> 'Vis sidekart i et nytt vindu.',
@@ -907,7 +907,7 @@ $ap_translation = [
 	'NoReplyEmailInfo'			=> 'Denne adressen, f.eks. <code>noreply@example.com</code>, vil vises i <code>Fra:</code> e-postfelt for alle e-postvarsler sendt fra nettstedet.',
 	'AdminEmail'				=> 'E-postadressen til nettstedets eier:',
 	'AdminEmailInfo'			=> 'Denne adressen brukes til admin formål, som for eksempel ny brukervarsel.',
-	'AbuseEmail'				=> 'E-post misbrukstjeneste',
+	'AbuseEmail'				=> 'E-post misbrukstjeneste:',
 	'AbuseEmailInfo'			=> 'Reklameønske for hastesaker: registrering på utlendingspost osv. Det kan være det samme som nettsidens eier.',
 
 	'SendTestEmail'				=> 'Send en test-epost',
@@ -923,7 +923,7 @@ $ap_translation = [
 	'SmtpConnectionModeInfo'	=> 'Brukes bare hvis det kreves et brukernavn/passord. Spør leverandøren hvis du er usikker på hvilken metode du skal bruke',
 	'SmtpPassword'				=> 'SMTP passord:',
 	'SmtpPasswordInfo'			=> 'Du må kun skrive inn et passord hvis SMTP-serveren din trenger det.<br><em><strong>Advarsel:</strong> Dette passordet vil bli lagret som klartekst i databasen, synlig for alle som kan få tilgang til databasen din eller som kan se denne konfigurasjonssiden.</em>',
-	'SmtpPort'					=> 'SMTP server port:',
+	'SmtpPort'					=> 'SMTP-serverport:',
 	'SmtpPortInfo'				=> 'Endre dette bare dersom du vet at SMTP-serveren din er på en annen port. <br>(standard: <code>tls</code> på port 587 (eller muligens 25) og <code>sl</code> på port 465).',
 	'SmtpServer'				=> 'SMTP serveradresse:',
 	'SmtpServerInfo'			=> 'Merk at du må oppgi protokollen som deres server bruker. Hvis du bruker SSL, må dette være <code>ssl://mail.example.com</code>.',
@@ -952,15 +952,15 @@ $ap_translation = [
 	'AllowedUploadExtsInfo'		=> 'Tillatte utvidelser for opplasting av filer, kommaseparert (dvs. <code>png, ogg, mp4</code>); alle filtyper er tillatt.<br>Du bør begrense de tillatte filendelsene til det minimum som kreves for funksjonaliteten til nettstedet.',
 	'CheckMimetype'				=> 'Sjekk på MIME-type:',
 	'CheckMimetypeInfo'			=> 'Noen nettlesere kan bli lurt å anta en feilaktig mimetype for opplastede filer. Dette alternativet sikrer at slike filer sannsynligvis forårsaker dette blir avvist.',
-	'SvgSanitizer'				=> 'SVG sanitizer:',
+	'SvgSanitizer'				=> 'SVG-renser:',
 	'SvgSanitizerInfo'			=> 'Dette gjør det mulig for saniterende SVG-filer å hindre SVG/XML-sårbarheter å bli lastet opp.',
 	'TranslitFileName'			=> 'Oversett filnavn:',
 	'TranslitFileNameInfo'		=> 'Hvis det er aktuelt og det ikke er nødvendig å ha Unicode tegn, anbefales det å bare godta alfanumeriske tegn i filnavn.',
 	'TranslitCaseFolding'		=> 'Konverter filnavn til liten kasse:',
 	'TranslitCaseFoldingInfo'	=> 'Dette alternativet er bare effektivt med aktiv oversettelse.',
 
-	'Thumbnails'				=> 'Thumbnails',
-	'CreateThumbnail'			=> 'Create thumbnail:',
+	'Thumbnails'				=> 'Miniatyrbilder',
+	'CreateThumbnail'			=> 'Lag miniatyr:',
 	'CreateThumbnailInfo'		=> 'Lag et miniatyrbilde i alle mulige situasjoner.',
 	'ImageQuality'				=> 'Bildekvalitet forhåndsinnstilling:',
 	'ImageQualityInfo'			=> 'Kvalitet når du skalerer et miniatyrbilde. Forhåndsinnstiller verdiene pr kodek som gir et sammenlignbart resultat.',
@@ -970,7 +970,7 @@ $ap_translation = [
 	'MaxThumbWidthInfo'			=> 'Et generert miniatyrbilde vil ikke overstige bredden angitt her.',
 	'MinThumbFilesize'			=> 'Minimum miniatyrbilde filstørrelse:',
 	'MinThumbFilesizeInfo'		=> 'Ikke lag et miniatyrbilde for mindre bilder enn dette.',
-	'MaxImageWidth'				=> 'Bildestørrelse på sider',
+	'MaxImageWidth'				=> 'Bildestørrelse på sider:',
 	'MaxImageWidthInfo'			=> 'Maksimal bredde på et bilde kan ha på sider, ellers genereres et skalert miniatyrbilde.',
 
 	// Deleted module
@@ -982,8 +982,8 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'FilterSettingsInfo'		=> 'Ord som vil bli sensurert automatisk på din Wiki.',
 	'FilterSettingsUpdated'		=> 'Oppdaterte spam filterinnstillinger',
 
-	'WordCensoringSection'		=> 'Word Censoring',
-	'SPAMFilter'				=> 'Spam filter:',
+	'WordCensoringSection'		=> 'Sensurering av ord',
+	'SPAMFilter'				=> 'Spamfilter:',
 	'SPAMFilterInfo'			=> 'Aktiverer søppelpostfilter',
 	'WordList'					=> 'Ordliste :',
 	'WordListInfo'				=> 'Ord eller uttrykk <code>fragment</code> som skal være svartelistet (en per linje)',
@@ -1021,7 +1021,7 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'LogTo'                => 'Til',
 	'LogSupportKey'        => 'Støtt nøkkelen',
 	'LogContext'           => 'Kontekst',
-	'LogTarget'            => 'Target',
+	'LogTarget'            => 'Mål',
 	'LogUserAgent'         => 'Bruker agent',
 	'LogReferer'           => 'Henvisning',
 	'LogTotal'             => 'Totalt',
@@ -1132,7 +1132,7 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'DirectoryNotExecutable'	=> 'Mappen %1 er ikke kjørbar.',
 	'BackupDelete'				=> 'Er du sikker på at du vil fjerne sikkerhetskopiering %1?',
 	'BackupDeleteInfo'			=> '',
-	'RestoreOptions'			=> 'Flere gjenopprettingsalternativer',
+	'RestoreOptions'			=> 'Flere gjenopprettingsalternativer:',
 	'RestoreOptionsInfo'		=> '* Før du gjenoppretter <strong>klynge sikkerhetskopien</strong>, ' .
 									'måltabellene slettes ikke (for å hindre tap av informasjon fra sektorene som ikke er sikkerhetskopiert). ' .
 									'Det vil derfor bli duplisert journal i løpet av utvinningsprosessen. ' .
@@ -1285,7 +1285,7 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'ServerOS'					=> 'operativsystem',
 	'ServerName'				=> 'Server navn',
 	'WebServer'					=> 'Webserver',
-	'HttpProtocol'				=> 'HTTP Protocol',
+	'HttpProtocol'				=> 'HTTP-protokoll',
 	'DbVersion'					=> 'Databasen',
 	'SqlModesGlobal'			=> 'SQL Moder Global',
 	'SqlModesSession'			=> 'SQL Modes økt',
@@ -1296,7 +1296,7 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'PostMaxSize'				=> 'Post maks størrelse',
 	'MaxExecutionTime'			=> 'Max gjennomføringstid',
 	'SessionPath'				=> 'Sesjon sti',
-	'PhpDefaultCharset'			=> 'PHP default charset',
+	'PhpDefaultCharset'			=> 'PHPs standardtegnsett',
 	'GZipCompression'			=> 'Komprimering av gZip',
 	'PhpExtensions'				=> 'PHP utvidelser',
 	'ApacheModules'				=> 'Apache moduler',
@@ -1340,7 +1340,7 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'BbEnableInfo'				=> 'Alle andre innstillinger kan endres i konfigurasjonsmappen %1.',
 	'BbStats'					=> 'Dårlig oppførsel har blokkert %1 tilgangsforsøk de siste 7 dagene.',
 
-	'BbSummary'					=> 'Summary',
+	'BbSummary'					=> 'Sammendrag',
 	'BbLog'						=> 'Logg',
 	'BbSettings'				=> 'Innstillinger',
 	'BbWhitelist'				=> 'Hviteliste',
@@ -1391,7 +1391,7 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'BbRowUncheckedHint'       => 'Marker denne posten for å holde den over automatisk opprydding',
 	'BbBulkCheckSelected'      => 'Marker merket',
 	'BbBulkUncheckSelected'    => 'Fjern avmerkingen',
-	'BbBulkChecked'            => 'Marked %1 entries as checked',
+	'BbBulkChecked'            => 'Markerte %1 oppføringer som kontrollert',
 	'BbBulkUnchecked'          => 'Umarkerte %1 oppføringer',
 
 	// --> Whitelist
@@ -1407,7 +1407,7 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	// --> Settings
 	'BbSettingsUpdated'			=> 'Oppdaterte feilaktige atferdsinnstillinger',
 	'BbLogRequest'				=> 'Logger HTTP forespørsel',
-	'BbLogVerbose'				=> 'Verbose',
+	'BbLogVerbose'				=> 'Detaljert',
 	'BbLogNormal'				=> 'Normal (anbefalt)',
 	'BbLogOff'					=> 'Ikke logg inn (ikke anbefalt)',
 	'BbSecurity'				=> 'Sikkerhet',
@@ -1447,7 +1447,7 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'BbEnableDynamicIp'        => 'Aktiver dynamisk IP-område henting',
 	'BbEnableDynamicIpInfo'    => 'Hent offisielle IP-områder fra Google, Bing, OpenAI, Anthropic, Apple, osv. (cached 24h, gammel fall-tilbake 7 dager).',
 
-	'BbAiCrawlers'           => 'AI Crawler Control',
+	'BbAiCrawlers'           => 'AI-crawler-kontroll',
 	'BbBlockUnverifiedAi'    => 'Blokker ikke-verifiserte AI kryper.',
 	'BbBlockUnverifiedAiInfo' => 'Blokkerer AI-krakker som mislykkes i DNS/IP-verifisering (skitne bots).',
 	'BbStrictAi'             => 'Streng AI-modus (blokk selv uten tillatt AI)',
@@ -1458,7 +1458,7 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => 'Aktiver DNSBL-kontroller',
 	'BbDnsblLists'           => 'DNSBL lister (én per linje)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => 'Standard: zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => 'Vurder begrensning',
 	'BbRateLimitEnabled'     => 'Aktiver hastighetsbegrensning',
@@ -1476,13 +1476,13 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'BbChallengeProvider'    => 'Leverandør av utfordring',
 	'BbChallengeSiteKey'     => 'Sidenøkkel',
 	'BbChallengeSecretKey'   => 'Hemmelig nøkkel',
-	'BbRecaptchaMinScore'    => 'reCAPTCHA v3 min score',
+	'BbRecaptchaMinScore'    => 'Minimum poeng for reCAPTCHA v3',
 
 	'BbPerformance'          => 'Ytelse',
 	'BbSkipExtensions'       => 'Hopp over utvidelser (én per linje)',
 	'BbSkipPaths'            => 'Hopp over banens prefikser (én per linje)',
 
-	'BbGeoip'                => 'GeoIP / ASN Blocking',
+	'BbGeoip'                => 'GeoIP-/ASN-blokkering',
 	'BbGeoipEnabled'         => 'Aktiver GeoIP oppslag',
 	'BbGeoipDbPath'          => 'MaxMind DB bane',
 	'BbBlockedCountries'     => 'Blokkerte land ((ISO koder, en per linje)',
@@ -1501,14 +1501,14 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'BbAdvancedHint'      => 'De fleste operatører kan ikke trenge å endre disse.',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => 'Bot-forhåndsinnstilling',
 	'BbPresetInfo'        => 'Hvilken boter å gjenkjenne. "minimal" (standard) er raskeste; "full" er mest delt.',
 	'BbStrictness'        => 'Blokkere innlegg',
 	'BbStrictnessInfo'    => 'monitor-bare logger, men blokkerer ingenting; normale blokker verifiserte angripere; strenge blokker aggressivitet.',
 	'BbLoggingMode'       => 'Logger',
 	'BbLoggingModeInfo'   => 'Normal (anbefalt), Verbose (logger hver forespørsel), Av',
 	'BbLogModeNormal'     => 'Vanlig',
-	'BbLogModeVerbose'    => 'Verbose',
+	'BbLogModeVerbose'    => 'Detaljert',
 	'BbLogModeOff'        => 'Av',
 	'BbBehindProxy'       => 'Nettstedet står bak en omvendt proxy eller CDN',
 	'BbBehindProxyInfo'   => 'Aktiver hvis du bak Cloudflare, AWS, GCP, raskt, osv. Du må legge til IP-områder i Avansert — uten dem, reelle klient IPer kan ikke bestemmes.',
@@ -1528,7 +1528,7 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'BbAdvDnsbl'          => 'DNSBL',
 	'BbAdvChallenge'      => 'Utfordring / CAPTCHA',
 	'BbAdvPerformance'    => 'Ytelse',
-	'BbAdvGeoip'          => 'GeoIP / ASN Blocking',
+	'BbAdvGeoip'          => 'GeoIP-/ASN-blokkering',
 	'BbAdvFingerprints'   => 'TLS / HTTP/2 fingeravtrykk',
 	'BbAdvCustomRules'    => 'Egendefinerte regler',
 	'BbAdvBlockPage'      => 'Blokker side',
@@ -1537,7 +1537,7 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'BbCloudProviderAws'        => 'AWS',
 	'BbCloudProviderCloudflare' => 'Skyflare',
 	'BbCloudProviderFastly'     => 'Raskt',
-	'BbCloudProviderGcp'        => 'Google Sky',
+	'BbCloudProviderGcp'        => 'Google Cloud',
 	'BbCloudProvidersInfo'      => 'Begrens oppdatering til bestemte leverandører. Tom = alle fire.',
 
 	// === Log retention ===
@@ -1585,7 +1585,7 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'BbLastSeen'             => 'Sist sett',
 	'BbSeverity'             => 'Alvorlighetsgrad',
 	'BbStatusBreakdown'      => 'Statuskvittering',
-	'BbBotBreakdown'         => 'Bot breakdown',
+	'BbBotBreakdown'         => 'Bot-oppsummering',
 	'BbTopBlocked'           => 'Topp avslåtte IP-adresser',
 	'BbGeoSummary'           => 'Geografisk oppsummering',
 	'BbCountry'              => 'Land',
@@ -1599,7 +1599,7 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => 'Bare langsom',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => 'Datointervall',
 	'BbChipResolved'         => 'Løst',
 	'BbChipStatusCode' => 'Statuskode',
 	'BbChipIp'         => 'IP',
@@ -1632,7 +1632,7 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'BbAdvancedFilters'     => 'Avanserte filtre',
 	'BbDateFrom'            => 'Fra',
 	'BbDateTo'              => 'Til',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'JA3-hash',
 	'BbSlowOnly'            => 'Sakte forespørsler bare (>1s)',
 
 	// === Resolved workflow ===
@@ -1673,8 +1673,8 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'BbStatus_blocked.seo_crawler'        => 'SEO crawler blokkert',
 	'BbStatus_blocked.malicious_ua'       => 'Skadelig Bruker-Agent',
 	'BbStatus_blocked.attack_pattern'     => 'Angreps nyttelast oppdaget',
-	'BbStatus_blocked.dnsbl'              => 'DNSBL match',
-	'BbStatus_blocked.httpbl'             => 'http:BL match',
+	'BbStatus_blocked.dnsbl'              => 'DNSBL-treff',
+	'BbStatus_blocked.httpbl'             => 'http:BL-treff',
 	'BbStatus_blocked.behavioral'         => 'Atferdsmessig anomali',
 	'BbStatus_blocked.fingerprint'        => 'Dårlig fingeravtrykk',
 	'BbStatus_blocked.rate_limit'         => 'Frekvensgrensen overskredet',
@@ -1696,8 +1696,8 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'BbPresetMinimal'        => 'Minimal (standard)',
 	'BbPresetFull'           => 'Full',
 	'BbPresetVerifiedOnly'   => 'Bare servert',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => 'Ingen AI',
+	'BbPresetNoSeo'          => 'Ingen SEO',
 	'BbPresetEuOnly'         => 'Bare EU-...',
 	'BbPresetHumanOnly'      => 'Kun Human-only',
 	'BbPresetCustom'         => 'Egendefinert',
@@ -1708,7 +1708,7 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'BbStrictnessStrict'      => 'Streng',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => 'Innebygd (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
 	'BbChallengeProviderTurnstile' => 'Cloudflare Turnstile',
@@ -1748,13 +1748,13 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'Søkemotor',
-	'BbCatAiCrawler'       => 'AI Crawler',
+	'BbCatAiCrawler'       => 'AI-crawler',
 	'BbCatSocialCrawler'   => 'Sosial programmerer',
-	'BbCatSeoCrawler'      => 'SEO Crawler',
+	'BbCatSeoCrawler'      => 'SEO-crawler',
 	'BbCatArchiveCrawler'  => 'Arkiver Crawler',
 	'BbCatMonitoring'      => 'Overvåking',
 	'BbCatFeedReader'      => 'RSS leser',
-	'BbCatShoppingCrawler' => 'Shopping Crawler',
+	'BbCatShoppingCrawler' => 'Shopping-crawler',
 	'BbCatCloudInfra'      => 'Sky infrastruktur',
 	'BbCatSecurityScanner' => 'Sikkerhets skanner',
 	'BbCatResidentialProxy'=> 'Bolig- og mellomtjener',
@@ -1762,7 +1762,7 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'BbCatUnknown'         => 'Ukjent',
 
 	// === Placeholders ===
-	'BbJa3Placeholder' => '32-char hash',
+	'BbJa3Placeholder' => '32-tegns hash',
 
 	// === Summary severity group labels ===
 	'BbSevAttackPatterns' => 'Angrep mønstre',

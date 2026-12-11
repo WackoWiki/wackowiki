@@ -26,10 +26,10 @@ $lang = [
 	'registration_page'	=> 'Registrering',
 	'password_page'		=> 'Lösenord',
 
-	'whatsnew_page'		=> 'WhatsNew',
+	'whatsnew_page'		=> 'VadÄrNytt',
 	'changes_page'		=> 'NyligenÄndrade',
 	'comments_page'		=> 'NyligenKommenterade',
-	'index_page'		=> 'PageIndex',
+	'index_page'		=> 'SidansIndex',
 
 	'random_page'		=> 'Slumpmässig',
 	#'help_page'			=> 'Help',
@@ -40,7 +40,7 @@ $lang = [
 /*
    Generic Page Text
 */
-'TitleInstallation'				=> 'WackoWiki Installation',
+'TitleInstallation'				=> 'WackoWiki-installation',
 'TitleUpdate'					=> 'Uppdatering av WackoWiki',
 'Continue'						=> 'Fortsätt',
 'Back'							=> 'Tillbaka',
@@ -140,7 +140,7 @@ $lang = [
 'DbSqlModeDesc'					=> 'SQL-läget du vill använda.',
 'DbVendor'						=> 'Leverantör',
 'DbVendorDesc'					=> 'Databasleverantören du använder.',
-'DbCharset'						=> 'Charset',
+'DbCharset'						=> 'Teckenkodning',
 'DbCharsetDesc'					=> 'Databasen charset som du vill använda.',
 'DbEngine'						=> 'Motor',
 'DbEngineDesc'					=> 'Databasen som du vill använda.',

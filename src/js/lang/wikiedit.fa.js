@@ -108,7 +108,7 @@ lang = {
 	Ctrl: 'Ctrl',
 	Alt: 'Alt',
 	Shift: 'Shift',
-	Space: 'Space',
+	Space: 'فاصله',
 	Close: 'بستن',
 	JustNow: 'همین الان',
 	MinuteAgo: '۱ دقیقه پیش',

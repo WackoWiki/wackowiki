@@ -21,7 +21,7 @@ $wacko_translation = [
 
 	// common
 	'AddButton'					=> 'افزودن',
-	'ArchiveButton'				=> 'Archive',
+	'ArchiveButton'				=> 'بایگانی',
 	'CancelButton'				=> 'لغو',
 	'ContinueButton'			=> 'ادامه',
 	'ConvertButton'				=> 'تبديل',
@@ -34,7 +34,7 @@ $wacko_translation = [
 	'SaveButton'				=> 'ذخیره',
 	'SearchButton'				=> 'جستجو',
 	'SendButton'				=> 'بفرست',
-	'SetButton'					=> 'Set',
+	'SetButton'					=> 'تنظیم',
 	'SubmitButton'				=> 'ثبت',
 	'UpdateButton'				=> 'به‌روزرسانی',
 
@@ -46,10 +46,10 @@ $wacko_translation = [
 	'AccountText'				=> 'حساب',
 	'AccountTip'				=> 'تنظیمات حساب',
 	'AdminText'					=> 'مدیر',
-	'AdminTip'					=> 'Administrative Panel',
+	'AdminTip'					=> 'پنل مدیریت',
 	'LogoutLink'				=> 'خروج',
 	'LogoutButton'				=> 'خروج',
-	'LogoutAreYouSure'			=> 'Do you really want to log out?',
+	'LogoutAreYouSure'			=> 'آیا واقعاً می‌خواهید خارج شوید؟',
 
 	// registration panel
 	'RegistrationWelcome'		=> 'ایجاد حساب کاربری:',
@@ -246,7 +246,7 @@ $wacko_translation = [
 	'AclGaveOwnership'			=> ' و مالکیت را به %1 واگذار کرد.',
 	'AclNoNewOwner'				=> 'مالکیت صفحه منتقل نشد، زیرا کاربر %1 پیدا نشد.',
 	'NewPageOwnership'			=> 'مالکیت صفحه منتقل شد',
-	'YouAreNewOwner'			=> 'former owner %1 transferred ownership ' . "\n" . 'of following page to you',
+	'YouAreNewOwner'			=> 'مالک پیشین %1 مالکیت صفحه زیر را به شما منتقل کرد',
 	'PageOwnershipInfo'			=> '',
 	'AclRead'					=> 'خواندن:',
 	'AclWrite'					=> 'نوشتن:',
@@ -421,8 +421,8 @@ $
 	'NoDifferences'				=> 'تفاوتی وجود ندارد.',
 	'ReEditOldRevision'			=> 'ویرایش مجدد این نسخه قدیمی',
 
-	'ExternalPages'				=> 'External pages linking to %1 (%2) (<a href="%3">see list of domains</a>):',
-	'ExternalPagesGlobal'		=> 'Sites linking to this WackoWiki (%2) (<a href="%1">see list of domains</a>):',
+	'ExternalPages'				=> 'صفحات بیرونی که به %1 پیوند دارند (%2) (<a href="%3">فهرست دامنه‌ها را ببینید</a>):',
+	'ExternalPagesGlobal'		=> 'وب‌سایت‌هایی که به این WackoWiki پیوند دارند (%2) (<a href="%1">فهرست دامنه‌ها را ببینید</a>):',
 	'Last24Hours'				=> '۲۴ ساعت گذشته',
 	'LastDays'					=> '%1 روز گذشته',
 	'DomainsSitesPages'			=> 'دامنه‌ها/سایت‌ها/صفحاتی که به %1 (%2) لینک شده‌اند (مشاهده لیست URLهای مختلف):',
@@ -500,7 +500,7 @@ $
 	'SearchResults'				=> 'نتایج جستجو برای ',
 	'NotFound'					=> 'پیدا نشد',
 	'NoResultsFor'				=> 'نتیجه‌ای برای ',
-	'SearchFor'					=> 'جستجو برای',
+	'SearchFor'					=> 'جستجو برای:',
 	'TopicSearchResults'		=> 'نتایج جستجوی موضوعات برای ',
 	'NotFoundInTopics'			=> 'در موضوعات پیدا نشد',
 	'FilterLangNotAvailable'	=> 'زبان انتخاب شده در دسترس نیست!',
@@ -833,7 +833,7 @@ recovery_password
 	'UsersChangesSortDesc'		=> '[مرتب‌سازی نزولی]',
 	'UsersSessionNA'			=> '[ثبت نشده]',
 	'UsersSessionHidden'		=> '[مخفی]',
-	'IntercomSubject'			=> 'موضوع',
+	'IntercomSubject'			=> 'موضوع:',
 	'IntercomMessage'			=> 'پیام:',
 	'IntercomCopy'				=> 'یک کپی برای من بفرست',
 	'IntercomSubjectN'			=> '[شروع یک موضوع جدید]',
@@ -1004,7 +1004,7 @@ recovery_password
 	'FileCaption'				=> 'عنوان:',
 	'FileAuthor'				=> 'نویسنده:',
 	'FileSource'				=> 'منبع:',
-	'FileSourceUrl'				=> 'URL',
+	'FileSourceUrl'				=> 'URL:',
 	'FileAttachedTo'			=> 'پیوست به:',
 	'FileSyntax'				=> 'نحو:',
 	'FileAbsolutePath'			=> 'مسیر مطلق',
@@ -1062,13 +1062,13 @@ recovery_password
 	'MassRenaming'				=> 'تغییر نام کل خوشه',
 	'MassNewName'				=> 'نام جدید برای این خوشه وارد کنید',
 	'MassNeedRedirect'			=> 'ایجاد تغییر مسیر به صفحات جدید در صفحات قدیمی',
-	'SubpagesRenaming'			=> 'Rename selected sub-pages',
-	'RenameSubpagesOnly'		=> 'Rename selected sub-pages only',
+	'SubpagesRenaming'			=> 'تغییر نام زیرصفحه‌های انتخاب‌شده',
+	'RenameSubpagesOnly'		=> 'تغییر نام تنها زیرصفحه‌های انتخاب‌شده',
 
 	// pagination
 	'ToOverview'				=> 'بازگشت به نمای کلی',
 	'Overview'					=> 'بررسی اجمالی',
-	'ToThePage'					=> 'به صفحه',
+	'ToThePage'					=> 'به صفحه:',
 	'Next'						=> 'بعدی',
 	'Prev'						=> 'قبلی',
 	'NextAcr'					=> 'بعدی',
@@ -1127,7 +1127,7 @@ recovery_password
 	'FeedMulti'					=> 'فید چندگانه',
 	'FeedNoURL'					=> 'لطفاً یک فید را با پارامتر url مشخص کنید. (مثال: {{feed url="https://example.com/feed.xml"}})',
 	'FeedError'					=> 'امکان بارگذاری یا تجزیه فید وجود ندارد',
-	'FeedSource'				=> ':منبع',
+	'FeedSource'				=> 'منبع:',
 	'FeedXMLTip'				=> '',
 
 	// XML / RSS autodiscovery
@@ -1160,7 +1160,7 @@ recovery_password
 
 	// news
 	'News'						=> 'اخبار',
-	'NewsName'					=> 'عنوان',
+	'NewsName'					=> 'عنوان:',
 	'NewsNoName'				=> 'شما فراموش کرده‌اید عنوان خبر را اضافه کنید.',
 	'NewsNotAvailable'			=> 'هیچ خبری موجود نیست.',
 	'NewsNoClusterDefined'		=> 'هیچ خوشه خبری تعریف نشده است.',
@@ -1236,10 +1236,10 @@ recovery_password
 معمولاً این اتفاق نباید بیفتد، بنابراین مدیر سایت را مطلع کنید.
 به عنوان احتیاط، مسئله به شکل اصلی خود حفظ شده است.',
 	'ModerateCommentsMoved'		=> 'نظرات انتخاب شده با موفقیت به صفحه مشخص شده منتقل شدند.',
-	'ModerateConvertToPage'		=> 'Convert to page',
-	'ModerateConvertConfirm'	=> 'Convert comment to page',
-	'ModerateReassignFollowing'	=> 'Reassign all following comments to the new page',
-	'ModerateCommentConverted'	=> 'Selected comment converted to page.',
+	'ModerateConvertToPage'		=> 'تبدیل به صفحه',
+	'ModerateConvertConfirm'	=> 'تبدیل دیدگاه به صفحه',
+	'ModerateReassignFollowing'	=> 'واگذاری همه دیدگاه‌های بعدی به صفحه جدید',
+	'ModerateCommentConverted'	=> 'دیدگاه انتخاب‌شده به صفحه تبدیل شد.',
 
 	// forum
 	'ForumSubforums'			=> 'زیرانجمن‌ها',
@@ -1396,7 +1396,7 @@ recovery_password
 	'LogRenamedPage2'			=> '. صفحه قدیمی به عنوان لینک به صفحه جدید تنظیم شد',
 	'LogSplittedPage'			=> 'نظرات صفحه [[/%1]] به صفحه [[/%2]] تقسیم شدند',
 	'LogMergedPages'			=> 'صفحات %1 به صفحه [[/%2]] ادغام شدند',
-	'LogCommentConvertedToPage'	=> 'Comment [[/%1]] converted to page [[/%2]]',
+	'LogCommentConvertedToPage'	=> 'دیدگاه [[/%1]] به صفحه [[/%2]] تبدیل شد',
 	'LogUserPasswordReminded'	=> 'کاربر ##%1## درخواست فرآیند بازیابی رمز عبور به آدرس ##%2## کرد',
 	'LogUserPasswordRecovered'	=> 'کاربر ##%1## با موفقیت رمز عبور فراموش شده خود را بازیابی کرد',
 	'LogUserPasswordChanged'	=> 'کاربر ##%1## با موفقیت رمز عبور خود را به‌روزرسانی (تغییر) کرد',

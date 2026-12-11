@@ -229,7 +229,7 @@ $ap_translation = [
 
 	// Bad Behaviour module
 	'tool_badbehaviour'		=> [
-		'name'		=> 'Bad Behaviour',
+		'name'		=> 'Лошо поведение',
 		'title'		=> 'Защита от лошо поведение',
 	],
 
@@ -697,7 +697,7 @@ CSP може да предизвика проблеми в определени 
 	'FormatterSettingsInfo'		=> 'Група параметри, отговорни за фината настройка на платформата. Не ги променяйте, освен ако не сте сигурни в действията им.',
 	'FormatterSettingsUpdated'	=> 'Настройките за форматиране са актуализирани',
 
-	'TextHandlerSection'		=> 'Обработка на текст',
+	'TextHandlerSection'		=> 'Обработка на текст:',
 	'Typografica'				=> 'Типографска корекция:',
 	'TypograficaInfo'			=> 'Изключването малко ускорява процеса на добавяне на коментари и запис на страницата.',
 	'Paragrafica'				=> 'Маркиране на параграфи:',
@@ -1112,7 +1112,7 @@ png, ogg, mp4
 	'LogSupportKey'        => 'Ключ за поддръжка',
 	'LogContext'           => 'Контекст',
 	'LogTarget'            => 'Цел',
-	'LogUserAgent'         => 'User agent',
+	'LogUserAgent'         => 'Потребителски агент',
 	'LogReferer'           => 'Referer',
 	'LogTotal'             => 'Общо',
 	'LogFilteredBy'        => 'Филтрирано по',
@@ -1301,7 +1301,7 @@ INSERT IGNORE
 	'UsersInfo'					=> 'Тук можете да променяте информацията за потребителите и някои специфични опции.',
 
 	'UsersAdded'				=> 'Потребителят е добавен',
-	'UsersDeleteInfo'			=> '[Информация за изтриване на потребител тук...]',
+	'UsersDeleteInfo'			=> 'Изтриване на потребител:',
 	'EditButton'				=> 'Промени',
 	'UsersAddNew'				=> 'Добавяне на нов потребител',
 	'UsersDelete'				=> 'Наистина ли искате да премахнете потребител %1?',
@@ -1504,7 +1504,7 @@ INSERT IGNORE
 	'BbIpAddressInfo'			=> 'IP адрес или диапазон от адреси в CIDR формат за добавяне в белия списък (по един на ред)',
 	'BbUrl'						=> 'URL',
 	'BbUrlInfo'					=> 'Фрагменти от URL адреси, започващи след името на вашия уеб сайт (по един на ред)',
-	'BbUserAgent'				=> 'User Agent',
+	'BbUserAgent'				=> 'Потребителски агент',
 	'BbUserAgentInfo'			=> 'Низове на User Agent за добавяне в белия списък (по един на ред)',
 
 	// --> Settings

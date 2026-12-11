@@ -26,10 +26,10 @@ $lang = [
 	'registration_page'	=> 'Registrace',
 	'password_page'		=> 'Heslo',
 
-	'whatsnew_page'		=> 'WhatsNew',
+	'whatsnew_page'		=> 'CoJeNového',
 	'changes_page'		=> 'PosledníZměny',
 	'comments_page'		=> 'NedávnoKomentováno',
-	'index_page'		=> 'PageIndex',
+	'index_page'		=> 'IndexStránek',
 
 	'random_page'		=> 'NáhodnáStránka',
 	#'help_page'			=> 'Help',
@@ -140,7 +140,7 @@ $lang = [
 'DbSqlModeDesc'					=> 'Režim SQL, který chcete použít.',
 'DbVendor'						=> 'Dodavatel',
 'DbVendorDesc'					=> 'Dodavatel databáze, který používáte.',
-'DbCharset'						=> 'Charset',
+'DbCharset'						=> 'Znaková sada',
 'DbCharsetDesc'					=> 'Znaková sada databáze, kterou chcete použít.',
 'DbEngine'						=> 'Motor',
 'DbEngineDesc'					=> 'Databázový modul, který chcete použít.',

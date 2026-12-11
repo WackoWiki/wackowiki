@@ -21,10 +21,10 @@ $wacko_translation = [
 
 	// common
 	'AddButton'					=> 'Добави',
-	'ArchiveButton'				=> 'Archive',
+	'ArchiveButton'				=> 'Архив',
 	'CancelButton'				=> 'Отмени',
 	'ContinueButton'			=> 'Продължаване',
-	'ConvertButton'				=> 'Convert',
+	'ConvertButton'				=> 'Конвертиране',
 	'CreateButton'				=> 'Създаване',
 	'DeleteButton'				=> 'Изтрий',
 	'RemoveButton'				=> 'Премахни',
@@ -34,7 +34,7 @@ $wacko_translation = [
 	'SaveButton'				=> 'Запази',
 	'SearchButton'				=> 'Търси',
 	'SendButton'				=> 'Изпрати',
-	'SetButton'					=> 'Set',
+	'SetButton'					=> 'Задаване',
 	'SubmitButton'				=> 'Запис',
 	'UpdateButton'				=> 'Промени',
 
@@ -44,9 +44,9 @@ $wacko_translation = [
 
 	// logged in panel
 	'AccountText'				=> 'Личен профил',
-	'AccountTip'				=> 'Account Settings',
-	'AdminText'					=> 'Admin',
-	'AdminTip'					=> 'Administrative Panel',
+	'AccountTip'				=> 'Настройки на профила',
+	'AdminText'					=> 'Администратор',
+	'AdminTip'					=> 'Административен панел',
 	'LogoutLink'				=> 'Изход',
 	'LogoutButton'				=> 'Изход от системата',
 	'LogoutAreYouSure'			=> 'Излизате ли от системата?',
@@ -63,13 +63,13 @@ $wacko_translation = [
 	'NameTooLong'				=> 'Потребителското име е прекалено дълго, максимума е %2 букви.',
 	'NameAlphanumOnly'			=> 'Потребителското име трябва да е м/у %1 и %2 символа дълго и да използва само alphanumeric.',
 	'NameCamelCaseOnly'			=> 'Потребителското име трябва да е м/у %1 и %2 символа дълго and WikiName formatted.',
-	'NewUserAccount'			=> 'new user account',
+	'NewUserAccount'			=> 'нов потребителски профил',
 
 	'NewAccountSubject'			=> 'Регистрация на нов профил',
-	'NewAccountAdminCreated'	=> 'The user %1 has created an account for you with username "%2". In order to complete your registration, visit the following URL (make sure it is entered as the single line) and set your own access password:',
+	'NewAccountAdminCreated'	=> 'Потребителят %1 е създал профил за вас с потребителско име "%2". За да завършите регистрацията, посетете следния адрес (уверете се, че е въведен в един ред) и задайте своя собствен парол за достъп:',
 	'NewAccountUsername'		=> 'Потребителско име:',
 	'AccountLanguage'			=> 'Език:',
-	'NewAccountEmail'			=> 'Email:',
+	'NewAccountEmail'			=> 'Електронна поща:',
 	'NewAccountIP'				=> 'IP адрес:',
 	'NewAccountSignupInfo'		=> 'Създаден е следният профил:',
 
@@ -135,14 +135,14 @@ $wacko_translation = [
 
 	// other
 	'Guest'						=> 'Гост',
-	'Everybody'					=> 'Everybody',
+	'Everybody'					=> 'Всички',
 	'Help'						=> 'Помощ',
 	'TopicSearchText'			=> 'Търси само в заглавните',
 	'WordprocessorVersion'		=> 'Версия для Текстовый процессор',
 
 	// notifications
 	'EmailHello'				=> 'Здравейте ',
-	'EmailModerator'			=> 'Moderator',
+	'EmailModerator'			=> 'Модератор',
 	'WatchedPageChanged'		=> 'Промени в ',
 	'SomeoneChangedThisPage'	=> ' е променил(а) страницата, която следите: ',
 	'NewPageCreatedSubj'		=> 'Нова страница',
@@ -185,7 +185,7 @@ $wacko_translation = [
 
 	'PrivacyPolicy'				=> 'Политика за поверителност',
 	'TermsOfUse'				=> 'Условия за ползване',
-	'AcceptTermsOfUse'			=> ' Приемам',
+	'AcceptTermsOfUse'			=> 'Прочетох, разбрах и приемам Условията за ползване на сайта.',
 
 	'ShowComments'				=> 'Покажи коментарите/формата',
 	'HideComments'				=> 'Скрий коментарите/формата',
@@ -570,7 +570,7 @@ $
 	'ReallyDeletePage'			=> 'Вие действително ли искате да ИЗТРИЕТЕ страницата? <br>след това няма да можете да я Възстановите.<br><br>ВНИМАНИЕ: при изтриването на страницата ще бъдат изтрити всички нейни версии, коментари, прикачени файлове, референции и т.п.',
 	'CommentForWatchedPage'		=> 'Коментар за страницата ',
 	'SomeoneCommented'			=> ' коментирал гледаната от вас страница: ',
-	'AlertReferringPages'		=> 'Препратка на дадената страница е на страница',
+	'AlertReferringPages'		=> 'Тази страница е посочена от тези страници',
 
 	'AccountDelete'				=> 'Изтриване на профил',
 	'AccountDeleteConfirm'		=> 'Наистина ли искате да изтриете акаунта?',
@@ -702,9 +702,9 @@ $
 	'EditorHeight'				=> 'Височина на редактора',
 	'SyntaxHighlighting'		=> 'Разрешаване на подчертаване на синтаксиса',
 	'LivePreview'				=> 'Стартиране с активиран Live Preview',
-	'ZenMode'					=> 'Enable distraction-free writing by default',
-	'WidescreenMode'			=> 'Use widescreen editor by default',
-	'EditorInterface'			=> 'Editor Interface',
+	'ZenMode'					=> 'Включи по подразбиране писане без разсействане',
+	'WidescreenMode'			=> 'Използвай по подразбиране редактор с широк екран',
+	'EditorInterface'			=> 'Интерфейс на редактора',
 
 	'WikiEditToolbar'			=> 'Лента с инструменти WikiEdit',
 	'CustomizeToolbar'			=> 'Персонализиране на лентата с инструменти',
@@ -746,7 +746,7 @@ $
 	'ChangePasswordForUser'		=> 'Промяна на парола за %1',
 
 	'Watchers'					=> 'Списък на следящите %1',
-	'WatchersFor'				=> 'Watchers for',
+	'WatchersFor'				=> 'Наблюдатели за',
 	'NoWatchers'				=> 'Страница %1 не е следена',
 	'NotOwnerToViewWatchers'	=> 'Не сте собственик на %1 и не може да получите списък на хората, които я следят.',
 
@@ -960,9 +960,9 @@ recovery_password
 
 	'UploadFile'				=> 'Качване',
 	'UploadMax'					=> 'Не повече от ',
-	'UploadUsedStorage'			=> 'Storage in use ',
-	'DropFilesHere'				=> 'Drop files here to upload',
-	'SelectFiles'				=> 'Select files',
+	'UploadUsedStorage'			=> 'Използвано място за съхранение ',
+	'DropFilesHere'				=> 'Пуснете файловете тук, за да ги качите',
+	'SelectFiles'				=> 'Изберете файлове',
 
 	// attachments
 	'Attachments'				=> 'Прикачени файлове',
@@ -1059,13 +1059,13 @@ recovery_password
 	'MassRenaming'				=> 'Рекурсивное переименование',
 	'MassNewName'				=> 'Введите новое имя для этого кластера',
 	'MassNeedRedirect'			=> 'Поставить на старых страницых редирект на новые',
-	'SubpagesRenaming'			=> 'Rename selected sub-pages',
-	'RenameSubpagesOnly'		=> 'Rename selected sub-pages only',
+	'SubpagesRenaming'			=> 'Преименуване на избраните подстраници',
+	'RenameSubpagesOnly'		=> 'Преименуване само на избраните подстраници',
 
 	// pagination
 	'ToOverview'				=> 'Обратно към преглед',
 	'Overview'					=> 'Преглед',
-	'ToThePage'					=> 'To page:',
+	'ToThePage'					=> 'Към страницата:',
 	'Next'						=> 'Вперед',
 	'Prev'						=> 'Назад',
 	'NextAcr'					=> 'Вперед',
@@ -1096,7 +1096,7 @@ recovery_password
 		'5'		=> 'Признание-Некомерсиално',
 		'6'		=> 'Признание',
 		'7'		=> 'CC0 1.0 Универсално',
-		'8'		=> 'GNU Free Documentation License',
+		'8'		=> 'GNU лиценз за свободна документация',
 		'9'		=> 'Обществено достояние / Свободно използване',
 		'10'	=> 'Всички права запазени',
 	],
@@ -1233,10 +1233,10 @@ recovery_password
 Обикновено това не би трябвало да се случва, затова уведомете администратора на сайта.
 Като предпазна мярка проблемът е запазен в първоначалния си вид.',
 	'ModerateCommentsMoved'		=> 'Избраните коментари са успешно преместени на посочената страница.',
-	'ModerateConvertToPage'		=> 'Convert to page',
-	'ModerateConvertConfirm'	=> 'Convert comment to page',
-	'ModerateReassignFollowing'	=> 'Reassign all following comments to the new page',
-	'ModerateCommentConverted'	=> 'Selected comment converted to page.',
+	'ModerateConvertToPage'		=> 'Преобразуване в страница',
+	'ModerateConvertConfirm'	=> 'Преобразуване на коментар в страница',
+	'ModerateReassignFollowing'	=> 'Преназначаване на всички следващи коментари към новата страница',
+	'ModerateCommentConverted'	=> 'Избраният коментар е преобразуван в страница.',
 
 	// forum
 	'ForumSubforums'			=> 'Форум',
@@ -1357,11 +1357,11 @@ recovery_password
 
 	// norm multiples
 	'ByteDecimalShort'			=> ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
-	'ByteDecimalLong'			=> ['Byte', 'Kilobyte', 'Megabyte', 'Gigabyte', 'Terabyte', 'Petabyte', 'Exabyte', 'Zettabyte', 'Yottabyte'],
+	'ByteDecimalLong'			=> ['Байт', 'Килобайт', 'Мегабайт', 'Гигабайт', 'Терабайт', 'Петабайт', 'Ексабайт', 'Зетобайт', 'Йотабайт'],
 	'ByteBinaryShort'			=> ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'],
-	'ByteBinaryLong'			=> ['Byte', 'Kibibyte', 'Mebibyte', 'Gibibyte', 'Tebibyte', 'Pebibyte', 'Exbibyte', 'Zebibyte', 'Yobibyte'],
+	'ByteBinaryLong'			=> ['Байт', 'Кибибайт', 'Мебибайт', 'Гибибайт', 'Тебибайт', 'Пебибайт', 'Ексибибайт', 'Зебибайт', 'Йобибайт'],
 	'PixelDecimalShort'			=> ['px', 'KP', 'MP', 'GP', 'TP', 'PP', 'EP', 'ZP', 'YP'],
-	'PixelDecimalLong'			=> ['pixel', 'Kpx', 'Mpx', 'Gpx', 'Tpx', 'Ppx', 'Epx', 'Zpx', 'Ypx'],
+	'PixelDecimalLong'			=> ['пиксел', 'Kpx', 'Mpx', 'Gpx', 'Tpx', 'Ppx', 'Epx', 'Zpx', 'Ypx'],
 
 	// loading error
 	'UnknownAction'				=> 'Непозната команда',
@@ -1393,7 +1393,7 @@ recovery_password
 	'LogRenamedPage2'			=> '. На старата страница е създадена препратка към новата',
 	'LogSplittedPage'			=> 'Коментарите на страница [[/%1]] са отделени в страница [[/%2]]',
 	'LogMergedPages'			=> 'Страници %1 обединени в страница [[/%2]]',
-	'LogCommentConvertedToPage'	=> 'Comment [[/%1]] converted to page [[/%2]]',
+	'LogCommentConvertedToPage'	=> 'Коментарът [[/%1]] е преобразуван в страница [[/%2]]',
 	'LogUserPasswordReminded'	=> 'Потребител ##%1## поиска възстановяване на паролата на адрес ##%2##',
 	'LogUserPasswordRecovered'	=> 'Потребител ##%1## успешно възстанови забравената си парола',
 	'LogUserPasswordChanged'	=> 'Потребител ##%1## успешно актуализира (промени) паролата си',

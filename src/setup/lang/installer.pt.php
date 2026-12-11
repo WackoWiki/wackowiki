@@ -90,7 +90,7 @@ $lang = [
 'PcreWithoutUtf8'				=> 'O módulo PCRE do PHP parece ter sido compilado sem suporte PCRE_UTF8.',
 'NotePermissions'				=> 'Este instalador tentará escrever os dados de configuração no ficheiro %1, localizado no seu diretório WackoWiki. Para que isto funcione, tem de se certificar que o servidor web tem acesso de escrita a esse ficheiro. Se não o conseguir fazer, terá de editar o ficheiro manualmente (o instalador dir-lhe-á como).<br><br>Veja <a href="https://wackowiki.org/doc/Doc/English/Installation" target="_blank">WackoWiki:Doc/English/Installation</a> para detalhes.',
 'ErrorPermissions'				=> 'Parece que o instalador não pode definir automaticamente as permissões de arquivo necessárias para que o WackoWiki funcione correctamente. Ser-lhe-á pedido mais tarde no processo de instalação para configurar manualmente as permissões de ficheiro necessárias no seu servidor.',
-'ErrorMinPhpVersion'			=> 'The PHP version must be greater than %1. Your server appears to be running an earlier version.  You must upgrade to a more recent PHP version for WackoWiki to work correctly.',
+'ErrorMinPhpVersion'			=> 'A versão do PHP tem de ser superior a %1. O seu servidor parece estar a correr uma versão anterior. Tem de atualizar para uma versão mais recente do PHP para o WackoWiki funcionar corretamente.',
 'Ready'							=> 'Parabéns, parece que o seu servidor é capaz de executar o WackoWiki. As próximas páginas irão levá-lo através do processo de configuração.',
 
 /*
@@ -140,7 +140,7 @@ $lang = [
 'DbSqlModeDesc'					=> 'O modo SQL que você deseja usar.',
 'DbVendor'						=> 'Fornecedor',
 'DbVendorDesc'					=> 'Fornecedor de banco de dados que você usa.',
-'DbCharset'						=> 'Charset',
+'DbCharset'						=> 'Conjunto de caracteres',
 'DbCharsetDesc'					=> 'O conjunto de gráficos do banco de dados que você deseja usar.',
 'DbEngine'						=> 'Mecanismo',
 'DbEngineDesc'					=> 'O motor de banco de dados que você quer usar.',

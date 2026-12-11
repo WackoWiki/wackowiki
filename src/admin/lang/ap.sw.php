@@ -805,7 +805,7 @@ $ap_translation = [
 	'WantedPageInfo'			=> 'Kurasa yenye orodha ya kurasa zilizokosewa ambazo zinarejelewa (kitendo %1).',
 	'OrphanedPage'				=> 'Kurasa zilizoachwa:',
 	'OrphanedPageInfo'			=> 'Kurasa yenye orodha ya kurasa zilizopo ambazo hazihusishwi kwa viungo na kurasa yoyote nyingine (kitendo %1).',
-	'SandboxPage'				=> 'Sandbox:',
+	'SandboxPage'				=> 'Uwanja wa majaribio:',
 	'SandboxPageInfo'			=> 'Kurasa ambapo watumiaji wanaweza kujizoeza ujuzi wao wa muundo wa wiki.',
 	'HelpPage'					=> 'Msaada:',
 	'HelpPageInfo'				=> 'Sehemu ya maelezo kuhusu kutumia zana za tovuti.',
@@ -1514,7 +1514,7 @@ $ap_translation = [
 	// === Advanced section headers ===
 	'BbAdvCore'           => 'Msingi',
 	'BbAdvReverseProxy'   => 'Proxy ya Kujitengua',
-	'BbAdvAiCrawlers'     => 'AI Crawlers',
+	'BbAdvAiCrawlers'     => 'Crawler za AI',
 	'BbAdvBotCategories'  => 'Kategoria za Roboti',
 	'BbAdvDnsVerification'=> 'Uthibitisho wa DNS',
 	'BbAdvRateLimits'     => 'Kupunguza Kasi',
@@ -1536,7 +1536,7 @@ $ap_translation = [
 	'BbCloudProviderCloudflare' => 'Cloudflare',
 	'BbCloudProviderFastly'     => 'Fastly',
 	'BbCloudProviderGcp'        => 'Google Cloud',
-	'BbCloudProvidersInfo'      => 'Limit on-demand refresh to specific providers. Empty = all four.',
+	'BbCloudProvidersInfo'      => 'Punguza on-demand refresh kwa watoja maalum. Tupu = wote wanne.',
 
 	// === Log retention ===
 	'BbAdvLogRetention'              => 'Uhifadhi wa Kumbukumbu',
@@ -1569,7 +1569,7 @@ $ap_translation = [
 	'BbAssetExtensionsInfo'     => 'Aina za faili zinazofuatiliwa kwa kunyakusa moja kwa moja bila kupakiawa kurasa.',
 
 	'BbOnDemandBotIds'          => 'Vitambulisho vya roboti vya k refresh (tupu = zote)',
-	'BbOnDemandBotIdsInfo'      => 'Restrict refresh to specific bots. Leave empty to refresh all registered bots.',
+	'BbOnDemandBotIdsInfo'      => 'Punguza refresh kwa roboti maalum. Acha tupu ili ku refreshed bots zote zilizorekodiwa.',
 	'BbOnDemandProbability'     => 'K denominator (1 kati ya N)',
 	'BbOnDemandMinAge'          => 'Umri wa chini wa kache (sekunde)',
 	'BbOnDemandLockTtl'         => 'TTL ya kiziba (sekunde)',
@@ -1728,7 +1728,7 @@ $ap_translation = [
 
 	// === On-demand IP Refresh ===
 	'BbEnableOnDemandRefresh'    => 'Washa k refresh kwa mahitaji',
-	'BbOnDemandRefreshInfo'      => 'Refresh IP range cache during requests. Use when you have no cron access.',
+	'BbOnDemandRefreshInfo'      => 'Onyesha cache ya masafa ya IP wakati wa maombi. Tumia unapopewa nafasi ya cron.',
 	'BbOnDemandBotIdsPlaceholder' => 'googlebot, gptbot, claude…',
 
 	// === Fingerprint field labels ===
@@ -1746,13 +1746,13 @@ $ap_translation = [
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'Injini ya Utafutaji',
-	'BbCatAiCrawler'       => 'AI Crawler',
-	'BbCatSocialCrawler'   => 'Social Crawler',
-	'BbCatSeoCrawler'      => 'SEO Crawler',
-	'BbCatArchiveCrawler'  => 'Archive Crawler',
+	'BbCatAiCrawler'       => 'Crawler ya AI',
+	'BbCatSocialCrawler'   => 'Crawler ya Mitandao ya Kijamii',
+	'BbCatSeoCrawler'      => 'Crawler ya SEO',
+	'BbCatArchiveCrawler'  => 'Crawler ya Kumbukumbu',
 	'BbCatMonitoring'      => 'Ufuatiliaji',
-	'BbCatFeedReader'      => 'Feed Reader',
-	'BbCatShoppingCrawler' => 'Shopping Crawler',
+	'BbCatFeedReader'      => 'Msomaji wa Feed',
+	'BbCatShoppingCrawler' => 'Crawler ya Ununuzi',
 	'BbCatCloudInfra'      => 'Miundombinu ya Wingu',
 	'BbCatSecurityScanner' => 'Kichanganuzi cha Usalama',
 	'BbCatResidentialProxy'=> 'Proxy ya Miishi',
@@ -1776,6 +1776,6 @@ $ap_translation = [
 	'BbBreakdownMonitored' => 'I>fuatiliwa',
 	'BbBreakdownAllowed'   => 'Imiruhusiwa',
 	'BbViewAllInLog'       => 'Onyesha zote kwenye kumbukumbu',
-	'BbAllowedHintVerbose' => 'Allowed traffic is only logged when verbose logging is enabled. Toggle logging_mode=verbose in Settings to see what passes through.',
+	'BbAllowedHintVerbose' => 'Traffic iliyoruhusiwa huandikwa tu logging ya verbose inapowezwa. Badilisha logging_mode=verbose katika Mipangilio ili kuona kinachopita.',
 
 	];

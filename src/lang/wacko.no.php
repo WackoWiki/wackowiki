@@ -29,7 +29,7 @@ $wacko_translation = [
 	'DeleteButton'				=> 'Slett',
 	'RemoveButton'				=> 'Fjern',
 	'RenameButton'				=> 'Omdøp',
-	'ResetButton'				=> 'Reset',
+	'ResetButton'				=> 'Tilbakestill',
 	'RestoreButton'				=> 'Gjenopprett',
 	'SaveButton'				=> 'Lagre',
 	'SearchButton'				=> 'Søk',
@@ -69,7 +69,7 @@ $wacko_translation = [
 	'NewAccountAdminCreated'	=> 'Brukeren %1 har opprettet en konto for deg med brukernavn "%2". For å fullføre registreringen din, besøk følgende URL (sørg for at det er skrevet som enkeltlinje) og angi ditt eget tilgangspassord:',
 	'NewAccountUsername'		=> 'Brukernavn:',
 	'AccountLanguage'			=> 'Språk:',
-	'NewAccountEmail'			=> 'Email:',
+	'NewAccountEmail'			=> 'E-post:',
 	'NewAccountIP'				=> 'Ekstern IP-adresse:',
 	'NewAccountSignupInfo'		=> 'Følgende konto er opprettet:',
 
@@ -270,7 +270,7 @@ $wacko_translation = [
 	'AccessCustom'				=> 'tilpasset',
 
 	// purge handler
-	'PurgePage'					=> 'Purge page',
+	'PurgePage'					=> 'Tøm siden',
 	'NotOwnerAndCantPurge'		=> 'Du er ikke eieren av siden og du kan ikke fjerne den.',
 	'ReallyPurge'				=> 'ATTENTIG: Fjerning av siden er irreversibel!',
 	'SelectPurgeOptions'		=> 'Velg de nødvendige fjerningsalternativer:',
@@ -280,7 +280,7 @@ $wacko_translation = [
 	'FilesPurged'				=> 'Alle vedlagte filer ble fjernet.',
 	'PurgeRevisions'			=> 'Tøm alle revisjoner av siden',
 	'RevisionsPurged'			=> 'Revisjoner ble renset.',
-	'PurgeButton'				=> 'Purge',
+	'PurgeButton'				=> 'Tøm',
 
 	// categories handler
 	'Categories'				=> 'Kategorier',
@@ -322,7 +322,7 @@ $wacko_translation = [
 	'TagCloud'					=> 'Tag Sky',
 	'PagesTaggedWith'			=> '%1 sider merket med %2',
 	'CategoriesOfCluster'		=> 'for cluster',
-	'TaggedWithTip'				=> 'show pages tagged %1',
+	'TaggedWithTip'				=> 'vis sider merket med %1',
 
 	// source handler
 	'SourceText'				=> 'Kilde',
@@ -394,7 +394,7 @@ $wacko_translation = [
 	'CancelReturnButton'		=> 'Avbryt og gå tilbake til siden',
 	'Comparison'				=> 'Forskjell mellom revisjoner av %1',
 	'RevisionAsOf'				=> 'Versjon %1 på grunn av',
-	'SimpleDiffAdditions'		=> 'Tillegg',
+	'SimpleDiffAdditions'		=> 'Tillegg:',
 	'SimpleDiffDeletions'		=> 'Slettinger:',
 	'NoDifferences'				=> 'Ingen forskjeller.',
 	'ReEditOldRevision'			=> 'Re-rediger denne gamle versjonen',
@@ -656,7 +656,7 @@ $wacko_translation = [
 	'CreatePageDenied'			=> 'Du har ikke de nødvendige tilgangene.',
 	'CreatePageDeniedAddress'	=> 'Du har ikke rettighet til å opprette side på denne adressen.',
 	'PageAlreadyExists'			=> 'I følge adressen som er oppgitt finnes siden %1 allerede.',
-	'PageAlreadyExistsEdit'		=> 'Do you want %1 it?',
+	'PageAlreadyExistsEdit'		=> 'Vil du %1 den?',
 	'PageAlreadyExistsEdit2'	=> 'rediger',
 	'PageAlreadyExistsEditDenied'	=> 'Du kan ikke redigere det.',
 
@@ -720,7 +720,7 @@ $wacko_translation = [
 	'EmailForgotMessage'		=> 'Noen (kanskje du) har glemt passordet ditt for %1.' . "\n" . 'Ditt innlogging: %2'."\n\n" . 'Klikk på lenken eller kopier den til adresselinjen i nettleseren for å endre passordet ditt.' . "\n" . '%3'."\n\n",
 	'CodeWasSent'				=> 'Instruksjoner for passordgjenoppretting ble sendt til deg via e-post.',
 	'WrongCode'					=> 'Feil kode',
-	'ChangePasswordForUser'		=> '%1\'s password change',
+	'ChangePasswordForUser'		=> '%1 sin passordendring',
 
 	'Watchers'					=> 'Liste over overvåkere for %1',
 	'WatchersFor'				=> 'Overvåkere for',
@@ -791,7 +791,7 @@ $wacko_translation = [
 	'UsersContact'				=> 'Kontakt',
 	'UsersList'					=> 'Se hele listen over brukere',
 	'UsersNA'					=> '[ikke angitt]',
-	'UsersNA2'					=> '[No]',
+	'UsersNA2'					=> '[Ingen]',
 	'UsersSignupDate'			=> 'Registreringsdato',
 	'UsersGroupMembership'		=> 'Gruppe medlemskap',
 	'UsersPersonalInfo'			=> 'Personlig info',
@@ -804,11 +804,11 @@ $wacko_translation = [
 	'UsersChangesSortAsc'		=> '[Sorter ascending]',
 	'UsersChangesSortDesc'		=> '[Sorter ettersyn]',
 	'UsersSessionNA'			=> '[ikke registrert]',
-	'UsersSessionHidden'		=> '[hidden]',
+	'UsersSessionHidden'		=> '[skjult]',
 	'IntercomSubject'			=> 'Emne:',
 	'IntercomMessage'			=> 'Melding:',
 	'IntercomCopy'				=> 'Send meg en kopi',
-	'IntercomSubjectN'			=> '[start a new topic]',
+	'IntercomSubjectN'			=> '[start et nytt emne]',
 	'IntercomDisabled'			=> 'Beklager, du ønsker ikke, eller kan ikke motta personlige meldinger.',
 	'IntercomHint'				=> 'Vennligst logg inn først og følg linken igjen, hvis du vil svare på den personlige meldingen du har mottatt.',
 	'IntercomDesc'				=> 'Merk: Sende personlige meldinger som er utført på e-postmottakeren uten å offentliggjøre din adresse. Mottakeren vil kunne svare deg ved hjelp av et lignende skjema på profilsiden din. ',
@@ -885,7 +885,7 @@ $wacko_translation = [
 	'SettingsRename'			=> 'Omdøp',
 	'MassRename'				=> 'for hele klyngen',
 	'SettingsRemove'			=> 'Fjern',
-	'SettingsPurge'				=> 'Purge',
+	'SettingsPurge'				=> 'Tøm',
 	'SettingsModerate'			=> 'Moderat',
 	'SettingsPermissions'		=> 'Tillatelser',
 	'AclForEntireCluster'		=> 'for hele klyngen',
@@ -971,7 +971,7 @@ $wacko_translation = [
 	'FileModified'				=> 'Endret:',
 	'FileSize'					=> 'Størrelse:',
 	'FileDimension'				=> 'Dimensjon:',
-	'MimeType'					=> 'Mimetype:',
+	'MimeType'					=> 'MIME-type:',
 	'FileName'					=> 'Navn:',
 	'FileCaption'				=> 'Overskrift:',
 	'FileAuthor'				=> 'Forfatter:',
@@ -1068,7 +1068,7 @@ $wacko_translation = [
 		'4'		=> 'Navngivelse-DelPåSammeVilkår',
 		'5'		=> 'Navngivelse-IkkeKommersiell',
 		'6'		=> 'Navngivelse',
-		'7'		=> 'CC0 1.0 Universal',
+		'7'		=> 'CC0 1.0 Universell',
 		'8'		=> 'GNU Free Documentation lisens',
 		'9'		=> 'Offentlig eiendom / Gratis bruk',
 		'10'	=> 'Alle rettigheter forbeholdt',
@@ -1082,19 +1082,19 @@ $wacko_translation = [
 	// Cache
 	'ClearCache'				=> 'Tøm hurtigminne',
 	'CacheCleared'				=> 'Minne tømt.',
-	'ConfigCache'				=> 'Config cache',
+	'ConfigCache'				=> 'Konfigurasjonsbuffer',
 	'FeedCache'					=> 'Mellomlager for nyhetsmating',
 	'PageCache'					=> 'Sidens mellomlager',
-	'SQLCache'					=> 'SQL cache',
+	'SQLCache'					=> 'SQL-buffer',
 	'TemplateCache'				=> 'Mal cache',
-	'ThumbCache'				=> 'Thumbnail cache',
+	'ThumbCache'				=> 'Miniatyrbuffer',
 
 	// Embed
 	'EmbedNoURL'				=> 'Angi en adresse til ressursen med ParameterURL. (f.eks. {{embed url="https://example.com/embed/video.mp4"}} )',
 
 	// Feed
 	'FeedTitle'					=> 'Tittel på nyhetsmating',
-	'FeedMulti'					=> 'Multi-Feed',
+	'FeedMulti'					=> 'Flere feeder',
 	'FeedNoURL'					=> 'Vennligst angi en Feed med ParameterURL. (f.eks. {{feed url="https://example.com/feed.xml"}} )',
 	'FeedError'					=> 'Kunne ikke laste eller analysere feed',
 	'FeedSource'				=> 'Kilde:',
@@ -1250,7 +1250,7 @@ $wacko_translation = [
 	'PasswordSameAsUsername'	=> 'Passordet er det samme som brukernavnet ditt.',
 	'PasswordSameAsEmail'		=> 'Passordet er det samme som din epost.',
 
-	'Timezone'					=> 'Timezone',
+	'Timezone'					=> 'Tidssone',
 	'DateFormat'				=> 'Dato format',
 
 	'LanguageArray'	=> [
@@ -1281,7 +1281,7 @@ $wacko_translation = [
 		'ro' => 'Romainsk/e',
 		'ru' => 'Russisk',
 		'sv' => 'Svensk',
-		'ta' => 'Tamil',
+		'ta' => 'tamil',
 		'th' => 'Thailandsk',
 		'tr' => 'Tyrkisk',
 		'uk' => 'Ukrainsk',
@@ -1327,11 +1327,11 @@ $wacko_translation = [
 	'InYears'		=> 'i %1 år',
 
 	// norm multiples
-	'ByteDecimalShort'			=> ['B', 'kB', 'Mb', 'NO', 'TB', 'PB', 'EB', 'ZB', 'YB'],
+	'ByteDecimalShort'			=> ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
 	'ByteDecimalLong'			=> ['Byte', 'Kilobyte', 'Megabyte', 'Gigabyte', 'Terabyte', 'Petabyte', 'Exabyte', 'Zettabyte', 'Yottabyte'],
-	'ByteBinaryShort'			=> ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'IB'],
+	'ByteBinaryShort'			=> ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'],
 	'ByteBinaryLong'			=> ['Byte', 'Kibibyte', 'Mebibyte', 'Gibibyte', 'Tebibyte', 'Pebibyte', 'Exbibyte', 'Zebibyte', 'Yobibyte'],
-	'PixelDecimalShort'			=> ['px', 'KP', 'MP', 'Gruppe', 'Tast', 'PP', 'EP', 'ZP', 'YP'],
+	'PixelDecimalShort'			=> ['px', 'KP', 'MP', 'GP', 'TP', 'PP', 'EP', 'ZP', 'YP'],
 	'PixelDecimalLong'			=> ['piksel', 'Kpx', 'Mpx', 'Gpx', 'Tpx', 'Ppx', 'Epx', 'Zpx', 'Ypx'],
 
 	// loading error

@@ -791,7 +791,7 @@ $wacko_translation = [
 	'UsersContact'				=> 'Contato',
 	'UsersList'					=> 'Ver a lista completa de usuários',
 	'UsersNA'					=> '[não definido]',
-	'UsersNA2'					=> '[No]',
+	'UsersNA2'					=> '[Nenhum]',
 	'UsersSignupDate'			=> 'Data de inscrição',
 	'UsersGroupMembership'		=> 'Membro do grupo',
 	'UsersPersonalInfo'			=> 'Informação pessoal',
@@ -1087,14 +1087,14 @@ $wacko_translation = [
 	'PageCache'					=> 'Cache de página',
 	'SQLCache'					=> 'Cache de SQL',
 	'TemplateCache'				=> 'Cache de modelos',
-	'ThumbCache'				=> 'Thumbnail cache',
+	'ThumbCache'				=> 'Cache de miniaturas',
 
 	// Embed
 	'EmbedNoURL'				=> 'Por favor, introduza o endereço do recurso utilizando o parâmetro url. (e.g. {{embed url="https://example.com/embed/video.mp4"}} )',
 
 	// Feed
 	'FeedTitle'					=> 'Título do Feed',
-	'FeedMulti'					=> 'Multi-Feed',
+	'FeedMulti'					=> 'Vários feeds',
 	'FeedNoURL'					=> 'Por favor especifique um Feed com a url do Parâmetro. (e.g. {{feed url="https://example.com/feed.xml"}} )',
 	'FeedError'					=> 'Não foi possível carregar ou analisar feed',
 	'FeedSource'				=> 'Origem:',
@@ -1281,7 +1281,7 @@ $wacko_translation = [
 		'ro' => 'Romanico',
 		'ru' => 'Russo',
 		'sv' => 'Sueco',
-		'ta' => 'Tamil',
+		'ta' => 'tamil',
 		'th' => 'Tailandês',
 		'tr' => 'Turco',
 		'uk' => 'Ucraniano',
@@ -1327,12 +1327,12 @@ $wacko_translation = [
 	'InYears'		=> 'em %1 anos',
 
 	// norm multiples
-	'ByteDecimalShort'			=> ['B', 'KB', 'MB', 'BR', 'Tb', 'PCP', 'FB', 'ZB', 'PB'],
+	'ByteDecimalShort'			=> ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
 	'ByteDecimalLong'			=> ['byte', 'Kilobyte', 'Megabyte', 'Gigabyte', 'Terabyte', 'Petabyte', 'Exabyte', 'Zettabyte', 'Yottabyte'],
-	'ByteBinaryShort'			=> ['B', 'KiB', 'MB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'],
+	'ByteBinaryShort'			=> ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'],
 	'ByteBinaryLong'			=> ['byte', 'Kibibyte', 'Mebibyte', 'Gibibyte', 'Tebibyte', 'Pebibyte', 'Exbibyte', 'Zebibyte', 'Yobibyte'],
-	'PixelDecimalShort'			=> ['px', 'KP', 'PM', 'Guiné', 'PT', 'PP', 'PE', 'ZP', 'PI'],
-	'PixelDecimalLong'			=> ['Píxel', 'Kpx', 'Mpx', 'JPX', 'Tpx', 'Ppx', 'Epx', 'Zpx', 'Ypx'],
+	'PixelDecimalShort'			=> ['px', 'KP', 'MP', 'GP', 'TP', 'PP', 'EP', 'ZP', 'YP'],
+	'PixelDecimalLong'			=> ['Píxel', 'Kpx', 'Mpx', 'Gpx', 'Tpx', 'Ppx', 'Epx', 'Zpx', 'Ypx'],
 
 	// loading error
 	'UnknownAction'				=> 'Acção desconhecida',

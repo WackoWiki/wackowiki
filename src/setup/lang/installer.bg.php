@@ -26,7 +26,7 @@ $lang = [
 	'registration_page'	=> 'Регистрация',
 	'password_page'		=> 'Парола',
 
-	'whatsnew_page'		=> 'WhatsNew',
+	'whatsnew_page'		=> 'ЧтоНово',
 	'changes_page'		=> 'ПоследниПромени',
 	'comments_page'		=> 'НовиКоментари',
 	'index_page'		=> 'Каталог',
@@ -240,8 +240,8 @@ chmod a+w %3
 %1
  не може да бъде създаден.',
 'InstallTables'					=> 'Инсталиране на таблиците',
-'InstallAborted'				=> 'Installation stopped because of an unexpected error.',
-'ErrorLogoFile'					=> 'Could not read the logo file %1. Check that the file exists and is readable by the web server. Database installation will continue without image dimensions.',
+'InstallAborted'				=> 'Инсталацията е спряна поради неочаквана грешка.',
+'ErrorLogoFile'					=> 'Файлът с логото %1 не може да бъде прочетен. Проверете дали файлът съществува и дали е четим от уеб сървъра. Инсталацията на базата данни ще продължи без размерите на изображението.',
 'ErrorDbConnection'				=> 'Възникна проблем с детайлите за връзка с базата данни, които посочихте. Моля, върнете се назад и проверете дали са правилни.',
 'ErrorDatabaseVersion'			=> 'Версията на базата данни е %1, но се изисква поне %2.',
 'To'							=> 'към',

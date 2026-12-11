@@ -184,7 +184,7 @@ $wacko_translation = [
 
 	'PrivacyPolicy'				=> 'Polityka ochrony prywatności',
 	'TermsOfUse'				=> 'Warunki użytkowania',
-	'AcceptTermsOfUse'			=> ' I accept',
+	'AcceptTermsOfUse'			=> 'Przeczytałem, zrozumiałem i akceptuję Warunki Usługi witryny.',
 
 	'ShowComments'				=> 'Dodaj/Wyświetl komentarze',
 	'HideComments'				=> 'Ukryj komentarze',
@@ -270,7 +270,7 @@ $wacko_translation = [
 	'AccessCustom'				=> 'niestandardowy',
 
 	// purge handler
-	'PurgePage'					=> 'Purge page',
+	'PurgePage'					=> 'Wyczyść stronę',
 	'NotOwnerAndCantPurge'		=> 'Nie jesteś właścicielem strony i nie możesz go usunąć.',
 	'ReallyPurge'				=> 'UWAGA: Pingowanie strony jest nieodwracalne!',
 	'SelectPurgeOptions'		=> 'Wybierz niezbędne opcje czyszczenia:',
@@ -280,7 +280,7 @@ $wacko_translation = [
 	'FilesPurged'				=> 'Wszystkie załączone pliki zostały usunięte.',
 	'PurgeRevisions'			=> 'Wyczyść wszystkie wersje strony',
 	'RevisionsPurged'			=> 'Rewizje zostały oczyszczone.',
-	'PurgeButton'				=> 'Purge',
+	'PurgeButton'				=> 'Wyczyść',
 
 	// categories handler
 	'Categories'				=> 'Kategoria',
@@ -791,7 +791,7 @@ $wacko_translation = [
 	'UsersContact'				=> 'Kontakt',
 	'UsersList'					=> 'Wyświetl całą listę użytkowników',
 	'UsersNA'					=> '[nieustawione]',
-	'UsersNA2'					=> '[No]',
+	'UsersNA2'					=> '[Brak]',
 	'UsersSignupDate'			=> 'Data rejestracji',
 	'UsersGroupMembership'		=> 'Członkostwo w grupie',
 	'UsersPersonalInfo'			=> 'Informacje osobiste',
@@ -885,7 +885,7 @@ $wacko_translation = [
 	'SettingsRename'			=> 'Zmiana nazwy',
 	'MassRename'				=> 'dla całego klastra',
 	'SettingsRemove'			=> 'Usunięcie',
-	'SettingsPurge'				=> 'Purge',
+	'SettingsPurge'				=> 'Wyczyść',
 	'SettingsModerate'			=> 'Umiarkowany',
 	'SettingsPermissions'		=> 'Prawa dostępu',
 	'AclForEntireCluster'		=> 'dla całego klastra',
@@ -1068,7 +1068,7 @@ $wacko_translation = [
 		'4'		=> 'Atrybucja-ShareAlike',
 		'5'		=> 'Atrybucja-niehandlowa',
 		'6'		=> 'Atrybuty',
-		'7'		=> 'CC0 1.0 Universal',
+		'7'		=> 'CC0 1.0 Uniwersalna',
 		'8'		=> 'Licencja bezpłatnej dokumentacji GNU',
 		'9'		=> 'Domena publiczna',
 		'10'	=> 'Wszystkie prawa zastrzeżone',
@@ -1087,14 +1087,14 @@ $wacko_translation = [
 	'PageCache'					=> 'Skrzynka strony',
 	'SQLCache'					=> 'Skrzynka SQL',
 	'TemplateCache'				=> 'Skrzynka szablonu',
-	'ThumbCache'				=> 'Thumbnail cache',
+	'ThumbCache'				=> 'Pamięć podręczna miniatur',
 
 	// Embed
 	'EmbedNoURL'				=> 'Proszę wpisać adres zasobu za pomocą parametru url. (e.g. {{embed url="https://example.com/embed/video.mp4"}} )',
 
 	// Feed
 	'FeedTitle'					=> 'Tytuł kanału',
-	'FeedMulti'					=> 'Multi-Feed',
+	'FeedMulti'					=> 'Wiele kanałów',
 	'FeedNoURL'					=> 'Proszę podać kanał z adresem URL parametru (np. {{feed url="https://example.com/feed.xml"}} )',
 	'FeedError'					=> 'Nie można załadować ani analizować kanału',
 	'FeedSource'				=> 'Źródło:',
@@ -1281,7 +1281,7 @@ $wacko_translation = [
 		'ro' => 'Romajski',
 		'ru' => 'rosyjski',
 		'sv' => 'Szwedzki',
-		'ta' => 'Tamil',
+		'ta' => 'tamil',
 		'th' => 'tajski',
 		'tr' => 'turecki',
 		'uk' => 'ukraiński',
@@ -1314,24 +1314,24 @@ $wacko_translation = [
 
 	'InAMoment'		=> 'za chwilę',
 	'InAMinute'		=> 'za minutę',
-	'InMinutes'		=> 'in %1 minutes',
+	'InMinutes'		=> 'za %1 minut',
 	'InAnHour'		=> 'za godzinę',
-	'InHours'		=> 'in %1 hours',
+	'InHours'		=> 'za %1 godzin',
 	'Tomorrow'		=> 'jutro',
-	'InDays'		=> 'in %1 days',
+	'InDays'		=> 'za %1 dni',
 	'InAWeek'		=> 'za tydzień',
 	'InWeeks'		=> 'w %1 tygodni',
 	'InAMonth'		=> 'za miesiąc',
 	'InMonths'		=> 'w %1 miesięcy',
 	'InAYear'		=> 'za rok',
-	'InYears'		=> 'in %1 years',
+	'InYears'		=> 'za %1 lat',
 
 	// norm multiples
-	'ByteDecimalShort'			=> ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'JM'],
-	'ByteDecimalLong'			=> ['bajt', 'Kilobyte', 'Megabyte', 'Gigabyte', 'Terabyte', 'Petabyte', 'Exabyte', 'Zettabyte', 'Yottabyte'],
-	'ByteBinaryShort'			=> ['B', 'KiB', 'MB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'],
-	'ByteBinaryLong'			=> ['bajt', 'Kibibyte', 'Mebibyte', 'Gibibyte', 'Tebibyte', 'Pebibyte', 'Exbibyte', 'Zebibyte', 'Yobibyte'],
-	'PixelDecimalShort'			=> ['px', 'KP', 'PP', 'GP', 'Trójkątny', 'PP', 'PT', 'ZP', 'RP'],
+	'ByteDecimalShort'			=> ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
+	'ByteDecimalLong'			=> ['bajt', 'kilobajt', 'megabajt', 'gigabajt', 'terabajt', 'petabajt', 'eksabajt', 'zettabajt', 'jotabajt'],
+	'ByteBinaryShort'			=> ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'],
+	'ByteBinaryLong'			=> ['bajt', 'kibibajt', 'mebibajt', 'gibibajt', 'tebibajt', 'pebibajt', 'eksbibajt', 'zebibajt', 'jobibajt'],
+	'PixelDecimalShort'			=> ['px', 'KP', 'MP', 'GP', 'TP', 'PP', 'EP', 'ZP', 'YP'],
 	'PixelDecimalLong'			=> ['piksel', 'Kpx', 'Mpx', 'Gpx', 'Tpx', 'Ppx', 'Epx', 'Zpx', 'Ypx'],
 
 	// loading error

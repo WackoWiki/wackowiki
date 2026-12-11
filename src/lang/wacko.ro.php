@@ -29,7 +29,7 @@ $wacko_translation = [
 	'DeleteButton'				=> 'Ștergere',
 	'RemoveButton'				=> 'Elimină',
 	'RenameButton'				=> 'Redenumire',
-	'ResetButton'				=> 'Reset',
+	'ResetButton'				=> 'Resetează',
 	'RestoreButton'				=> 'Restaurează',
 	'SaveButton'				=> 'Salvează',
 	'SearchButton'				=> 'Caută',
@@ -45,7 +45,7 @@ $wacko_translation = [
 	// logged in panel
 	'AccountText'				=> 'Cont',
 	'AccountTip'				=> 'Setările contului',
-	'AdminText'					=> 'Admin',
+	'AdminText'					=> 'Administrator',
 	'AdminTip'					=> 'Grupul Administrativ',
 	'LogoutLink'				=> 'Deconectare',
 	'LogoutButton'				=> 'Deconectare',
@@ -69,7 +69,7 @@ $wacko_translation = [
 	'NewAccountAdminCreated'	=> 'Utilizatorul %1 a creat un cont pentru dvs. cu numele de utilizator "%2". Pentru a finaliza înregistrarea, accesați următorul URL (asigurați-vă că este introdus ca linie unică) și setați propria parolă de acces:',
 	'NewAccountUsername'		=> 'Utilizator:',
 	'AccountLanguage'			=> 'Limbă:',
-	'NewAccountEmail'			=> 'Email:',
+	'NewAccountEmail'			=> 'Adresă de e-mail:',
 	'NewAccountIP'				=> 'Adresa IP la distanţă:',
 	'NewAccountSignupInfo'		=> 'Următorul cont a fost creat:',
 
@@ -160,7 +160,7 @@ $wacko_translation = [
 	'GeoLink'					=> 'Arată această locație (hartă lansare aplicație)',
 	'JabberLink'				=> 'Chat prin XMPP (lansare client Jabber)',
 	'TelLink'					=> 'Apelați acest număr (lansare aplicații telefonice)',
-	'PermaLink'					=> 'Permalink',
+	'PermaLink'					=> 'Legătură permanentă',
 	'PermaLinkTip'				=> 'Link permanent la această revizuire a paginii',
 	'PermaLink0Tip'				=> 'Link permanent la această pagină',
 
@@ -189,8 +189,8 @@ $wacko_translation = [
 	'ShowComments'				=> 'Afişare comentarii / formular',
 	'HideComments'				=> 'Ascunde comentarii / formular',
 	'AddComment'				=> 'Atașează un comentariu la această pagină:',
-	'AddCommentTitle'			=> 'Titlul comentariului',
-	'CommentTitleRe'			=> 'Re:',
+	'AddCommentTitle'			=> 'Titlul comentariului:',
+	'CommentTitleRe'			=> 'Răspuns:',
 	'AddCommentButton'			=> 'Atașează Comentariu',
 	'HereLink'					=> 'aici',
 	'PageHandlerMoreTip'		=> 'mai mult',
@@ -270,7 +270,7 @@ $wacko_translation = [
 	'AccessCustom'				=> 'personalizat',
 
 	// purge handler
-	'PurgePage'					=> 'Purge page',
+	'PurgePage'					=> 'Curăță pagina',
 	'NotOwnerAndCantPurge'		=> 'Nu sunteți proprietarul paginii și nu o puteți șterge.',
 	'ReallyPurge'				=> 'ATENŢIE: Este ireversibil faptul că ai furat pagina!',
 	'SelectPurgeOptions'		=> 'Selectați opțiunile de ștergere necesare:',
@@ -280,7 +280,7 @@ $wacko_translation = [
 	'FilesPurged'				=> 'Toate fișierele atașate au fost șterse.',
 	'PurgeRevisions'			=> 'Şterge toate revizuirile paginii',
 	'RevisionsPurged'			=> 'Revizuirile au fost curăţate.',
-	'PurgeButton'				=> 'Purge',
+	'PurgeButton'				=> 'Curăță',
 
 	// categories handler
 	'Categories'				=> 'Categorii',
@@ -631,7 +631,7 @@ $wacko_translation = [
 	'NotifyOff'					=> 'Dezactivat',
 	'NotifyAlways'				=> 'Întotdeauna',
 	'NotifyPending'				=> 'In asteptare',
-	'NotifyDigest'				=> 'Digest',
+	'NotifyDigest'				=> 'Rezumat',
 	'NotifyPendingPageTip'		=> 'O singură notificare este trimisă pentru modificarea primei pagini a unei pagini pe care o urmăriți.',
 	'NotifyPendingCommentTip'	=> 'O singură notificare este trimisă pentru primul comentariu la o pagină pe care o urmăriți.',
 	'NotifyPendingTip'			=> 'Notificarea este reactivată automat când vizitați versiunea curentă a paginii.',
@@ -791,7 +791,7 @@ $wacko_translation = [
 	'UsersContact'				=> 'Contact',
 	'UsersList'					=> 'Vezi întreaga listă de utilizatori',
 	'UsersNA'					=> '[nu este setat]',
-	'UsersNA2'					=> '[No]',
+	'UsersNA2'					=> '[Nu]',
 	'UsersSignupDate'			=> 'Data înscrierii',
 	'UsersGroupMembership'		=> 'Membru al grupului',
 	'UsersPersonalInfo'			=> 'Informații personale',
@@ -804,7 +804,7 @@ $wacko_translation = [
 	'UsersChangesSortAsc'		=> '[Sortează ascendent]',
 	'UsersChangesSortDesc'		=> '[Sorteză descendentă]',
 	'UsersSessionNA'			=> '[neînregistrat]',
-	'UsersSessionHidden'		=> '[hidden]',
+	'UsersSessionHidden'		=> '[ascuns]',
 	'IntercomSubject'			=> 'Subiect:',
 	'IntercomMessage'			=> 'Mesaj:',
 	'IntercomCopy'				=> 'Trimite-mi o copie',
@@ -885,7 +885,7 @@ $wacko_translation = [
 	'SettingsRename'			=> 'Redenumire',
 	'MassRename'				=> 'pentru întregul grup',
 	'SettingsRemove'			=> 'Elimină',
-	'SettingsPurge'				=> 'Purge',
+	'SettingsPurge'				=> 'Curăță',
 	'SettingsModerate'			=> 'Moderează',
 	'SettingsPermissions'		=> 'Permisiuni',
 	'AclForEntireCluster'		=> 'pentru întregul grup',
@@ -1068,7 +1068,7 @@ $wacko_translation = [
 		'4'		=> 'Atribuire-ShareAlike',
 		'5'		=> 'Atribuire-non comercial',
 		'6'		=> 'Atribuire',
-		'7'		=> 'CC0 1.0 Universal',
+		'7'		=> 'CC0 1.0 Universală',
 		'8'		=> 'Licență documentație fără GNU',
 		'9'		=> 'Domeniu public / Utilizare gratuită',
 		'10'	=> 'Toate drepturile rezervate',
@@ -1087,7 +1087,7 @@ $wacko_translation = [
 	'PageCache'					=> 'Geocutie pagină',
 	'SQLCache'					=> 'Cache SQL',
 	'TemplateCache'				=> 'Geocutie şablon',
-	'ThumbCache'				=> 'Thumbnail cache',
+	'ThumbCache'				=> 'Cache de miniaturi',
 
 	// Embed
 	'EmbedNoURL'				=> 'Vă rugăm să specificați o adresă a resursei cu URL-ul parametrului. (de exemplu, {{încorporat url="https://example.com/embed/video.mp4"}}',
@@ -1250,7 +1250,7 @@ $wacko_translation = [
 	'PasswordSameAsUsername'	=> 'Parola dvs. este identică cu numele dvs. de utilizator.',
 	'PasswordSameAsEmail'		=> 'Parola dvs. este identică cu cea a e-mailului dvs.',
 
-	'Timezone'					=> 'Timezone',
+	'Timezone'					=> 'Fus orar',
 	'DateFormat'				=> 'Formatul datei',
 
 	'LanguageArray'	=> [
@@ -1281,7 +1281,7 @@ $wacko_translation = [
 		'ro' => 'Romainiană',
 		'ru' => 'Rusă',
 		'sv' => 'Suedeză',
-		'ta' => 'Tamil',
+		'ta' => 'tamil',
 		'th' => 'Tailandeză',
 		'tr' => 'Turcă',
 		'uk' => 'Ucraineană',
@@ -1327,11 +1327,11 @@ $wacko_translation = [
 	'InYears'		=> 'în %1 ani',
 
 	// norm multiples
-	'ByteDecimalShort'			=> ['p', 'KO', 'MO', 'GO', 'TB', 'PO', 'EB', 'ZB', 'YO'],
-	'ByteDecimalLong'			=> ['Octet', 'Kilobyte', 'Megabyte', 'Gigabyte', 'Terabyte', 'Petabyte', 'Exabyte', 'Zettabyte', 'Yottabyte'],
-	'ByteBinaryShort'			=> ['p', 'KiB', 'Mio', 'GiB', 'TiB', 'PiB', 'BEI', 'ZiB', 'Venituri'],
-	'ByteBinaryLong'			=> ['Octet', 'Kibibyte', 'Mebibyte', 'Gibibyte', 'Tebibyte', 'Pebibyte', 'Exbibyte', 'Zebibyte', 'Yobibyte'],
-	'PixelDecimalShort'			=> ['px', 'KP', 'MP', 'GP', 'TP', 'PP', 'PE', 'ZP', 'YP'],
+	'ByteDecimalShort'			=> ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
+	'ByteDecimalLong'			=> ['Octet', 'Kilooctet', 'Megaoctet', 'Gigaoctet', 'Teraoctet', 'Petaoctet', 'Exaoctet', 'Zettaoctet', 'Yottaoctet'],
+	'ByteBinaryShort'			=> ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'],
+	'ByteBinaryLong'			=> ['Octet', 'Kibioctet', 'Mebioctet', 'Gibioctet', 'Tebioctet', 'Pebioctet', 'Exbioctet', 'Zebioctet', 'Yobioctet'],
+	'PixelDecimalShort'			=> ['px', 'KP', 'MP', 'GP', 'TP', 'PP', 'EP', 'ZP', 'YP'],
 	'PixelDecimalLong'			=> ['pixel', 'Kpx', 'Mpx', 'Gpx', 'Tpx', 'Ppx', 'Epx', 'Zpx', 'Ypx'],
 
 	// loading error

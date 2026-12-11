@@ -121,7 +121,7 @@ lang = {
 	Ctrl:					'Ctrl',
 	Alt:					'Alt',
 	Shift:					'Shift',
-	Space:					'Space',
+	Space:					'ফাঁকা জায়গা',
 	Close:					'বন্ধ করুন',
 
 	JustNow:				'এইমাত্র',

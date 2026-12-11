@@ -229,8 +229,8 @@ $ap_translation = [
 
 	// Bad Behaviour module
 	'tool_badbehaviour'		=> [
-		'name'		=> 'Bad Behaviour',
-		'title'		=> 'Bad Behaviour',
+		'name'		=> 'மோசமான செயல்பாடு',
+		'title'		=> 'மோசமான செயல்பாடு',
 	],
 
 	// Registration Approval module
@@ -1336,7 +1336,7 @@ $ap_translation = [
 	'BbWhitelist'				=> 'அனுமதிப்பட்ட பட்டியல்',
 
 	// --> Log
-	'BbHits'					=> 'Hits',
+	'BbHits'					=> 'வருகைகள்',
 	'BbRecordsFiltered'			=> '%2 பதிவுகளில் %1 காட்டப்படுகிறது, வடிகட்டியால்',
 	'BbStatus'					=> 'நிலை',
 	'BbBlocked'					=> 'தடுக்கப்பட்டது',
@@ -1505,8 +1505,8 @@ $ap_translation = [
 
 	// === Advanced section headers ===
 	'BbAdvCore'           => 'மையம்',
-	'BbAdvReverseProxy'   => 'Reverse Proxy',
-	'BbAdvAiCrawlers'     => 'AI Crawlers',
+	'BbAdvReverseProxy'   => 'மீள் ப்ரொக்சி',
+	'BbAdvAiCrawlers'     => 'AI கிராவ்ளர்கள்',
 	'BbAdvBotCategories'  => 'Bot வகைகள்',
 	'BbAdvDnsVerification'=> 'DNS சரிபார்ப்பு',
 	'BbAdvRateLimits'     => 'வீதம் கட்டுப்பாடு',
@@ -1721,7 +1721,7 @@ $ap_translation = [
 	// === On-demand IP Refresh ===
 	'BbEnableOnDemandRefresh'    => 'தேவைக்கேற்ப புதுப்பித்தலை இயக்கு',
 	'BbOnDemandRefreshInfo'      => 'கோரிக்கைகளின்போது IP வரம்புத் தற்காலிகச் சேமிப்பைப் புதுப்பிக்கும். cron அணுகல் இல்லாவிட்டால் பயன்படுத்தவும்.',
-	'BbOnDemandBotIdsPlaceholder' => 'googlebot, gptbot, claude...',
+	'BbOnDemandBotIdsPlaceholder' => 'googlebot, gptbot, claude…',
 
 	// === Fingerprint field labels ===
 	'BbFpBadJa3'          => 'தீங்கான JA3',
@@ -1738,16 +1738,16 @@ $ap_translation = [
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'தேடல் இயந்திரம்',
-	'BbCatAiCrawler'       => 'AI Crawler',
+	'BbCatAiCrawler'       => 'AI கிராவ்ளர்',
 	'BbCatSocialCrawler'   => 'சமூக Crawler',
-	'BbCatSeoCrawler'      => 'SEO Crawler',
-	'BbCatArchiveCrawler'  => 'Archive Crawler',
+	'BbCatSeoCrawler'      => 'SEO கிராவ்ளர்',
+	'BbCatArchiveCrawler'  => 'ஆர்கைவ் கிராவ்ளர்',
 	'BbCatMonitoring'      => 'கண்காணிப்பு',
-	'BbCatFeedReader'      => 'Feed Reader',
+	'BbCatFeedReader'      => 'ஃபீடு வாசிப்பான்',
 	'BbCatShoppingCrawler' => 'ஷாப்பிங் Crawler',
 	'BbCatCloudInfra'      => 'மேக அடிப்படை',
 	'BbCatSecurityScanner' => 'பாதுகாப்பு ஸ்கேன்னர்',
-	'BbCatResidentialProxy'=> 'Residential Proxy',
+	'BbCatResidentialProxy'=> 'குடியிருப்பு ப்ரொக்சி',
 	'BbCatMalicious'       => 'தீங்கானது',
 	'BbCatUnknown'         => 'தெரியாதது',
 

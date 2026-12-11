@@ -45,7 +45,7 @@ $wacko_translation = [
 	// logged in panel
 	'AccountText'				=> 'Mi Cuenta',
 	'AccountTip'				=> 'Configuración de la cuenta',
-	'AdminText'					=> 'Admin',
+	'AdminText'					=> 'Administración',
 	'AdminTip'					=> 'Panel de Control de Administración',
 	'LogoutLink'				=> 'Desconectar',
 	'LogoutButton'				=> 'Desconectar',
@@ -184,13 +184,13 @@ $wacko_translation = [
 
 	'PrivacyPolicy'				=> 'Normativa de privacidad',
 	'TermsOfUse'				=> 'Términos de uso',
-	'AcceptTermsOfUse'			=> ' Acepto',
+	'AcceptTermsOfUse'			=> 'He leído, entendido y acepto los Términos del Servicio del sitio.',
 
 	'ShowComments'				=> 'Mostrar comentarios/formulario',
 	'HideComments'				=> 'Ocultar comentarios/formulario',
 	'AddComment'				=> 'Añadir un comentario a esta página:',
 	'AddCommentTitle'			=> 'Título del comentario:',
-	'CommentTitleRe'			=> 'Re:',
+	'CommentTitleRe'			=> 'RV:',
 	'AddCommentButton'			=> 'Añadir comentario',
 	'HereLink'					=> 'aquí',
 	'PageHandlerMoreTip'		=> 'más',
@@ -791,7 +791,7 @@ $wacko_translation = [
 	'UsersContact'				=> 'Contacto',
 	'UsersList'					=> 'Ver la lista completa de los usuarios',
 	'UsersNA'					=> '[no seteado]',
-	'UsersNA2'					=> '[No]',
+	'UsersNA2'					=> '[Ninguno]',
 	'UsersSignupDate'			=> 'Fecha de registro',
 	'UsersGroupMembership'		=> 'Membresía de grupo',
 	'UsersPersonalInfo'			=> 'Información personal',
@@ -1094,7 +1094,7 @@ $wacko_translation = [
 
 	// Feed
 	'FeedTitle'					=> 'Título del feed',
-	'FeedMulti'					=> 'Multi-Feed',
+	'FeedMulti'					=> 'Feed múltiple',
 	'FeedNoURL'					=> 'Especifique un feed con la URL del parámetro. (Ej. {{feed url="https://example.com/feed.xml"}} )',
 	'FeedError'					=> 'No se pudo cargar o parsear el feed',
 	'FeedSource'				=> 'Origen:',
@@ -1281,11 +1281,11 @@ $wacko_translation = [
 		'ro' => 'Romano/a',
 		'ru' => 'ruso',
 		'sv' => 'Sueco',
-		'ta' => 'Tamil',
+		'ta' => 'tamil',
 		'th' => 'Tailandés',
 		'tr' => 'Turco',
 		'uk' => 'Ucraniano',
-		'vi' => 'Vietnamese',
+		'vi' => 'vietnamita',
 		'zh' => 'chino',
 		'zh-tw' => 'chino',
 	],
@@ -1327,12 +1327,12 @@ $wacko_translation = [
 	'InYears'		=> 'en %1 años',
 
 	// norm multiples
-	'ByteDecimalShort'			=> ['B', 'kB', 'Mb', 'GR', 'TB', 'PB', 'EB', 'ZB', 'YB'],
+	'ByteDecimalShort'			=> ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
 	'ByteDecimalLong'			=> ['Byte', 'Kilobyte', 'Megabyte', 'Gigabyte', 'Terabyte', 'Petabyte', 'Exabyte', 'Zettabyte', 'Yottabyte'],
 	'ByteBinaryShort'			=> ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'],
 	'ByteBinaryLong'			=> ['Byte', 'Kibibyte', 'Mebibyte', 'Gibibyte', 'Tebibyte', 'Pebibyte', 'Exbibyte', 'Zebibyte', 'Yobibyte'],
-	'PixelDecimalShort'			=> ['px', 'KP', 'MP', 'MP', 'TP', 'PP', 'EP', 'ZP', 'YP'],
-	'PixelDecimalLong'			=> ['píxel', 'Kpx', 'Mpx', 'Gpx', 'Tpx', 'Px', 'Ex', 'Zpx', 'Ypx'],
+	'PixelDecimalShort'			=> ['px', 'KP', 'MP', 'GP', 'TP', 'PP', 'EP', 'ZP', 'YP'],
+	'PixelDecimalLong'			=> ['píxel', 'Kpx', 'Mpx', 'Gpx', 'Tpx', 'Ppx', 'Epx', 'Zpx', 'Ypx'],
 
 	// loading error
 	'UnknownAction'				=> 'Acción desconocida',

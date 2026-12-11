@@ -26,10 +26,10 @@ $lang = [
 	'registration_page'	=> 'पंजीकरण',
 	'password_page'		=> 'कूटशब्द',
 
-	'whatsnew_page'		=> 'WhatsNew',
-	'changes_page'		=> 'RecentChanges',
+	'whatsnew_page'		=> 'नयाक्याहै',
+	'changes_page'		=> 'हालकेपरिवर्तन',
 	'comments_page'		=> 'हालकीटिप्पणियाँ',
-	'index_page'		=> 'PageIndex',
+	'index_page'		=> 'पृष्ठअनुक्रमणिका',
 
 	'random_page'		=> 'यादृच्छिकपृष्ठ',
 	#'help_page'			=> 'Help',
@@ -180,7 +180,7 @@ localhost
 'ErrorNoDbDriverSelected'		=> 'कोई डेटाबेस ड्राइवर चयनित नहीं है, कृपया सूची से एक चुनें।',
 'DeleteTables'					=> 'मौजूदा तालिकाएँ हटाएँ?',
 'DeleteTablesDesc'				=> 'ध्यान दें! यदि आप इस विकल्प को चुनकर आगे बढ़ते हैं तो आपके डेटाबेस से सभी मौजूदा विकी डेटा मिटा दिए जाएँगे। जब तक आप बैकअप से डेटा को मैन्युअल रूप से पुनर्स्थापित नहीं करते, तब तक इसे पूर्ववत नहीं किया जा सकता।',
-'ConfirmTableDeletion'			=> 'Are you sure you want to delete all current wiki tables?',
+'ConfirmTableDeletion'			=> 'क्या आप वाकी सभी विकि तालिकाओं को हटाना चाहते हैं?',
 
 /*
    Database Installation Page
@@ -250,8 +250,8 @@ chmod a+w %3
 %1
  नहीं बनाई जा सकी।',
 'InstallTables'					=> 'तालिकाएँ स्थापित करना',
-'InstallAborted'				=> 'Installation stopped because of an unexpected error.',
-'ErrorLogoFile'					=> 'Could not read the logo file %1. Check that the file exists and is readable by the web server. Database installation will continue without image dimensions.',
+'InstallAborted'				=> 'अप्रत्याशित त्रुटि के कारण स्थापना रोक दी गई।',
+'ErrorLogoFile'					=> 'लोगो फ़ाइल %1 नहीं पढ़ी जा सकी। जाँचें कि फ़ाइल मौजूद है और वेब सर्वर उसे पढ़ सकता है। डेटाबेस स्थापना चित्र के आकार के बिना जारी रहेगी।',
 'ErrorDbConnection'				=> 'आपके द्वारा निर्दिष्ट डेटाबेस कनेक्शन विवरण में समस्या थी, कृपया वापस जाएँ और जाँचें कि वे सही हैं।',
 'ErrorDatabaseVersion'			=> 'डेटाबेस संस्करण %1 है लेकिन कम से कम %2 की आवश्यकता है।',
 'To'							=> 'से',

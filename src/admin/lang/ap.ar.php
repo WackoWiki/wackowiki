@@ -56,8 +56,8 @@ $ap_translation = [
 	'Remove'					=> 'إزالة',
 	'Enabled'					=> 'مفعل',
 	'Disabled'					=> 'معطل',
-	'None'						=> 'none',
-	'Mandatory'					=> 'Mandatory',
+	'None'						=> 'لا',
+	'Mandatory'					=> 'إلزامي',
 	'Admin'						=> 'المشرف',
 	'Min'						=> 'الحد الأدنى',
 	'Max'						=> 'الحد الأقصى',
@@ -254,7 +254,7 @@ $ap_translation = [
 	// Main module
 	'MainNote'					=> 'ملاحظة: يوصى بحظر الدخول إلى الموقع مؤقتا لأغراض الصيانة الإدارية.',
 
-	'PurgeSessions'				=> 'Purge',
+	'PurgeSessions'				=> 'تنظيف',
 	'PurgeSessionsTip'			=> 'إزالة جميع الجلسات',
 	'PurgeSessionsConfirm'		=> 'هل أنت متأكد من رغبتك في إزالة جميع الجلسات؟ سيؤدي هذا إلى تسجيل الخروج من جميع المستخدمين.',
 	'PurgeSessionsExplain'		=> 'تطهير جميع الجلسات. سيؤدي هذا إلى تسجيل خروج جميع المستخدمين عن طريق اقتطاع جدول Tok_token',
@@ -296,7 +296,7 @@ $ap_translation = [
 	'TagsPanel'					=> 'لوحة العلامات:',
 	'TagsPanelInfo'				=> 'العرض الافتراضي للوحة العلامات في الجزء السفلي من الصفحة.',
 
-	'NavigationSection'			=> 'Navigation',
+	'NavigationSection'			=> 'التنقل',
 	'ShowPermalink'				=> 'إظهار الرابط الدائم:',
 	'ShowPermalinkInfo'			=> 'العرض الافتراضي للرابط الثابت للإصدار الحالي من الصفحة.',
 	'TocPanel'					=> 'لوحة محتويات الجدول:',
@@ -308,7 +308,7 @@ $ap_translation = [
 	'MenuItems'					=> 'عناصر القائمة:',
 	'MenuItemsInfo'				=> 'العدد الافتراضي لعناصر القائمة المعروضة (قد تحتاج إلى دعم في القوالب).',
 
-	'HandlerSection'			=> 'Handlers',
+	'HandlerSection'			=> 'المعالجات',
 	'HideRevisions'				=> 'إخفاء المراجعات:',
 	'HideRevisionsInfo'			=> 'العرض الافتراضي للمراجعات للصفحة.',
 	'AttachmentHandler'			=> 'تمكين معالج المرفقات:',
@@ -331,7 +331,7 @@ $ap_translation = [
 	'EditSummaryInfo'			=> 'إظهار تغيير الملخص في وضع التحرير.',
 	'MinorEdit'					=> 'تحرير طفيف:',
 	'MinorEditInfo'				=> 'تمكين خيار تحرير طفيف في وضع التحرير.',
-	'SectionEdit'				=> 'تحرير القسم',
+	'SectionEdit'				=> 'تحرير القسم:',
 	'SectionEditInfo'			=> 'تمكين تحرير قسم فقط من الصفحة.',
 	'ReviewSettings'			=> 'مراجعة:',
 	'ReviewSettingsInfo'		=> 'تمكين خيار المراجعة في وضع التحرير.',
@@ -369,7 +369,7 @@ $ap_translation = [
 		'4'		=> 'الصفحة الحالية',
 	],
 
-	'XmlSitemap'				=> 'XML sitemap:',
+	'XmlSitemap'				=> 'خريطة موقع XML:',
 	'XmlSitemapInfo'			=> 'ينشئ ملف XML يسمى %1 داخل مجلد xml. يمكنك إضافة المسار إلى خريطة الموقع في ملف robots.txt في الدليل الجذر الخاص بك على النحو التالي:',
 	'XmlSitemapGz'				=> 'ضغط خريطة موقع XML:',
 	'XmlSitemapGzInfo'			=> 'إذا كنت ترغب في ذلك، قد تضغط على ملف sitemap النص باستخدام gzip لتقليل متطلبات عرض النطاق الترددي الخاص بك.',
@@ -377,10 +377,10 @@ $ap_translation = [
 	'XmlSitemapTimeInfo'		=> 'ينشئ خريطة الموقع مرة واحدة فقط في عدد الأيام المحددة. تعيين إلى صفر لتوليد كل تغيير في الصفحة.',
 
 	'SearchSection'				=> 'ابحث',
-	'OpenSearch'				=> 'فتح البحث:',
+	'OpenSearch'				=> 'OpenSearch:',
 	'OpenSearchInfo'			=> 'ينشئ ملف وصف OpenSearch في مجلد XML ويمكّن الاكتشاف التلقائي لملحق البحث في رأس HTML.',
 	'SearchEngineVisibility'	=> 'حظر محركات البحث (رؤية محرك البحث):',
-	'SearchEngineVisibilityInfo'=> 'Block search engines, but allow normal visitors. Overrides page settings. <br>Discourage search engines from indexing this site. It is up to search engines to honor this request.',
+	'SearchEngineVisibilityInfo'=> 'امنع محركات البحث، لكن اسمح للزوار العاديين. يتجاوز إعدادات الصفحة.<br>نصح محركات البحث بعدم فهرسة هذا الموقع. الأمر يعود إلى محركات البحث نفسها في احترام هذا الطلب.',
 
 
 
@@ -563,7 +563,7 @@ $ap_translation = [
 	'RenameRightsInfo'			=> 'قائمة الأذونات لإعادة تسمية الصفحات (نقلها) بحرية.',
 
 	'LockAcl'					=> 'قفل جميع ACLs للقراءة فقط:',
-	'LockAclInfo'				=> '<span class="cite">Overwrites the ACL settings for all pages to read only.</span><br>This might be useful if a project is finished, you want close editing for a period of time for security reasons, or as a emergency response to an exploit or vulnerability.',
+	'LockAclInfo'				=> '<span class="cite">يكتب إعدادات ACL لكل الصفحات لتصبح للقراءة فقط.</span><br>قد يكون هذا مفيدًا إذا انتهى مشروع، أو أردت إغلاق التحرير لفترة من الوقت لأسباب أمنية، أو كاستجابة طارئة لثغرة أمنية.',
 	'HideLocked'				=> 'إخفاء الصفحات التي يتعذر الوصول إليها:',
 	'HideLockedInfo'			=> 'إذا لم يكن لدى المستخدم الصلاحية لقراءة الصفحة، إخفاء ذلك في قوائم صفحات مختلفة (ولكن الرابط الموجود في النص سيظل مرئيًا).',
 	'RemoveOnlyAdmins'			=> 'يمكن للمسؤولين فقط حذف الصفحات:',
@@ -617,7 +617,7 @@ $ap_translation = [
 	'TlsSection'				=> 'إعدادات TLS',
 	'TlsConnection'				=> 'اتصال TLS:',
 	'TlsConnectionInfo'			=> 'استخدام اتصال TLS-آمن. <span class="cite">قم بتفعيل شهادة TLS المثبتة مسبقاً على الخادم، وإلا ستفقد الوصول إلى لوحة المدير!</span><br>يحدد أيضا ما إذا كان قد تم تعيين العلم الآمن لكوكوي: العلم <code>الآمن</code> يحدد ما إذا كان يجب إرسال ملفات تعريف الارتباط فقط عبر اتصالات آمنة.',
-	'TlsImplicit'				=> 'Mandatory TLS:',
+	'TlsImplicit'				=> 'TLS إلزامي:',
 	'TlsImplicitInfo'			=> 'إعادة توصيل العميل عنوة من HTTP إلى HTTPS. مع تعطيل الخيار، يمكن للعميل تصفح الموقع من خلال قناة HTTP مفتوحة.',
 
 	'HttpSecurityHeaders'		=> 'ترويسات أمان HTTP',
@@ -648,9 +648,9 @@ $ap_translation = [
 
 	'UserPasswordSection'		=> 'استمرار كلمات مرور المستخدم',
 	'PwdMinChars'				=> 'الحد الأدنى لطول كلمة المرور:',
-	'PwdMinCharsInfo'			=> 'Longer passwords are necessarily more secure than shorter passwords (e.g. 12 to 16 characters).<br>The use of passphrases instead of passwords is encouraged.',
+	'PwdMinCharsInfo'			=> 'كلمات المرور الأطولnecessارياً أكثر أمانًا من الأقصر (مثلًا من 12 إلى 16 حرفًا).<br>يُشجَّع على استخدام عبارات المرور بدلًا من كلمات المرور.',
 	'AdminPwdMinChars'			=> 'الحد الأدنى لطول كلمة مرور المشرف:',
-	'AdminPwdMinCharsInfo'		=> 'Longer passwords are necessarily more secure than shorter passwords (e.g. 15 to 20 characters).<br>The use of passphrases instead of passwords is encouraged.',
+	'AdminPwdMinCharsInfo'		=> 'كلمات المرور الأطولnecessارياً أكثر أمانًا من الأقصر (مثلًا من 15 إلى 20 حرفًا).<br>يُشجَّع على استخدام عبارات المرور بدلًا من كلمات المرور.',
 	'PwdCharComplexity'			=> 'تعقيدات كلمة المرور المطلوبة:',
 	'PwdCharClasses'	=> [
 		'0'		=> 'لم يتم اختباره',
@@ -696,7 +696,7 @@ $ap_translation = [
 	'AllowRawhtml'				=> 'دعم HTML العالمي:',
 	'AllowRawhtmlInfo'			=> 'وقد يكون هذا الخيار غير آمن بالنسبة لموقع مفتوح.',
 	'SafeHtml'					=> 'تصفية HTML:',
-	'SafeHtmlInfo'				=> 'Prevents saving of dangerous HTML objects. Turning off the filter on an open site with HTML support is <span class="underline">extremely</span> undesirable!',
+	'SafeHtmlInfo'				=> 'يمنع حفظ كائنات HTML الخطرة. إيقاف المرشح في موقع مفتوح يدعم HTML هو أمر <span class="underline">غير مرغوب فيه للغاية</span>!',
 
 	'WackoFormatterSection'		=> 'صيغة نص ويكي (منتدى واكو)',
 	'X11colors'					=> 'استخدام الألوان X11:',
@@ -707,7 +707,7 @@ $ap_translation = [
 	'BracketsLinksInfo'			=> 'يعطل بناء الجملة <code>[[link]و</code> و <code>(الرابط)</code>',
 	'Formatters'				=> 'تعطيل التنسيقات:',
 	'FormattersInfo'			=> 'تعطيل بناء الجملة <code>%%code%%</code> المستخدمة للمبرزين.',
-	'LegacyInlineCode'			=> 'Parse inline code',
+	'LegacyInlineCode'			=> 'تحليل الكود المضمّن',
 	'LegacyInlineCodeInfo'		=> 'تحليل علامة ويكي داخل <code>##code###</code> (<span class="cite">مهملة، سيتم إزالتها</span>)',
 
 	'DateFormatsSection'		=> 'تنسيقات التاريخ',
@@ -728,7 +728,7 @@ $ap_translation = [
 	'CanonicalInfo'				=> 'يتم إنشاء جميع الروابط كعناوين URL مطلقة في النموذج %1. يجب تفضيل عناوين URL المتعلقة بجذر الخادم في النموذج %2.',
 	'LinkTarget'				=> 'حيثما تفتح الروابط الخارجية:',
 	'LinkTargetInfo'			=> 'يفتح كل رابط خارجي في نافذة متصفح جديدة. يضيف <code>target="_blank"</code> إلى بناء الربط.',
-	'Noreferrer'				=> 'المحال:',
+	'Noreferrer'				=> 'noreferrer:',
 	'NoreferrerInfo'			=> 'يتطلب أن لا يرسل المتصفح ترويسة حكما HTTP إذا كان المستخدم يتبع الرابط التشعبي. يضيف <code>rel="norerer"</code> إلى بناء الرابط.',
 	'Nofollow'					=> 'nofollow:',
 	'NofollowInfo'				=> 'يخبر محركات البحث أن الروابط التشعبية لا ينبغي أن تؤثر على ترتيب صفحات الصفحة المستهدفة في فهرس محرك البحث. يضيف <code>rel="nofollow"</code> إلى بناء الرابط.',
@@ -795,7 +795,7 @@ $ap_translation = [
 	'CategoryPage'				=> 'الفئة:',
 	'CategoryPageInfo'			=> 'صفحة تحتوي على قائمة الصفحات المصنفة (الإجراء %1).',
 	'GroupsPage'				=> 'المجموعات:',
-	'GroupsPageInfo'			=> 'Page with a list of working groups (action %1).',
+	'GroupsPageInfo'			=> 'صفحة تحتوي على قائمة المجموعات العاملة (الإجراء %1).',
 	'WhatsNewPage'				=> 'ما الجديد:',
 	'WhatsNewPageInfo'			=> 'صفحة تحتوي على قائمة بجميع الصفحات الجديدة أو المحذوفة أو المتغيرة، والمرفقات الجديدة، والتعليقات (الإجراء %1).',
 	'ChangesPage'				=> 'أحدث التغييرات:',
@@ -847,7 +847,7 @@ $ap_translation = [
 	'AllowMassemailDefaultInfo'	=> 'إرسال رسائل فقط إلى المستخدمين الذين سمحوا للمشرفين بإرسال معلومات إليهم.',
 
 	// Resync settings
-	'Synchronize'				=> 'Synchronize',
+	'Synchronize'				=> 'مزامنة',
 	'UserStatsSynched'			=> 'تم مزامنة إحصائيات المستخدم.',
 	'PageStatsSynched'			=> 'تم مزامنة إحصائيات الصفحة.',
 	'FeedsUpdated'				=> 'تم تحديث التغذية RSS.',
@@ -861,7 +861,7 @@ $ap_translation = [
 	'LogPageBodySynched'		=> 'نص الصفحة ووصلات التعويض',
 
 	'UserStats'					=> 'إحصائيات المستخدم',
-	'UserStatsInfo'				=> 'User statistics (number of comments, owned pages, revisions and files) may differ in some situations from actual data. <br>This operation allows updating statistics to match actual data contained in the database.',
+	'UserStatsInfo'				=> 'قد تختلف إحصائيات المستخدم (عدد التعليقات والصفحات المملوكة والمراجعات والملفات) في بعض الحالات عن البيانات الفعلية.<br>تتيح هذه العملية تحديث الإحصائيات لتطابق البيانات الفعلية الموجودة في قاعدة البيانات.',
 	'PageStats'					=> 'إحصائيات الصفحة',
 	'PageStatsInfo'				=> 'وقد تختلف إحصاءات الصفحات (عدد التعليقات والملفات والتنقيحات) في بعض الحالات عن البيانات الفعلية. <br>هذه العملية تسمح بتحديث الإحصاءات لتطابق البيانات الفعلية الموجودة في قاعدة البيانات.',
 
@@ -871,7 +871,7 @@ $ap_translation = [
 
 	'Feeds'						=> 'التحديثات',
 	'FeedsInfo'					=> 'وفي حالة التحرير المباشر للصفحات في قاعدة البيانات، قد لا يعكس محتوى التغذية الخاصة بقاعدة البيانات هذه التغييرات التي تم إجراؤها. <br>هذه الوظيفة تزامن قنوات RSS مع الحالة الراهنة لقاعدة البيانات.',
-	'XmlSiteMap'				=> 'XML Sitemap',
+	'XmlSiteMap'				=> 'خريطة موقع XML',
 	'XmlSiteMapInfo'			=> 'هذه الوظيفة تتزامن مع خريطة موقع XML-Sitemap مع الحالة الحالية لقاعدة البيانات.',
 	'XmlSiteMapPeriod'			=> 'الفترة %1 أيام. آخر كتبت %2.',
 	'XmlSiteMapView'			=> 'إظهار خريطة الموقع في نافذة جديدة.',
@@ -938,7 +938,7 @@ $ap_translation = [
 	'FileUploadsSection'		=> 'تحميل الملف',
 	'RegisteredUsers'			=> 'المستخدمون المسجلون',
 	'RightToUpload'				=> 'أذونات تحميل الملفات:',
-	'RightToUploadInfo'			=> '<code>admins</code> means that only users belonging to the admins group can upload  files. <code>1</code> means that uploading is opened to registered users. <code>0</code> means that upload disabled.',
+	'RightToUploadInfo'			=> '<code>admins</code> تعني أن المستخدمين المنتمين إلى مجموعة admins فقط هم من يمكنهم رفع الملفات. <code>1</code> تعني أن الرفع متاح للمستخدمين المسجلين. <code>0</code> تعني أن الرفع معطّل.',
 	'UploadMaxFilesize'			=> 'الحد الأقصى لحجم الملف:',
 	'UploadMaxFilesizeInfo'		=> 'الحد الأقصى لحجم كل ملف. إذا كانت هذه القيمة 0، الحد الأقصى لحجم الملف القابل للتحميل محدود فقط من خلال تكوين PHP.',
 	'UploadQuota'				=> 'إجمالي حصة المرفقات:',
@@ -960,8 +960,8 @@ $ap_translation = [
 	'TranslitCaseFolding'		=> 'تحويل أسماء الملفات إلى حروف منخفضة:',
 	'TranslitCaseFoldingInfo'	=> 'هذا الخيار فعال فقط مع كتابة الترجمة النشطة.',
 
-	'Thumbnails'				=> 'Thumbnails',
-	'CreateThumbnail'			=> 'Create thumbnail:',
+	'Thumbnails'				=> 'المصغّرات',
+	'CreateThumbnail'			=> 'إنشاء مصغّرة:',
 	'CreateThumbnailInfo'		=> 'إنشاء صورة مصغرة في جميع الحالات الممكنة.',
 	'ImageQuality'				=> 'جودة الصورة مسبقاً:',
 	'ImageQualityInfo'			=> 'الجودة عند قياس صورة مصغرة. الإعدادات المسبقة التي تختار قيم الكودك التي تنتج نتيجة تصور قابلة للمقارنة.',
@@ -1016,15 +1016,15 @@ $ap_translation = [
 	'LogType'              => 'نوع',
 	'LogSearch'            => 'البحث',
 	'LogSearchPlaceholder' => 'البحث عن الرسائل...',
-	'LogUserId'            => 'معرف المستخدم',
+	'LogUserId'            => 'شناسه کاربر',
 	'LogExactMatch'        => 'تطابق دقيق',
 	'LogFrom'              => 'من',
 	'LogTo'                => 'إلى',
 	'LogSupportKey'        => 'مفتاح الدعم',
 	'LogContext'           => 'السياق',
-	'LogTarget'            => 'Target',
+	'LogTarget'            => 'الهدف',
 	'LogUserAgent'         => 'وكيل المستخدم',
-	'LogReferer'           => 'المحكم',
+	'LogReferer'           => 'Referer',
 	'LogTotal'             => 'المجموع',
 	'LogFilteredBy'        => 'تم التصفية بواسطة',
 	'LogClearFilter'       => 'مسح الفلتر',
@@ -1286,7 +1286,7 @@ $ap_translation = [
 	'ServerOS'					=> 'نظام التشغيل',
 	'ServerName'				=> 'اسم الخادم',
 	'WebServer'					=> 'خادم الويب',
-	'HttpProtocol'				=> 'HTTP Protocol',
+	'HttpProtocol'				=> 'بروتوكول HTTP',
 	'DbVersion'					=> 'قاعدة البيانات',
 	'SqlModesGlobal'			=> 'أنماط SQL العالمية',
 	'SqlModesSession'			=> 'جلسة وضع SQL',
@@ -1297,7 +1297,7 @@ $ap_translation = [
 	'PostMaxSize'				=> 'حجم النشر الأقصى',
 	'MaxExecutionTime'			=> 'الحد الأقصى لوقت التنفيذ',
 	'SessionPath'				=> 'مسار الجلسة',
-	'PhpDefaultCharset'			=> 'PHP default charset',
+	'PhpDefaultCharset'			=> 'ترميز الأحرف الافتراضي لـ PHP',
 	'GZipCompression'			=> 'ضغط GZip',
 	'PhpExtensions'				=> 'ملحقات PHP',
 	'ApacheModules'				=> 'وحدات أباتشي',
@@ -1336,12 +1336,12 @@ $ap_translation = [
 	'Solve'						=> 'حل',
 
 	// Bad Behaviour module
-	'BbInfo'					=> 'Detects and blocks unwanted web accesses, deny automated spambots access.<br>For more information, please visit the %1 homepage.',
+	'BbInfo'					=> 'يكشف ويحجب الوصول غير المرغوب إلى الويب ويمنع روبوتات البريد المزعج الآلية.<br>لمزيد من المعلومات، يرجى زيارة الصفحة الرئيسية لـ %1.',
 	'BbEnable'					=> 'تمكين السلوك السيئ:',
 	'BbEnableInfo'				=> 'يمكن تغيير جميع الإعدادات الأخرى في مجلد التكوين %1.',
 	'BbStats'					=> 'السلوك السيئ قام بحظر محاولات الوصول ل %1 خلال الأيام السبعة الأخيرة.',
 
-	'BbSummary'					=> 'Summary',
+	'BbSummary'					=> 'ملخص',
 	'BbLog'						=> 'سجل',
 	'BbSettings'				=> 'إعدادات',
 	'BbWhitelist'				=> 'القائمة البيضاء',
@@ -1408,7 +1408,7 @@ $ap_translation = [
 	// --> Settings
 	'BbSettingsUpdated'			=> 'تحديث إعدادات السلوك السيئ',
 	'BbLogRequest'				=> 'تسجيل طلب HTTP',
-	'BbLogVerbose'				=> 'Verbose',
+	'BbLogVerbose'				=> 'مفصّل',
 	'BbLogNormal'				=> 'Normal (مستحسن)',
 	'BbLogOff'					=> 'لا تقم بتسجيل الدخول (غير مستحسن)',
 	'BbSecurity'				=> 'أمان',
@@ -1459,7 +1459,7 @@ $ap_translation = [
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => 'تمكين فحص DNSBL',
 	'BbDnsblLists'           => 'قوائم DNSBL (واحد لكل سطر)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => 'الافتراضي: zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => 'تحديد السعر',
 	'BbRateLimitEnabled'     => 'تمكين تحديد المعدل',
@@ -1502,14 +1502,14 @@ $ap_translation = [
 	'BbAdvancedHint'      => 'وينبغي ألا يحتاج معظم المشغلين إلى تغيير هذه النظم.',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => 'إعداد جاهز للروبوتات',
 	'BbPresetInfo'        => 'أي بوت يجب التعرف عليه. "الحد الأدنى" (الافتراضي) هو الأسرع؛ "الكامل" هو الأكثر شمولاً.',
 	'BbStrictness'        => 'حجب الوضع',
 	'BbStrictnessInfo'    => 'سجلات المراقبة فقط ولكن لا تمنع أي شيء؛ الكتل العادية تم التحقق من المهاجمين؛ الكتل الصارمة بشكل عدائي.',
 	'BbLoggingMode'       => 'تسجيل',
 	'BbLoggingModeInfo'   => 'عادي (موصى به)، فيربوز (سجلات كل طلب)، إيقاف',
 	'BbLogModeNormal'     => 'عادي',
-	'BbLogModeVerbose'    => 'Verbose',
+	'BbLogModeVerbose'    => 'مفصّل',
 	'BbLogModeOff'        => 'متوقف',
 	'BbBehindProxy'       => 'الموقع خلف وكيل عكسي أو CDN',
 	'BbBehindProxyInfo'   => 'تمكين إذا كان وراء Cloudflare, AWS, GCP بسرعة، إلخ. يجب عليك إضافة نطاقات IP الوكيل في متقدمة - بدونها، لا يمكن تحديد عناوين IP للعميل الحقيقي.',
@@ -1525,7 +1525,7 @@ $ap_translation = [
 	'BbAdvAssetScraping'  => 'الكشف عن تخريدات الأصول',
 	'BbAdvDynamicIp'      => 'نطاقات IP الديناميكية',
 	'BbAdvOnDemandRefresh'=> 'تحديث IP عند الطلب',
-	'BbAdvHttpbl'         => 'مشروع هنيبوت http:BL',
+	'BbAdvHttpbl'         => 'Project Honeypot http:BL',
 	'BbAdvDnsbl'          => 'DNSBL',
 	'BbAdvChallenge'      => 'التحدي / كابتشا',
 	'BbAdvPerformance'    => 'الأداء',
@@ -1538,7 +1538,7 @@ $ap_translation = [
 	'BbCloudProviderAws'        => 'AWS',
 	'BbCloudProviderCloudflare' => 'كلاودفلاري',
 	'BbCloudProviderFastly'     => 'سريع',
-	'BbCloudProviderGcp'        => 'غوغل سحابة',
+	'BbCloudProviderGcp'        => 'Google Cloud',
 	'BbCloudProvidersInfo'      => 'الحد من التحديث عند الطلب لمزودين محددين. فارغ = كلهم الأربعة.',
 
 	// === Log retention ===
@@ -1600,7 +1600,7 @@ $ap_translation = [
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => 'بطيء فقط',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => 'نطاق التاريخ',
 	'BbChipResolved'         => 'محلولة',
 	'BbChipStatusCode' => 'رمز الحالة',
 	'BbChipIp'         => 'IP',
@@ -1633,7 +1633,7 @@ $ap_translation = [
 	'BbAdvancedFilters'     => 'فلاتر متقدمة',
 	'BbDateFrom'            => 'من',
 	'BbDateTo'              => 'إلى',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'بصمة JA3',
 	'BbSlowOnly'            => 'الطلبات البطيئة فقط (>1s)',
 
 	// === Resolved workflow ===
@@ -1697,8 +1697,8 @@ $ap_translation = [
 	'BbPresetMinimal'        => 'الحد الأدنى (الافتراضي)',
 	'BbPresetFull'           => 'كامل',
 	'BbPresetVerifiedOnly'   => 'تم التحقق فقط',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => 'بدون AI',
+	'BbPresetNoSeo'          => 'بدون SEO',
 	'BbPresetEuOnly'         => 'الاتحاد الأوروبي فقط',
 	'BbPresetHumanOnly'      => 'الإنسان فقط',
 	'BbPresetCustom'         => 'مخصص',
@@ -1709,10 +1709,10 @@ $ap_translation = [
 	'BbStrictnessStrict'      => 'صارم',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => 'مدمج (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
-	'BbChallengeProviderTurnstile' => 'تحويل Cloudflare',
+	'BbChallengeProviderTurnstile' => 'Cloudflare Turnstile',
 
 	// === Head Request Detection (newly translated form labels) ===
 	'BbEnableHeadRequest'        => 'تمكين الكشف عن طلب الرأس',
@@ -1732,7 +1732,7 @@ $ap_translation = [
 	// === On-demand IP Refresh ===
 	'BbEnableOnDemandRefresh'    => 'تمكين التحديث عند الطلب',
 	'BbOnDemandRefreshInfo'      => 'قم بتحديث ذاكرة التخزين المؤقت لنطاق IP أثناء الطلبات. استخدم عندما لا يكون لديك الوصول إلى كرون.',
-	'BbOnDemandBotIdsPlaceholder' => 'جوغليبوت ، gptbot، Claude…',
+	'BbOnDemandBotIdsPlaceholder' => 'googlebot, gptbot, claude…',
 
 	// === Fingerprint field labels ===
 	'BbFpBadJa3'          => 'JA3 سيء',
@@ -1749,7 +1749,7 @@ $ap_translation = [
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'محرك البحث',
-	'BbCatAiCrawler'       => 'AI Crawler',
+	'BbCatAiCrawler'       => 'زاحف الذكاء الاصطناعي',
 	'BbCatSocialCrawler'   => 'زحف اجتماعي',
 	'BbCatSeoCrawler'      => 'مزارع سيو',
 	'BbCatArchiveCrawler'  => 'مزارع الأرشيف',

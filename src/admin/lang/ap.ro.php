@@ -56,8 +56,8 @@ $ap_translation = [
 	'Remove'					=> 'Elimină',
 	'Enabled'					=> 'Activat',
 	'Disabled'					=> 'Dezactivat',
-	'None'						=> 'none',
-	'Mandatory'					=> 'Mandatory',
+	'None'						=> 'Niciunul',
+	'Mandatory'					=> 'Obligatoriu',
 	'Admin'						=> 'Admin',
 	'Min'						=> 'Minim',
 	'Max'						=> 'Maxim',
@@ -254,7 +254,7 @@ $ap_translation = [
 	// Main module
 	'MainNote'					=> 'Notă: Se recomandă blocarea temporară a accesului la site pentru întreținere administrativă.',
 
-	'PurgeSessions'				=> 'Purge',
+	'PurgeSessions'				=> 'Curăță',
 	'PurgeSessionsTip'			=> 'Şterge toate sesiunile',
 	'PurgeSessionsConfirm'		=> 'Sunteţi sigur că doriţi să ştergeţi toate sesiunile? Acest lucru va deconecta toţi utilizatorii.',
 	'PurgeSessionsExplain'		=> 'Şterge toate sesiunile. Acest lucru va deconecta toţi utilizatorii prin trunchierea tabelului auth_token.',
@@ -296,7 +296,7 @@ $ap_translation = [
 	'TagsPanel'					=> 'Panou etichete:',
 	'TagsPanelInfo'				=> 'Afișarea implicită a panoului de etichete în partea de jos a paginii.',
 
-	'NavigationSection'			=> 'Navigation',
+	'NavigationSection'			=> 'Navigare',
 	'ShowPermalink'				=> 'Arată permalink:',
 	'ShowPermalinkInfo'			=> 'Afișarea implicită a permalink pentru versiunea curentă a paginii.',
 	'TocPanel'					=> 'Tabelul panoului de conținut:',
@@ -308,7 +308,7 @@ $ap_translation = [
 	'MenuItems'					=> 'Elemente de meniu:',
 	'MenuItemsInfo'				=> 'Numărul implicit de elemente de meniu afișate (poate avea nevoie de suport în șabloane).',
 
-	'HandlerSection'			=> 'Handlers',
+	'HandlerSection'			=> 'Procesatori',
 	'HideRevisions'				=> 'Ascunde revizuiri:',
 	'HideRevisionsInfo'			=> 'Afișarea implicită a revizuirilor paginii.',
 	'AttachmentHandler'			=> 'Activați gestionarul de atașamente:',
@@ -369,7 +369,7 @@ $ap_translation = [
 		'4'		=> 'pagina curentă',
 	],
 
-	'XmlSitemap'				=> 'XML sitemap:',
+	'XmlSitemap'				=> 'Sitemap XML:',
 	'XmlSitemapInfo'			=> 'Creează un fișier XML numit %1 în interiorul dosarului xml. Poti adauga calea la sitemap in fisierul robots.txt in directorul radacina dupa cum urmează:',
 	'XmlSitemapGz'				=> 'Compresie sitemap XML:',
 	'XmlSitemapGzInfo'			=> 'Daca doriti, puteti comprima fisierul text sitemap folosind gzip pentru a reduce cerintele de latime de banda.',
@@ -617,7 +617,7 @@ $ap_translation = [
 	'TlsSection'				=> 'Setări TLS',
 	'TlsConnection'				=> 'Conexiune TLS:',
 	'TlsConnectionInfo'			=> 'Folosește conexiune securizată TLS. <span class="cite">Activați certificatul TLS preinstalat necesar pe server, altfel veți pierde accesul la panoul de administrator!</span><br>De asemenea, determină dacă steagul Cookie Secure este setat: steagul <code>securizat</code> specifică dacă cookie-urile trebuie trimise doar prin conexiuni securizate.',
-	'TlsImplicit'				=> 'Mandatory TLS:',
+	'TlsImplicit'				=> 'TLS obligatoriu:',
 	'TlsImplicitInfo'			=> 'Reconectați forțat clientul de la HTTP la HTTPS. Cu această opțiune dezactivată, clientul poate răsfoi site-ul printr-un canal deschis HTTP.',
 
 	'HttpSecurityHeaders'		=> 'Antete de securitate HTTP',
@@ -707,7 +707,7 @@ $ap_translation = [
 	'BracketsLinksInfo'			=> 'Dezactivează sintaxa <code>[[link]]</code> și <code>(link))</code>.',
 	'Formatters'				=> 'Dezactivare formatare:',
 	'FormattersInfo'			=> 'Dezactivează sintaxa <code>%%code%%</code>, utilizată pentru evidențiere.',
-	'LegacyInlineCode'			=> 'Parse inline code',
+	'LegacyInlineCode'			=> 'Parsează codul inline',
 	'LegacyInlineCodeInfo'		=> 'Analizați wiki markup în <code>##code##</code> (<span class="cite">învechit, va fi eliminat</span>)',
 
 	'DateFormatsSection'		=> 'Formate de dată',
@@ -719,7 +719,7 @@ $ap_translation = [
 	'TimeFormatSecondsInfo'		=> '(ore, minute, secunde)',
 	'NameDateMacro'				=> 'Formatul <code>::@::</code> macro:',
 	'NameDateMacroInfo'			=> '(nume, oră), ex. <code>Utilizator (17.11.2016 16:48)</code>',
-	'Timezone'					=> 'Timezone:',
+	'Timezone'					=> 'Fus orar:',
 	'TimezoneInfo'				=> 'Fus orar utilizat pentru afișarea timpilor pentru utilizatorii care nu sunt autentificați (vizitatori). Utilizatorii autentificați își pot schimba fusul orar în setările lor de utilizator.',
 	'AmericanDate'				=> 'Data Statelor Unite:',
 	'AmericanDateInfo'			=> 'Folosește formatul de dată american ca implicit pentru engleză.',
@@ -728,7 +728,7 @@ $ap_translation = [
 	'CanonicalInfo'				=> 'Toate link-urile sunt create ca URL-uri absolute în forma %1. URL-uri relative la rădăcina serverului în forma %2 ar trebui să fie preferate.',
 	'LinkTarget'				=> 'Acolo unde se deschid link-uri externe:',
 	'LinkTargetInfo'			=> 'Deschide fiecare link extern într-o nouă fereastră de browser. Adaugă <code>target="_blank"</code> la sintaxa link-ului.',
-	'Noreferrer'				=> 'noreferinte:',
+	'Noreferrer'				=> 'noreferrer:',
 	'NoreferrerInfo'			=> 'Necesită ca browserul să nu trimită un antet de referer HTTP dacă utilizatorul urmează hyperlink-ul. Adaugă <code>rel="noreferrer"</code> la sintaxa link-ului.',
 	'Nofollow'					=> 'nofollow:',
 	'NofollowInfo'				=> 'Apreciază motoarelor de căutare că hiperlinkurile nu ar trebui să afecteze clasamentul paginii țintă din indexul motorului de căutare. Adaugă <code>rel="nofollow"</code> la sintaxa link-ului.',
@@ -808,7 +808,7 @@ $ap_translation = [
 	'WantedPageInfo'			=> 'Pagina cu o listă de pagini lipsă care sunt referențiate (acțiunea %1).',
 	'OrphanedPage'				=> 'Pagini orfane:',
 	'OrphanedPageInfo'			=> 'Pagina cu o listă a paginilor existente nu sunt legate prin link-uri către orice altă pagină (acţiunea %1).',
-	'SandboxPage'				=> 'Cutie de nisip.',
+	'SandboxPage'				=> 'Cutie de nisip:',
 	'SandboxPageInfo'			=> 'Pagina în care utilizatorii își pot exersa abilitățile de marcare wiki.',
 	'HelpPage'					=> 'Ajutor:',
 	'HelpPageInfo'				=> 'Secțiunea de documentație pentru lucrul cu uneltele site-ului.',
@@ -847,7 +847,7 @@ $ap_translation = [
 	'AllowMassemailDefaultInfo'	=> 'Trimite mesaje doar acelor utilizatori care au permis administratorilor să îi trimită prin e-mail.',
 
 	// Resync settings
-	'Synchronize'				=> 'Synchronize',
+	'Synchronize'				=> 'Sincronizează',
 	'UserStatsSynched'			=> 'Statistici utilizator sincronizate.',
 	'PageStatsSynched'			=> 'Statistici pagină sincronizate.',
 	'FeedsUpdated'				=> 'RSS-feed-uri actualizate.',
@@ -871,7 +871,7 @@ $ap_translation = [
 
 	'Feeds'						=> 'Fluxuri',
 	'FeedsInfo'					=> 'În cazul editării directe a paginilor în baza de date, conținutul fluxurilor RSS poate să nu reflecte modificările efectuate. <br>Această funcţie sincronizează canalele RSS cu starea curentă a bazei de date.',
-	'XmlSiteMap'				=> 'XML Sitemap',
+	'XmlSiteMap'				=> 'Sitemap XML',
 	'XmlSiteMapInfo'			=> 'Această funcţie sincronizează XML-Sitemap cu starea curentă a bazei de date.',
 	'XmlSiteMapPeriod'			=> 'Perioada %1 zile. Ultima dată scris %2.',
 	'XmlSiteMapView'			=> 'Arată sitemap într-o fereastră nouă.',
@@ -891,7 +891,7 @@ $ap_translation = [
 
 	'EmailSettingsUpdated'		=> 'Setări e-mail actualizate',
 
-	'EmailFunctionName'			=> 'Nume funcţie e-mail',
+	'EmailFunctionName'			=> 'Nume funcţie e-mail:',
 	'EmailFunctionNameInfo'		=> 'Funcția de e-mail folosită pentru a trimite e-mailuri prin PHP.',
 	'UseSmtpInfo'				=> 'Selectați <code>SMTP</code> dacă doriți sau trebuie să trimiteți e-mail prin intermediul unui server numit în loc de prin intermediul funcției locale de e-mail.',
 
@@ -960,8 +960,8 @@ $ap_translation = [
 	'TranslitCaseFolding'		=> 'Convertește numele fișierelor în litere mici:',
 	'TranslitCaseFoldingInfo'	=> 'Această opțiune este eficientă doar în cazul transliterării active.',
 
-	'Thumbnails'				=> 'Thumbnails',
-	'CreateThumbnail'			=> 'Create thumbnail:',
+	'Thumbnails'				=> 'Miniaturi',
+	'CreateThumbnail'			=> 'Creează miniatură:',
 	'CreateThumbnailInfo'		=> 'Creați o miniatură în toate situațiile posibile.',
 	'ImageQuality'				=> 'Presetare calitate imagine:',
 	'ImageQualityInfo'			=> 'Calitate la scalarea unei miniaturi. Presetează care aleg valori per codec, care produc un rezultat perceptual comparabil.',
@@ -1022,7 +1022,7 @@ $ap_translation = [
 	'LogTo'                => 'La',
 	'LogSupportKey'        => 'Cheie suport',
 	'LogContext'           => 'Context',
-	'LogTarget'            => 'Target',
+	'LogTarget'            => 'Țintă',
 	'LogUserAgent'         => 'Agent utilizator',
 	'LogReferer'           => 'Referer',
 	'LogTotal'             => 'Total',
@@ -1039,7 +1039,7 @@ $ap_translation = [
 	'LogPurged'            => 'Jurnal tabel trunchiat.',
 	'LogPurgedFiltered'     => 'Intrările %1 au fost șterse prin filtrare.',
 	'LogDeleted'           => 'Înregistrare jurnal ştearsă.',
-	'LogDeletedBulk'        => '%1 log entries deleted.',
+	'LogDeletedBulk'        => '%1 intrări de jurnal au fost șterse.',
 	'LogPurgeSection'      => 'Operațiuni de distrugere',
 	'LogPurgeWarning'      => 'Există intrări %1 care se potrivesc cu vizualizarea curentă. Utilizați cu grijă.',
 	'LogPurgeConfirm'      => 'Am înțeles că acest lucru va șterge permanent intrările din jurnal',
@@ -1286,7 +1286,7 @@ $ap_translation = [
 	'ServerOS'					=> 'SG',
 	'ServerName'				=> 'Nume server',
 	'WebServer'					=> 'Server web',
-	'HttpProtocol'				=> 'HTTP Protocol',
+	'HttpProtocol'				=> 'Protocol HTTP',
 	'DbVersion'					=> 'Baza de date',
 	'SqlModesGlobal'			=> 'Moduri SQL globale',
 	'SqlModesSession'			=> 'Sesiune Moduri SQL',
@@ -1297,7 +1297,7 @@ $ap_translation = [
 	'PostMaxSize'				=> 'Dimensiune maximă postare',
 	'MaxExecutionTime'			=> 'Timpul maxim de execuție',
 	'SessionPath'				=> 'Cale sesiune',
-	'PhpDefaultCharset'			=> 'PHP default charset',
+	'PhpDefaultCharset'			=> 'Set de caractere implicit PHP',
 	'GZipCompression'			=> 'Compresie GZip',
 	'PhpExtensions'				=> 'Extensii PHP',
 	'ApacheModules'				=> 'Module Apache',
@@ -1341,7 +1341,7 @@ $ap_translation = [
 	'BbEnableInfo'				=> 'Toate celelalte setări pot fi modificate în folderul de configurare %1.',
 	'BbStats'					=> 'Comportamentul necorespunzător a blocat tentativele de acces %1 în ultimele 7 zile.',
 
-	'BbSummary'					=> 'Summary',
+	'BbSummary'					=> 'Sumar',
 	'BbLog'						=> 'Jurnal',
 	'BbSettings'				=> 'Setări',
 	'BbWhitelist'				=> 'Lista albă',
@@ -1408,7 +1408,7 @@ $ap_translation = [
 	// --> Settings
 	'BbSettingsUpdated'			=> 'Setări de comportament necorespunzător actualizate',
 	'BbLogRequest'				=> 'Cerere HTTP de logare',
-	'BbLogVerbose'				=> 'Verbose',
+	'BbLogVerbose'				=> 'Detaliat',
 	'BbLogNormal'				=> 'Normal (recomandat)',
 	'BbLogOff'					=> 'Nu vă logați (nu este recomandat)',
 	'BbSecurity'				=> 'Securitate',
@@ -1459,7 +1459,7 @@ $ap_translation = [
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => 'Activează verificările DNSBL',
 	'BbDnsblLists'           => 'Liste DNSBL (câte unul pe rând)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => 'Implicit: zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => 'Rata de limitare',
 	'BbRateLimitEnabled'     => 'Activează limitarea ratei',
@@ -1502,14 +1502,14 @@ $ap_translation = [
 	'BbAdvancedHint'      => 'Cei mai mulți operatori nu ar trebui să fie nevoiți să le schimbe.',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => 'Preset boturi',
 	'BbPresetInfo'        => 'Care roboți de recunoscut. "minimal" (implicit) este cel mai rapid; "full" este cel mai detaliat.',
 	'BbStrictness'        => 'Blocarea posturii',
 	'BbStrictnessInfo'    => 'jurnale doar pentru monitor, dar nu blochează nimic; blocuri normale verificate atacante; blocuri stricte agresiv.',
 	'BbLoggingMode'       => 'Logare',
 	'BbLoggingModeInfo'   => 'Normal (recomandat), Verbose (loghează la fiecare cerere), oprit',
 	'BbLogModeNormal'     => 'Normală',
-	'BbLogModeVerbose'    => 'Verbose',
+	'BbLogModeVerbose'    => 'Detaliat',
 	'BbLogModeOff'        => 'Dezactivat',
 	'BbBehindProxy'       => 'Site-ul se află în spatele unui proxy invers sau CDN',
 	'BbBehindProxyInfo'   => 'Activează dacă în spatele Cloudflare, AWS, GCP, Rapid etc. Trebuie să adăugați intervale IP proxy în Avansat - fără ele, IP-urile reale ale clienților nu pot fi determinate.',
@@ -1525,7 +1525,7 @@ $ap_translation = [
 	'BbAdvAssetScraping'  => 'Detectare răzuire active',
 	'BbAdvDynamicIp'      => 'Intervalele IP dinamice',
 	'BbAdvOnDemandRefresh'=> 'Reîmprospătare IP la cerere',
-	'BbAdvHttpbl'         => 'Proiectul de Miere http:BL',
+	'BbAdvHttpbl'         => 'Project Honeypot http:BL',
 	'BbAdvDnsbl'          => 'DNSBL',
 	'BbAdvChallenge'      => 'Provocare / CAPTCHA',
 	'BbAdvPerformance'    => 'Performanță',
@@ -1600,7 +1600,7 @@ $ap_translation = [
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => 'Doar lent',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => 'Interval de date',
 	'BbChipResolved'         => 'Rezolvat',
 	'BbChipStatusCode' => 'Cod de stare',
 	'BbChipIp'         => 'IP',
@@ -1633,7 +1633,7 @@ $ap_translation = [
 	'BbAdvancedFilters'     => 'Filtre avansate',
 	'BbDateFrom'            => 'De la',
 	'BbDateTo'              => 'La',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'Hash JA3',
 	'BbSlowOnly'            => 'Doar cereri lente (>1s)',
 
 	// === Resolved workflow ===
@@ -1697,8 +1697,8 @@ $ap_translation = [
 	'BbPresetMinimal'        => 'Minimal (implicit)',
 	'BbPresetFull'           => 'Complet',
 	'BbPresetVerifiedOnly'   => 'Verificat doar',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => 'Fără AI',
+	'BbPresetNoSeo'          => 'Fără SEO',
 	'BbPresetEuOnly'         => 'Doar UE',
 	'BbPresetHumanOnly'      => 'Doar om',
 	'BbPresetCustom'         => 'Personalizat',
@@ -1709,10 +1709,10 @@ $ap_translation = [
 	'BbStrictnessStrict'      => 'Strict',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => 'Integrat (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
-	'BbChallengeProviderTurnstile' => 'Turnstil noros',
+	'BbChallengeProviderTurnstile' => 'Cloudflare Turnstile',
 
 	// === Head Request Detection (newly translated form labels) ===
 	'BbEnableHeadRequest'        => 'Activați detectarea cererii capului',
@@ -1736,7 +1736,7 @@ $ap_translation = [
 
 	// === Fingerprint field labels ===
 	'BbFpBadJa3'          => 'JA3 greșit',
-	'BbFpBadH2'           => 'Bad H2',
+	'BbFpBadH2'           => 'H2 rău',
 	'BbFpBotHeaderOrders' => 'Comenzi Header Bot',
 	'BbFpExpectedJa3'     => 'JA3 preconizat',
 
@@ -1749,7 +1749,7 @@ $ap_translation = [
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'Motor de Căutare',
-	'BbCatAiCrawler'       => 'AI Crawler',
+	'BbCatAiCrawler'       => 'Crawler AI',
 	'BbCatSocialCrawler'   => 'Crawler social',
 	'BbCatSeoCrawler'      => 'Crawler SEO',
 	'BbCatArchiveCrawler'  => 'Crawler arhivă',

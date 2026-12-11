@@ -56,7 +56,7 @@ $ap_translation = [
 	'Remove'					=> 'Удалить',
 	'Enabled'					=> 'Включено',
 	'Disabled'					=> 'Выключено',
-	'None'						=> 'none',
+	'None'						=> 'Нет',
 	'Mandatory'					=> 'Обязательное',
 	'Admin'						=> 'Администратор',
 	'Min'						=> 'Мин.',
@@ -681,7 +681,7 @@ $ap_translation = [
 	'FormatterSettingsInfo'		=> 'Группа параметров, отвечающих за тонкую настройку форматирования текста. Не меняйте их, если не уверены в своих действиях.',
 	'FormatterSettingsUpdated'	=> 'Параметры форматирования обновлены.',
 
-	'TextHandlerSection'		=> 'Обработчики текста',
+	'TextHandlerSection'		=> 'Обработчики текста:',
 	'Typografica'				=> 'Типографический корректор:',
 	'TypograficaInfo'			=> 'Отключение незначительно ускорит процедуру добавления комментариев и сохранения страниц.',
 	'Paragrafica'				=> 'Разметка параграфов:',
@@ -700,7 +700,7 @@ $ap_translation = [
 	'BracketsLinksInfo'			=> 'Текст внутри пар квадратных <code>[[link]]</code> или круглых скобок <code>((link))</code> не будет преобразован в линк.',
 	'Formatters'				=> 'Отключить форматтеры Formatters:',
 	'FormattersInfo'			=> 'Не применять <code>%%code%%</code> используемый форматтерами.',
-	'LegacyInlineCode'			=> 'Parse inline code',
+	'LegacyInlineCode'			=> 'Разбирать встроенный код',
 	'LegacyInlineCodeInfo'		=> 'Разбор разметки вики внутри <code>##code##</code> (<span class="cite">устарел, будет удален</span>)',
 
 	'DateFormatsSection'		=> 'Форматы дат',
@@ -979,7 +979,7 @@ $ap_translation = [
 	'WordCensoringSection'		=> 'Цензура',
 	'SPAMFilter'				=> 'Спам-фильтр:',
 	'SPAMFilterInfo'			=> 'Включение спам-фильтра',
-	'WordList'					=> 'Список слов',
+	'WordList'					=> 'Список слов:',
 	'WordListInfo'				=> 'Чёрный список слов или предложений, по одному в строке',
 
 	// Log module
@@ -1015,8 +1015,8 @@ $ap_translation = [
 	'LogTo'                => 'Кому',
 	'LogSupportKey'        => 'Ключ поддержки',
 	'LogContext'           => 'Контекст',
-	'LogTarget'            => 'Target',
-	'LogUserAgent'         => 'User agent',
+	'LogTarget'            => 'Цель',
+	'LogUserAgent'         => 'User-Agent',
 	'LogReferer'           => 'Реферер',
 	'LogTotal'             => 'Итого',
 	'LogFilteredBy'        => 'Отфильтровано по',
@@ -1195,7 +1195,7 @@ $ap_translation = [
 	'UsersInfo'					=> 'На этой странице можно изменить данные пользователей и некоторые настройки.',
 
 	'UsersAdded'				=> 'Пользователь добавлен',
-	'UsersDeleteInfo'			=> 'Удаление пользователя',
+	'UsersDeleteInfo'			=> 'Удаление пользователя:',
 	'EditButton'				=> 'Редактировать',
 	'UsersAddNew'				=> 'Добавить нового пользователя',
 	'UsersDelete'				=> 'Вы уверены, что хотите удалить пользователя %1?',
@@ -1452,7 +1452,7 @@ $ap_translation = [
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => 'Включить проверку DNSBL',
 	'BbDnsblLists'           => 'Список DNSBL (по одному в строке)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => 'По умолчанию: zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => 'Ограничение тарифа',
 	'BbRateLimitEnabled'     => 'Включить ограничение скорости',
@@ -1495,14 +1495,14 @@ $ap_translation = [
 	'BbAdvancedHint'      => 'Большинство операторов не должны менять их.',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => 'Пресет ботов',
 	'BbPresetInfo'        => 'Какие боты распознать. «минимальный» (по умолчанию) самый быстрый; «полный» является наиболее тщательным.',
 	'BbStrictness'        => 'Блокирующая оза',
 	'BbStrictnessInfo'    => 'монитор-только, но не блокирует ничего; обычные блоки проверяют атаки; жесткие блоки агрессивно.',
 	'BbLoggingMode'       => 'Ведение журнала',
 	'BbLoggingModeInfo'   => 'Нормальный (рекомендуется), Verbose (записывает каждый запрос), Выкл',
 	'BbLogModeNormal'     => 'Обычный',
-	'BbLogModeVerbose'    => 'Verbose',
+	'BbLogModeVerbose'    => 'Подробный',
 	'BbLogModeOff'        => 'Выкл',
 	'BbBehindProxy'       => 'Сайт находится за обратным прокси или CDN',
 	'BbBehindProxyInfo'   => 'Включите, если Cloudflare, AWS, GCP, Fastly, и т. д. Вы должны добавить диапазон IP прокси-серверов в Advanced — без них невозможно определить реальные IP-адреса клиентов.',
@@ -1510,7 +1510,7 @@ $ap_translation = [
 	// === Advanced section headers ===
 	'BbAdvCore'           => 'Основа',
 	'BbAdvReverseProxy'   => 'Обратный прокси',
-	'BbAdvAiCrawlers'     => 'AI Crawlers',
+	'BbAdvAiCrawlers'     => 'ИИ-краулеры',
 	'BbAdvBotCategories'  => 'Категории ботов',
 	'BbAdvDnsVerification'=> 'Подтверждение DNS',
 	'BbAdvRateLimits'     => 'Ограничение тарифа',
@@ -1531,7 +1531,7 @@ $ap_translation = [
 	'BbCloudProviderAws'        => 'AWS',
 	'BbCloudProviderCloudflare' => 'Огонь из облака',
 	'BbCloudProviderFastly'     => 'Быстро',
-	'BbCloudProviderGcp'        => 'Облако Google',
+	'BbCloudProviderGcp'        => 'Google Cloud',
 	'BbCloudProvidersInfo'      => 'Ограничить время обновления до определенного провайдера. Пустое значение = все четыре.',
 
 	// === Log retention ===
@@ -1593,7 +1593,7 @@ $ap_translation = [
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => 'Только медленно',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => 'Диапазон дат',
 	'BbChipResolved'         => 'Решена',
 	'BbChipStatusCode' => 'Код статуса',
 	'BbChipIp'         => 'IP',
@@ -1626,7 +1626,7 @@ $ap_translation = [
 	'BbAdvancedFilters'     => 'Расширенные фильтры',
 	'BbDateFrom'            => 'От',
 	'BbDateTo'              => 'Кому',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'Хеш JA3',
 	'BbSlowOnly'            => 'Медленные запросы (>1s)',
 
 	// === Resolved workflow ===
@@ -1690,8 +1690,8 @@ $ap_translation = [
 	'BbPresetMinimal'        => 'Минимальный (по умолчанию)',
 	'BbPresetFull'           => 'Полностью',
 	'BbPresetVerifiedOnly'   => 'Только проверенные',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => 'Без AI',
+	'BbPresetNoSeo'          => 'Без SEO',
 	'BbPresetEuOnly'         => 'Только ЕС',
 	'BbPresetHumanOnly'      => 'Только для человека',
 	'BbPresetCustom'         => 'Свой',
@@ -1702,10 +1702,10 @@ $ap_translation = [
 	'BbStrictnessStrict'      => 'Строгий',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => 'Встроенный (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
-	'BbChallengeProviderTurnstile' => 'Громовый Громовый Череп',
+	'BbChallengeProviderTurnstile' => 'Cloudflare Turnstile',
 
 	// === Head Request Detection (newly translated form labels) ===
 	'BbEnableHeadRequest'        => 'Включить обнаружение запросов головы',
@@ -1742,7 +1742,7 @@ $ap_translation = [
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'Поисковая система',
-	'BbCatAiCrawler'       => 'AI Crawler',
+	'BbCatAiCrawler'       => 'ИИ-краулер',
 	'BbCatSocialCrawler'   => 'Социальные краулеры',
 	'BbCatSeoCrawler'      => 'SEO Кроулер',
 	'BbCatArchiveCrawler'  => 'Архивировать Crawler',

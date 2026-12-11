@@ -22,7 +22,7 @@ $insert = [
 	'registration_page'	=> 'Registrering',
 	'password_page'		=> 'Adgangskode',
 	'search_page'		=> 'Søgning',
-	'login_page'		=> 'Login',
+	'login_page'		=> 'Log ind',
 	'account_page'		=> 'Indstillinger',
 
 	'whatsnew_page'		=> 'Ny Hvad',

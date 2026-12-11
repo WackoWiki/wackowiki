@@ -27,7 +27,7 @@ $ap_translation = [
 	'NoRecoveryPasswordTip'		=> '注：管理パスワードがないことは、セキュリティ上の脅威となる！設定ファイルにパスワードハッシュを入力し、再度プログラムを実行してください。',
 
 	'ApDevNologinBlocked'		=> 'アクセスがブロックされました: admin.phpでAP_DEV_NOLOGINが有効になっていますが、リクエストはlocalhost(127.0.0.1、::1、localhost)からのものではありません。 これは開発専用フラグであり、本番環境では無効にする必要があります。アクセスを復元するには、admin.php で <code>AP_DEV_NOLOGIN = 0</code> を設定してください。',
-	'ApDevNologinBlockedLog'	=> '!!! SECURITY: %1 is enabled but admin.php was accessed from a non-localhost address (%2). Admin panel access has been blocked.',
+	'ApDevNologinBlockedLog'	=> '!!! セキュリティ: %1 は有効ですが、admin.php は localhost 以外のアドレスからアクセスされました (%2)。管理パネルへのアクセスはブロックされました。',
 
 	'ErrorLoadingModule'		=> '管理モジュール %1の読み込み中にエラーが発生しました: 存在しません。',
 
@@ -56,8 +56,8 @@ $ap_translation = [
 	'Remove'					=> '削除',
 	'Enabled'					=> '有効にする',
 	'Disabled'					=> '無効',
-	'None'						=> 'none',
-	'Mandatory'					=> 'Mandatory',
+	'None'						=> 'なし',
+	'Mandatory'					=> '必須',
 	'Admin'						=> '管理',
 	'Min'						=> '最小',
 	'Max'						=> '最大値',
@@ -97,7 +97,7 @@ $ap_translation = [
 
 	// Config Syndication module
 	'config_syndication'		=> [
-		'name'		=> 'Syndication',
+		'name'		=> 'シンジケーション',
 		'title'		=> '配信設定',
 	],
 
@@ -109,7 +109,7 @@ $ap_translation = [
 
 	// Config Formatter module
 	'config_formatter'		=> [
-		'name'		=> 'Formatter',
+		'name'		=> 'フォーマッタ',
 		'title'		=> '書式設定',
 	],
 
@@ -254,7 +254,7 @@ $ap_translation = [
 	// Main module
 	'MainNote'					=> '注意: 管理メンテナンスのため、サイトへのアクセスを一時的にブロックすることをお勧めします。',
 
-	'PurgeSessions'				=> 'Purge',
+	'PurgeSessions'				=> '消去',
 	'PurgeSessionsTip'			=> 'すべてのセッションを消去',
 	'PurgeSessionsConfirm'		=> 'すべてのセッションを削除してもよろしいですか？すべてのユーザーがログアウトします。',
 	'PurgeSessionsExplain'		=> 'すべてのセッションを削除します。auth_token テーブルを切り捨てることで、すべてのユーザーがログアウトします。',
@@ -296,7 +296,7 @@ $ap_translation = [
 	'TagsPanel'					=> 'タグパネル:',
 	'TagsPanelInfo'				=> 'ページの下部にあるタグパネルのデフォルト表示。',
 
-	'NavigationSection'			=> 'Navigation',
+	'NavigationSection'			=> 'ナビゲーション',
 	'ShowPermalink'				=> 'パーマリンクを表示:',
 	'ShowPermalinkInfo'			=> 'ページの現在のバージョンのパーマリンクのデフォルト表示。',
 	'TocPanel'					=> '目次パネル:',
@@ -304,7 +304,7 @@ $ap_translation = [
 	'SectionsPanel'				=> 'セクションパネル:',
 	'SectionsPanelInfo'			=> 'デフォルトでは、隣接するページのパネルを表示します(テンプレートでサポートが必要です)。',
 	'DisplayingSections'		=> 'セクションを表示:',
-	'DisplayingSectionsInfo'	=> 'When the previous options are set, whether to display only subpages of page (<em>lower</em>), only neighbor (<em>top</em>), both, or other (<em>tree</em>).',
+	'DisplayingSectionsInfo'	=> '前のオプションが設定されている場合、ページのサブページだけ (<em>下位</em>)、隣だけ (<em>上位</em>)、両方、またはその他 (<em>ツリー</em>) のいずれを表示するかを指定します。',
 	'MenuItems'					=> 'メニューアイテム:',
 	'MenuItemsInfo'				=> 'デフォルトのメニューアイテム数（テンプレートでサポートが必要な場合があります）。',
 
@@ -338,7 +338,7 @@ $ap_translation = [
 	'PublishAnonymously'		=> '匿名公開を許可:',
 	'PublishAnonymouslyInfo'	=> 'ユーザーが匿名で公開することを許可します(名前を非表示にする)。',
 
-	'DefaultRenameRedirect'		=> '名前を変更する場合、リダイレクトを作成します。',
+	'DefaultRenameRedirect'		=> '名前を変更する場合、リダイレクトを作成:',
 	'DefaultRenameRedirectInfo'	=> 'デフォルトでは、リネームされているページの古いアドレスにリダイレクトを設定します。',
 	'StoreDeletedPages'			=> '削除されたページを保持:',
 	'StoreDeletedPagesInfo'		=> 'ページ、コメント、ファイルを削除した場合は、特別なセクションに保存します。 以下で説明するように、しばらくの間、レビューとリカバリを行うことができます。',
@@ -517,16 +517,9 @@ $ap_translation = [
 	'ReverseProxy'				=> 'リバースプロキシを使用:',
 	'ReverseProxyInfo'			=> 'この設定を有効にすると、X-Forward-For ヘッダーに保存されている情報を調べることで、リモートクライアントの正しいIPアドレスを特定できます。 X-Forwarded-For ヘッダは、イカやポンドなど、リバースプロキシサーバーを介して接続しているクライアントシステムを識別するための標準的なメカニズムです。 リバース・プロキシ・サーバーは、多くの場合、訪問されたサイトのパフォーマンスを向上させるために使用され、他のサイトのキャッシュ、セキュリティ、または暗号化の利点を提供する可能性があります。 この WackoWiki インストールがリバースプロキシの背後で動作する場合。 この設定は、WackoWikiのセッション管理、ログ、統計、アクセス管理システムで正しいIPアドレス情報をキャプチャするように有効にする必要があります。 この設定が不明な場合はリバースプロキシを使用しないでください または、WackoWikiは共有ホスティング環境で動作します。この設定は無効のままにしておく必要があります。',
 	'ReverseProxyHeader'		=> 'リバースプロキシヘッダー:',
-	'ReverseProxyHeaderInfo'	=> 'Set this value if your proxy server sends the client IP in a header
-									 other than X-Forwarded-For. The "X-Forwarded-For" header is a comma-delimited list of IP
-									 addresses; only the last one (the left-most) will be used.',
+	'ReverseProxyHeaderInfo'	=> 'プロキシサーバーが X-Forwarded-For 以外のヘッダーでクライアントの IP アドレスを送信する場合に、この値を設定します。"X-Forwarded-For" ヘッダーはカンマ区切りの IP アドレスの一覧で、最後のもの (最も左) のみが使用されます。',
 	'ReverseProxyAddresses'		=> 'reverse_proxy は IP アドレスの配列を受け付けます:',
-	'ReverseProxyAddressesInfo'	=> 'Each element of this array is the IP address of any of your reverse
-									 proxies. If using this array, WackoWiki will trust the information stored
-									 in the X-Forwarded-For headers only if the Remote IP address is one of
-									 these, that is, the request reaches the web server from one of your
-									 reverse proxies. Otherwise, the client could directly connect to
-									 your web server by spoofing the X-Forwarded-For headers.',
+	'ReverseProxyAddressesInfo'	=> "この配列の各要素は、あなたの逆プロキシのいずれかの IP アドレスです。\n									 この配列を使用すると、WackoWiki は、リモート IP アドレスが\n									 これらのいずれかである場合にのみ、X-Forwarded-For ヘッダーに保存された\n									 情報を信頼します。つまり、要求があなたの逆プロキシのいずれかから\n									 ウェブサーバーに届く場合です。そうでなければ、クライアントは X-Forwarded-For ヘッダーを偽造して\n									 ウェブサーバーに直接接続できる可能性があります。",
 
 	'SessionSection'				=> 'Session handling',
 	'SessionStorage'				=> 'セッションストレージ:',
@@ -603,7 +596,7 @@ $ap_translation = [
 	'ForbiddenEmailDomainsInfo'	=> 'カンマ区切りの禁止されたメールドメイン、例えば、 <code>example.com、local.lan</code> など。許可されたメールドメインリストが空の場合にのみ有効です。',
 
 	'CaptchaSection'			=> 'CAPTCHA',
-	'EnableCaptcha'				=> 'Captcha を有効にする',
+	'EnableCaptcha'				=> 'Captcha を有効にする:',
 	'EnableCaptchaInfo'			=> '有効にすると、次の場合、またはセキュリティ閾値に達した場合にCaptchaが表示されます。',
 	'CaptchaComment'			=> '新規コメント:',
 	'CaptchaCommentInfo'		=> 'スパムに対する保護として、未登録のユーザーはコメントが投稿される前にCAPTCHAを完了する必要があります。',
@@ -611,18 +604,18 @@ $ap_translation = [
 	'CaptchaPageInfo'			=> 'スパムに対する保護として、未登録のユーザーは新しいページを作成する前にCAPTCHAを完了する必要があります。',
 	'CaptchaEdit'				=> 'ページの編集:',
 	'CaptchaEditInfo'			=> 'スパムに対する保護として、未登録のユーザーはページを編集する前にCAPTCHAを完了する必要があります。',
-	'CaptchaRegistration'		=> 'アカウント作成',
+	'CaptchaRegistration'		=> 'アカウント作成:',
 	'CaptchaRegistrationInfo'	=> 'スパムに対する保護として、未登録のユーザーは登録する前にCAPTCHAを完了する必要があります。',
 
 	'TlsSection'				=> 'TLS 設定',
 	'TlsConnection'				=> 'TLS 接続:',
 	'TlsConnectionInfo'			=> 'TLSセキュア接続を使用します。 <span class="cite">サーバー上で必要なプリインストールされた TLS 証明書を有効にすると、管理者パネルへのアクセスが失われます。 <span class="cite"></span><br>また、Cookie Secure Flagが設定されているかどうかも決定します。 <code>セキュア</code> フラグは、Cookie をセキュアな接続上でのみ送信するかどうかを指定します。',
-	'TlsImplicit'				=> 'Mandatory TLS:',
+	'TlsImplicit'				=> 'TLS を必須にする:',
 	'TlsImplicitInfo'			=> 'クライアントを HTTP から HTTPS へ強制的に再接続します。このオプションを無効にすると、クライアントは開いている HTTP チャンネルを介してサイトを参照できます。',
 
 	'HttpSecurityHeaders'		=> 'HTTP セキュリティヘッダー',
 	'EnableSecurityHeaders'		=> 'セキュリティヘッダーを有効にする:',
-	'EnableSecurityHeadersinfo'	=> 'Set security headers (frame busting, clickjacking/XSS/CSRF protection). <br>CSP may cause issues in certain situations (e.g. during development), or when using plugins relying on externally hosted resources such as images or scripts. <br>Disabling Content Security Policy is a security risk!',
+	'EnableSecurityHeadersinfo'	=> 'セキュリティヘッダーを設定します (フレームバスター、クリックジャッキング / XSS / CSRF 対策)。<br>CSP は開発中など特定の場合や、外部ホストの画像やスクリプトを利用するプラグインを使っている場合に問題を起こすことがあります。<br>Content Security Policy の無効化はセキュリティ上のリスクです!',
 	'Csp'						=> 'コンテンツ セキュリティ ポリシー (CSP):',
 	'CspInfo'					=> 'CSP の設定では、どのポリシーを適用するかを決定し、そのポリシーを設定し、Content-Security-Policy を使用してポリシーを設定します。',
 	'PolicyModes'	=> [
@@ -688,7 +681,7 @@ $ap_translation = [
 	'FormatterSettingsInfo'		=> 'サイトの微調整を担当するパラメータのグループです。自分の行動に自信がない限り変更しないでください。',
 	'FormatterSettingsUpdated'	=> '書式設定を更新しました',
 
-	'TextHandlerSection'		=> 'Text Handler ',
+	'TextHandlerSection'		=> 'テキストハンドラー:',
 	'Typografica'				=> '組版校正者:',
 	'TypograficaInfo'			=> 'このオプションを無効にすると、コメントの追加とページの保存のプロセスが速くなります。',
 	'Paragrafica'				=> 'パラグラフのマーキング:',
@@ -700,14 +693,14 @@ $ap_translation = [
 
 	'WackoFormatterSection'		=> 'Wiki テキストフォーマット(Wacko Formatter)',
 	'X11colors'					=> 'X11 カラー使用量:',
-	'X11colorsInfo'				=> 'Extends the available colors for <code>??(color) background??</code> and <code>!!(color) text!!</code>Disabling this option speeds up the processes of adding comments and saving pages.',
+	'X11colorsInfo'				=> 'バックグラウンド用の <code>??(色) 背景??</code> とテキスト用の <code>!!(色) テキスト!!</code> の使用可能な色を拡張します。このオプションを無効にすると、コメントの追加とページの保存が速くなります。',
 	'WikiLinks'					=> 'Wiki リンクを無効にする:',
 	'WikiLinksInfo'				=> '<code>CamelCaseWords</code>: CamelCase の単語が新しいページに直接リンクされなくなります。 これは、さまざまな名前空間/クラスターで作業する場合に便利です。デフォルトではオフになっています。',
 	'BracketsLinks'				=> '括弧付きリンクを無効化:',
 	'BracketsLinksInfo'			=> '<code>[[link]]</code> と <code>((リンク))</code> 構文を無効にします。',
 	'Formatters'				=> '書式を無効にする:',
 	'FormattersInfo'			=> '強調表示に使用される <code>%%code%%</code> 構文を無効にします。',
-	'LegacyInlineCode'			=> 'Parse inline code',
+	'LegacyInlineCode'			=> 'インラインコードを解析する',
 	'LegacyInlineCodeInfo'		=> '<code>##code##</code> (<span class="cite">非推奨, 削除される</span>)',
 
 	'DateFormatsSection'		=> '日付の形式',
@@ -718,7 +711,7 @@ $ap_translation = [
 	'TimeFormatSeconds'			=> '正確な時刻の書式:',
 	'TimeFormatSecondsInfo'		=> '(時間、分、秒)',
 	'NameDateMacro'				=> '<code>::@::</code> マクロの書式:',
-	'NameDateMacroInfo'			=> '(name, time), e.g. <code>UserName (17.11.2016 16:48)</code>',
+	'NameDateMacroInfo'			=> '(名前, 日時)、例: <code>UserName (17.11.2016 16:48)</code>',
 	'Timezone'					=> 'タイムゾーン:',
 	'TimezoneInfo'				=> 'ログインしていないユーザーにタイムゾーンを表示するために使用するタイムゾーン(ゲスト) ログインしているユーザーは、ユーザー設定でタイムゾーンを変更できます。',
 	'AmericanDate'				=> 'アメリカの日付:',
@@ -749,7 +742,7 @@ $ap_translation = [
 	'ListCountInfo'				=> 'ゲストの各リストに表示されるアイテム数、新規ユーザーのデフォルト値として表示されるアイテム数。',
 
 	'ForumSection'				=> 'オプションフォーラム',
-	'ForumCluster'				=> 'Cluster forum:',
+	'ForumCluster'				=> 'フォーラムのクラスタ:',
 	'ForumClusterInfo'			=> 'フォーラムセクションのルートクラスター（アクション %1）。',
 	'ForumTopics'				=> 'ページあたりのトピック数:',
 	'ForumTopicsInfo'			=> 'フォーラムセクションの各ページに表示されるトピック数（アクション %1）です。',
@@ -801,7 +794,7 @@ $ap_translation = [
 	'ChangesPage'				=> '最近の変更:',
 	'ChangesPageInfo'			=> '最後に変更されたページの一覧を持つページ (アクション %1)。',
 	'CommentsPage'				=> '最近のコメント:',
-	'CommentsPageInfo'			=> 'Page with a list of recent comments on the page (action %1).',
+	'CommentsPageInfo'			=> 'ページの最近のコメント一覧を表示するページ (アクション %1)。',
 	'RemovalsPage'				=> '削除されたページ：',
 	'RemovalsPageInfo'			=> '最近削除されたページの一覧を持つページ (アクション %1)。',
 	'WantedPage'				=> '募集ページ:',
@@ -828,16 +821,16 @@ $ap_translation = [
 	'AutosubscribeInfo'			=> 'ページ変更の所有者に自動的に通知します。',
 
 	'NotificationSection'		=> 'デフォルトのユーザー通知設定',
-	'NotifyPageEdit'			=> 'Notify page edit:',
+	'NotifyPageEdit'			=> 'ページ編集を通知:',
 	'NotifyPageEditInfo'		=> '保留中 - ユーザーが再度ページにアクセスするまで、最初の変更のみメール通知を送信します。',
 	'NotifyMinorEdit'			=> 'マイナー編集通知:',
 	'NotifyMinorEditInfo'		=> 'マイナーな編集のためにも通知を送信します。',
-	'NotifyNewComment'			=> 'Notify new comment:',
+	'NotifyNewComment'			=> '新しいコメントを通知:',
 	'NotifyNewCommentInfo'		=> '保留中 - ユーザーが再度ページにアクセスするまで、最初のコメントに対してのみ電子メール通知を送信します。',
 
-	'NotifyUserAccount'			=> 'Notify new user account:',
+	'NotifyUserAccount'			=> '新しいユーザーアカウントを通知:',
 	'NotifyUserAccountInfo'		=> '新しいユーザーが登録フォームを使用して作成されたときに管理者に通知されます。',
-	'NotifyUpload'				=> 'Notify file upload:',
+	'NotifyUpload'				=> 'ファイルアップロードを通知:',
 	'NotifyUploadInfo'			=> 'モデレータは、ファイルがアップロードされたときに通知されます。',
 
 	'PersonalMessagesSection'	=> '個人メッセージ',
@@ -847,7 +840,7 @@ $ap_translation = [
 	'AllowMassemailDefaultInfo'	=> '管理者がそれらの情報を電子メールで送信できるようにしたユーザーにのみメッセージを送信します。',
 
 	// Resync settings
-	'Synchronize'				=> 'Synchronize',
+	'Synchronize'				=> '同期',
 	'UserStatsSynched'			=> 'ユーザー統計が同期されました。',
 	'PageStatsSynched'			=> 'ページ統計を同期しました。',
 	'FeedsUpdated'				=> 'RSSフィードを更新しました。',
@@ -938,7 +931,7 @@ $ap_translation = [
 	'FileUploadsSection'		=> 'ファイルアップロード',
 	'RegisteredUsers'			=> '登録ユーザ',
 	'RightToUpload'				=> 'ファイルをアップロードする権限:',
-	'RightToUploadInfo'			=> '<code>admins</code> means that only users belonging to the admins group can upload  files. <code>1</code> means that uploading is opened to registered users. <code>0</code> means that upload disabled.',
+	'RightToUploadInfo'			=> '<code>admins</code> は、管理者グループに属するユーザーだけがファイルをアップロードできることを意味します。<code>1</code> は、登録ユーザーにもアップロードを許可することを意味します。<code>0</code> は、アップロードが無効であることを意味します。',
 	'UploadMaxFilesize'			=> '最大ファイルサイズ:',
 	'UploadMaxFilesizeInfo'		=> '各ファイルの最大サイズ。この値が 0 の場合、アップロード可能な最大ファイルサイズは、PHP の設定によってのみ制限されます。',
 	'UploadQuota'				=> '添付ファイルの容量の合計:',
@@ -960,14 +953,14 @@ $ap_translation = [
 	'TranslitCaseFolding'		=> 'ファイル名を小文字に変換します：',
 	'TranslitCaseFoldingInfo'	=> 'このオプションはアクティブな音訳でのみ有効です。',
 
-	'Thumbnails'				=> 'Thumbnails',
-	'CreateThumbnail'			=> 'Create thumbnail:',
+	'Thumbnails'				=> 'サムネイル',
+	'CreateThumbnail'			=> 'サムネイルを作成:',
 	'CreateThumbnailInfo'		=> 'あらゆる状況でサムネイルを作成します。',
 	'ImageQuality'				=> '画像品質プリセット:',
 	'ImageQualityInfo'			=> 'サムネイルの拡大時の画質。コーデックごとの値を選択し、同様の知覚結果を生成します。',
 	'MaxImageArea'				=> 'Maximum Image Area:',
 	'MaxImageAreaInfo'			=> '元画像の最大画素数。これは、画像スケーラの解凍側のメモリ使用量を制限するものです。<br><code>-1</code> は、スケーリングする前に画像の大きさを確認しないことを意味します。<code>0</code>は、自動的に値を決定することを意味します。',
-	'MaxThumbWidth'				=> 'サムネイルの最大幅（ピクセル単位）',
+	'MaxThumbWidth'				=> 'サムネイルの最大幅（ピクセル単位）:',
 	'MaxThumbWidthInfo'			=> '生成されたサムネイルはここで設定された幅を超えません。',
 	'MinThumbFilesize'			=> 'サムネイルの最小サイズ:',
 	'MinThumbFilesizeInfo'		=> 'これより小さい画像のサムネイルは作成しないでください。',
@@ -975,9 +968,7 @@ $ap_translation = [
 	'MaxImageWidthInfo'			=> 'ページ内で使用できる画像の最大幅を指定し、それ以外は縮小されたサムネイルが生成されます。',
 
 	// Deleted module
-	'DeletedObjectsInfo'		=> 'List of removed pages, revisions and files.
-									Remove or restore the pages, revisions or files from the database by clicking on the link <em>Remove</em>
-									or <em>Restore</em> in the corresponding row. (Be careful, no delete confirmation is requested!)',
+	'DeletedObjectsInfo'		=> "削除されたページ、リビジョン、ファイルの一覧。\n									該当する行の <em>削除</em> または <em>復元</em> のリンクをクリックして、ページ・リビジョン・ファイルをデータベースから削除または復元します。(削除の確認は求められませんのでご注意ください。)",
 
 	// Filter module
 	'FilterSettingsInfo'		=> 'あなたのWikiで自動的に検閲される単語。',
@@ -1005,7 +996,7 @@ $ap_translation = [
 		'1'		=> '決定的な',
 		'2'		=> '最も高い',
 		'3'		=> '高い',
-		'4'		=> 'medium',
+		'4'		=> '中',
 		'5'		=> '低い',
 		'6'		=> '最も低い',
 		'7'		=> 'デバッグ',
@@ -1022,7 +1013,7 @@ $ap_translation = [
 	'LogTo'                => '終了日',
 	'LogSupportKey'        => 'サポートキー',
 	'LogContext'           => 'コンテキスト',
-	'LogTarget'            => 'Target',
+	'LogTarget'            => '対象',
 	'LogUserAgent'         => 'ユーザーエージェント',
 	'LogReferer'           => 'リファラ',
 	'LogTotal'             => '合計',
@@ -1086,7 +1077,7 @@ $ap_translation = [
 
 	'SysMsgType'				=> 'タイプ:',
 	'SysMsgTypeInfo'			=> 'メッセージタイプ(CSS)。',
-	'SysMsgAudience'			=> '観客：',
+	'SysMsgAudience'			=> '対象:',
 	'SysMsgAudienceInfo'		=> 'システムメッセージの観客が表示されます。',
 	'EnableSysMsg'				=> 'システムメッセージを有効にする:',
 	'EnableSysMsgInfo'			=> 'システムメッセージを表示',
@@ -1202,7 +1193,7 @@ $ap_translation = [
 	'UsersInfo'					=> 'ここでは、ユーザー情報と特定のオプションを変更できます。',
 
 	'UsersAdded'				=> 'ユーザーを追加しました',
-	'UsersDeleteInfo'			=> '[User delete Info here..]',
+	'UsersDeleteInfo'			=> 'ユーザーを削除:',
 	'EditButton'				=> '編集',
 	'UsersAddNew'				=> '新しいユーザーを追加',
 	'UsersDelete'				=> 'ユーザー %1 を削除してもよろしいですか？',
@@ -1231,7 +1222,7 @@ $ap_translation = [
 	'LogGroupRenamed'			=> 'グループ ##%1## の名前を ##%2 ## に変更しました ##',
 	'LogGroupRemoved'			=> 'グループ ##%1 ## を削除しました',
 
-	'GroupsMembersFor'			=> 'Members for Group',
+	'GroupsMembersFor'			=> 'グループのメンバー',
 	'GroupsDescription'			=> '説明',
 	'GroupsModerator'			=> 'モデレータ',
 	'GroupsOpen'				=> '開く',
@@ -1286,7 +1277,7 @@ $ap_translation = [
 	'ServerOS'					=> 'OS',
 	'ServerName'				=> 'サーバー名',
 	'WebServer'					=> 'Webサーバー',
-	'HttpProtocol'				=> 'HTTP Protocol',
+	'HttpProtocol'				=> 'HTTP プロトコル',
 	'DbVersion'					=> 'データベース',
 	'SqlModesGlobal'			=> 'SQL モード グローバル',
 	'SqlModesSession'			=> 'SQL モードセッション',
@@ -1297,9 +1288,9 @@ $ap_translation = [
 	'PostMaxSize'				=> '投稿の最大サイズ',
 	'MaxExecutionTime'			=> '最大実行時間',
 	'SessionPath'				=> 'セッションパス',
-	'PhpDefaultCharset'			=> 'PHP default charset',
+	'PhpDefaultCharset'			=> 'PHP のデフォルト文字セット',
 	'GZipCompression'			=> 'GZip 圧縮',
-	'PhpExtensions'				=> 'PHP extensions',
+	'PhpExtensions'				=> 'PHP 拡張機能',
 	'ApacheModules'				=> 'Apache モジュール',
 
 	// DB repair module
@@ -1314,7 +1305,7 @@ $ap_translation = [
 	'TableOk'					=> '%1 テーブルは問題ありません。',
 	'TableNotOk'				=> '%1 テーブルが正常ではありません。次のエラーを報告しています: %2. このスクリプトは、このテーブル&hellip; を修復しようとします。',
 	'TableRepaired'				=> '%1 テーブルの修理に成功しました。',
-	'TableRepairFailed'			=> 'Failed to repair the %1 table. <br>Error: %2',
+	'TableRepairFailed'			=> '%1 テーブルの修復に失敗しました。<br>エラー: %2',
 	'TableAlreadyOptimized'		=> '%1 テーブルはすでに最適化されています。',
 	'TableOptimized'			=> '%1 テーブルの最適化に成功しました。',
 	'TableOptimizeFailed'		=> '%1 テーブルの最適化に失敗しました。 <br>エラー: %2',
@@ -1341,7 +1332,7 @@ $ap_translation = [
 	'BbEnableInfo'				=> '設定フォルダ %1でその他の設定を変更することができます。',
 	'BbStats'					=> '不正な動作により、過去7日間に %1 のアクセス試行がブロックされました。',
 
-	'BbSummary'					=> 'Summary',
+	'BbSummary'					=> '概要',
 	'BbLog'						=> 'ログ',
 	'BbSettings'				=> '設定',
 	'BbWhitelist'				=> 'ホワイトリスト',
@@ -1357,7 +1348,7 @@ $ap_translation = [
 	'BbUri'						=> 'URI',
 	'BbRecordsAll'				=> 'すべての %1 レコードを表示',
 	'BbShow'					=> '表示',
-	'BbIpDateStatus'			=> 'IP/Date/Status',
+	'BbIpDateStatus'			=> 'IP/日付/ステータス',
 	'BbHeaders'					=> 'ヘッダー',
 	'BbEntity'					=> 'エンティティ',
 
@@ -1382,7 +1373,7 @@ $ap_translation = [
 	'BbFilterCheckedOnly'      => 'チェック済みのみ',
 	'BbFilterUncheckedOnly'    => '未チェックのみ',
 	'BbChipCheck'              => 'ステータスの確認',
-	'BbChecked'                => 'checked',
+	'BbChecked'                => 'チェック済み',
 	'BbUnchecked'              => '未チェック',
 	'BbActionCheck'            => 'チェック',
 	'BbActionUncheck'          => 'チェックを外す',
@@ -1408,7 +1399,7 @@ $ap_translation = [
 	// --> Settings
 	'BbSettingsUpdated'			=> '更新された不正な動作設定',
 	'BbLogRequest'				=> 'HTTPリクエストのログ',
-	'BbLogVerbose'				=> 'Verbose',
+	'BbLogVerbose'				=> '詳細',
 	'BbLogNormal'				=> '通常（推奨）',
 	'BbLogOff'					=> 'ログを記録しない (非推奨)',
 	'BbSecurity'				=> 'セキュリティ',
@@ -1459,7 +1450,7 @@ $ap_translation = [
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => 'DNSBLチェックを有効にする',
 	'BbDnsblLists'           => 'DNSBLリスト (1行に1つ)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => 'デフォルト: zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => 'レート制限',
 	'BbRateLimitEnabled'     => 'レート制限を有効にする',
@@ -1485,7 +1476,7 @@ $ap_translation = [
 
 	'BbGeoip'                => 'GeoIP / ASNブロック',
 	'BbGeoipEnabled'         => 'GeoIP検索を有効にする',
-	'BbGeoipDbPath'          => 'MaxMind DB path',
+	'BbGeoipDbPath'          => 'MaxMind DB のパス',
 	'BbBlockedCountries'     => 'ブロックされた国 (ISOコード、1行に1つ)',
 	'BbBlockedAsns'          => 'ブロックされたASN (1行に1つ)',
 
@@ -1502,14 +1493,14 @@ $ap_translation = [
 	'BbAdvancedHint'      => 'ほとんどの演算子はこれらを変更する必要はありません。',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => 'ボットのプリセット',
 	'BbPresetInfo'        => 'どのボットを認識するか。「最小」(デフォルト)が最も速く、「いっぱい」が最も徹底しています。',
 	'BbStrictness'        => 'ブロックの状況',
 	'BbStrictnessInfo'    => 'モニターのみのログですが、何もブロックしません。通常のブロックは攻撃者を検証しました。厳格なブロックは攻撃的です。',
 	'BbLoggingMode'       => 'ログ',
 	'BbLoggingModeInfo'   => '通常（推奨）、冗長（リクエストごとにログ）、オフ',
 	'BbLogModeNormal'     => '標準',
-	'BbLogModeVerbose'    => 'Verbose',
+	'BbLogModeVerbose'    => '詳細',
 	'BbLogModeOff'        => 'オフ',
 	'BbBehindProxy'       => 'サイトはリバースプロキシまたは CDN の背後にあります。',
 	'BbBehindProxyInfo'   => 'Cloudflare、AWS、GCP、Fastlyなどの背後にある場合に有効にします。プロキシIP範囲を高度に追加する必要があります。',
@@ -1600,7 +1591,7 @@ $ap_translation = [
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => 'スローのみ',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => '日付範囲',
 	'BbChipResolved'         => '解決済み',
 	'BbChipStatusCode' => 'ステータスコード：',
 	'BbChipIp'         => 'IP',
@@ -1633,7 +1624,7 @@ $ap_translation = [
 	'BbAdvancedFilters'     => '高度なフィルタ',
 	'BbDateFrom'            => '差出人:',
 	'BbDateTo'              => '終了日',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'JA3 ハッシュ',
 	'BbSlowOnly'            => 'スローリクエストのみ (>1s)',
 
 	// === Resolved workflow ===
@@ -1697,8 +1688,8 @@ $ap_translation = [
 	'BbPresetMinimal'        => '最小 (デフォルト)',
 	'BbPresetFull'           => 'フル',
 	'BbPresetVerifiedOnly'   => '確認済みのみ',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => 'AIなし',
+	'BbPresetNoSeo'          => 'SEOなし',
 	'BbPresetEuOnly'         => 'EUのみ',
 	'BbPresetHumanOnly'      => '人間のみ',
 	'BbPresetCustom'         => 'カスタム',
@@ -1706,10 +1697,10 @@ $ap_translation = [
 	// === Strictness dropdown ===
 	'BbStrictnessMonitorOnly' => 'モニターのみ',
 	'BbStrictnessNormal'      => '標準',
-	'BbStrictnessStrict'      => 'Strict',
+	'BbStrictnessStrict'      => '厳格',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => '組み込み (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
 	'BbChallengeProviderTurnstile' => 'Cloudflare Turnstile',
@@ -1748,8 +1739,8 @@ $ap_translation = [
 	'BbListHint'      => 'このリストのカテゴリは、カテゴリのデフォルトに関係なくアクションを取得します。',
 
 	// === Bot category dropdown labels (manage filter) ===
-	'BbCatSearchEngine'    => 'Search Engine',
-	'BbCatAiCrawler'       => 'AI Crawler',
+	'BbCatSearchEngine'    => '検索エンジン',
+	'BbCatAiCrawler'       => 'AIクローラー',
 	'BbCatSocialCrawler'   => 'ソーシャルクローラー',
 	'BbCatSeoCrawler'      => 'SEOクローラー',
 	'BbCatArchiveCrawler'  => 'クローラーをアーカイブ',

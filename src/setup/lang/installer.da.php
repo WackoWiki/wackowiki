@@ -26,7 +26,7 @@ $lang = [
 	'registration_page'	=> 'Registrering',
 	'password_page'		=> 'Adgangskode',
 
-	'whatsnew_page'		=> 'WhatsNew',
+	'whatsnew_page'		=> 'NyHvad',
 	'changes_page'		=> 'Opdateringer',
 	'comments_page'		=> 'Kommentarer',
 	'index_page'		=> 'Indhold',
@@ -40,7 +40,7 @@ $lang = [
 /*
    Generic Page Text
 */
-'TitleInstallation'				=> 'WackoWiki Installation',
+'TitleInstallation'				=> 'WackoWiki installation',
 'TitleUpdate'					=> 'WackoWiki Opdatering',
 'Continue'						=> 'Fortsæt',
 'Back'							=> 'Tilbage',
@@ -73,7 +73,7 @@ $lang = [
    System Requirements Page
 */
 'version-check'					=> 'Systemkrav',
-'PhpVersion'					=> 'PHP Version',
+'PhpVersion'					=> 'PHP-version',
 'PhpDetected'					=> 'Registreret PHP',
 'ModRewrite'					=> 'Apache Omskriv Udvidelse (Valgfri)',
 'ModRewriteInstalled'			=> 'Omskriv Udvidelse (mod_rewrite) Installeret?',
@@ -120,7 +120,7 @@ $lang = [
 'PasswordConfirm'				=> 'Gentag Adgangskode:',
 'Mail'							=> 'Admin E-Mail Adresse',
 'MailDesc'						=> 'Indtast administratorens e-mailadresse.',
-'Base'							=> 'Base URL',
+'Base'							=> 'Basis-URL',
 'BaseDesc'						=> 'Din WackoWiki site base URL. Page names get added to it, so if you are using mod_rewrite the address should end with a forward slash, i.e.',
 'Rewrite'						=> 'Omskriv Tilstand',
 'RewriteDesc'					=> 'Omskrivningstilstand skal være aktiveret, hvis du bruger WackoWiki med URL omskrivning.',
@@ -140,7 +140,7 @@ $lang = [
 'DbSqlModeDesc'					=> 'SQL- tilstand du vil bruge.',
 'DbVendor'						=> 'Forhandler',
 'DbVendorDesc'					=> 'Databaseleverandøren, du bruger.',
-'DbCharset'						=> 'Charset',
+'DbCharset'						=> 'Tegnsæt',
 'DbCharsetDesc'					=> 'Databasens tegnsæt, du vil bruge.',
 'DbEngine'						=> 'Motor',
 'DbEngineDesc'					=> 'Databasemotoren du vil bruge.',
@@ -167,7 +167,7 @@ $lang = [
 /*
    Database Installation Page
 */
-'install-database'				=> 'Database Installation',
+'install-database'				=> 'Databaseinstallation',
 'TestingConfiguration'			=> 'Test Konfiguration',
 'TestConnectionString'			=> 'Test databaseforbindelsesindstillinger',
 'TestDatabaseExists'			=> 'Kontrollerer om den angivne database findes',

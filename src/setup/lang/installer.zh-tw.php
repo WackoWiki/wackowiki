@@ -26,7 +26,7 @@ $lang = [
 	'registration_page'	=> '建立帳號',
 	'password_page'		=> '密碼',
 
-	'whatsnew_page'		=> 'WhatsNew',
+	'whatsnew_page'		=> '最新消息',
 	'changes_page'		=> '近期變動',
 	'comments_page'		=> '最近評論',
 	'index_page'		=> '頁面索引',
@@ -41,7 +41,7 @@ $lang = [
    Generic Page Text
 */
 'TitleInstallation'				=> 'WackoWiki 安裝',
-'TitleUpdate'					=> 'WackoWiki Update',
+'TitleUpdate'					=> 'WackoWiki 更新',
 'Continue'						=> '繼續',
 'Back'							=> '返回',
 'Recommended'					=> '建議',
@@ -180,8 +180,8 @@ $lang = [
 'SqliteReadonly'				=> '檔案 <code>%1</code> 無寫入權限。',
 'SqliteCantCreateDb'			=> '無法建立資料庫檔案 <code>%1</code>。',
 'InstallTables'					=> '建立資料表中',
-'InstallAborted'				=> 'Installation stopped because of an unexpected error.',
-'ErrorLogoFile'					=> 'Could not read the logo file %1. Check that the file exists and is readable by the web server. Database installation will continue without image dimensions.',
+'InstallAborted'				=> '安裝因發生未預期的錯誤而停止。',
+'ErrorLogoFile'					=> '無法讀取標誌檔案 %1。請檢查該檔案是否存在，以及網頁伺服器是否能讀取。資料庫安裝將在沒有圖片尺寸的情況下繼續。',
 'ErrorDbConnection'				=> '您所提供的資料庫連線資訊發生問題，請返回檢查是否正確。',
 'ErrorDatabaseVersion'			=> '資料庫版本為 %1，但至少需要 %2。',
 'To'							=> '到',

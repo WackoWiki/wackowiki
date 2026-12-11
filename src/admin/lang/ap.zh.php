@@ -56,8 +56,8 @@ $ap_translation = [
 	'Remove'					=> '删除',
 	'Enabled'					=> '启用',
 	'Disabled'					=> '无效的',
-	'None'						=> 'none',
-	'Mandatory'					=> 'Mandatory',
+	'None'						=> '无',
+	'Mandatory'					=> '必填',
 	'Admin'						=> '管理',
 	'Min'						=> '最小',
 	'Max'						=> '最大',
@@ -346,16 +346,16 @@ $ap_translation = [
 	'KeepDeletedTimeInfo'		=> '天数。 只有使用前一个选项才有意义。 零表示永久拥有（在这种情况下，管理员可以手动清除“购物车”）。',
 	'PagesPurgeTime'			=> '页面修订的存储时间：',
 	'PagesPurgeTimeInfo'		=> '在给定的天数内自动删除旧版本。 如果输入零，则不会删除旧版本。',
-	'EnableReferrers'			=> '启用推荐人：',
-	'EnableReferrersInfo'		=> '允许存储和显示外部推荐人。',
-	'ReferrersPurgeTime'		=> '推荐人的存储时间：',
+	'EnableReferrers'			=> '启用引用来源：',
+	'EnableReferrersInfo'		=> '允许创建和显示外部引用来源。',
+	'ReferrersPurgeTime'		=> '引用来源的保存时间：',
 	'ReferrersPurgeTimeInfo'	=> '保持引用外部页面的历史不超过给定的天数。 零意味着永久存储，但对于积极访问的站点，这可能导致数据库溢出。',
 	'EnableCounters'			=> '计数器：',
 	'EnableCountersInfo'		=> '允许每页点击计数器并启用简单统计信息的显示。 不计算页面所有者的浏览量。',
 
 	// Syndication settings
-	'SyndicationSettingsInfo'		=> 'Control default web syndication settings for your site.',
-	'SyndicationSettingsUpdated'	=> 'Updated syndication settings.',
+	'SyndicationSettingsInfo'		=> '控制您站点的默认 Web 联合设置。',
+	'SyndicationSettingsUpdated'	=> '联合设置已更新。',
 
 	'FeedsSection'				=> 'Feeds',
 	'EnableFeeds'				=> '打开feeds：',
@@ -377,7 +377,7 @@ $ap_translation = [
 	'XmlSitemapTimeInfo'		=> '在给定的天数内仅生成一次站点地图，零表示每次页面更改。',
 
 	'SearchSection'				=> '搜索',
-	'OpenSearch'				=> '打开搜索：',
+	'OpenSearch'				=> 'OpenSearch:',
 	'OpenSearchInfo'			=> '在XML文件夹中创建OpenSearch描述文件，并在HTML标题中启用搜索插件的Autodiscovery。',
 	'SearchEngineVisibility'	=> '阻止搜索引擎（搜索引擎可见性）：',
 	'SearchEngineVisibilityInfo'=> '阻止搜索引擎，但允许普通访问者。 覆盖页面设置。 <br>劝阻搜索引擎对该网站编制索引，搜索引擎应遵守此请求。',
@@ -489,9 +489,9 @@ $ap_translation = [
 		'0'		=> '不记录日志',
 		'1'		=> '仅临界水平',
 		'2'		=> '从最高级别',
-		'3'		=> 'from high',
+		'3'		=> '从高',
 		'4'		=> '平均',
-		'5'		=> 'from low',
+		'5'		=> '从低',
 		'6'		=> '最低级别',
 		'7'		=> '记录所有',
 	],
@@ -499,11 +499,11 @@ $ap_translation = [
 	'LogDefaultShowInfo'		=> '默认情况下显示在日志中的最低优先级事件。',
 	'LogModes'	=> [
 		'1'		=> '临界水平',
-		'2'		=> 'from the highest level',
-		'3'		=> 'from high-level',
-		'4'		=> 'the average',
-		'5'		=> 'from a low',
-		'6'		=> 'from the minimum level',
+		'2'		=> '从最高级别',
+		'3'		=> '从高级别',
+		'4'		=> '平均',
+		'5'		=> '从较低',
+		'6'		=> '从最低级别',
 		'7'		=> '显示所有',
 	],
 	'LogPurgeTime'				=> '日志存储时间：',
@@ -589,7 +589,7 @@ $ap_translation = [
 	'AllowEmailReuseInfo'		=> '不同的用户可以使用相同的电子邮件地址注册。',
 	'EmailConfirmation'			=> '强制执行电子邮件确认：',
 	'EmailConfirmationInfo'		=> '要求用户在登录前确认其电子邮件地址。',
-	'AllowedEmailDomains'		=> '允许的电子邮件域名',
+	'AllowedEmailDomains'		=> '允许的电子邮件域名：',
 	'AllowedEmailDomainsInfo'	=> '允许用逗号分隔的电子邮件域名，例如： <code>example.com, local.lan</code> 等等，允许所有电子邮件域。',
 	'ForbiddenEmailDomains'		=> '禁止的电子邮件域：',
 	'ForbiddenEmailDomainsInfo'	=> '禁用的电子邮件域以逗号分隔，例如： <code>example.com, local.lan</code> etc. (only effective if allowed email domains list is empty)',
@@ -624,7 +624,7 @@ $ap_translation = [
 	],
 	'PermissionsPolicy'			=> '许可策略：',
 	'PermissionsPolicyInfo'		=> 'HTTP Permissions-Policy 标头提供了一种机制来显式启用或禁用各种强大的浏览器功能。',
-	'ReferrerPolicy'			=> '推荐人策略：',
+	'ReferrerPolicy'			=> '引用来源策略：',
 	'ReferrerPolicyInfo'		=> 'Referrer-Policy HTTP 标头控制在Referer 标头中发送的哪些引荐来源信息应该包含在发出的请求中。',
 	'ReferrerPolicyModes'	=> [
 		'0'		=> '[off]',
@@ -680,7 +680,7 @@ $ap_translation = [
 	'FormatterSettingsInfo'		=> '负责微调平台的参数组。 除非你对他们的行为有信心，否则不要改变他们。',
 	'FormatterSettingsUpdated'	=> '更新了格式设置',
 
-	'TextHandlerSection'		=> '文本处理程序',
+	'TextHandlerSection'		=> '文本处理程序：',
 	'Typografica'				=> '排版校对器：',
 	'TypograficaInfo'			=> '取消设置会稍微加快添加评论和保存页面的过程。',
 	'Paragrafica'				=> '段落标记：',
@@ -699,7 +699,7 @@ $ap_translation = [
 	'BracketsLinksInfo'			=> '禁用 <code>[[link]]</code> 和 <code>((link))</code> 语法。',
 	'Formatters'				=> '禁用格式化程序：',
 	'FormattersInfo'			=> '禁用 <code>%%code%%</code> 语法，用于高亮。',
-	'LegacyInlineCode'			=> 'Parse inline code',
+	'LegacyInlineCode'			=> '解析行内代码',
 	'LegacyInlineCodeInfo'		=> '在 <code>中解析wiki 标记##</code> (<span class="cite">已废弃，将被删除</span>)',
 
 	'DateFormatsSection'		=> '日期格式',
@@ -720,9 +720,9 @@ $ap_translation = [
 	'CanonicalInfo'				=> '所有链接都创建为 %1 格式的绝对 URL。 应首选格式为 %2 的相对于服务器根目录的 URL。',
 	'LinkTarget'				=> '打开外部链接的位置：',
 	'LinkTargetInfo'			=> '在新的浏览器窗口中打开每个外部链接。 将 <code>target="_blank"</code> 添加到链接语法中。',
-	'Noreferrer'				=> '无推荐人：',
+	'Noreferrer'				=> 'noreferrer:',
 	'NoreferrerInfo'			=> '如果用户跟随超链接，则要求浏览器不应发送 HTTP 引用标头。 将 <code>rel="noreferrer"</code> 添加到链接语法中。',
-	'Nofollow'					=> '不关注：',
+	'Nofollow'					=> 'nofollow:',
 	'NofollowInfo'				=> '告诉搜索引擎，超链接不应该影响目标页面在搜索引擎索引中的页面排名。 将 <code>rel="nofollow"</code> 添加到链接语法中。',
 	'UrlsUnderscores'			=> '带下划线的表单地址 (URL)：',
 	'UrlsUnderscoresInfo'		=> '例如 %1 使用此选项变为 %2。',
@@ -1012,7 +1012,7 @@ $ap_translation = [
 	'LogTo'                => '收件人',
 	'LogSupportKey'        => '支持密钥',
 	'LogContext'           => '二. 背景',
-	'LogTarget'            => 'Target',
+	'LogTarget'            => '目标',
 	'LogUserAgent'         => '用户代理',
 	'LogReferer'           => 'Referer',
 	'LogTotal'             => '总计',
@@ -1076,8 +1076,8 @@ $ap_translation = [
 
 	'SysMsgType'				=> '类型：',
 	'SysMsgTypeInfo'			=> '消息类型 (CSS)。',
-	'SysMsgAudience'			=> 'Audience:',
-	'SysMsgAudienceInfo'		=> 'Audience the system message is shown to.',
+	'SysMsgAudience'			=> '受众：',
+	'SysMsgAudienceInfo'		=> '显示系统消息的受众。',
 	'EnableSysMsg'				=> '启用系统消息：',
 	'EnableSysMsgInfo'			=> '显示系统消息。',
 
@@ -1143,7 +1143,7 @@ $ap_translation = [
 	'BackupRemoved'				=> '所选备份已成功删除。',
 	'LogRemovedBackup'			=> '删除了数据库备份##%1##',
 
-	'DbEngineInvalid'			=> 'Invalid database engine, expects %1',
+	'DbEngineInvalid'			=> '无效的数据库引擎，应为 %1',
 	'RestoreStarted'			=> '启动恢复',
 	'RestoreParameters'			=> '使用参数',
 	'IgnoreDuplicatedKeys'		=> '忽略重复的键',
@@ -1274,9 +1274,9 @@ $ap_translation = [
 	'WackoVersion'				=> 'WackoWiki',
 	'LastWackoUpdate'			=> '最近更新',
 	'ServerOS'					=> 'OS',
-	'ServerName'				=> 'Server name',
-	'WebServer'					=> 'Web server',
-	'HttpProtocol'				=> 'HTTP Protocol',
+	'ServerName'				=> '服务器名称',
+	'WebServer'					=> 'Web 服务器',
+	'HttpProtocol'				=> 'HTTP 协议',
 	'DbVersion'					=> '数据库',
 	'SqlModesGlobal'			=> 'SQL 模式全局',
 	'SqlModesSession'			=> 'SQL 模式会话',
@@ -1392,7 +1392,7 @@ $ap_translation = [
 	'BbIpAddressInfo'			=> '要列入白名单的 IP 地址或 CIDR 格式地址范围（每行一个）',
 	'BbUrl'						=> 'URL',
 	'BbUrlInfo'					=> '在您的网站主机名之后以 / 开头的 URL 片段（每行一个）',
-	'BbUserAgent'				=> 'User Agent',
+	'BbUserAgent'				=> '用户代理',
 	'BbUserAgentInfo'			=> '要列入白名单的user agent字符串（每行一个）',
 
 	// --> Settings
@@ -1449,7 +1449,7 @@ $ap_translation = [
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => '启用 DNSBL 检查',
 	'BbDnsblLists'           => 'DNSBL 列表(每行一个)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => '默认：zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => '评分限制',
 	'BbRateLimitEnabled'     => '启用率限制',
@@ -1492,14 +1492,14 @@ $ap_translation = [
 	'BbAdvancedHint'      => '大多数操作者不应需要改变这些做法。',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => '机器人预设',
 	'BbPresetInfo'        => '哪个机器人可以识别。"最小" (默认) 是最快的；"完整" 是最彻底的。',
 	'BbStrictness'        => '屏蔽状态',
 	'BbStrictnessInfo'    => '只显示日志，但阻止无；正常的方块已验证攻击者；严格的方块。',
 	'BbLoggingMode'       => '日志记录',
 	'BbLoggingModeInfo'   => '普通(推荐)，详细(记录每个请求)，关闭',
 	'BbLogModeNormal'     => '普通的',
-	'BbLogModeVerbose'    => 'Verbose',
+	'BbLogModeVerbose'    => '详细',
 	'BbLogModeOff'        => '关闭',
 	'BbBehindProxy'       => '站点后面是反转代理或 CDN',
 	'BbBehindProxyInfo'   => '如果在 Cloudflare, AWS, GCP, 快速等后面启用，您必须在高级中添加代理IP范围 — — 没有它们，无法确定实际客户IP。',
@@ -1507,7 +1507,7 @@ $ap_translation = [
 	// === Advanced section headers ===
 	'BbAdvCore'           => '核心文件',
 	'BbAdvReverseProxy'   => '反向代理',
-	'BbAdvAiCrawlers'     => 'AI Crawlers',
+	'BbAdvAiCrawlers'     => 'AI 爬虫',
 	'BbAdvBotCategories'  => '机器人类别',
 	'BbAdvDnsVerification'=> 'DNS 验证',
 	'BbAdvRateLimits'     => '评分限制',
@@ -1528,7 +1528,7 @@ $ap_translation = [
 	'BbCloudProviderAws'        => 'AWS',
 	'BbCloudProviderCloudflare' => '云灯',
 	'BbCloudProviderFastly'     => '快速的',
-	'BbCloudProviderGcp'        => '谷歌云',
+	'BbCloudProviderGcp'        => 'Google Cloud',
 	'BbCloudProvidersInfo'      => '限制按需刷新到指定的供应商。清空 = 全部四个。',
 
 	// === Log retention ===
@@ -1556,7 +1556,7 @@ $ap_translation = [
 	'BbDnsRequireForwardInfo'   => '捕获PTR脱落，但增加了延迟和 IPv6 FP风险。',
 
 	'BbHeadRefererExemptPaths'  => 'HEAD 免除路径(每行一个)',
-	'BbHeadRefererExemptInfo'   => '无支撑HEAD 合法路径(如：/api/，/wp-json/)。',
+	'BbHeadRefererExemptInfo'   => 'HEAD 请求不含 Referer 也属正常的路径（例如：/api/、/wp-json/）。',
 
 	'BbAssetExtensionsLabel'    => '资产扩展以保护(每行一个)',
 	'BbAssetExtensionsInfo'     => '在没有页面加载的情况下直接拆解文件类型。',
@@ -1590,7 +1590,7 @@ $ap_translation = [
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => '仅缓慢的',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => '日期范围',
 	'BbChipResolved'         => '已解决',
 	'BbChipStatusCode' => '状态代码',
 	'BbChipIp'         => 'IP',
@@ -1623,7 +1623,7 @@ $ap_translation = [
 	'BbAdvancedFilters'     => '高级过滤器',
 	'BbDateFrom'            => '来自',
 	'BbDateTo'              => '收件人',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'JA3 哈希',
 	'BbSlowOnly'            => '仅限减速请求 (>1s)',
 
 	// === Resolved workflow ===
@@ -1687,8 +1687,8 @@ $ap_translation = [
 	'BbPresetMinimal'        => '最小值 (默认)',
 	'BbPresetFull'           => '完整的',
 	'BbPresetVerifiedOnly'   => '仅验证',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => '不含 AI',
+	'BbPresetNoSeo'          => '不含 SEO',
 	'BbPresetEuOnly'         => '仅限EU的',
 	'BbPresetHumanOnly'      => '仅限人',
 	'BbPresetCustom'         => '自定义',
@@ -1699,20 +1699,20 @@ $ap_translation = [
 	'BbStrictnessStrict'      => '严格的',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => '内置 (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
-	'BbChallengeProviderTurnstile' => '云度特恩斯蒂尔',
+	'BbChallengeProviderTurnstile' => 'Cloudflare Turnstile',
 
 	// === Head Request Detection (newly translated form labels) ===
 	'BbEnableHeadRequest'        => '启用头请求检测',
-	'BbHeadRequireReferer'       => '高清时需要咨询者',
+	'BbHeadRequireReferer'       => 'HEAD 请求需要 Referer',
 	'BbHeadFloodThreshold'       => '洪水阈值(每次会议)',
 	'BbHeadProbeThreshold'       => '探测阈值(每个 IP / 5分钟)',
 
 	// === Asset Scraping (newly translated form labels) ===
 	'BbEnableAssetScraping'        => '启用资产碎片检测',
-	'BbAssetNoRefererThreshold'    => '无法查阅的阈值(每 IP / 小时)',
+	'BbAssetNoRefererThreshold'    => '无 Referer 阈值（每 IP / 小时）',
 	'BbAssetOnlySessionThreshold'  => '仅资产会话阈值',
 	'BbAssetPatternThreshold'      => '序列模式阈值(每 IP / 5分钟)',
 
@@ -1722,7 +1722,7 @@ $ap_translation = [
 	// === On-demand IP Refresh ===
 	'BbEnableOnDemandRefresh'    => '启用按需刷新',
 	'BbOnDemandRefreshInfo'      => '请求时刷新IP范围缓存。当您没有cron访问权限时使用。',
-	'BbOnDemandBotIdsPlaceholder' => 'Google bot, gptbot, claude…',
+	'BbOnDemandBotIdsPlaceholder' => 'googlebot, gptbot, claude…',
 
 	// === Fingerprint field labels ===
 	'BbFpBadJa3'          => '错误的 JA3',
@@ -1739,8 +1739,8 @@ $ap_translation = [
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => '搜索引擎',
-	'BbCatAiCrawler'       => 'AI Crawler',
-	'BbCatSocialCrawler'   => 'Social Crawler',
+	'BbCatAiCrawler'       => 'AI 爬虫',
+	'BbCatSocialCrawler'   => '社交爬虫',
 	'BbCatSeoCrawler'      => 'SEO 投掷器',
 	'BbCatArchiveCrawler'  => '归档 Crawler',
 	'BbCatMonitoring'      => '监测',

@@ -56,8 +56,8 @@ $ap_translation = [
 	'Remove'					=> 'Verwijderen',
 	'Enabled'					=> 'Inschakelen',
 	'Disabled'					=> 'Uitschakelen',
-	'None'						=> 'none',
-	'Mandatory'					=> 'Mandatory',
+	'None'						=> 'Geen',
+	'Mandatory'					=> 'Verplicht',
 	'Admin'						=> 'Beheerder',
 	'Min'						=> 'Min.',
 	'Max'						=> 'Max.',
@@ -254,7 +254,7 @@ $ap_translation = [
 	// Main module
 	'MainNote'					=> 'Opmerking: Het is aan te raden om de toegang tot de site tijdelijk te blokkeren bij administratief onderhoud.',
 
-	'PurgeSessions'				=> 'Purge',
+	'PurgeSessions'				=> 'Opschonen',
 	'PurgeSessionsTip'			=> 'Alle sessies verwijderen',
 	'PurgeSessionsConfirm'		=> 'Weet je zeker dat je alle sessies wilt verwijderen? Dit zal alle gebruikers uitloggen.',
 	'PurgeSessionsExplain'		=> 'Alle sessies wissen. Hiermee worden alle gebruikers uitgelogd door de auth_token tabel af te breken.',
@@ -305,7 +305,7 @@ $ap_translation = [
 	'SectionsPanelInfo'			=> 'Toon standaard het paneel van de aangrenzende pagina\'s (vereist ondersteuning in de templates).',
 	'DisplayingSections'		=> 'Secties tonen:',
 	'DisplayingSectionsInfo'	=> 'Als de vorige opties zijn ingesteld, alleen subpagina\'s van pagina weergeven (<em>lagere</em>), alleen buurman (<em>top</em>), allebei (<em>tree</em>).',
-	'MenuItems'					=> 'Menu items:',
+	'MenuItems'					=> 'Menu-items:',
 	'MenuItemsInfo'				=> 'Standaard aantal getoonde menu-items (kan ondersteuning nodig hebben in de templates).',
 
 	'HandlerSection'			=> 'Handler',
@@ -377,7 +377,7 @@ $ap_translation = [
 	'XmlSitemapTimeInfo'		=> 'Genereert de Sitemap slechts één keer in het opgegeven aantal dagen, nul betekent op elke paginawissel.',
 
 	'SearchSection'				=> 'Zoeken',
-	'OpenSearch'				=> 'Opensearch:',
+	'OpenSearch'				=> 'OpenSearch:',
 	'OpenSearchInfo'			=> 'Maakt het OpenSearch-beschrijvingsbestand aan in de XML-map en activeert Autodiscovery van de zoekplugin in de HTML-header.',
 	'SearchEngineVisibility'	=> 'Blokkeer zoekmachines (zoekmachine zichtbaarheid):',
 	'SearchEngineVisibilityInfo'=> 'Zoekmachines blokkeren, maar normale bezoekers toestaan. Overschrijft pagina-instellingen. <br>Ontmoedig zoekmachines bij het indexeren van deze site. Het is aan zoekmachines om dit verzoek te honoreren.',
@@ -525,7 +525,7 @@ $ap_translation = [
 									sessie management, logging, statistieken en toegangsmanagement systemen; als u niet zeker bent
 									over deze instelling, geen reverse proxy heeft, of WackoWiki opereert in een gedeelde hosting omgeving,
 									zou deze instelling uitgeschakeld moeten blijven.',
-	'ReverseProxyHeader'		=> 'Reverse proxy header:',
+	'ReverseProxyHeader'		=> 'Reverse proxy-header:',
 	'ReverseProxyHeaderInfo'	=> 'Stel deze waarde in als je proxyserver het IP van de client in een andere
 									header dan X-Forwarded-For stuurt. De "X-Forwarded-For" header is een komma+spatie
 									gescheiden lijst van IP adressen, alleen het laatste (het meest linkse) zal worden gebruikt.',
@@ -568,7 +568,7 @@ $ap_translation = [
 	'CreateRightsInfo'			=> 'Standaard toegewezen aan de gemaakte subpagina\'s.',
 	'UploadRights'				=> 'Standaard uploadrechten:',
 	'UploadRightsInfo'			=> 'Standaard uploadrechten.',
-	'RenameRights'				=> 'Wereldwijde hernoem rechts',
+	'RenameRights'				=> 'Wereldwijde hernoemrechten:',
 	'RenameRightsInfo'			=> 'De lijst met rechten om gratis (beweeg) pagina\'s te hernoemen.',
 
 	'LockAcl'					=> 'Vergrendel alle ACL\'s om alleen te lezen:',
@@ -616,7 +616,7 @@ $ap_translation = [
 	'EnableCaptchaInfo'			=> 'Indien ingeschakeld, zal captcha worden getoond in de volgende gevallen of als een beveiligingsdrempel is bereikt.',
 	'CaptchaComment'			=> 'Nieuwe reactie:',
 	'CaptchaCommentInfo'		=> 'Als bescherming tegen spam moeten niet-geregistreerde gebruikers de captcha voltooien voordat er een reactie wordt geplaatst.',
-	'CaptchaPage'				=> 'Nieuwe pagina',
+	'CaptchaPage'				=> 'Nieuwe pagina:',
 	'CaptchaPageInfo'			=> 'Als bescherming tegen spam moeten niet-geregistreerde gebruikers captcha voltooien voordat ze een nieuwe pagina maken.',
 	'CaptchaEdit'				=> 'Pagina bewerken:',
 	'CaptchaEditInfo'			=> 'Als bescherming tegen spam moeten niet-geregistreerde gebruikers captcha voltooien voordat ze pagina\'s bewerken.',
@@ -626,11 +626,11 @@ $ap_translation = [
 	'TlsSection'				=> 'TLS instellingen',
 	'TlsConnection'				=> 'TLS-verbinding:',
 	'TlsConnectionInfo'			=> 'Gebruik TLS-beveiligde verbinding. <span class="cite">Activeer het vooraf geïnstalleerde TLS-certificaat op de server, anders verliest u toegang tot het beheerpaneel!</span><br>Het bepaalt ook of de Cookie Secure Vlag is ingesteld: de <code>veilige</code> vlag geeft aan of cookies alleen via beveiligde verbindingen verzonden moeten worden.',
-	'TlsImplicit'				=> 'Mandatory TLS:',
+	'TlsImplicit'				=> 'Verplichte TLS:',
 	'TlsImplicitInfo'			=> 'Verbind de client gedwongen opnieuw van HTTP naar HTTPS. Met de optie uitgeschakeld, kan de client de site bladeren via een open HTTP-kanaal.',
 
 	'HttpSecurityHeaders'		=> 'HTTP Beveiligingsheaders',
-	'EnableSecurityHeaders'		=> 'Enable security headers:',
+	'EnableSecurityHeaders'		=> 'Beveiligingsheaders inschakelen:',
 	'EnableSecurityHeadersinfo'	=> 'Beveiligingsheaders instellen (frame busting, klikjacking/XSS/CSRF bescherming). <br>CSP kan in bepaalde situaties problemen veroorzaken (bijv. tijdens ontwikkeling), of wanneer je plugins gebruikt die vertrouwen op externe gehoste bronnen zoals afbeeldingen of scripts. <br>Het uitschakelen van het inhoudsveiligheidsbeleid is een veiligheidsrisico!',
 	'Csp'						=> 'Content-Security-Policy (CSP):',
 	'CspInfo'					=> 'Het configureren van CSP houdt in dat je beslist welk beleid je wilt afdwingen, en deze vervolgens configureert en gebruik maakt van Content-Security-Policy om je beleid vast te stellen.',
@@ -697,7 +697,7 @@ $ap_translation = [
 	'FormatterSettingsInfo'		=> 'Groep parameters die verantwoordelijk zijn voor het afstemmen van de site. Wijzig deze alleen als u vertrouwen heeft in hun acties.',
 	'FormatterSettingsUpdated'	=> 'Bijgewerkte opmaak instellingen',
 
-	'TextHandlerSection'		=> 'Text Handler ',
+	'TextHandlerSection'		=> 'Tekstverwerker:',
 	'Typografica'				=> 'Typografische proeflezer:',
 	'TypograficaInfo'			=> 'Het uitschakelen van deze optie zal het proces van het toevoegen van reacties en het opslaan van pagina\'s versnellen.',
 	'Paragrafica'				=> 'Paragrafica markeringen:',
@@ -716,7 +716,7 @@ $ap_translation = [
 	'BracketsLinksInfo'			=> 'Schakelt <code>[[link]]</code> en <code>((link)) syntax.</code>.',
 	'Formatters'				=> 'Formatters uitschakelen:',
 	'FormattersInfo'			=> 'Schakelt <code>%%code%%</code> syntax uit, gebruikt voor highlighters.',
-	'LegacyInlineCode'			=> 'Parse inline code',
+	'LegacyInlineCode'			=> 'Inline code verwerken',
 	'LegacyInlineCodeInfo'		=> 'Wikiopmaak in <code>##code##</code> (<span class="cite">niet meer ondersteund, wordt verwijderd</span>)',
 
 	'DateFormatsSection'		=> 'Datum Formaten',
@@ -737,7 +737,7 @@ $ap_translation = [
 	'CanonicalInfo'				=> 'Alle links worden als absolute URL\'s aangemaakt in de vorm %1. URL\'s ten opzichte van de server root in de vorm %2 verdienen de voorkeur.',
 	'LinkTarget'				=> 'Waar externe links openen:',
 	'LinkTargetInfo'			=> 'Opent elke externe link in een nieuw browservenster. Voegt <code>target="_blank"</code> toe aan de syntaxis van de link.',
-	'Noreferrer'				=> 'noter:',
+	'Noreferrer'				=> 'noreferrer:',
 	'NoreferrerInfo'			=> 'Vereist dat de browser geen HTTP-referentiekop stuurt als de gebruiker de hyperlink volgt. Voegt <code>rel="noreferrer"</code> toe aan de syntaxis van de link.',
 	'Nofollow'					=> 'nofollow:',
 	'NofollowInfo'				=> 'Instrueer sommige zoekmachines dat de hyperlink geen invloed mag hebben op de ranking van het doel van de link in de index van de zoekmachines. Voegt <code>rel="nofollow"</code> toe aan de syntaxis van de link.',
@@ -817,11 +817,11 @@ $ap_translation = [
 	'WantedPageInfo'			=> 'Pagina met een lijst van ontbrekende pagina\'s waarnaar verwezen wordt (actie %1).',
 	'OrphanedPage'				=> 'Versierde pagina\'s:',
 	'OrphanedPageInfo'			=> 'Pagina met een lijst van bestaande pagina\'s zijn niet gerelateerd via links naar een andere pagina (actie %1).',
-	'SandboxPage'				=> 'Sandbox:',
+	'SandboxPage'				=> 'Zandbak:',
 	'SandboxPageInfo'			=> 'Pagina waar gebruikers hun wiki-opmaak vaardigheden kunnen oefenen.',
 	'HelpPage'					=> 'Hulp:',
 	'HelpPageInfo'				=> 'De sectie documentatie voor het werken met site tools.',
-	'IndexPage'					=> 'Index:',
+	'IndexPage'					=> 'Inhoudsopgave:',
 	'IndexPageInfo'				=> 'Pagina met een lijst van alle pagina\'s (action %1).',
 	'RandomPage'				=> 'Willekeurig:',
 	'RandomPageInfo'			=> 'Laadt een willekeurige pagina  (action %1).',
@@ -833,7 +833,7 @@ $ap_translation = [
 
 	'EmailNotification'			=> 'E-mail notificatie:',
 	'EmailNotificationInfo'		=> 'Sta e-mailmeldingen toe. Stel in om e-mailmeldingen in te schakelen, uitgeschakeld om deze te deactiveren. Merk op dat het uitschakelen van e-mailnotificaties geen effect heeft op e-mails gegenereerd als onderdeel van het aanmeldingsproces van de gebruiker.',
-	'Autosubscribe'				=> 'Autosubscribe:',
+	'Autosubscribe'				=> 'Automatisch abonneren:',
 	'AutosubscribeInfo'			=> 'Automatisch de eigenaar op de hoogte brengen van wijzigingen van de pagina.',
 
 	'NotificationSection'		=> 'Standaard gebruikersmeldingen instellingen',
@@ -867,7 +867,7 @@ $ap_translation = [
 	'LogUserStatsSynched'		=> 'Gesynchroniseerde gebruikersstatistieken',
 	'LogPageStatsSynched'		=> 'Gesynchroniseerde pagina statistieken',
 	'LogFeedsUpdated'			=> 'Gesynchroniseerde RSS feeds',
-	'LogPageBodySynched'		=> 'Reparsed page body and links',
+	'LogPageBodySynched'		=> 'Paginabody en links opnieuw verwerkt',
 
 	'UserStats'					=> 'Gebruikers statistieken',
 	'UserStatsInfo'				=> 'Gebruikersstatistieken (aantal opmerkingen, eigen pagina\'s, herzieningen en bestanden) kunnen in sommige situaties afwijken van de werkelijke gegevens. <br>Deze bewerking staat het bijwerken van statistieken toe die overeenkomen met de werkelijke gegevens uit de database.',
@@ -969,7 +969,7 @@ $ap_translation = [
 	'TranslitCaseFolding'		=> 'Converteer bestandsnamen naar kleine letters:',
 	'TranslitCaseFoldingInfo'	=> 'Deze optie werkt alleen bij actieve transliteratie.',
 
-	'Thumbnails'				=> 'Thumbnails',
+	'Thumbnails'				=> 'Miniaturen',
 	'CreateThumbnail'			=> 'Miniatuur aanmaken:',
 	'CreateThumbnailInfo'		=> 'Maakt een miniatuur aan in alle mogelijke situaties.',
 	'ImageQuality'				=> 'Afbeelding kwaliteitsinstelling:',
@@ -1030,9 +1030,9 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 	'LogExactMatch'        => 'exacte overeenkomst',
 	'LogFrom'              => 'van',
 	'LogTo'                => 'tot',
-	'LogSupportKey'        => 'Support key',
+	'LogSupportKey'        => 'Ondersteuningssleutel',
 	'LogContext'           => 'Context',
-	'LogTarget'            => 'Target',
+	'LogTarget'            => 'Doel',
 	'LogUserAgent'         => 'User Agent',
 	'LogReferer'           => 'Verwijzer',
 	'LogTotal'             => 'Totaal',
@@ -1094,7 +1094,7 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 	'SysMsg'					=> 'Systeemmelding:',
 	'SysMsgInfo'				=> 'Je tekst hier',
 
-	'SysMsgType'				=> 'Type',
+	'SysMsgType'				=> 'Type:',
 	'SysMsgTypeInfo'			=> 'Berichttype (CSS).',
 	'SysMsgAudience'			=> 'Publiek:',
 	'SysMsgAudienceInfo'		=> 'Het publiek aan wie het systeembericht wordt getoond.',
@@ -1212,7 +1212,7 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 	'UsersInfo'					=> 'Hier kunt u de gebruikersinformatie en bepaalde specifieke opties wijzigen.',
 
 	'UsersAdded'				=> 'Gebruiker toegevoegd',
-	'UsersDeleteInfo'			=> '[User delete Info here..]',
+	'UsersDeleteInfo'			=> 'Gebruiker verwijderen:',
 	'EditButton'				=> 'Bewerk',
 	'UsersAddNew'				=> 'Nieuwe gebruiker toevoegen',
 	'UsersDelete'				=> 'Weet u zeker dat u gebruiker %1 wilt verwijderen?',
@@ -1295,8 +1295,8 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 	'LastWackoUpdate'			=> 'Laatste update',
 	'ServerOS'					=> 'Besturingssysteem',
 	'ServerName'				=> 'Server naam',
-	'WebServer'					=> 'Web server',
-	'HttpProtocol'				=> 'HTTP Protocol',
+	'WebServer'					=> 'Webserver',
+	'HttpProtocol'				=> 'HTTP-protocol',
 	'DbVersion'					=> 'Database',
 	'SqlModesGlobal'			=> 'SQL Modi Globaal',
 	'SqlModesSession'			=> 'SQL modi sessie',
@@ -1307,10 +1307,10 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 	'PostMaxSize'				=> 'Post maximale grootte',
 	'MaxExecutionTime'			=> 'Maximale uitvoeringstijd',
 	'SessionPath'				=> 'Sessie pad',
-	'PhpDefaultCharset'			=> 'PHP default charset',
+	'PhpDefaultCharset'			=> 'Standaardtekenset van PHP',
 	'GZipCompression'			=> 'GZip compressie',
 	'PhpExtensions'				=> 'PHP extensies',
-	'ApacheModules'				=> 'Apache modules',
+	'ApacheModules'				=> 'Apache-modules',
 
 	// DB repair module
 	'DbRepairSection'			=> 'Repareer Database',
@@ -1351,7 +1351,7 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 	'BbEnableInfo'				=> 'Alle andere instellingen kunnen worden gewijzigd in de configuratiemap %1.',
 	'BbStats'					=> 'Bad Behaviour heeft toegang tot %1 de afgelopen 7 dagen geblokkeerd.',
 
-	'BbSummary'					=> 'Summary',
+	'BbSummary'					=> 'Samenvatting',
 	'BbLog'						=> 'Logboek',
 	'BbSettings'				=> 'Instellingen',
 	'BbWhitelist'				=> 'Witte',
@@ -1412,13 +1412,13 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 	'BbIpAddressInfo'			=> 'IP-adres of CIDR formaat adresbereiken die op de witte lijst staan (één per regel)',
 	'BbUrl'						=> 'URL',
 	'BbUrlInfo'					=> 'URL-fragmenten beginnend met de / na de hostnaam van uw website (een per regel)',
-	'BbUserAgent'				=> 'User Agent',
+	'BbUserAgent'				=> 'User-Agent',
 	'BbUserAgentInfo'			=> 'Tekenreeksen voor gebruikersagenten die op de witte lijst staan (één per regel)',
 
 	// --> Settings
 	'BbSettingsUpdated'			=> 'Instellingen voor Bad Behaviour bijgewerkt',
 	'BbLogRequest'				=> 'HTTP-verzoek wordt vastgelegd',
-	'BbLogVerbose'				=> 'Verbose',
+	'BbLogVerbose'				=> 'Uitgebreid',
 	'BbLogNormal'				=> 'Normaal (aanbevolen)',
 	'BbLogOff'					=> 'Niet loggen (niet aanbevolen)',
 	'BbSecurity'				=> 'Beveiliging',
@@ -1469,7 +1469,7 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => 'DNSBL-controles inschakelen',
 	'BbDnsblLists'           => 'DNSBL lijsten (een per regel)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => 'Standaard: zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => 'Tarief Limiet',
 	'BbRateLimitEnabled'     => 'Tarief limitatie inschakelen',
@@ -1487,7 +1487,7 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 	'BbChallengeProvider'    => 'Uitdaging aanbieder',
 	'BbChallengeSiteKey'     => 'Site sleutel',
 	'BbChallengeSecretKey'   => 'Geheime sleutel',
-	'BbRecaptchaMinScore'    => 'reCAPTCHA v3 min score',
+	'BbRecaptchaMinScore'    => 'Minimale reCAPTCHA v3-score',
 
 	'BbPerformance'          => 'Prestaties',
 	'BbSkipExtensions'       => 'Extensies overslaan (één per regel)',
@@ -1512,14 +1512,14 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 	'BbAdvancedHint'      => 'De meeste exploitanten zouden die niet hoeven te veranderen.',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => 'Bot-preset',
 	'BbPresetInfo'        => 'Welke bots te herkennen. "minimaal" (standaard) is snelste; "vol" is het meest grondig.',
 	'BbStrictness'        => 'Posters blokkeren',
 	'BbStrictnessInfo'    => 'alleen logs monitoren maar niets blokkeren; normale blokken geverifieerde aanvallers; strikte blokkeert agressief.',
 	'BbLoggingMode'       => 'Logboekregistratie',
 	'BbLoggingModeInfo'   => 'Normaal (aanbevolen), Verbose (logt elke aanvraag), Uit',
 	'BbLogModeNormal'     => 'normaal',
-	'BbLogModeVerbose'    => 'Verbose',
+	'BbLogModeVerbose'    => 'Uitgebreid',
 	'BbLogModeOff'        => 'UIT',
 	'BbBehindProxy'       => 'Site bevindt zich achter een reverse proxy of CDN',
 	'BbBehindProxyInfo'   => 'Inschakelen achter Cloudflare, AWS, GCP, snel, etc. U moet proxyIP-bereiken toevoegen in geavanceerd - zonder hen, kunnen echte client IP\'s niet worden bepaald.',
@@ -1527,7 +1527,7 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 	// === Advanced section headers ===
 	'BbAdvCore'           => 'Kern',
 	'BbAdvReverseProxy'   => 'Omgekeerde Proxy',
-	'BbAdvAiCrawlers'     => 'AI Crawlers',
+	'BbAdvAiCrawlers'     => 'AI-crawlers',
 	'BbAdvBotCategories'  => 'Bot Categorieën',
 	'BbAdvDnsVerification'=> 'DNS-verificatie',
 	'BbAdvRateLimits'     => 'Tarief Limiet',
@@ -1610,9 +1610,9 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => 'Alleen langzaam',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => 'Datumbereik',
 	'BbChipResolved'         => 'Opgelost',
-	'BbChipStatusCode' => 'Status code',
+	'BbChipStatusCode' => 'Statuscode',
 	'BbChipIp'         => 'IP-adres',
 	'BbChipUa'         => 'UA',
 	'BbChipUri'        => 'URI',
@@ -1643,7 +1643,7 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 	'BbAdvancedFilters'     => 'Geavanceerde filters',
 	'BbDateFrom'            => 'van',
 	'BbDateTo'              => 'tot',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'JA3-hash',
 	'BbSlowOnly'            => 'Alleen trage verzoeken (>1s)',
 
 	// === Resolved workflow ===
@@ -1658,7 +1658,7 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 
 	// === Bulk actions ===
 	'BbBulkDeleteSelected'      => 'Verwijder geselecteerde items',
-	'BbBulkWhitelistSelected'   => 'Whitelist IPs',
+	'BbBulkWhitelistSelected'   => 'IP-adressen op de whitelist',
 	'BbBulkResolveSelected'     => 'Markeer afgehandeld',
 	'BbBulkUnresolveSelected'   => 'Markeren als onopgelost',
 	'BbBulkHint'                => 'Tik rijen eerst, klik dan op een actie.',
@@ -1707,8 +1707,8 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 	'BbPresetMinimal'        => 'Minimaal (standaard)',
 	'BbPresetFull'           => 'Volledig',
 	'BbPresetVerifiedOnly'   => 'Alleen geverifieerd',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => 'Geen AI',
+	'BbPresetNoSeo'          => 'Geen SEO',
 	'BbPresetEuOnly'         => 'alleen EU-',
 	'BbPresetHumanOnly'      => 'Alleen-mens',
 	'BbPresetCustom'         => 'Aangepaste',
@@ -1719,10 +1719,10 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 	'BbStrictnessStrict'      => 'Strikt',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => 'Ingebouwd (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
-	'BbChallengeProviderTurnstile' => 'Cloudflare Draai',
+	'BbChallengeProviderTurnstile' => 'Cloudflare Turnstile',
 
 	// === Head Request Detection (newly translated form labels) ===
 	'BbEnableHeadRequest'        => 'Schakel detectie hoofdverzoek in',
@@ -1747,7 +1747,7 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 	// === Fingerprint field labels ===
 	'BbFpBadJa3'          => 'Slechte JA3',
 	'BbFpBadH2'           => 'Slechte H2',
-	'BbFpBotHeaderOrders' => 'Bot Header Orders',
+	'BbFpBotHeaderOrders' => 'Bot-headervolgordes',
 	'BbFpExpectedJa3'     => 'Verwachte JA3',
 
 	// === Bot category list titles + hint ===
@@ -1759,21 +1759,21 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'Motor zoeken',
-	'BbCatAiCrawler'       => 'AI Crawler',
+	'BbCatAiCrawler'       => 'AI-crawler',
 	'BbCatSocialCrawler'   => 'Sociale Crawler',
-	'BbCatSeoCrawler'      => 'SEO Crawler',
+	'BbCatSeoCrawler'      => 'SEO-crawler',
 	'BbCatArchiveCrawler'  => 'Archiveer Crawler',
 	'BbCatMonitoring'      => 'Controle',
 	'BbCatFeedReader'      => 'RSS lezer (Beta)',
-	'BbCatShoppingCrawler' => 'Shopping Crawler',
+	'BbCatShoppingCrawler' => 'Shoppingcrawler',
 	'BbCatCloudInfra'      => 'Cloud Infrastructuur',
 	'BbCatSecurityScanner' => 'Beveiligings Scanner',
-	'BbCatResidentialProxy'=> 'Residential Proxy',
+	'BbCatResidentialProxy'=> 'Residentiële proxy',
 	'BbCatMalicious'       => 'Kwaadaardig',
 	'BbCatUnknown'         => 'onbekend',
 
 	// === Placeholders ===
-	'BbJa3Placeholder' => '32-char hash',
+	'BbJa3Placeholder' => 'hash van 32 tekens',
 
 	// === Summary severity group labels ===
 	'BbSevAttackPatterns' => 'Patronen aanvallen',

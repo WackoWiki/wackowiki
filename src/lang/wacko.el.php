@@ -29,7 +29,7 @@ $wacko_translation = [
 	'DeleteButton'				=> 'Διαγραφή',
 	'RemoveButton'				=> 'Αφαίρεση',
 	'RenameButton'				=> 'Μετονομασία',
-	'ResetButton'				=> 'Reset',
+	'ResetButton'				=> 'Επαναφορά',
 	'RestoreButton'				=> 'Επαναφορά',
 	'SaveButton'				=> 'Αποθήκευση',
 	'SearchButton'				=> 'Αναζήτηση',
@@ -184,7 +184,7 @@ $wacko_translation = [
 
 	'PrivacyPolicy'				=> 'Πολιτική προσωπικών δεδομένων',
 	'TermsOfUse'				=> 'Βασικοί Όροι',
-	'AcceptTermsOfUse'			=> 'I have read, understood and agree to the Terms of Service of the site.',
+	'AcceptTermsOfUse'			=> 'Έχω διαβάσει, κατανοώ και αποδέχομαι τους Όρους Παροχής Υπηρεσιών του ιστότοπου.',
 
 	'ShowComments'				=> 'Εμφάνιση σχόλια/φόρμες',
 	'HideComments'				=> 'Απόκρυψη σχόλια/φόρμες',
@@ -270,7 +270,7 @@ $wacko_translation = [
 	'AccessCustom'				=> 'προσαρμοσμένο',
 
 	// purge handler
-	'PurgePage'					=> 'Purge page',
+	'PurgePage'					=> 'Καθαρισμός σελίδας',
 	'NotOwnerAndCantPurge'		=> 'Δεν είστε ο ιδιοκτήτης της σελίδας και δεν μπορείτε να την καθαρίσετε.',
 	'ReallyPurge'				=> 'ΠΡΟΣΟΧΗ: Εκκαθάριση η σελίδα είναι αμετάκλητη!',
 	'SelectPurgeOptions'		=> 'Επιλέξτε τις απαραίτητες επιλογές καθαρισμού:',
@@ -403,8 +403,8 @@ $wacko_translation = [
 	'ExternalPagesGlobal'		=> 'Sites τα οποία συνδέονται σε αυτό το WackoWiki (%2) (<a href="%1">εμφάνισε λίστα των domains</a>):',
 	'Last24Hours'				=> 'τελευταίες 24 ώρες',
 	'LastDays'					=> 'τελευταία %1 μέρα',
-	'DomainsSitesPages'			=> 'Domains/sites pages linking to  %1 (%2)  (<a href="%3">see list of different URLs</a>):',
-	'DomainsSitesPagesGlobal'	=> 'Domains/sites linking to this WackoWiki (<a href="%1">see list of different URLs</a>):',
+	'DomainsSitesPages'			=> 'Σελίδες τομέων/ιστότοπων που συνδέονται με %1 (%2) (<a href="%3">δείτε τη λίστα με τα διαφορετικά URL</a>):',
+	'DomainsSitesPagesGlobal'	=> 'Τομείς/ιστότοποι που συνδέονται με αυτό το WackoWiki (<a href="%1">δείτε τη λίστα με τα διαφορετικά URL</a>):',
 	'ViewReferrersPage'			=> 'στη σελίδα',
 	'ViewReferrersPerPage'		=> 'ανά σελίδα',
 	'ViewReferrersByTime'		=> 'κατά ώρα',
@@ -752,7 +752,7 @@ $wacko_translation = [
 	'NoUnwatchedPages'			=> 'Παρακολουθείτε για αλλαγές σε όλες τις σελίδες.',
 	'ViewWatchedPages'			=> 'Εμφάνιση παρακολουθούμενων σελίδων',
 	'ViewUnwatchedPages'		=> 'Εμφάνιση μη παρακολουθούμενης σελίδας',
-	'NotLoggedInWatches'		=> 'You are not logged in, hence we couldn\'t identify your list of watches.',
+	'NotLoggedInWatches'		=> 'Δεν έχετε συνδεθεί, και γι\'αυτό δεν μπορέσαμε να εντοπίσουμε τη λίστα των παρακολουθήσεών σας.',
 
 	// mychangeswatches action
 	'MyChangesWatches'			=> 'Λίστα με όλες τις σελίδες που παρακολουθήσατε ότι επεξεργάστηκαν από άλλους από την τελευταία σας επεξεργασία',
@@ -791,7 +791,7 @@ $wacko_translation = [
 	'UsersContact'				=> 'Επικοινωνία',
 	'UsersList'					=> 'Δείτε ολόκληρη τη λίστα χρηστών',
 	'UsersNA'					=> '[δεν έχει οριστεί]',
-	'UsersNA2'					=> '[No]',
+	'UsersNA2'					=> '[Κανένα]',
 	'UsersSignupDate'			=> 'Ημερομηνία Εγγραφής',
 	'UsersGroupMembership'		=> 'Συμμετοχή ομάδας',
 	'UsersPersonalInfo'			=> 'Προσωπικές πληροφορίες',
@@ -1068,7 +1068,7 @@ $wacko_translation = [
 		'4'		=> 'Απόδοση-ShareAlike',
 		'5'		=> 'Απόδοση-Μη Εμπορική',
 		'6'		=> 'Απόδοση',
-		'7'		=> 'CC0 1.0 Universal',
+		'7'		=> 'CC0 1.0 Καθολική',
 		'8'		=> 'Ελεύθερη Άδεια Τεκμηρίωσης Gnu',
 		'9'		=> 'Δημόσιος Τομέας / Δωρεάν Χρήση',
 		'10'	=> 'Με Επιφύλαξη Παντός Δικαιώματος',
@@ -1087,7 +1087,7 @@ $wacko_translation = [
 	'PageCache'					=> 'Προσωρινή μνήμη σελίδας',
 	'SQLCache'					=> 'Προσωρινή μνήμη SQL',
 	'TemplateCache'				=> 'Προσωρινή μνήμη',
-	'ThumbCache'				=> 'Thumbnail cache',
+	'ThumbCache'				=> 'Προσωρινή αποθήκευση μικρογραφιών',
 
 	// Embed
 	'EmbedNoURL'				=> 'Προσδιορίστε τη διεύθυνση του πόρου χρησιμοποιώντας την παράμετρο url. (e.g. {{embed url="https://example.com/embed/video.mp4"}} )',
@@ -1281,11 +1281,11 @@ $wacko_translation = [
 		'ro' => 'Ρομαινικά',
 		'ru' => 'Ρωσικά',
 		'sv' => 'Σουηδικά',
-		'ta' => 'Tamil',
+		'ta' => 'Ταμίλ',
 		'th' => 'Ταϊλανδικά',
 		'tr' => 'Τουρκικά',
 		'uk' => 'Ουκρανικά',
-		'vi' => 'Vietnamese',
+		'vi' => 'Βιετναμικά',
 		'zh' => 'Κινέζικα',
 		'zh-tw' => 'Κινέζικα',
 	],
@@ -1327,12 +1327,12 @@ $wacko_translation = [
 	'InYears'		=> 'σε %1 χρόνια',
 
 	// norm multiples
-	'ByteDecimalShort'			=> ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'ΥΒ'],
+	'ByteDecimalShort'			=> ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
 	'ByteDecimalLong'			=> ['Byte', 'Kilobyte', 'Megabyte', 'Gigabyte', 'Terabyte', 'Petabyte', 'Exabyte', 'Zettabyte', 'Yottabyte'],
 	'ByteBinaryShort'			=> ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'],
 	'ByteBinaryLong'			=> ['Byte', 'Kibibyte', 'Mebibyte', 'Gibibyte', 'Tebibyte', 'Pebibyte', 'Exbibyte', 'Zebibyte', 'Yobibyte'],
 	'PixelDecimalShort'			=> ['px', 'KP', 'MP', 'GP', 'TP', 'PP', 'EP', 'ZP', 'YP'],
-	'PixelDecimalLong'			=> ['εικονοστοιχείο', 'Kpx', 'MPX', 'Gpx', 'Tpx', 'PPX', 'Epx', 'Zpx', 'YPX'],
+	'PixelDecimalLong'			=> ['εικονοστοιχείο', 'Kpx', 'Mpx', 'Gpx', 'Tpx', 'Ppx', 'Epx', 'Zpx', 'Ypx'],
 
 	// loading error
 	'UnknownAction'				=> 'Άγνωστη ενέργεια',

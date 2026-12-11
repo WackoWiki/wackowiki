@@ -35,6 +35,6 @@ $insert = [
 	'whatsnew_page_bm'	=> 'Změny',
 	'changes_page_bm'	=> 'Změny',
 	'comments_page_bm'	=> 'Komentáře',
-	'index_page_bm'		=> 'Index',
+	'index_page_bm'		=> 'Rejstřík',
 	'random_page_bm'	=> 'Náhodný',
 ];

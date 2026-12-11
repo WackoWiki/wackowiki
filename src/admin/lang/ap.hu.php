@@ -697,7 +697,7 @@ Figyelem: az űrlap érvénytelenné válhat, ha a munkamenet lejár, független
 	'FormatterSettingsInfo'		=> 'A platform finomhangolásáért felelős paramétercsoport. Ne változtasson rajtuk, hacsak nem biztos a hatásukban.',
 	'FormatterSettingsUpdated'	=> 'A formázási beállítások frissítve',
 
-	'TextHandlerSection'		=> 'Szövegfeldolgozó',
+	'TextHandlerSection'		=> 'Szövegfeldolgozó:',
 	'Typografica'				=> 'Tipográfiai korrektor:',
 	'TypograficaInfo'			=> 'Kikapcsolása némileg felgyorsítja a hozzászólások hozzáadásának és az oldal mentésének folyamatát.',
 	'Paragrafica'				=> 'Bekezdésjelölések:',
@@ -853,7 +853,7 @@ Az Én Nevem
 	'SandboxPageInfo'			=> 'Oldal, ahol a felhasználók gyakorolhatják a wiki jelölőnyelv használatát.',
 	'HelpPage'					=> 'Súgó:',
 	'HelpPageInfo'				=> 'Dokumentáció a webhelyeszközök használatáról.',
-	'IndexPage'					=> 'Index:',
+	'IndexPage'					=> 'Tartalomjegyzék:',
 	'IndexPageInfo'				=> 'Oldal az összes oldal listájával (action %1).',
 	'RandomPage'				=> 'Véletlenszerű oldal:',
 	'RandomPageInfo'			=> 'Véletlenszerű oldalt tölt be (action %1).',
@@ -981,7 +981,7 @@ From:
 Ha nem kapta meg, kérjük, ellenőrizze az e-mail beállításait.',
 
 	'SmtpSettings'				=> 'SMTP beállítások',
-	'SmtpAutoTls'				=> 'Opportunistic TLS:',
+	'SmtpAutoTls'				=> 'Opcionális TLS:',
 	'SmtpAutoTlsInfo'			=> 'Automatikusan engedélyezi a titkosítást, ha a szerver TLS titkosítást támogat (miután csatlakozott a szerverhez), még akkor is, ha nem állította be a kapcsolati módot a
 SMTPSecure
  beállításnál.',
@@ -1113,7 +1113,7 @@ töredék
 	'LogSupportKey'        => 'Támogatási kulcs',
 	'LogContext'           => 'Kontextus',
 	'LogTarget'            => 'Cél',
-	'LogUserAgent'         => 'User agent',
+	'LogUserAgent'         => 'Felhasználói ügynök',
 	'LogReferer'           => 'Referer',
 	'LogTotal'             => 'Összesen',
 	'LogFilteredBy'        => 'Szűrés alapja',
@@ -1203,7 +1203,7 @@ töredék
 	'BackupData'				=> 'Adatok',
 	'BackupFolder'				=> 'Mappa',
 	'BackupTable'				=> 'Tábla',
-	'BackupCluster'				=> 'Cluster:',
+	'BackupCluster'				=> 'Fürt:',
 	'BackupFiles'				=> 'Fájlok',
 	'BackupNote'				=> 'Megjegyzés:',
 	'BackupSettings'			=> 'Adja meg a kívánt mentési sémát.
@@ -1302,7 +1302,7 @@ INSERT IGNORE
 	'UsersInfo'					=> 'Itt módosíthatja a felhasználók adatait és bizonyos speciális beállításokat.',
 
 	'UsersAdded'				=> 'Felhasználó hozzáadva',
-	'UsersDeleteInfo'			=> '[Felhasználó törléséről szóló információ...]',
+	'UsersDeleteInfo'			=> 'Felhasználó törlése:',
 	'EditButton'				=> 'Szerkesztés',
 	'UsersAddNew'				=> 'Új felhasználó hozzáadása',
 	'UsersDelete'				=> 'Biztosan el akarja távolítani a %1 felhasználót?',
@@ -1505,7 +1505,7 @@ További információkért látogasson el a %1 weboldalára.',
 	'BbIpAddressInfo'			=> 'IP-cím vagy CIDR formátumú címtartományok engedélyezésre (soronként egy)',
 	'BbUrl'						=> 'URL',
 	'BbUrlInfo'					=> 'URL-töredékek engedélyezésre a weboldal hosztneve utáni / karaktertől kezdődően (soronként egy)',
-	'BbUserAgent'				=> 'User Agent',
+	'BbUserAgent'				=> 'Felhasználói ügynök',
 	'BbUserAgentInfo'			=> 'User Agent karakterláncok engedélyezésre (soronként egy)',
 
 	// --> Settings
@@ -1738,7 +1738,7 @@ További információkért látogasson el a %1 weboldalára.',
 	'BbAdvancedFilters'     => 'Speciális szűrők',
 	'BbDateFrom'            => 'Ettől',
 	'BbDateTo'              => 'Eddig',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'JA3 lenyomat',
 	'BbSlowOnly'            => 'Csak a lassú kérések (>1 mp)',
 
 	// === Resolved workflow ===

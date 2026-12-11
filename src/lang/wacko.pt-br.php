@@ -29,7 +29,7 @@ $wacko_translation = [
 	'DeleteButton'				=> 'Excluir',
 	'RemoveButton'				=> 'Remover',
 	'RenameButton'				=> 'Renomear',
-	'ResetButton'				=> 'Reset',
+	'ResetButton'				=> 'Redefinir',
 	'RestoreButton'				=> 'Restaurar',
 	'SaveButton'				=> 'Guardar',
 	'SearchButton'				=> 'Pesquisa',
@@ -69,7 +69,7 @@ $wacko_translation = [
 	'NewAccountAdminCreated'	=> 'O usuário %1 criou uma conta para você com o nome de usuário "%2". Para completar o seu registro, visite o seguinte URL (certifique-se de que é inserida como a única linha) e defina sua própria senha de acesso:',
 	'NewAccountUsername'		=> 'Usuário:',
 	'AccountLanguage'			=> 'Idioma:',
-	'NewAccountEmail'			=> 'Email:',
+	'NewAccountEmail'			=> 'E-mail:',
 	'NewAccountIP'				=> 'Endereço IP remoto:',
 	'NewAccountSignupInfo'		=> 'A seguinte conta foi criada:',
 
@@ -240,7 +240,7 @@ $wacko_translation = [
 	'SearchText'				=> 'Buscar: ',
 
 	'AclUpdated'				=> 'Listas de controle de acesso atualizadas',
-	'AclGaveOwnership'			=> ' and gave ownership to %1.',
+	'AclGaveOwnership'			=> ' e deu a propriedade a %1.',
 	'AclNoNewOwner'				=> 'A propriedade da página não foi transferida porque o usuário %1 não foi encontrado.',
 	'NewPageOwnership'			=> 'Propriedade da página transferida',
 	'YouAreNewOwner'			=> 'antigo proprietário %1 transferiu propriedade ' . "\n" . 'da seguinte página para você',
@@ -270,7 +270,7 @@ $wacko_translation = [
 	'AccessCustom'				=> 'personalizado',
 
 	// purge handler
-	'PurgePage'					=> 'Purge page',
+	'PurgePage'					=> 'Limpar página',
 	'NotOwnerAndCantPurge'		=> 'Você não é o proprietário da página e não pode limpá-la.',
 	'ReallyPurge'				=> 'ATENÇÃO: Limpar a página é irreversível!',
 	'SelectPurgeOptions'		=> 'Selecione as opções de purge necessárias:',
@@ -280,7 +280,7 @@ $wacko_translation = [
 	'FilesPurged'				=> 'Todos os arquivos anexados foram removidos.',
 	'PurgeRevisions'			=> 'Limpar todas as revisões da página',
 	'RevisionsPurged'			=> 'As revisões foram purgadas.',
-	'PurgeButton'				=> 'Purge',
+	'PurgeButton'				=> 'Limpar',
 
 	// categories handler
 	'Categories'				=> 'Categorias',
@@ -404,7 +404,7 @@ $wacko_translation = [
 	'Last24Hours'				=> 'últimas 24 horas',
 	'LastDays'					=> 'últimos %1 dias',
 	'DomainsSitesPages'			=> 'Páginas de domínios/sites ligadas a  %1 (%2) (<a href="%3">ver a lista de URLs diferentes</a>):',
-	'DomainsSitesPagesGlobal'	=> 'Domains/sites linking to this WackoWiki (<a href="%1">see list of different URLs</a>):',
+	'DomainsSitesPagesGlobal'	=> 'Domínios/sites que fazem link para esta WackoWiki (<a href="%1">veja a lista de URLs diferentes</a>):',
 	'ViewReferrersPage'			=> 'para a página',
 	'ViewReferrersPerPage'		=> 'Por página',
 	'ViewReferrersByTime'		=> 'por horário',
@@ -791,7 +791,7 @@ $wacko_translation = [
 	'UsersContact'				=> 'Contato',
 	'UsersList'					=> 'Ver a lista completa de usuários',
 	'UsersNA'					=> '[não definido]',
-	'UsersNA2'					=> '[No]',
+	'UsersNA2'					=> '[Nenhum]',
 	'UsersSignupDate'			=> 'Data de inscrição',
 	'UsersGroupMembership'		=> 'Membros do grupo',
 	'UsersPersonalInfo'			=> 'Informações pessoais',
@@ -804,7 +804,7 @@ $wacko_translation = [
 	'UsersChangesSortAsc'		=> '[Ordenar ascendente]',
 	'UsersChangesSortDesc'		=> '[Ordenar decrescente]',
 	'UsersSessionNA'			=> '[não gravado]',
-	'UsersSessionHidden'		=> '[hidden]',
+	'UsersSessionHidden'		=> '[oculto]',
 	'IntercomSubject'			=> 'Assunto:',
 	'IntercomMessage'			=> 'Mensagem:',
 	'IntercomCopy'				=> 'Envie-me uma cópia',
@@ -825,7 +825,7 @@ $wacko_translation = [
 	'TextOriginal'				=> 'Texto original:',
 	'TextReplacement'			=> 'Texto de substituição:',
 	'ReplaceTextRegex'			=> 'Usar expressões regulares',
-	'Namespace'					=> 'Namespace',
+	'Namespace'					=> 'Espaço de nomes:',
 	'ReplaceTextCluster'		=> 'Pesquisar e substituir somente dentro deste cluster:',
 	'ReplaceTextEditPages'		=> 'Substituir texto no conteúdo da página',
 	'ReplaceTextEditComments'	=> 'Substituir texto nos comentários',
@@ -885,7 +885,7 @@ $wacko_translation = [
 	'SettingsRename'			=> 'Renomear',
 	'MassRename'				=> 'para todo o cluster',
 	'SettingsRemove'			=> 'Excluir',
-	'SettingsPurge'				=> 'Purge',
+	'SettingsPurge'				=> 'Limpar',
 	'SettingsModerate'			=> 'Moderado',
 	'SettingsPermissions'		=> 'Permissões',
 	'AclForEntireCluster'		=> 'para todo o cluster',
@@ -971,7 +971,7 @@ $wacko_translation = [
 	'FileModified'				=> 'Modificado:',
 	'FileSize'					=> 'Tamanho:',
 	'FileDimension'				=> 'Dimensão:',
-	'MimeType'					=> 'Mimetype:',
+	'MimeType'					=> 'Tipo MIME:',
 	'FileName'					=> 'Nome:',
 	'FileCaption'				=> 'Título:',
 	'FileAuthor'				=> 'Autor:',
@@ -1087,14 +1087,14 @@ $wacko_translation = [
 	'PageCache'					=> 'Cache de página',
 	'SQLCache'					=> 'Cache de SQL',
 	'TemplateCache'				=> 'Cache de modelos',
-	'ThumbCache'				=> 'Thumbnail cache',
+	'ThumbCache'				=> 'Cache de miniaturas',
 
 	// Embed
 	'EmbedNoURL'				=> 'Por favor, especifique um endereço do recurso com o URL do parâmetro. (por exemplo, {{embed url="https://example.com/embed/video.mp4"}} )',
 
 	// Feed
 	'FeedTitle'					=> 'Título do Feed',
-	'FeedMulti'					=> 'Multi-Feed',
+	'FeedMulti'					=> 'Múltiplos feeds',
 	'FeedNoURL'					=> 'Por favor, especifique um Feed com o URL de parâmetro. (por exemplo, {{feed url="https://example.com/feed.xml"}} )',
 	'FeedError'					=> 'Não foi possível carregar ou analisar feed',
 	'FeedSource'				=> 'Fonte:',
@@ -1250,7 +1250,7 @@ $wacko_translation = [
 	'PasswordSameAsUsername'	=> 'Sua senha é igual ao seu nome de usuário.',
 	'PasswordSameAsEmail'		=> 'Sua senha é igual ao seu e-mail.',
 
-	'Timezone'					=> 'Timezone',
+	'Timezone'					=> 'Fuso horário',
 	'DateFormat'				=> 'Formato da Data',
 
 	'LanguageArray'	=> [
@@ -1281,7 +1281,7 @@ $wacko_translation = [
 		'ro' => 'Romanico',
 		'ru' => 'Russo',
 		'sv' => 'Sueco',
-		'ta' => 'Tamil',
+		'ta' => 'tamil',
 		'th' => 'Tailandês',
 		'tr' => 'Turco',
 		'uk' => 'Ucraniano',
@@ -1300,17 +1300,17 @@ $wacko_translation = [
 
 	'JustNow'		=> 'neste momento',
 	'MinuteAgo'		=> 'há um minuto atrás',
-	'MinutesAgo'	=> '%1 minutes ago',
+	'MinutesAgo'	=> 'há %1 minutos',
 	'HourAgo'		=> 'uma hora atrás',
-	'HoursAgo'		=> '%1 hours ago',
+	'HoursAgo'		=> 'há %1 horas',
 	'DayAgo'		=> 'Ontem',
 	'DaysAgo'		=> '%1 dias atrás',
 	'WeekAgo'		=> 'uma semana atrás',
-	'WeeksAgo'		=> '%1 weeks ago',
+	'WeeksAgo'		=> 'há %1 semanas',
 	'MonthAgo'		=> 'há um mês',
-	'MonthsAgo'		=> '%1 months ago',
+	'MonthsAgo'		=> 'há %1 meses',
 	'YearAgo'		=> 'um ano atrás',
-	'YearsAgo'		=> '%1 years ago',
+	'YearsAgo'		=> 'há %1 anos',
 
 	'InAMoment'		=> 'em um momento',
 	'InAMinute'		=> 'em um minuto',
@@ -1327,12 +1327,12 @@ $wacko_translation = [
 	'InYears'		=> 'em %1 anos',
 
 	// norm multiples
-	'ByteDecimalShort'			=> ['B', 'KB', 'MB', 'BR', 'Tb', 'PCP', 'FB', 'ZB', 'PB'],
+	'ByteDecimalShort'			=> ['B', 'kB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
 	'ByteDecimalLong'			=> ['byte', 'Kilobyte', 'Megabyte', 'Gigabyte', 'Terabyte', 'Petabyte', 'Exabyte', 'Zettabyte', 'Yottabyte'],
-	'ByteBinaryShort'			=> ['B', 'KiB', 'MB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'],
+	'ByteBinaryShort'			=> ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'],
 	'ByteBinaryLong'			=> ['byte', 'Kibibyte', 'Mebibyte', 'Gibibyte', 'Tebibyte', 'Pebibyte', 'Exbibyte', 'Zebibyte', 'Yobibyte'],
-	'PixelDecimalShort'			=> ['px', 'KP', 'PM', 'Guiné', 'PT', 'PP', 'PE', 'ZP', 'PI'],
-	'PixelDecimalLong'			=> ['Píxel', 'Kpx', 'Mpx', 'JPX', 'Tpx', 'Ppx', 'Epx', 'Zpx', 'Ypx'],
+	'PixelDecimalShort'			=> ['px', 'KP', 'MP', 'GP', 'TP', 'PP', 'EP', 'ZP', 'YP'],
+	'PixelDecimalLong'			=> ['Píxel', 'Kpx', 'Mpx', 'Gpx', 'Tpx', 'Ppx', 'Epx', 'Zpx', 'Ypx'],
 
 	// loading error
 	'UnknownAction'				=> 'Ação desconhecida',

@@ -56,7 +56,7 @@ $ap_translation = [
 	'Remove'					=> 'Entfernen',
 	'Enabled'					=> 'aktiviert',
 	'Disabled'					=> 'deaktiviert',
-	'None'						=> 'none',
+	'None'						=> 'Keine',
 	'Mandatory'					=> 'zwingend',
 	'Admin'						=> 'Admin',
 	'Min'						=> 'Min',
@@ -182,7 +182,7 @@ $ap_translation = [
 	// Dashboard module
 	'main'		=> [
 		'name'		=> 'Haupt-Menü',
-		'title'		=> 'WackoWiki Administration',
+		'title'		=> 'WackoWiki-Verwaltung',
 	],
 
 	// Inconsistencies module
@@ -229,8 +229,8 @@ $ap_translation = [
 
 	// Bad Behaviour module
 	'tool_badbehaviour'		=> [
-		'name'		=> 'Bad Behaviour',
-		'title'		=> 'Bad Behaviour',
+		'name'		=> 'Schlechtes Verhalten',
+		'title'		=> 'Schlechtes Verhalten',
 	],
 
 	// Registration Approval module
@@ -702,7 +702,7 @@ $ap_translation = [
 	'FormatterSettingsInfo'		=> 'Gruppe von Parametern, die für die Feinabstimmung der Plattform verantwortlich sind. Ändere sie nicht, es sei denn, du bist mit ihrer Funktionsweise vertraut.',
 	'FormatterSettingsUpdated'	=> 'Formatierungseinstellungen aktualisiert',
 
-	'TextHandlerSection'		=> 'Text Handler ',
+	'TextHandlerSection'		=> 'Text-Handler:',
 	'Typografica'				=> 'Typografischer Korrektor:',
 	'TypograficaInfo'			=> 'Durch das Deaktivieren wird der Vorgang des Hinzufügens von Kommentaren und des Speicherns von Seiten geringfügig beschleunigt.',
 	'Paragrafica'				=> 'Paragrafica Markierungen:',
@@ -721,7 +721,7 @@ $ap_translation = [
 	'BracketsLinksInfo'			=> 'Deaktiviert <code>[[link]]</code> und <code>((link))</code> Syntax.',
 	'Formatters'				=> 'Deaktiviere Formatierer:',
 	'FormattersInfo'			=> 'Deaktiviert <code>%%code%%</code> Syntax, verwendet für Textauszeichner.',
-	'LegacyInlineCode'			=> 'Parse inline code',
+	'LegacyInlineCode'			=> 'Inline-Code auswerten',
 	'LegacyInlineCodeInfo'		=> 'Parse Wiki-Markup in <code>##code##</code> (<span class="cite">veraltet, wird entfernt</span>)',
 
 	'DateFormatsSection'		=> 'Datumsformate',
@@ -826,7 +826,7 @@ $ap_translation = [
 	'SandboxPageInfo'			=> 'Seite, auf der Benutzer die Verwendung des Wiki-Markups üben können.',
 	'HelpPage'					=> 'Hilfe:',
 	'HelpPageInfo'				=> 'Die Dokumentation zum Arbeiten mit den Website-Werkzeugen.',
-	'IndexPage'					=> 'Index:',
+	'IndexPage'					=> 'Inhaltsverzeichnis:',
 	'IndexPageInfo'				=> 'Seite mit einer Liste aller Seiten (Aktion %1).',
 	'RandomPage'				=> 'Zufall:',
 	'RandomPageInfo'			=> 'Lädt eine zufällige Seite (Aktion %1).',
@@ -1036,7 +1036,7 @@ $ap_translation = [
 	'LogTo'                => 'An',
 	'LogSupportKey'        => 'Unterstützungsschlüssel',
 	'LogContext'           => 'Kontext',
-	'LogTarget'            => 'Target',
+	'LogTarget'            => 'Ziel',
 	'LogUserAgent'         => 'User-Agent',
 	'LogReferer'           => 'Referer',
 	'LogTotal'             => 'Gesamt',
@@ -1216,7 +1216,7 @@ $ap_translation = [
 	'UsersInfo'					=> 'Hier können Benutzerinformationen und bestimmte spezifische Optionen geändert werden.',
 
 	'UsersAdded'				=> 'Benutzer hinzugefügt',
-	'UsersDeleteInfo'			=> '[Informationen zur Löschung eines Benutzers hier...]',
+	'UsersDeleteInfo'			=> 'Benutzer löschen:',
 	'EditButton'				=> 'Bearbeiten',
 	'UsersAddNew'				=> 'Füge einen neuen Benutzer hinzu',
 	'UsersDelete'				=> 'Bist du dir sicher das du den Benutzer %1 entfernen willst?',
@@ -1308,10 +1308,10 @@ $ap_translation = [
 	'PhpVersion'				=> 'PHP',
 	'MemoryLimit'				=> 'Speicher',
 	'UploadFilesizeMax'			=> 'Maximal hochladbare Dateigröße',
-	'PostMaxSize'				=> 'Post max size',
+	'PostMaxSize'				=> 'Maximale POST-Größe',
 	'MaxExecutionTime'			=> 'Maximale Ausführungszeit',
 	'SessionPath'				=> 'Session-Pfad',
-	'PhpDefaultCharset'			=> 'PHP default charset',
+	'PhpDefaultCharset'			=> 'Standard-Zeichensatz von PHP',
 	'GZipCompression'			=> 'Gzip-Komprimierung',
 	'PhpExtensions'				=> 'PHP Erweiterungen',
 	'ApacheModules'				=> 'Apache Module',
@@ -1416,7 +1416,7 @@ $ap_translation = [
 	'BbIpAddressInfo'			=> 'IP-Adressbereiche oder Adressbereiche im CIDR-Format, welche auf die Whitelist gesetzt werden sollen (einer pro Zeile).',
 	'BbUrl'						=> 'URL',
 	'BbUrlInfo'					=> 'URL-Fragmente, die mit dem / nach dem Hostnamen Ihrer Website beginnen (eines pro Zeile).',
-	'BbUserAgent'				=> 'User Agent',
+	'BbUserAgent'				=> 'User-Agent',
 	'BbUserAgentInfo'			=> 'User-Agent Zeichenketten, die auf die Whitelist gesetzt werden sollen (eine pro Zeile).',
 
 	// --> Settings
@@ -1473,7 +1473,7 @@ $ap_translation = [
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => 'DNSBL-Prüfungen aktivieren',
 	'BbDnsblLists'           => 'DNSBL Listen (eine pro Zeile)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => 'Standard: zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => 'Anfragen begrenzen',
 	'BbRateLimitEnabled'     => 'Aktiviere Preisbegrenzung',
@@ -1497,7 +1497,7 @@ $ap_translation = [
 	'BbSkipExtensions'       => 'Erweiterungen überspringen (eine pro Zeile)',
 	'BbSkipPaths'            => 'Pfadpräfixe überspringen (ein pro Zeile)',
 
-	'BbGeoip'                => 'GeoIP / ASN Blocking',
+	'BbGeoip'                => 'GeoIP-/ASN-Sperre',
 	'BbGeoipEnabled'         => 'Aktiviere GeoIP-Suchanfragen',
 	'BbGeoipDbPath'          => 'MaxMind DB Pfad',
 	'BbBlockedCountries'     => 'Blockierte Länder (ISO-Codes, ein pro Zeile)',
@@ -1516,7 +1516,7 @@ $ap_translation = [
 	'BbAdvancedHint'      => 'Die meisten Betreiber sollten diese nicht ändern müssen.',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => 'Bot-Vorlage',
 	'BbPresetInfo'        => 'Welche Bots erkannt werden sollen. "minimal" (Standard) ist am schnellsten, "voll" ist am gründlichsten.',
 	'BbStrictness'        => 'Haltungsblockade',
 	'BbStrictnessInfo'    => 'monitor-only protokolliert, blockiert aber nichts; normale Blöcke verifizierte Angreifer; strenge Blöcke aggressiv.',
@@ -1543,7 +1543,7 @@ $ap_translation = [
 	'BbAdvDnsbl'          => 'DNSBL',
 	'BbAdvChallenge'      => 'Herausforderung / CAPTCHA',
 	'BbAdvPerformance'    => 'Leistung',
-	'BbAdvGeoip'          => 'GeoIP / ASN Blocking',
+	'BbAdvGeoip'          => 'GeoIP-/ASN-Sperre',
 	'BbAdvFingerprints'   => 'TLS / HTTP/2 Fingerabdrücke',
 	'BbAdvCustomRules'    => 'Eigene Regeln',
 	'BbAdvBlockPage'      => 'Seite blockieren',
@@ -1614,7 +1614,7 @@ $ap_translation = [
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => 'Nur langsam',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => 'Zeitraum',
 	'BbChipResolved'         => 'Gelöst',
 	'BbChipStatusCode' => 'Statuscode',
 	'BbChipIp'         => 'IP',
@@ -1647,7 +1647,7 @@ $ap_translation = [
 	'BbAdvancedFilters'     => 'Erweiterte Filter',
 	'BbDateFrom'            => 'Von',
 	'BbDateTo'              => 'An',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'JA3-Hash',
 	'BbSlowOnly'            => 'Nur Langsame Anfragen (>1s)',
 
 	// === Resolved workflow ===
@@ -1662,7 +1662,7 @@ $ap_translation = [
 
 	// === Bulk actions ===
 	'BbBulkDeleteSelected'      => 'Ausgewählte löschen',
-	'BbBulkWhitelistSelected'   => 'Whitelist IPs',
+	'BbBulkWhitelistSelected'   => 'IP-Adressen auf die Positivliste',
 	'BbBulkResolveSelected'     => 'Aufgelöst markieren',
 	'BbBulkUnresolveSelected'   => 'Unerledigt markieren',
 	'BbBulkHint'                => 'Tippen Sie zuerst die Zeilen und klicken Sie dann auf eine Aktion.',
@@ -1711,8 +1711,8 @@ $ap_translation = [
 	'BbPresetMinimal'        => 'Minimal (Standard)',
 	'BbPresetFull'           => 'Voll',
 	'BbPresetVerifiedOnly'   => 'Nur verifizierte',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => 'Ohne AI',
+	'BbPresetNoSeo'          => 'Ohne SEO',
 	'BbPresetEuOnly'         => 'Nur EU',
 	'BbPresetHumanOnly'      => 'Nur Mensch',
 	'BbPresetCustom'         => 'Eigene',
@@ -1723,10 +1723,10 @@ $ap_translation = [
 	'BbStrictnessStrict'      => 'Streng',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => 'Eingebaut (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
-	'BbChallengeProviderTurnstile' => 'Wolkenflachen-Drehkreuz',
+	'BbChallengeProviderTurnstile' => 'Cloudflare Turnstile',
 
 	// === Head Request Detection (newly translated form labels) ===
 	'BbEnableHeadRequest'        => 'Headanforderung Erkennung aktivieren',
@@ -1746,7 +1746,7 @@ $ap_translation = [
 	// === On-demand IP Refresh ===
 	'BbEnableOnDemandRefresh'    => 'On-Demand-Aktualisierung aktivieren',
 	'BbOnDemandRefreshInfo'      => 'IP-Bereichs-Cache während Anfragen aktualisieren. Benutzen, wenn Sie keinen Cron-Zugriff haben.',
-	'BbOnDemandBotIdsPlaceholder' => 'googlebot, gptbot, Klausel…',
+	'BbOnDemandBotIdsPlaceholder' => 'googlebot, gptbot, claude…',
 
 	// === Fingerprint field labels ===
 	'BbFpBadJa3'          => 'Falsche JA3',
@@ -1763,7 +1763,7 @@ $ap_translation = [
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'Suchmaschine',
-	'BbCatAiCrawler'       => 'AI Crawler',
+	'BbCatAiCrawler'       => 'KI-Crawler',
 	'BbCatSocialCrawler'   => 'Sozialer Crawler',
 	'BbCatSeoCrawler'      => 'SEO-Crawler',
 	'BbCatArchiveCrawler'  => 'Crawler archivieren',

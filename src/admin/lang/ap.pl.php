@@ -56,7 +56,7 @@ $ap_translation = [
 	'Remove'					=> 'Usuń',
 	'Enabled'					=> 'Odblokuj',
 	'Disabled'					=> 'Zablokuj',
-	'None'						=> 'none',
+	'None'						=> 'Brak',
 	'Mandatory'					=> 'Obowiązkowe',
 	'Admin'						=> 'Administrator',
 	'Min'						=> 'Min.',
@@ -254,7 +254,7 @@ $ap_translation = [
 	// Main module
 	'MainNote'					=> 'Uwaga: Zaleca się, aby dostęp do witryny został tymczasowo zablokowany w celu obsługi administracyjnej.',
 
-	'PurgeSessions'				=> 'Purge',
+	'PurgeSessions'				=> 'Wyczyść',
 	'PurgeSessionsTip'			=> 'Wyczyść wszystkie sesje',
 	'PurgeSessionsConfirm'		=> 'Czy na pewno chcesz wyczyścić wszystkie sesje? To wyloguje wszystkich użytkowników.',
 	'PurgeSessionsExplain'		=> 'Wyczyść wszystkie sesje. Spowoduje to wylogowanie wszystkich użytkowników przez obcięcie tabeli auth_token.',
@@ -296,7 +296,7 @@ $ap_translation = [
 	'TagsPanel'					=> 'Panel tagów:',
 	'TagsPanelInfo'				=> 'Domyślny wyświetlanie panelu tagów u dołu strony.',
 
-	'NavigationSection'			=> 'Navigation',
+	'NavigationSection'			=> 'Nawigacja',
 	'ShowPermalink'				=> 'Pokaż permalink:',
 	'ShowPermalinkInfo'			=> 'Domyślny wyświetlacz permalink dla bieżącej wersji strony.',
 	'TocPanel'					=> 'Spis panelu zawartości:',
@@ -397,7 +397,7 @@ $ap_translation = [
 	'SiteLogoInfo'				=> 'Twoje logo pojawi się zazwyczaj w lewym górnym rogu aplikacji. Maksymalny rozmiar to 2 miB. Optymalne wymiary to 255 pikseli o szerokości 55 pikseli wysokości.',
 	'LogoDimensions'			=> 'Wymiary logo:',
 	'LogoDimensionsInfo'		=> 'Szerokość i wysokość wyświetlanego logo.',
-	'LogoDisplayMode'			=> 'Tryb wyświetlania logo',
+	'LogoDisplayMode'			=> 'Tryb wyświetlania logo:',
 	'LogoDisplayModeInfo'		=> 'Określa wygląd logo. Domyślne jest wyłączone.',
 
 	'FaviconSection'			=> 'Favicon',
@@ -628,7 +628,7 @@ niezależnie od tego, czy jest wyłączona, jeśli HTTP_MOD_REWRITE jest włącz
 	'TlsSection'				=> 'Ustawienia TLS',
 	'TlsConnection'				=> 'Połączenie TLS:',
 	'TlsConnectionInfo'			=> 'Użyj połączenia zabezpieczonego TLS. <span class="cite">Aktywuj wymagany preinstalowany certyfikat TLS na serwerze, w przeciwnym razie utracisz dostęp do panelu administracyjnego!</span><br>Określa również, czy ustawiona jest bezpieczna flaga Cookie Secure: Flaga <code>bezpieczna</code> określa, czy ciasteczka powinny być wysyłane tylko przez bezpieczne połączenia.',
-	'TlsImplicit'				=> 'Mandatory TLS:',
+	'TlsImplicit'				=> 'Obowiązkowe TLS:',
 	'TlsImplicitInfo'			=> 'Wymuszone ponowne podłączenie klienta z HTTP do HTTPS. Z wyłączoną opcją klient może przeglądać stronę przez otwarty kanał HTTP.',
 
 	'HttpSecurityHeaders'		=> 'Nagłówki zabezpieczeń HTTP',
@@ -699,7 +699,7 @@ niezależnie od tego, czy jest wyłączona, jeśli HTTP_MOD_REWRITE jest włącz
 	'FormatterSettingsInfo'		=> 'Group of parameters responsible for the fine tuning platform. Do not change them unless you are confident in their actions.',
 	'FormatterSettingsUpdated'	=> 'Zaktualizowano ustawienia formatowania',
 
-	'TextHandlerSection'		=> 'Text Handler ',
+	'TextHandlerSection'		=> 'Obsługa tekstu:',
 	'Typografica'				=> 'Korektor typograficzny:',
 	'TypograficaInfo'			=> 'Wyłączenie tej opcji przyspieszy proces dodawania komentarzy i zapisywania stron.',
 	'Paragrafica'				=> 'Oznakowanie paragrafica:',
@@ -718,7 +718,7 @@ niezależnie od tego, czy jest wyłączona, jeśli HTTP_MOD_REWRITE jest włącz
 	'BracketsLinksInfo'			=> 'Wyłącza składnię <code>[[link]]</code> i <code>((link))</code>',
 	'Formatters'				=> 'Wyłącz formatyki:',
 	'FormattersInfo'			=> 'Wyłącza składnię <code>%%code%%</code> , używaną do podświetleń.',
-	'LegacyInlineCode'			=> 'Parse inline code',
+	'LegacyInlineCode'			=> 'Parsuj kod w wierszu',
 	'LegacyInlineCodeInfo'		=> 'Parsuj znaczniki wiki wewnątrz <code>##code##</code> (<span class="cite">przestarzałe, zostaną usunięte</span>)',
 
 	'DateFormatsSection'		=> 'Formaty daty',
@@ -739,7 +739,7 @@ niezależnie od tego, czy jest wyłączona, jeśli HTTP_MOD_REWRITE jest włącz
 	'CanonicalInfo'				=> 'Wszystkie linki są tworzone jako bezwzględne adresy URL w postaci %1. Należy preferować adresy URL w stosunku do korzenia serwera w postaci %2.',
 	'LinkTarget'				=> 'Gdzie otwierają się linki zewnętrzne:',
 	'LinkTargetInfo'			=> 'Otwiera każde zewnętrzne łącze w nowym oknie przeglądarki. Dodaje <code>target="_blank"</code> do składni linku.',
-	'Noreferrer'				=> 'nie odsyłający:',
+	'Noreferrer'				=> 'noreferrer:',
 	'NoreferrerInfo'			=> 'Wymaga, aby przeglądarka nie wysyłała nagłówka referenta HTTP, jeśli użytkownik podąża za hiperłączem. Dodaje <code>rel="noreferrer"</code> do składni linku.',
 	'Nofollow'					=> 'nofollow:',
 	'NofollowInfo'				=> 'Należy poinstruować niektóre wyszukiwarki, że hiperłącze nie powinno mieć wpływu na ranking linków docelowych w indeksie wyszukiwarek. Dodaje <code>rel="nofollow"</code> do składni linku.',
@@ -819,7 +819,7 @@ niezależnie od tego, czy jest wyłączona, jeśli HTTP_MOD_REWRITE jest włącz
 	'WantedPageInfo'			=> 'Strona z listą brakujących stron, które są odwoływane (akcja %1).',
 	'OrphanedPage'				=> 'Uosierocone strony:',
 	'OrphanedPageInfo'			=> 'Strona z listą istniejących stron nie jest powiązana przez linki do żadnej innej strony (akcja %1).',
-	'SandboxPage'				=> 'Sandbox:',
+	'SandboxPage'				=> 'Piaskownica:',
 	'SandboxPageInfo'			=> 'Strona, na której użytkownicy mogą ćwiczyć swoje umiejętności znaczników wiki.',
 	'HelpPage'					=> 'Pomoc:',
 	'HelpPageInfo'				=> 'Sekcja dokumentacji dotycząca pracy z narzędziami lokalizacyjnymi.',
@@ -971,7 +971,7 @@ niezależnie od tego, czy jest wyłączona, jeśli HTTP_MOD_REWRITE jest włącz
 	'TranslitCaseFolding'		=> 'Konwertuje nazwy plików na małe litery:',
 	'TranslitCaseFoldingInfo'	=> 'Ta opcja działa tylko z aktywną transliteracją.',
 
-	'Thumbnails'				=> 'Thumbnails',
+	'Thumbnails'				=> 'Miniatury',
 	'CreateThumbnail'			=> 'Zawsze twórz miniaturę:',
 	'CreateThumbnailInfo'		=> 'Tworzy miniaturę we wszystkich możliwych sytuacjach. Dzięki tej funkcji miniatura będzie wyświetlana bezpośrednio w poście i użytkownik może ją kliknąć, aby zobaczyć pełny obrazek.',
 	'ImageQuality'				=> 'Ustawienia jakości obrazu:',
@@ -1033,7 +1033,7 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'LogTo'                => 'Do',
 	'LogSupportKey'        => 'Klucz wsparcia',
 	'LogContext'           => 'Kontekst',
-	'LogTarget'            => 'Target',
+	'LogTarget'            => 'Cel',
 	'LogUserAgent'         => 'Agent użytkownika',
 	'LogReferer'           => 'Odwołanie',
 	'LogTotal'             => 'Łącznie',
@@ -1052,7 +1052,7 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'LogDeleted'           => 'Wpis dziennika usunięty.',
 	'LogDeletedBulk'        => 'Usunięto wpisy do dziennika %1.',
 	'LogPurgeSection'      => 'Operacje niszczące',
-	'LogPurgeWarning'      => 'There are %1 entries matching the current view. Use with care.',
+	'LogPurgeWarning'      => 'Widokovic bieżącemu odpowiada %1 wpisów. Używaj z ostrożnością.',
 	'LogPurgeConfirm'      => 'Rozumiem, że to spowoduje trwałe usunięcie wpisów dziennika',
 	'LogPurgeFiltered'     => 'Wyczyść pasujący filtr',
 	'LogPurgeFilteredConfirm' => 'Usunąć wszystkie wpisy pasujące do bieżącego filtra? Tej operacji nie można cofnąć.',
@@ -1067,8 +1067,8 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 
 	// Massemail module
 	'MassemailInfo'				=> 'Tutaj możesz wysłać wiadomość e-mail do wszystkich użytkowników lub do wszystkich członków konkretnej grupy, która ma włączoną <strong>funkcję odbierania masowych wiadomości e-mail</strong>. Aby to osiągnąć e-mail zostanie wysłany na adres e-maila wykonawczego z ukrytą kopią (odbiorca nie będzie widział adresów innych odbiorców) wysłaną do wszystkich odbiorców. Domyślnie ustawionych jest 50 odbiorców. Wysłanie wiadomości do dużej liczby osób może potrwać dłuższą chwilę. Zachowaj cierpliwość i nie przerywaj tej operacji. Po jej zakończeniu zostanie wyświetlone powiadomienie.',
-	'LogMassemail'				=> 'Mass email send %1 to group / user ',
-	'MassemailSend'				=> 'Mass email send',
+	'LogMassemail'				=> 'Wysyłka masowej poczty %1 do grupy / użytkownika ',
+	'MassemailSend'				=> 'Wyślij masową pocztę',
 
 	'NoEmailMessage'			=> 'Należy wprowadzić treść wiadomości.',
 	'NoEmailSubject'			=> 'Należy określić temat wiadomości.',
@@ -1170,7 +1170,7 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'IgnoreDuplicatedKeys'		=> 'Ignoruj zduplikowane klucze',
 	'IgnoreDuplicatedFiles'		=> 'Ignoruj zduplikowane pliki',
 	'SavedCluster'				=> 'Zapisany klaster',
-	'DataProtection'			=> 'Data Protection - %1 omitted',
+	'DataProtection'			=> 'Ochrona danych - pominięto %1',
 	'AssumeDropTable'			=> 'Przyjmij %1',
 	'RestoreSQLiteDatabase'		=> 'Przywracanie bazy danych SQLite',
 	'SQLiteDatabaseRestored'	=> 'Baza danych przywrócona pomyślnie z:',
@@ -1213,7 +1213,7 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'UsersInfo'					=> 'Tutaj możesz zmienić informacje o swoich użytkownikach i pewne konkretne opcje.',
 
 	'UsersAdded'				=> 'Użytkownik dodany',
-	'UsersDeleteInfo'			=> '[User delete Info here..]',
+	'UsersDeleteInfo'			=> 'Usuń użytkownika:',
 	'EditButton'				=> 'Edytuj',
 	'UsersAddNew'				=> 'Dodaj nowego użytkownika',
 	'UsersDelete'				=> 'Na pewno chcesz usunąć użytkownika %1?',
@@ -1297,7 +1297,7 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'ServerOS'					=> 'OS',
 	'ServerName'				=> 'Nazwa serwera',
 	'WebServer'					=> 'Serwer www',
-	'HttpProtocol'				=> 'HTTP Protocol',
+	'HttpProtocol'				=> 'Protokół HTTP',
 	'DbVersion'					=> 'Baza danych',
 	'SqlModesGlobal'			=> 'Globalne tryby SQL',
 	'SqlModesSession'			=> 'Sesja trybów SQL',
@@ -1308,7 +1308,7 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'PostMaxSize'				=> 'Maksymalny rozmiar wpisu',
 	'MaxExecutionTime'			=> 'Maksymalny czas wykonania',
 	'SessionPath'				=> 'Ścieżka sesji',
-	'PhpDefaultCharset'			=> 'PHP default charset',
+	'PhpDefaultCharset'			=> 'Domyślny zestaw znaków PHP',
 	'GZipCompression'			=> 'Kompresja GZP',
 	'PhpExtensions'				=> 'Rozszerzenia PHP',
 	'ApacheModules'				=> 'Moduły Apache',
@@ -1352,7 +1352,7 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'BbEnableInfo'				=> 'Wszystkie inne ustawienia można zmienić w folderze konfiguracyjnym %1.',
 	'BbStats'					=> 'Złe zachowanie zablokowało próby dostępu %1 w ciągu ostatnich 7 dni.',
 
-	'BbSummary'					=> 'Summary',
+	'BbSummary'					=> 'Podsumowanie',
 	'BbLog'						=> 'Logi',
 	'BbSettings'				=> 'Ustawienia',
 	'BbWhitelist'				=> 'Biała lista',
@@ -1403,8 +1403,8 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'BbRowUncheckedHint'       => 'Zaznacz ten rekord aby zachować go przez automatyczne czyszczenie',
 	'BbBulkCheckSelected'      => 'Oznacz jako zaznaczone',
 	'BbBulkUncheckSelected'    => 'Odznacz zaznaczone',
-	'BbBulkChecked'            => 'Marked %1 entries as checked',
-	'BbBulkUnchecked'          => 'Unmarked %1 entries',
+	'BbBulkChecked'            => 'Oznaczono %1 wpisów jako sprawdzone',
+	'BbBulkUnchecked'          => 'Odznaczono %1 wpisów',
 
 	// --> Whitelist
 	'BbOptionsSaved'			=> 'Opcje zapisane.',
@@ -1419,7 +1419,7 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	// --> Settings
 	'BbSettingsUpdated'			=> 'Zaktualizowano nieprawidłowe ustawienia zachowania',
 	'BbLogRequest'				=> 'Logowanie żądania HTTP',
-	'BbLogVerbose'				=> 'Verbose',
+	'BbLogVerbose'				=> 'Szczegółowy',
 	'BbLogNormal'				=> 'Normalne (zalecane)',
 	'BbLogOff'					=> 'Nie rejestrowaj (nie zalecane)',
 	'BbSecurity'				=> 'Bezpieczeństwo',
@@ -1470,7 +1470,7 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => 'Włącz sprawdzanie DNSBL',
 	'BbDnsblLists'           => 'Listy DNSBL (jeden na linię)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => 'Domyślnie: zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => 'Ograniczenie oceny',
 	'BbRateLimitEnabled'     => 'Włącz ograniczenie szybkości',
@@ -1513,14 +1513,14 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'BbAdvancedHint'      => 'Większość operatorów nie powinna być zmuszona do ich zmiany.',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => 'Wzorzec botów',
 	'BbPresetInfo'        => 'Które boty do rozpoznania. "minimalne" (domyślnie) jest najszybsze; "pełne" jest najbardziej dokładny.',
 	'BbStrictness'        => 'Blokowanie postów',
 	'BbStrictnessInfo'    => 'tylko monitoruje logi, ale nic nie blokuje; normalne bloki weryfikowanych ataków; agresywnie blokuje surowe bloki.',
 	'BbLoggingMode'       => 'Rejestrowanie',
 	'BbLoggingModeInfo'   => 'Normalny (zalecany), Verbose (rejestruje każde żądanie), Off',
 	'BbLogModeNormal'     => 'Normalny',
-	'BbLogModeVerbose'    => 'Verbose',
+	'BbLogModeVerbose'    => 'Szczegółowy',
 	'BbLogModeOff'        => 'Wyłączony',
 	'BbBehindProxy'       => 'Witryna jest za odwróconym proxy lub CDN',
 	'BbBehindProxyInfo'   => 'Włącz, jeśli za Cloudflare, AWS, GCP, Fastly itp. Musisz dodać zakresy IP proxy w Zaawansowanym — bez nich, nie można określić rzeczywistych adresów IP klienta.',
@@ -1549,7 +1549,7 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'BbCloudProviderAws'        => 'AWS',
 	'BbCloudProviderCloudflare' => 'Cloudflare',
 	'BbCloudProviderFastly'     => 'Szybki',
-	'BbCloudProviderGcp'        => 'Chmura Google',
+	'BbCloudProviderGcp'        => 'Google Cloud',
 	'BbCloudProvidersInfo'      => 'Ogranicz odświeżanie na żądanie do określonych dostawców. Puste = wszystkie czterech.',
 
 	// === Log retention ===
@@ -1611,7 +1611,7 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => 'Tylko powolne',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => 'Zakres dat',
 	'BbChipResolved'         => 'Rozwiązano',
 	'BbChipStatusCode' => 'Kod statusu',
 	'BbChipIp'         => 'IP',
@@ -1644,7 +1644,7 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'BbAdvancedFilters'     => 'Filtry zaawansowane',
 	'BbDateFrom'            => 'Od',
 	'BbDateTo'              => 'Do',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'Hash JA3',
 	'BbSlowOnly'            => 'Tylko powolne żądania (>1s)',
 
 	// === Resolved workflow ===
@@ -1666,8 +1666,8 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'BbNoItemsSelected'         => 'Nie wybrano elementów',
 	'BbBulkDeleted'             => 'Usunięto wpisy dziennika %1',
 	'BbBulkWhitelisted'         => 'Dodano adresy %1 do białej listy',
-	'BbBulkResolved'            => 'Marked %1 entries as resolved',
-	'BbBulkUnresolved'          => 'Marked %1 entries as unresolved',
+	'BbBulkResolved'            => 'Oznaczono %1 wpisów jako rozwiązane',
+	'BbBulkUnresolved'          => 'Oznaczono %1 wpisów jako nierozwiązane',
 	'BbMarkAll'                 => 'Oznacz wszystkie wiersze na tej stronie',
 	'BbMarkNone'                => 'Odznacz wszystkie wiersze',
 
@@ -1708,8 +1708,8 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'BbPresetMinimal'        => 'Minimalny (domyślny)',
 	'BbPresetFull'           => 'Pełna',
 	'BbPresetVerifiedOnly'   => 'Tylko zweryfikowane',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => 'Bez AI',
+	'BbPresetNoSeo'          => 'Bez SEO',
 	'BbPresetEuOnly'         => 'Wyłącznie dla UE',
 	'BbPresetHumanOnly'      => 'Tylko dla człowieka',
 	'BbPresetCustom'         => 'Własny',
@@ -1720,7 +1720,7 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'BbStrictnessStrict'      => 'Ścisły',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => 'Wbudowane (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
 	'BbChallengeProviderTurnstile' => 'Turnstile Cloudflare',
@@ -1760,9 +1760,9 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'Wyszukiwarka',
-	'BbCatAiCrawler'       => 'AI Crawler',
+	'BbCatAiCrawler'       => 'Crawler AI',
 	'BbCatSocialCrawler'   => 'Kawałek Społeczny',
-	'BbCatSeoCrawler'      => 'SEO Crawler',
+	'BbCatSeoCrawler'      => 'Crawler SEO',
 	'BbCatArchiveCrawler'  => 'Archiwizuj Crawler',
 	'BbCatMonitoring'      => 'Monitorowanie',
 	'BbCatFeedReader'      => 'Czytnik RSS',

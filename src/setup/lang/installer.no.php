@@ -26,10 +26,10 @@ $lang = [
 	'registration_page'	=> 'Registrering',
 	'password_page'		=> 'Passord',
 
-	'whatsnew_page'		=> 'WhatsNew',
+	'whatsnew_page'		=> 'HvaErNytt',
 	'changes_page'		=> 'NyligeEndringer',
 	'comments_page'		=> 'NyligKommentert',
-	'index_page'		=> 'PageIndex',
+	'index_page'		=> 'Sideindeks',
 
 	'random_page'		=> 'Tilfeldig',
 	#'help_page'			=> 'Help',
@@ -140,7 +140,7 @@ $lang = [
 'DbSqlModeDesc'					=> 'SQL-modus du vil bruke.',
 'DbVendor'						=> 'Leverandør',
 'DbVendorDesc'					=> 'Databaseleverandør du bruker.',
-'DbCharset'						=> 'Charset',
+'DbCharset'						=> 'Tegnsett',
 'DbCharsetDesc'					=> 'Databasekorset du vil bruke.',
 'DbEngine'						=> 'Motor',
 'DbEngineDesc'					=> 'Databasemotor du vil bruke.',

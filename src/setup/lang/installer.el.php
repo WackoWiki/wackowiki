@@ -26,7 +26,7 @@ $lang = [
 	'registration_page'	=> 'Εγγραφή',
 	'password_page'		=> 'Συνθηματικό',
 
-	'whatsnew_page'		=> 'WhatsNew',
+	'whatsnew_page'		=> 'ΤιΝέο',
 	'changes_page'		=> 'ΠρόσφατεςΑλλαγές',
 	'comments_page'		=> 'ΠρόσφαταΣχολιασμένες',
 	'index_page'		=> 'ΕυρετήριοΣελίδων',

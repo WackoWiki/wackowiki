@@ -26,12 +26,12 @@ $lang = [
 	'registration_page'	=> 'نام‌نویسی',
 	'password_page'		=> 'رمز عبور',
 
-	'whatsnew_page'		=> 'WhatsNew',
-	'changes_page'		=> 'RecentChanges',
-	'comments_page'		=> 'RecentlyCommented',
-	'index_page'		=> 'PageIndex',
+	'whatsnew_page'		=> 'تازه‌ها',
+	'changes_page'		=> 'تغییرات-اخیر',
+	'comments_page'		=> 'دیدگاه‌های-اخیر',
+	'index_page'		=> 'فهرست-صفحه‌ها',
 
-	'random_page'		=> 'RandomPage',
+	'random_page'		=> 'صفحه-تصادفی',
 	#'help_page'			=> 'Help',
 	#'terms_page'		=> 'Terms',
 	#'privacy_page'		=> 'Privacy',
@@ -243,8 +243,8 @@ chmod a+w %3
 %1
  را ایجاد کرد.',
 'InstallTables'					=> 'نصب جداول',
-'InstallAborted'				=> 'Installation stopped because of an unexpected error.',
-'ErrorLogoFile'					=> 'Could not read the logo file %1. Check that the file exists and is readable by the web server. Database installation will continue without image dimensions.',
+'InstallAborted'				=> 'نصب به دلیل خطای غیرمنتظره متوقف شد.',
+'ErrorLogoFile'					=> 'فایل لوگو %1 خوانده نشد. بررسی کنید که فایل وجود دارد و برای سرور وب قابل خواندن است. نصب پایگاه داده بدون اندازه‌های تصویر ادامه می‌یابد.',
 'ErrorDbConnection'				=> 'مشکلی در جزئیات اتصال پایگاه داده‌ای که مشخص کرده‌اید وجود دارد، لطفاً به عقب برگردید و بررسی کنید که صحیح باشند.',
 'ErrorDatabaseVersion'			=> 'نسخه پایگاه داده %1 است اما حداقل به نسخه %2 نیاز دارد.',
 'To'							=> 'به',

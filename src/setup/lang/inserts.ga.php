@@ -36,5 +36,5 @@ $insert = [
 	'changes_page_bm'	=> 'Athruithe',
 	'comments_page_bm'	=> 'Tráchtanna',
 	'index_page_bm'		=> 'Innéacs',
-	'random_page_bm'	=> 'Random',
+	'random_page_bm'	=> 'Randam',
 ];

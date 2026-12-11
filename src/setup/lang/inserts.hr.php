@@ -3,38 +3,34 @@
 $insert = [
 	'lang'				=> 'hr',
 
-	'home_page_body'		=> 'file:/wacko_logo.png?right' . "\n" .
-			'**Welcome to your ((WackoWiki:Doc/English WackoWiki)) site!**' . "\n\n" .
-			'Click after you have ((/Login logged in)) on the "Edit this page" link at the bottom to get started.' . "\n\n" .
-			'Documentation can be found at WackoWiki:Doc/English.' . "\n" .
-			'Useful pages: ((WackoWiki:Doc/English/Formatting Formatting)), ((/Search Search)).' . "\n\n",
-	'root_page'			=> 'Home Page',
-	'tools_page'		=> 'Admin tools',
+	'home_page_body'		=> "file:/wacko_logo.png?right\n**Dobro došli na svoje ((WackoWiki:Doc/English WackoWiki)) web mjesto!**\n\nNakon što se ((/Prijava prijavite), kliknite na vezu \"Uredi ovu stranicu\" na dnu stranice kako biste započeli.\n\nDokumentacija se nalazi na WackoWiki:Doc/English.\nKorisne stranice: ((WackoWiki:Doc/English/Formatting Formatiranje)), ((/Pretraživanje Pretraživanje)).\n\n",
+	'root_page'			=> 'Početna stranica',
+	'tools_page'		=> 'Administrativni alati',
 
-	'category_page'		=> 'Category',
-	'groups_page'		=> 'Groups',
-	'users_page'		=> 'Users',
+	'category_page'		=> 'Kategorija',
+	'groups_page'		=> 'Grupe',
+	'users_page'		=> 'Korisnici',
 
-	'help_page'			=> 'Help',
-	'terms_page'		=> 'Terms of Use',
-	'privacy_page'		=> 'Privacy policy',
+	'help_page'			=> 'Pomoć',
+	'terms_page'		=> 'Uvjeti korištenja',
+	'privacy_page'		=> 'Politika privatnosti',
 
-	'registration_page'	=> 'Registration',
-	'password_page'		=> 'Password',
-	'search_page'		=> 'Search',
-	'login_page'		=> 'Login',
-	'account_page'		=> 'Settings',
+	'registration_page'	=> 'Registracija',
+	'password_page'		=> 'Lozinka',
+	'search_page'		=> 'Pretraživanje',
+	'login_page'		=> 'Prijava',
+	'account_page'		=> 'Postavke',
 
-	'whatsnew_page'		=> 'Whats New',
-	'changes_page'		=> 'Recent Changes',
-	'comments_page'		=> 'Recently Commented',
-	'index_page'		=> 'Page Index',
-	'random_page'		=> 'Random Page',
+	'whatsnew_page'		=> 'Što je novo',
+	'changes_page'		=> 'Nedavne promjene',
+	'comments_page'		=> 'Nedavno komentirano',
+	'index_page'		=> 'Indeks stranica',
+	'random_page'		=> 'Nasumična stranica',
 
-	'tools_page_bm'		=> 'Tools',
-	'whatsnew_page_bm'	=> 'Changes',
-	'changes_page_bm'	=> 'Changes',
-	'comments_page_bm'	=> 'Comments',
-	'index_page_bm'		=> 'Index',
-	'random_page_bm'	=> 'Random',
+	'tools_page_bm'		=> 'Alati',
+	'whatsnew_page_bm'	=> 'Promjene',
+	'changes_page_bm'	=> 'Promjene',
+	'comments_page_bm'	=> 'Komentari',
+	'index_page_bm'		=> 'Indeks',
+	'random_page_bm'	=> 'Nasumično',
 ];

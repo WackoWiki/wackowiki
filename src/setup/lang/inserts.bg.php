@@ -25,7 +25,7 @@ $insert = [
 	'login_page'		=> 'Влизане',
 	'account_page'		=> 'Настройки',
 
-	'whatsnew_page'		=> 'Whats New',
+	'whatsnew_page'		=> 'Что нового',
 	'changes_page'		=> 'Последни Промени',
 	'comments_page'		=> 'Нови Коментари',
 	'index_page'		=> 'Каталог',

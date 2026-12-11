@@ -40,7 +40,7 @@ $wacko_translation = [
 
 	'FormInvalid'				=> '提交的表格无效。尝试再次提交。',
 	'UnitPixel'					=> '像素（px）',
-	'Number'					=> 'Number',
+	'Number'					=> '编号',
 
 	// logged in panel
 	'AccountText'				=> '我的帐户',
@@ -422,7 +422,7 @@ $wacko_translation = [
 	'RemoveDontKeepRevision'	=> '不要保存已删除修订的副本',
 	'RemoveDontKeepComment'		=> '不要保存已删除评论的副本',
 	'RemoveDontKeepFile'		=> '不要保存已删除文件的副本',
-	'ReferrersRemoved'			=> '已删除推荐人。',
+	'ReferrersRemoved'			=> '已删除引用来源。',
 	'LinksRemoved'				=> '已删除链接。',
 	'CategoriesRemoved'			=> '页面类别已删除。',
 	'AclsRemoved'				=> '页面 acl 已删除。',
@@ -489,11 +489,11 @@ $wacko_translation = [
 
 	'PostedBy'					=> '发布者',
 	'ThisIsCommentOn'			=> '这是一个评论',
-	'At'						=> 'at',
+	'At'						=> '在',
 	'To'						=> '到',
 	'By'						=> '由',
 	'From'						=> '来自',
-	'For'						=> 'for',
+	'For'						=> '针对',
 	'ReturnToCommented'			=> '返回评论页面',
 	'AbandonedComment'			=> '此评论所属的页面已不存在！',
 
@@ -1068,7 +1068,7 @@ $wacko_translation = [
 		'4'		=> '署名-相同方式共享许可条款',
 		'5'		=> '署名-非商业性使用许可协议',
 		'6'		=> '属性',
-		'7'		=> 'CC0 1.0 Universal',
+		'7'		=> 'CC0 1.0 通用',
 		'8'		=> 'GNU 自由文档许可证',
 		'9'		=> '公有领域',
 		'10'	=> '版权所有',
@@ -1285,7 +1285,7 @@ $wacko_translation = [
 		'th' => '泰文',
 		'tr' => '土耳其语',
 		'uk' => '乌克兰语',
-		'vi' => 'Vietnamese',
+		'vi' => '越南语',
 		'zh' => '简体中文',
 		'zh-tw' => '繁体中文',
 	],
@@ -1329,9 +1329,9 @@ $wacko_translation = [
 	// norm multiples
 	'ByteDecimalShort'			=> ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'],
 	'ByteDecimalLong'			=> ['字节', 'Kb', 'Mb', 'Gb', 'Tb', 'Pb', 'Eb', 'Zb', 'Yb'],
-	'ByteBinaryShort'			=> ['B', 'Kb', 'Mb', 'Gb', 'Tb', 'Pb', 'Eb', 'Zb', 'Yb'],
+	'ByteBinaryShort'			=> ['B', 'KiB', 'MiB', 'GiB', 'TiB', 'PiB', 'EiB', 'ZiB', 'YiB'],
 	'ByteBinaryLong'			=> ['字节', 'Kb', 'Mb', 'Gb', 'Tb', 'Pb', 'Eb', 'Zb', 'Yb'],
-	'PixelDecimalShort'			=> ['像素（px）', 'KP', 'MP', 'GP', 'TP', 'PP', 'EP', 'ZP', 'YP'],
+	'PixelDecimalShort'			=> ['px', 'KP', 'MP', 'GP', 'TP', 'PP', 'EP', 'ZP', 'YP'],
 	'PixelDecimalLong'			=> ['像素', 'Kpx', 'Mpx', 'Gpx', 'Tpx', 'Ppx', 'Epx', 'Zpx', 'Ypx'],
 
 	// loading error
@@ -1364,7 +1364,7 @@ $wacko_translation = [
 	'LogRenamedPage2'			=> '。旧页面设置为与新页面的链接',
 	'LogSplittedPage'			=> '页面[[/%1]] 上的评论已拆分到页面 [[/%2]]',
 	'LogMergedPages'			=> '页面 %1 已合并到页面 [[/%2]]',
-	'LogCommentConvertedToPage'	=> 'Comment [[/%1]] converted to page [[/%2]]',
+	'LogCommentConvertedToPage'	=> '评论 [[/%1]] 已转换为页面 [[/%2]]',
 	'LogUserPasswordReminded'	=> '用户 ##%1## 请求密码恢复过程地址 ##%2##',
 	'LogUserPasswordRecovered'	=> '用户 ##%1## 成功恢复他忘记的密码',
 	'LogUserPasswordChanged'	=> '用户 ##%1## 已成功更新（更改） 他的密码',
@@ -1408,7 +1408,7 @@ $wacko_translation = [
 	'LogCategoryDebundled'		=> '类别 ##%1## 已解绑',
 	'LogCategoryGrouped'		=> '类别 ##%1## 与单词 ##%2## 分组',
 	'LogCategoryRemoved'		=> '类别 ##%1## 从数据库中删除',
-	'LogThumbnailGeneration'	=> 'Thumbnail generation %1 sec.',
+	'LogThumbnailGeneration'	=> '缩略图生成 %1 秒。',
 
 	'ErrorMinPHPVersion'		=> 'PHP版本必须大于 <strong>' . PHP_MIN_VERSION . '</strong>,' .
 									' 你的服务器似乎在运行一个 <strong>' . PHP_VERSION . '</strong>。' .

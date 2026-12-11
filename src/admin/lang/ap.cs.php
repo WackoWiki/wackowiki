@@ -56,8 +56,8 @@ $ap_translation = [
 	'Remove'					=> 'Odebrat',
 	'Enabled'					=> 'Povoleno',
 	'Disabled'					=> 'Zakázáno',
-	'None'						=> 'none',
-	'Mandatory'					=> 'Mandatory',
+	'None'						=> 'Nic',
+	'Mandatory'					=> 'Povinné',
 	'Admin'						=> 'Admin',
 	'Min'						=> 'Min.',
 	'Max'						=> 'Max.',
@@ -254,7 +254,7 @@ $ap_translation = [
 	// Main module
 	'MainNote'					=> 'Poznámka: Doporučuje se, aby byl pro administrativní údržbu dočasně zablokován přístup na dané místo.',
 
-	'PurgeSessions'				=> 'Purge',
+	'PurgeSessions'				=> 'Vyčistit',
 	'PurgeSessionsTip'			=> 'Vymazat všechny relace',
 	'PurgeSessionsConfirm'		=> 'Jste si jisti, že chcete odstranit všechny relace? Tímto se odhlásí všichni uživatelé.',
 	'PurgeSessionsExplain'		=> 'Vymazat všechny relace. Odhlásí se všechny uživatele zkrácením tabulky autora tokenu.',
@@ -296,7 +296,7 @@ $ap_translation = [
 	'TagsPanel'					=> 'Panel štítků:',
 	'TagsPanelInfo'				=> 'Výchozí zobrazení panelu štítků v dolní části stránky.',
 
-	'NavigationSection'			=> 'Navigation',
+	'NavigationSection'			=> 'Navigace',
 	'ShowPermalink'				=> 'Zobrazit trvalý odkaz:',
 	'ShowPermalinkInfo'			=> 'Výchozí zobrazení trvalého odkazu pro aktuální verzi stránky.',
 	'TocPanel'					=> 'Obsah panelu:',
@@ -308,7 +308,7 @@ $ap_translation = [
 	'MenuItems'					=> 'Položky nabídky:',
 	'MenuItemsInfo'				=> 'Výchozí počet zobrazených položek nabídky (může potřebovat podporu v šablonách).',
 
-	'HandlerSection'			=> 'Handlers',
+	'HandlerSection'			=> 'Handlery',
 	'HideRevisions'				=> 'Skrýt revize:',
 	'HideRevisionsInfo'			=> 'Výchozí zobrazení revizí stránky.',
 	'AttachmentHandler'			=> 'Povolit zpracování příloh:',
@@ -369,9 +369,9 @@ $ap_translation = [
 		'4'		=> 'aktuální stránka',
 	],
 
-	'XmlSitemap'				=> 'XML sitemap:',
+	'XmlSitemap'				=> 'Sitemap XML:',
 	'XmlSitemapInfo'			=> 'Vytvoří XML soubor nazvaný %1 uvnitř složky xml. Cestu k mapě stránek v souboru robots.txt můžete přidat do kořenového adresáře takto:',
-	'XmlSitemapGz'				=> 'Komprese XML sitemap',
+	'XmlSitemapGz'				=> 'Komprese XML sitemapu:',
 	'XmlSitemapGzInfo'			=> 'Pokud chcete, můžete zkompilovat textový soubor mapy stránek pomocí gzipu pro snížení požadavků na šířku pásma.',
 	'XmlSitemapTime'			=> 'Čas vytvoření mapy XML sitemap:',
 	'XmlSitemapTimeInfo'		=> 'Vygeneruje mapu stránek pouze jednou za daný počet dní. Nastavte na nulu pro generování každé změny stránky.',
@@ -400,7 +400,7 @@ $ap_translation = [
 	'LogoDisplayMode'			=> 'Režim zobrazení loga:',
 	'LogoDisplayModeInfo'		=> 'Určuje vzhled loga. Výchozí nastavení je vypnuto.',
 
-	'FaviconSection'			=> 'Oblíbená ikona',
+	'FaviconSection'			=> 'Favicon',
 	'SiteFavicon'				=> 'Oblíbené stránky:',
 	'SiteFaviconInfo'			=> 'Ikona zkratky nebo oblíbená je zobrazena v adresním řádku, záložkách a záložkách většiny prohlížečů. To přepíše oblíbenost šablony.',
 	'SiteFaviconTooBig'			=> 'Favicon je větší než 64 x 64 px.',
@@ -617,7 +617,7 @@ $ap_translation = [
 	'TlsSection'				=> 'Nastavení TLS',
 	'TlsConnection'				=> 'Připojení TLS:',
 	'TlsConnectionInfo'			=> 'Použít připojení zabezpečené TLS. <span class="cite">Aktivujte požadovaný TLS certifikát na serveru, jinak ztratíte přístup do admin panelu!</span><br>Také určuje, zda je nastavena vlajka zabezpečení cookie: <code>bezpečná</code> specifikuje, zda by cookies měly být posílány pouze prostřednictvím zabezpečených spojení.',
-	'TlsImplicit'				=> 'Mandatory TLS:',
+	'TlsImplicit'				=> 'TLS povinné:',
 	'TlsImplicitInfo'			=> 'Vynuceně znovu připojit klienta z HTTP k HTTPS. S vypnutou možností může klient prohlížet stránky přes otevřený kanál HTTP.',
 
 	'HttpSecurityHeaders'		=> 'HTTP hlavičky zabezpečení',
@@ -707,7 +707,7 @@ $ap_translation = [
 	'BracketsLinksInfo'			=> 'Zakáže <code>[[link]]</code> a <code>(link))</code> syntax.',
 	'Formatters'				=> 'Zakázat formátování:',
 	'FormattersInfo'			=> 'Zakáže syntaxi <code>%%code%%</code> , která se používá pro zvýrazňovače.',
-	'LegacyInlineCode'			=> 'Parse inline code',
+	'LegacyInlineCode'			=> 'Parsovat vložený kód',
 	'LegacyInlineCodeInfo'		=> 'Parse wiki značka uvnitř <code>##code##</code> (<span class="cite">zastaralá, bude odstraněna</span>)',
 
 	'DateFormatsSection'		=> 'Formáty data',
@@ -719,7 +719,7 @@ $ap_translation = [
 	'TimeFormatSecondsInfo'		=> '(hodiny, minuty, vteřiny)',
 	'NameDateMacro'				=> 'Formát <code>::@::</code> makro:',
 	'NameDateMacroInfo'			=> '(jméno, čas), např. <code>Uživatelské jméno (17.11.2016 16:48)</code>',
-	'Timezone'					=> 'Timezone:',
+	'Timezone'					=> 'Časové pásmo:',
 	'TimezoneInfo'				=> 'Časové pásmo pro zobrazení časů uživatelům, kteří nejsou přihlášeni (hosté). Přihlášení uživatelé mohou změnit své časové pásmo v nastavení uživatele.',
 	'AmericanDate'				=> 'Datum v americkém jazyce:',
 	'AmericanDateInfo'			=> 'Používá formát data kamery jako výchozí pro angličtinu.',
@@ -728,7 +728,7 @@ $ap_translation = [
 	'CanonicalInfo'				=> 'Všechny odkazy jsou vytvořeny jako absolutní URL ve tvaru %1. URL vzhledem k kořenovému adresáři serveru ve tvaru %2 by měla být upřednostněna.',
 	'LinkTarget'				=> 'Pokud jsou otevřeny externí odkazy:',
 	'LinkTargetInfo'			=> 'Otevře každý externí odkaz v novém okně prohlížeče. Přidá <code>target="_blank"</code> do syntaxe odkazu.',
-	'Noreferrer'				=> 'noreferr:',
+	'Noreferrer'				=> 'noreferrer:',
 	'NoreferrerInfo'			=> 'Vyžaduje, aby prohlížeč neposlal HTTP referer hlavičku, pokud uživatel dodržuje hypertextový odkaz. Přidá <code>rel="noreferrer"</code> k syntaxi odkazu.',
 	'Nofollow'					=> 'nofollow:',
 	'NofollowInfo'				=> 'Řekne vyhledávačům, že hypertextové odkazy by neměly ovlivnit pořadí stránek cílové stránky v indexu vyhledávače. Přidá <code>rel="nofollow"</code> do syntaxe odkazu.',
@@ -808,11 +808,11 @@ $ap_translation = [
 	'WantedPageInfo'			=> 'Stránka se seznamem chybějících stránek, na které je odkazováno (akce %1).',
 	'OrphanedPage'				=> 'Osiřelé stránky:',
 	'OrphanedPageInfo'			=> 'Stránka se seznamem existujících stránek není propojena prostřednictvím odkazů na žádnou jinou stránku (akce %1).',
-	'SandboxPage'				=> 'Sandbox:',
+	'SandboxPage'				=> 'Pískoviště:',
 	'SandboxPageInfo'			=> 'Stránka, kde mohou uživatelé procvičovat své znalosti wiki značky.',
 	'HelpPage'					=> 'Nápověda:',
 	'HelpPageInfo'				=> 'Část dokumentace pro práci s nástroji webu.',
-	'IndexPage'					=> 'Index:',
+	'IndexPage'					=> 'Rejstřík:',
 	'IndexPageInfo'				=> 'Stránka se seznamem všech stránek (akce %1).',
 	'RandomPage'				=> 'Náhodné:',
 	'RandomPageInfo'			=> 'Načte náhodnou stránku (akce %1).',
@@ -847,7 +847,7 @@ $ap_translation = [
 	'AllowMassemailDefaultInfo'	=> 'Posílejte zprávy pouze těm uživatelům, kteří povolili správcům zasílat jim informace e-mailem.',
 
 	// Resync settings
-	'Synchronize'				=> 'Synchronize',
+	'Synchronize'				=> 'Synchronizovat',
 	'UserStatsSynched'			=> 'Statistiky uživatelů synchronizovány.',
 	'PageStatsSynched'			=> 'Statistiky stránky synchronizovány.',
 	'FeedsUpdated'				=> 'RSS zdroje aktualizovány.',
@@ -871,7 +871,7 @@ $ap_translation = [
 
 	'Feeds'						=> 'Zdroje',
 	'FeedsInfo'					=> 'V případě přímé úpravy stránek v databázi nemusí obsah RSS zdrojů odrážet provedené změny. <br>Tato funkce synchronizuje RSS kanály s aktuálním stavem databáze.',
-	'XmlSiteMap'				=> 'XML Sitemap',
+	'XmlSiteMap'				=> 'Sitemap XML',
 	'XmlSiteMapInfo'			=> 'Tato funkce synchronizuje XML-Sitemap s aktuálním stavem databáze.',
 	'XmlSiteMapPeriod'			=> 'Období %1 dní. Poslední napsal %2.',
 	'XmlSiteMapView'			=> 'Zobrazit mapu stránek v novém okně.',
@@ -960,8 +960,8 @@ $ap_translation = [
 	'TranslitCaseFolding'		=> 'Převést názvy souborů na malá písmena:',
 	'TranslitCaseFoldingInfo'	=> 'Tato možnost je účinná pouze s aktivním překladem.',
 
-	'Thumbnails'				=> 'Thumbnails',
-	'CreateThumbnail'			=> 'Create thumbnail:',
+	'Thumbnails'				=> 'Náhledy',
+	'CreateThumbnail'			=> 'Vytvořit náhled:',
 	'CreateThumbnailInfo'		=> 'Vytvořte náhled ve všech možných situacích.',
 	'ImageQuality'				=> 'Předvolba kvality obrazu:',
 	'ImageQualityInfo'			=> 'Kvalita při škálování náhledu. Přednastavení, která vybírají hodnoty pro kodek, které vedou ke srovnatelnému perceptuálnímu výsledku.',
@@ -1022,9 +1022,9 @@ $ap_translation = [
 	'LogTo'                => 'Komu',
 	'LogSupportKey'        => 'Klíč podpory',
 	'LogContext'           => 'Kontext',
-	'LogTarget'            => 'Target',
+	'LogTarget'            => 'Cíl',
 	'LogUserAgent'         => 'Uživatelský agent',
-	'LogReferer'           => 'Odpovídající',
+	'LogReferer'           => 'Referer',
 	'LogTotal'             => 'Celkem',
 	'LogFilteredBy'        => 'Filtrováno podle',
 	'LogClearFilter'       => 'Vymazat filtr',
@@ -1113,7 +1113,7 @@ $ap_translation = [
 	'BackupData'				=> 'Údaje',
 	'BackupFolder'				=> 'Složka',
 	'BackupTable'				=> 'Stupeň úvěrové kvality 1',
-	'BackupCluster'				=> 'Cluster:',
+	'BackupCluster'				=> 'Skupina:',
 	'BackupFiles'				=> 'Soubory',
 	'BackupNote'				=> 'Pozn.:',
 	'BackupSettings'			=> 'Zadejte požadované schéma zálohy.<br>' .
@@ -1286,7 +1286,7 @@ $ap_translation = [
 	'ServerOS'					=> 'OS',
 	'ServerName'				=> 'Název serveru',
 	'WebServer'					=> 'Webový server',
-	'HttpProtocol'				=> 'HTTP Protocol',
+	'HttpProtocol'				=> 'Protokol HTTP',
 	'DbVersion'					=> 'Databáze',
 	'SqlModesGlobal'			=> 'Globální SQL módy',
 	'SqlModesSession'			=> 'Relace SQL režimů',
@@ -1297,7 +1297,7 @@ $ap_translation = [
 	'PostMaxSize'				=> 'Maximální velikost příspěvku',
 	'MaxExecutionTime'			=> 'Maximální doba provádění',
 	'SessionPath'				=> 'Cesta k relaci',
-	'PhpDefaultCharset'			=> 'PHP default charset',
+	'PhpDefaultCharset'			=> 'Výchozí znaková sada PHP',
 	'GZipCompression'			=> 'Komprese GZip',
 	'PhpExtensions'				=> 'PHP rozšíření',
 	'ApacheModules'				=> 'Moduly Apache',
@@ -1341,7 +1341,7 @@ $ap_translation = [
 	'BbEnableInfo'				=> 'Všechna ostatní nastavení lze změnit ve složce nastavení %1.',
 	'BbStats'					=> 'Špatné chování zablokovalo pokusy o přístup %1 za posledních 7 dní.',
 
-	'BbSummary'					=> 'Summary',
+	'BbSummary'					=> 'Souhrn',
 	'BbLog'						=> 'Záznamy',
 	'BbSettings'				=> 'Nastavení',
 	'BbWhitelist'				=> 'Seznam povolených',
@@ -1408,7 +1408,7 @@ $ap_translation = [
 	// --> Settings
 	'BbSettingsUpdated'			=> 'Aktualizováno nastavení špatného chování',
 	'BbLogRequest'				=> 'Logování HTTP požadavku',
-	'BbLogVerbose'				=> 'Verbose',
+	'BbLogVerbose'				=> 'Podrobně',
 	'BbLogNormal'				=> 'Normální (doporučeno)',
 	'BbLogOff'					=> 'Nelogovat (není doporučeno)',
 	'BbSecurity'				=> 'Zabezpečení',
@@ -1459,7 +1459,7 @@ $ap_translation = [
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => 'Povolit kontroly DNSBL',
 	'BbDnsblLists'           => 'Seznam DNSBL (jeden na řádek)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => 'Výchozí: zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => 'Omezení sazeb',
 	'BbRateLimitEnabled'     => 'Povolit omezení rychlosti',
@@ -1502,14 +1502,14 @@ $ap_translation = [
 	'BbAdvancedHint'      => 'Většina operátorů by to neměla měnit.',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => 'Předvolba botů',
 	'BbPresetInfo'        => 'Kterí roboti poznávají. "minimální" (výchozí) je nejrychlejší; "full" je nejdůkladnější.',
 	'BbStrictness'        => 'Blokování pozice',
 	'BbStrictnessInfo'    => 'pouze monitoruje logy, ale nic nebloková; normální bloky ověřily útočníky; přísné bloky agresivně.',
 	'BbLoggingMode'       => 'Logování',
 	'BbLoggingModeInfo'   => 'Normální (doporučeno), Verbose (logs každý požadavek), Vypnuto',
 	'BbLogModeNormal'     => 'Normální',
-	'BbLogModeVerbose'    => 'Verbose',
+	'BbLogModeVerbose'    => 'Podrobně',
 	'BbLogModeOff'        => 'Vypnuto',
 	'BbBehindProxy'       => 'Stránka je za reverzní proxy nebo CDN',
 	'BbBehindProxyInfo'   => 'Povolit, pokud za Cloudflare, AWS, GCP, rychle, atd. Musíte přidat rozsah IP proxy v Advanced — bez nich nelze určit skutečné IP adresy klienta.',
@@ -1600,7 +1600,7 @@ $ap_translation = [
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => 'Pouze pomalé',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => 'Rozsah dat',
 	'BbChipResolved'         => 'Vyřešeno',
 	'BbChipStatusCode' => 'Stavový kód',
 	'BbChipIp'         => 'IP adresa',
@@ -1633,7 +1633,7 @@ $ap_translation = [
 	'BbAdvancedFilters'     => 'Pokročilé filtry',
 	'BbDateFrom'            => 'Od',
 	'BbDateTo'              => 'Komu',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'Hash JA3',
 	'BbSlowOnly'            => 'Pouze pomalé požadavky (>1)',
 
 	// === Resolved workflow ===
@@ -1654,7 +1654,7 @@ $ap_translation = [
 	'BbBulkHint'                => 'Nejprve zaškrtněte řádky a poté klikněte na akci.',
 	'BbNoItemsSelected'         => 'Nebyly vybrány žádné položky',
 	'BbBulkDeleted'             => 'Smazáno %1 položek protokolu',
-	'BbBulkWhitelisted'         => 'Added %1 IPs to whitelist',
+	'BbBulkWhitelisted'         => 'Přidáno %1 IP adres do seznamu povolených',
 	'BbBulkResolved'            => 'Označit položky %1 jako vyřešeny',
 	'BbBulkUnresolved'          => 'Označit %1 položky jako nevyřešené',
 	'BbMarkAll'                 => 'Označit všechny řádky na této stránce',
@@ -1697,8 +1697,8 @@ $ap_translation = [
 	'BbPresetMinimal'        => 'Minimální (výchozí)',
 	'BbPresetFull'           => 'Plné',
 	'BbPresetVerifiedOnly'   => 'Pouze ověřeno',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => 'Bez AI',
+	'BbPresetNoSeo'          => 'Bez SEO',
 	'BbPresetEuOnly'         => 'Pouze EU',
 	'BbPresetHumanOnly'      => 'Pouze pro člověka',
 	'BbPresetCustom'         => 'Vlastní',
@@ -1709,10 +1709,10 @@ $ap_translation = [
 	'BbStrictnessStrict'      => 'Striktní',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => 'Vestavěné (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
-	'BbChallengeProviderTurnstile' => 'Stříbrnice',
+	'BbChallengeProviderTurnstile' => 'Cloudflare Turnstile',
 
 	// === Head Request Detection (newly translated form labels) ===
 	'BbEnableHeadRequest'        => 'Povolit detekci požadavku na hlavu',
@@ -1749,7 +1749,7 @@ $ap_translation = [
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'Vyhledávač',
-	'BbCatAiCrawler'       => 'AI Crawler',
+	'BbCatAiCrawler'       => 'Robot umělé inteligence',
 	'BbCatSocialCrawler'   => 'Sociální rváč',
 	'BbCatSeoCrawler'      => 'SEO rváč',
 	'BbCatArchiveCrawler'  => 'Archivovat rváč',

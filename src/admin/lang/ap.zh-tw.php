@@ -377,7 +377,7 @@ $ap_translation = [
 	'XmlSitemapTimeInfo'		=> '在指定天數內只產生一次 Sitemap，輸入零表示每次頁面變更都重新產生。',
 
 	'SearchSection'				=> '搜尋',
-	'OpenSearch'				=> 'OpenSearch：',
+	'OpenSearch'				=> 'OpenSearch:',
 	'OpenSearchInfo'			=> '在 XML 資料夾中建立 OpenSearch 描述檔，並在 HTML 標頭中啟用搜尋外掛的自動偵測。',
 	'SearchEngineVisibility'	=> '阻擋搜尋引擎（Search Engine Visibility）：',
 	'SearchEngineVisibilityInfo'=> '阻擋搜尋引擎，但允許一般訪客。會覆蓋頁面設定。<br>阻止搜尋引擎索引此網站，是否遵守取決於搜尋引擎本身。',
@@ -687,7 +687,7 @@ $ap_translation = [
 	'FormatterSettingsInfo'		=> '一組用於微調平台的參數。除非您確定需求，否則請勿變更。',
 	'FormatterSettingsUpdated'	=> '已更新格式化設定',
 
-	'TextHandlerSection'		=> '文字處理器',
+	'TextHandlerSection'		=> '文字處理器：',
 	'Typografica'				=> '排版校正：',
 	'TypograficaInfo'			=> '停用此項可略微加快新增留言與儲存頁面的處理速度。',
 	'Paragrafica'				=> '段落標記：',
@@ -1398,7 +1398,7 @@ $ap_translation = [
 	'BbIpAddressInfo'			=> '要加入白名單的 IP 位址或 CIDR 格式的地址範圍（每行一筆）',
 	'BbUrl'						=> 'URL',
 	'BbUrlInfo'					=> '以網站主機名稱後的 / 開頭的 URL 片段（每行一筆）',
-	'BbUserAgent'				=> 'User Agent',
+	'BbUserAgent'				=> '使用者代理程式',
 	'BbUserAgentInfo'			=> '要加入白名單的使用者代理字串（每行一筆）',
 
 	// --> Settings

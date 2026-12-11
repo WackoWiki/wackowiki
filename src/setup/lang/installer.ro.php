@@ -26,10 +26,10 @@ $lang = [
 	'registration_page'	=> 'Înregistrare',
 	'password_page'		=> 'Parolă',
 
-	'whatsnew_page'		=> 'WhatsNew',
+	'whatsnew_page'		=> 'CeEsteNou',
 	'changes_page'		=> 'Modificări',
 	'comments_page'		=> 'Comentat',
-	'index_page'		=> 'PageIndex',
+	'index_page'		=> 'IndexPagină',
 
 	'random_page'		=> 'Aleator',
 	#'help_page'			=> 'Help',
@@ -140,7 +140,7 @@ $lang = [
 'DbSqlModeDesc'					=> 'Modul SQL pe care doriţi să-l utilizaţi.',
 'DbVendor'						=> 'Furnizor',
 'DbVendorDesc'					=> 'Furnizorul bazei de date pe care il folositi.',
-'DbCharset'						=> 'Charset',
+'DbCharset'						=> 'Set de caractere',
 'DbCharsetDesc'					=> 'Baza de date pe care doriţi să o folosiţi.',
 'DbEngine'						=> 'Motor',
 'DbEngineDesc'					=> 'Motorul bazei de date pe care doriți să îl folosiți.',

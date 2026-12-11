@@ -184,7 +184,7 @@ $wacko_translation = [
 
 	'PrivacyPolicy'				=> 'Privaatsuspoliitika',
 	'TermsOfUse'				=> 'Kasutustingimused',
-	'AcceptTermsOfUse'			=> ' Nõustun kasutustingimustega',
+	'AcceptTermsOfUse'			=> 'Olen lugenud, arusaan ja nõustun saidi kasutustingimustega.',
 
 	'ShowComments'				=> 'Näita kommentaare ja vastuse blanketti',
 	'HideComments'				=> 'Varja kommentaar/vorm',
@@ -1068,8 +1068,8 @@ $wacko_translation = [
 		'4'		=> 'Viitamine – samadel tingimustel jagamine',
 		'5'		=> 'Viitamine – mittekaubanduslik',
 		'6'		=> 'Viitamine',
-		'7'		=> 'CC0 1.0 Universal',
-		'8'		=> 'GNU Free Documentation License',
+		'7'		=> 'CC0 1.0 Universalne',
+		'8'		=> 'GNU vaba dokumentatsiooni litsents',
 		'9'		=> 'Avalik domeen / vaba kasutus',
 		'10'	=> 'Kõik õigused kaitstud',
 	],

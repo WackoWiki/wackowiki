@@ -811,13 +811,13 @@ $ap_translation = [
 	'WantedPageInfo'			=> 'Leathanach le liosta na leathanach atá ar iomarc agus a thagann tagairt orthu (gníomh %1).',
 	'OrphanedPage'				=> 'Leathanacháin dithréimíoch:',
 	'OrphanedPageInfo'			=> 'Leathanach le liosta na leathanach atá ann agus nach bhfuil nasc acu le haon leathanach eile (gníomh %1).',
-	'SandboxPage'				=> 'Sandbox:',
+	'SandboxPage'				=> 'Grianbhos:',
 	'SandboxPageInfo'			=> 'Leathanach inar féidir le húsáideoirí a chleachtadh ar a scileanna marcála vicí.',
 	'HelpPage'					=> 'Cabhrú:',
 	'HelpPageInfo'				=> 'An rann cumarsáide le haghaidh oibriú le huirliseí an láithreáin.',
 	'IndexPage'					=> 'Innéacs:',
 	'IndexPageInfo'				=> 'Leathanach le liosta gach leathanach (gníomh %1).',
-	'RandomPage'				=> 'Random:',
+	'RandomPage'				=> 'Randam:',
 	'RandomPageInfo'			=> 'Luchtaíonn sé leathanach random (gníomh %1).',
 
 
@@ -1529,7 +1529,7 @@ $ap_translation = [
 	'BbAdvOnDemandRefresh'=> 'Nuashonrú ar an Látarchéad',
 	'BbAdvHttpbl'         => 'Project Honeypot http:BL',
 	'BbAdvDnsbl'          => 'DNSBL',
-	'BbAdvChallenge'      => 'Challenge / CAPTCHA',
+	'BbAdvChallenge'      => 'Dúshlán / CAPTCHA',
 	'BbAdvPerformance'    => 'Feidhmíocht',
 	'BbAdvGeoip'          => 'Bacú GeoIP / ASN',
 	'BbAdvFingerprints'   => 'Méitíreachtaí TLS / HTTP/2',
@@ -1744,7 +1744,7 @@ $ap_translation = [
 
 	// === Bot category list titles + hint ===
 	'BbListBlocked'   => 'Blocáilte',
-	'BbListChallenge' => 'Challenge (CAPTCHA)',
+	'BbListChallenge' => 'Dúshlán (CAPTCHA)',
 	'BbListLogOnly'   => 'Log amháin (gan enforcement)',
 	'BbListAllowed'   => 'Ceadaithe go sonrach',
 	'BbListHint'      => 'Gníomhartha na catagóirí sa liosta seo, gan páirt baint le réamhshocrú na catagóire.',

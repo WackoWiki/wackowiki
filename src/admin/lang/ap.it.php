@@ -56,7 +56,7 @@ $ap_translation = [
 	'Remove'					=> 'Rimuovere',
 	'Enabled'					=> 'Abilitata',
 	'Disabled'					=> 'Disabilitata',
-	'None'						=> 'none',
+	'None'						=> 'Nessuno',
 	'Mandatory'					=> 'Obbligatorio',
 	'Admin'						=> 'Amministratore',
 	'Min'						=> 'Min',
@@ -323,7 +323,7 @@ $ap_translation = [
 	'DefaultDiffModeSettingInfo'=> 'Modalità diff preselezionata.',
 	'AllowedDiffMode'			=> 'Modalità diff consentite:',
 	'AllowedDiffModeInfo'		=> 'Si consiglia di selezionare solo l\'insieme di modalità di diff che si desidera utilizzare, altrimenti tutte le modalità di diff sono selezionate.',
-	'NotifyDiffMode'			=> 'Notifica modalità diff',
+	'NotifyDiffMode'			=> 'Notifica modalità diff:',
 	'NotifyDiffModeInfo'		=> 'Modalità di confronto utilizzata per le notifiche nel corpo dell\'email.',
 
 	'EditingSection'			=> 'Modifica',
@@ -623,7 +623,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'TlsSection'				=> 'Impostazioni TLS',
 	'TlsConnection'				=> 'Connessione TLS:',
 	'TlsConnectionInfo'			=> 'Usa la connessione TLS. <span class="cite">Attiva il certificato TLS preinstallato richiesto sul server, altrimenti perderai l\'accesso al pannello amministratore!</span><br>Determina anche se è impostato il Contrassegno Cookie Sicuro: il flag <code>secure</code> specifica se i cookie devono essere inviati solo tramite connessioni protette.',
-	'TlsImplicit'				=> 'Mandatory TLS:',
+	'TlsImplicit'				=> 'TLS obbligatorio:',
 	'TlsImplicitInfo'			=> 'Con la forza ricollegare il client da HTTP a HTTPS. Con l\'opzione disabilitata, il client può navigare il sito attraverso un canale HTTP aperto.',
 
 	'HttpSecurityHeaders'		=> 'Intestazioni Di Sicurezza Http',
@@ -694,7 +694,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'FormatterSettingsInfo'		=> 'Gruppo di parametri responsabili per la messa a punto del sito. Non cambiarli a meno che non si è sicuri delle loro azioni.',
 	'FormatterSettingsUpdated'	=> 'Impostazioni di formattazione aggiornate',
 
-	'TextHandlerSection'		=> 'Gestore Testo:',
+	'TextHandlerSection'		=> 'Gestore di testo:',
 	'Typografica'				=> 'Revisore tipografico:',
 	'TypograficaInfo'			=> 'Disabilitare questa opzione accelererà i processi di aggiunta di commenti e salvataggio delle pagine.',
 	'Paragrafica'				=> 'Marcature Paragrafica:',
@@ -704,7 +704,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'SafeHtml'					=> 'Filtraggio HTML:',
 	'SafeHtmlInfo'				=> 'Previene il salvataggio di oggetti HTML pericolosi. Spegnere il filtro su un sito aperto con supporto HTML è <span class="underline">estremamente</span> indesiderabile!',
 
-	'WackoFormatterSection'		=> 'Wiki Text Formatter (Wacko Formatter)',
+	'WackoFormatterSection'		=> 'Formattatore testi wiki (Wacko Formatter)',
 	'X11colors'					=> 'Uso di colori X11:',
 	'X11colorsInfo'				=> 'Estende i colori disponibili per lo sfondo <code>??(colore)??</code> e <code>!!(colore) testo!!</code>Disabilitare questa opzione velocizza i processi di aggiunta di commenti e salvataggio di pagine.',
 	'WikiLinks'					=> 'Disabilita link wiki:',
@@ -713,7 +713,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'BracketsLinksInfo'			=> 'Disabilita la sintassi <code>[[link]]</code> e <code>((link))</code>.',
 	'Formatters'				=> 'Disabilita formatori:',
 	'FormattersInfo'			=> 'Disabilita la sintassi <code>%%code%%</code> , usata per gli evidenziatori.',
-	'LegacyInlineCode'			=> 'Parse inline code',
+	'LegacyInlineCode'			=> 'Analizza il codice in linea',
 	'LegacyInlineCodeInfo'		=> 'Analizza markup wiki all\'interno di <code>##code##</code> (<span class="cite">deprecato, verrà rimosso</span>)',
 
 	'DateFormatsSection'		=> 'Formati Data',
@@ -814,7 +814,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'WantedPageInfo'			=> 'Pagina con un elenco di pagine mancanti che sono referenziate (azione %1).',
 	'OrphanedPage'				=> 'Pagine orfane:',
 	'OrphanedPageInfo'			=> 'La pagina con un elenco di pagine esistenti non è correlata tramite link ad altre pagine (azione %1).',
-	'SandboxPage'				=> 'Sandbox:',
+	'SandboxPage'				=> 'Area di prova:',
 	'SandboxPageInfo'			=> 'Pagina dove gli utenti possono praticare le loro abilità di markup wiki.',
 	'HelpPage'					=> 'Aiuto:',
 	'HelpPageInfo'				=> 'La sezione documentazione per lavorare con gli strumenti del sito.',
@@ -830,7 +830,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 
 	'EmailNotification'			=> 'Notifica email:',
 	'EmailNotificationInfo'		=> 'Consenti notifiche email. Imposta su Abilitato per abilitare le notifiche via email, disabilitato per disabilitarle. Notare che disabilitare le notifiche email non ha alcun effetto sulle email generate come parte del processo di registrazione utente.',
-	'Autosubscribe'				=> 'Autosubscribe:',
+	'Autosubscribe'				=> 'Abbonamento automatico:',
 	'AutosubscribeInfo'			=> 'Notifica automaticamente il proprietario delle modifiche della pagina.',
 
 	'NotificationSection'		=> 'Impostazioni Di Notifica Utente Predefinite',
@@ -966,7 +966,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'TranslitCaseFolding'		=> 'Converte i nomi dei file in minuscolo:',
 	'TranslitCaseFoldingInfo'	=> 'Questa opzione è efficace solo con la traslitterazione attiva.',
 
-	'Thumbnails'				=> 'Thumbnails',
+	'Thumbnails'				=> 'Anteprime',
 	'CreateThumbnail'			=> 'Crea miniatura:',
 	'CreateThumbnailInfo'		=> 'Crea miniatura in tutte le situazioni possibili.',
 	'ImageQuality'				=> 'Preset Qualità Immagine:',
@@ -1028,8 +1028,8 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'LogTo'                => 'A',
 	'LogSupportKey'        => 'Chiave di supporto',
 	'LogContext'           => 'Contesto',
-	'LogTarget'            => 'Target',
-	'LogUserAgent'         => 'User agent',
+	'LogTarget'            => 'Destinazione',
+	'LogUserAgent'         => 'Agente utente',
 	'LogReferer'           => 'Referente',
 	'LogTotal'             => 'Totale',
 	'LogFilteredBy'        => 'Filtrato per',
@@ -1208,7 +1208,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'UsersInfo'					=> 'Qui puoi cambiare le informazioni dei tuoi utenti e alcune opzioni specifiche.',
 
 	'UsersAdded'				=> 'Utente aggiunto',
-	'UsersDeleteInfo'			=> '[User delete Info here..]',
+	'UsersDeleteInfo'			=> 'Elimina utente:',
 	'EditButton'				=> 'Modificare',
 	'UsersAddNew'				=> 'Aggiungi nuovo utente',
 	'UsersDelete'				=> 'Sei sicuro di voler rimuovere l’utente %1?',
@@ -1292,7 +1292,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'ServerOS'					=> 'OS',
 	'ServerName'				=> 'Nome del server',
 	'WebServer'					=> 'Server web',
-	'HttpProtocol'				=> 'HTTP Protocol',
+	'HttpProtocol'				=> 'Protocollo HTTP',
 	'DbVersion'					=> 'Database',
 	'SqlModesGlobal'			=> 'Modalità SQL Globale',
 	'SqlModesSession'			=> 'Sessione Modalità SQL',
@@ -1303,7 +1303,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'PostMaxSize'				=> 'Dimensione massima post',
 	'MaxExecutionTime'			=> 'Tempo massimo di esecuzione',
 	'SessionPath'				=> 'Percorso sessione',
-	'PhpDefaultCharset'			=> 'PHP default charset',
+	'PhpDefaultCharset'			=> 'Set di caratteri predefinito di PHP',
 	'GZipCompression'			=> 'Compressione GZip',
 	'PhpExtensions'				=> 'Estensioni PHP',
 	'ApacheModules'				=> 'Moduli Apache',
@@ -1347,7 +1347,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'BbEnableInfo'				=> 'Tutte le altre impostazioni possono essere modificate nella cartella di configurazione %1.',
 	'BbStats'					=> 'Comportamento errato ha bloccato i tentativi di accesso %1 negli ultimi 7 giorni.',
 
-	'BbSummary'					=> 'Summary',
+	'BbSummary'					=> 'Riepilogo',
 	'BbLog'						=> 'Registro',
 	'BbSettings'				=> 'Preferenze',
 	'BbWhitelist'				=> 'Whitelist',
@@ -1408,13 +1408,13 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'BbIpAddressInfo'			=> 'Intervalli di indirizzi IP o formato CIDR da inserire nella whitelist (uno per riga)',
 	'BbUrl'						=> 'URL',
 	'BbUrlInfo'					=> 'Frammenti di URL che iniziano con / dopo il tuo hostname del sito web (uno per riga)',
-	'BbUserAgent'				=> 'User Agent',
+	'BbUserAgent'				=> 'Agente utente',
 	'BbUserAgentInfo'			=> 'Stringhe dell\'agente utente da inserire nella whitelist (una per riga)',
 
 	// --> Settings
 	'BbSettingsUpdated'			=> 'Impostazioni di comportamento errate aggiornate',
 	'BbLogRequest'				=> 'Richiesta di registrazione HTTP',
-	'BbLogVerbose'				=> 'Verbose',
+	'BbLogVerbose'				=> 'Dettagliato',
 	'BbLogNormal'				=> 'Normale (raccomandato)',
 	'BbLogOff'					=> 'Non registrare (non consigliato)',
 	'BbSecurity'				=> 'Sicurezza',
@@ -1424,7 +1424,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'BbOffsiteFormsInfo'		=> 'richiesto per OpenID; aumenta lo spam ricevuto',
 	'BbHttpbl'					=> 'http:BL',
 	'BbHttpblInfo'				=> 'Per utilizzare le funzionalità http:BL di Bad Behaviour è necessario disporre di un %1',
-	'BbHttpblKey'				=> 'http:BL Access Key',
+	'BbHttpblKey'				=> 'Chiave di accesso http:BL',
 	'BbHttpblThreat'			=> 'Livello minimo di minaccia (25 è raccomandato)',
 	'BbHttpblMaxage'			=> 'Età massima dei dati (30 è raccomandata)',
 	'BbReverseProxy'			=> 'Bilanciatore Del Proxy/Carico Inverso',
@@ -1454,18 +1454,18 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'BbEnableDynamicIp'        => 'Abilita Recupero Intervallo Ip Dinamico',
 	'BbEnableDynamicIpInfo'    => 'Recuperare le gamme IP ufficiali da Google, Bing, OpenAI, Anthropic, Apple, ecc (cache 24h, stale fallback 7 giorni).',
 
-	'BbAiCrawlers'           => 'AI Crawler Control',
+	'BbAiCrawlers'           => 'Controllo dei crawler AI',
 	'BbBlockUnverifiedAi'    => 'Blocca cingoli AI non verificati',
 	'BbBlockUnverifiedAiInfo' => 'Blocca cingoli AI che falliscono la verifica DNS/IP (spoofed bots).',
-	'BbStrictAi'             => 'Strict AI mode (block even verified unallowed AI)',
+	'BbStrictAi'             => 'Modalità AI rigorosa (blocca anche le AI verificate ma non consentite)',
 	'BbStrictAiInfo'         => 'Blocca TUTTI i crawler AI non nella lista consentita, anche se verificati.',
 	'BbAllowedAiCrawlers'    => 'Ai token crawler consentiti (uno per riga)',
-	'BbAllowedAiCrawlersInfo' => 'Tokens: GPTBot, ClaudeBot, Google-Extended, PerplexityBot, Meta-ExternalAgent, Applebot-Extended, CCBot, ia_archiver',
+	'BbAllowedAiCrawlersInfo' => 'Token: GPTBot, ClaudeBot, Google-Extended, PerplexityBot, Meta-ExternalAgent, Applebot-Extended, CCBot, ia_archiver',
 
 	'BbDnsbl'                => 'DNSBL / http:BL',
 	'BbDnsblEnabled'         => 'Abilita controlli DNSBL',
 	'BbDnsblLists'           => 'Elenchi DNSBL (uno per riga)',
-	'BbDnsblListsInfo'       => 'Default: zen.spamhaus.org, bl.spamcop.net',
+	'BbDnsblListsInfo'       => 'Predefinito: zen.spamhaus.org, bl.spamcop.net',
 
 	'BbRateLimits'           => 'Limite Di Tasso',
 	'BbRateLimitEnabled'     => 'Abilita limitazione di velocità',
@@ -1508,22 +1508,22 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'BbAdvancedHint'      => 'La maggior parte degli operatori non dovrebbe dover cambiarle.',
 
 	// === Basic knobs ===
-	'BbPreset'            => 'Bot preset',
+	'BbPreset'            => 'Preimpostazione bot',
 	'BbPresetInfo'        => 'Quali bot riconoscere. "minimal" (predefinito) è più veloce; "pieno" è più accurato.',
 	'BbStrictness'        => 'Bloccare la postura',
 	'BbStrictnessInfo'    => 'i log solo monitor, ma non blocca nulla; i blocchi normali hanno verificato gli aggressori; i blocchi severi aggressivamente.',
 	'BbLoggingMode'       => 'Registrazione',
 	'BbLoggingModeInfo'   => 'Normale (raccomandata), Verbosio (registra ogni richiesta), Off',
 	'BbLogModeNormal'     => 'Normale',
-	'BbLogModeVerbose'    => 'Verbose',
-	'BbLogModeOff'        => 'Off',
+	'BbLogModeVerbose'    => 'Dettagliato',
+	'BbLogModeOff'        => 'Spento',
 	'BbBehindProxy'       => 'Il sito è dietro un proxy inverso o CDN',
 	'BbBehindProxyInfo'   => 'Abilita se dietro Cloudflare, AWS, GCP, Fastly, ecc Devi aggiungere gli intervalli IP del proxy in Avanzate — senza di loro, gli IP del client reale non possono essere determinati.',
 
 	// === Advanced section headers ===
-	'BbAdvCore'           => 'Core',
+	'BbAdvCore'           => 'Nucleo',
 	'BbAdvReverseProxy'   => 'Proxy Inverso',
-	'BbAdvAiCrawlers'     => 'AI Crawlers',
+	'BbAdvAiCrawlers'     => 'Crawler AI',
 	'BbAdvBotCategories'  => 'Categorie Bot',
 	'BbAdvDnsVerification'=> 'Verifica DNS',
 	'BbAdvRateLimits'     => 'Limite Di Tasso',
@@ -1606,7 +1606,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 
 	// === Active-filter chips ===
 	'BbChipSlow'             => 'Solo lento',
-	'BbChipDate'             => 'Date range',
+	'BbChipDate'             => 'Intervallo di date',
 	'BbChipResolved'         => 'Risolto',
 	'BbChipStatusCode' => 'Codice di stato',
 	'BbChipIp'         => 'IP',
@@ -1639,7 +1639,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'BbAdvancedFilters'     => 'Filtri avanzati',
 	'BbDateFrom'            => 'Da',
 	'BbDateTo'              => 'A',
-	'BbJa3'                 => 'JA3 hash',
+	'BbJa3'                 => 'Hash JA3',
 	'BbSlowOnly'            => 'Solo richieste lente (>1s)',
 
 	// === Resolved workflow ===
@@ -1681,7 +1681,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'BbStatus_blocked.malicious_ua'       => 'User-Agent Malintenzionato',
 	'BbStatus_blocked.attack_pattern'     => 'Attacco payload rilevato',
 	'BbStatus_blocked.dnsbl'              => 'Corrispondenza DNSBL',
-	'BbStatus_blocked.httpbl'             => 'http:BL match',
+	'BbStatus_blocked.httpbl'             => 'Corrispondenza http:BL',
 	'BbStatus_blocked.behavioral'         => 'Anomalia comportamentale',
 	'BbStatus_blocked.fingerprint'        => 'Impronta digitale errata',
 	'BbStatus_blocked.rate_limit'         => 'Limite di velocità superato',
@@ -1703,8 +1703,8 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'BbPresetMinimal'        => 'Minimo (predefinito)',
 	'BbPresetFull'           => 'Pieno',
 	'BbPresetVerifiedOnly'   => 'Solo Verificato',
-	'BbPresetNoAi'           => 'No-AI',
-	'BbPresetNoSeo'          => 'No-SEO',
+	'BbPresetNoAi'           => 'No AI',
+	'BbPresetNoSeo'          => 'No SEO',
 	'BbPresetEuOnly'         => 'Solo UE',
 	'BbPresetHumanOnly'      => 'Unicamente Umana',
 	'BbPresetCustom'         => 'Personalizzato',
@@ -1712,10 +1712,10 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	// === Strictness dropdown ===
 	'BbStrictnessMonitorOnly' => 'Solo Monitoraggio',
 	'BbStrictnessNormal'      => 'Normale',
-	'BbStrictnessStrict'      => 'Strict',
+	'BbStrictnessStrict'      => 'Rigoroso',
 
 	// === Challenge provider dropdown ===
-	'BbChallengeProviderBuiltin'   => 'Builtin (PoW)',
+	'BbChallengeProviderBuiltin'   => 'Integrato (PoW)',
 	'BbChallengeProviderHcaptcha'  => 'hCaptcha',
 	'BbChallengeProviderRecaptcha' => 'reCAPTCHA v3',
 	'BbChallengeProviderTurnstile' => 'Cloudflare Turnstile',
@@ -1741,7 +1741,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'BbOnDemandBotIdsPlaceholder' => 'googlebot, gptbot, claude…',
 
 	// === Fingerprint field labels ===
-	'BbFpBadJa3'          => 'Bad JA3',
+	'BbFpBadJa3'          => 'JA3 errato',
 	'BbFpBadH2'           => 'Male H2',
 	'BbFpBotHeaderOrders' => 'Ordini Intestazione Bot',
 	'BbFpExpectedJa3'     => 'JA3 Atteso',
@@ -1755,13 +1755,13 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 
 	// === Bot category dropdown labels (manage filter) ===
 	'BbCatSearchEngine'    => 'Motore Di Ricerca',
-	'BbCatAiCrawler'       => 'AI Crawler',
+	'BbCatAiCrawler'       => 'Crawler AI',
 	'BbCatSocialCrawler'   => 'Strisciatore Sociale',
-	'BbCatSeoCrawler'      => 'SEO Crawler',
+	'BbCatSeoCrawler'      => 'Crawler SEO',
 	'BbCatArchiveCrawler'  => 'Archivio Crawler',
 	'BbCatMonitoring'      => 'Monitoraggio',
 	'BbCatFeedReader'      => 'Lettore Feed',
-	'BbCatShoppingCrawler' => 'Shopping Crawler',
+	'BbCatShoppingCrawler' => 'Crawler shopping',
 	'BbCatCloudInfra'      => 'Infrastruttura Cloud',
 	'BbCatSecurityScanner' => 'Scanner Di Sicurezza',
 	'BbCatResidentialProxy'=> 'Proxy Residenziale',
@@ -1769,7 +1769,7 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'BbCatUnknown'         => 'Sconosciuto',
 
 	// === Placeholders ===
-	'BbJa3Placeholder' => '32-char hash',
+	'BbJa3Placeholder' => 'hash di 32 caratteri',
 
 	// === Summary severity group labels ===
 	'BbSevAttackPatterns' => 'Modelli di attacco',
