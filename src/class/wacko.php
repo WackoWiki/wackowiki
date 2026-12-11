@@ -8292,6 +8292,26 @@ class Wacko
 		return is_array($profile) ? ($profile[$setting] ?? null) : null;
 	}
 
+	/**
+	 * The colour scheme of the visitor of the request.
+	 *
+	 * The setting of the visitor when the visitor has one, the setting of the
+	 * wiki otherwise. The modes are the ones of the settings: 0 = automatic,
+	 * 1 = light, 2 = dark.
+	 *
+	 * @return string	'auto', 'light' or 'dark'.
+	 */
+	function color_scheme(): string
+	{
+		$color_scheme = (int) ($this->get_user_setting('color_scheme') ?? $this->db->color_scheme ?? 0);
+
+		return match ($color_scheme) {
+			1		=> 'light',
+			2		=> 'dark',
+			default	=> 'auto',
+		};
+	}
+
 	// set/update specific element of user session array
 	// !!! BE CAREFUL NOT TO SAVE GUEST VALUES UNDER REGISTERED USER ARRAY !!!
 	// this poses a potential security threat

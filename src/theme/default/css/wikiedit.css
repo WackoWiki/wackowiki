@@ -619,8 +619,12 @@ textarea.textarea-comment:not(.syntax-enabled) {
 }
 
 /* Dark mode syntax highlighter */
+:root[data-theme="dark"] .syntax-highlighter {
+	color: #ddd;
+}
+
 @media (prefers-color-scheme: dark) {
-	.syntax-highlighter {
+	:root:not([data-theme="light"]) .syntax-highlighter {
 		color: #ddd;
 	}
 }
@@ -646,8 +650,13 @@ textarea.syntax-enabled {
 	outline: 3px dashed #0099ff;
 	transition: all 0.2s;
 }
+:root[data-theme="dark"] .wikiedit-area.dragover {
+	background: #003344 !important;
+	outline-color: #44ccff;
+}
+
 @media (prefers-color-scheme: dark) {
-	.wikiedit-area.dragover {
+	:root:not([data-theme="light"]) .wikiedit-area.dragover {
 		background: #003344 !important;
 		outline-color: #44ccff;
 	}
@@ -962,8 +971,13 @@ textarea.syntax-enabled {
 	font-size: var(--ww-font-size-base);
 }
 
+:root[data-theme="dark"] .we-autocomplete-dropdown {
+	border-color: #555;
+	box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+
 @media (prefers-color-scheme: dark) {
-	.we-autocomplete-dropdown {
+	:root:not([data-theme="light"]) .we-autocomplete-dropdown {
 		border-color: #555;
 		box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
 	}

@@ -35,10 +35,10 @@ span.tocnumber {
 	font-size: 0.875rem;
 	line-height: 18px;
 	padding: 10px;
-	border: 2px dashed #babfc7;	
+	border: 2px dashed var(--ap-border-strong);	
 }
 #content fieldset.preview legend {
-	color: #babfc7;
+	color: var(--ap-text-grey);
 	font-size: 0.75rem;
 	font-weight: 600;
 	margin-left: 0;
@@ -51,9 +51,9 @@ span.tocnumber {
 /*	Specific look styles	*/
 
 #path .missingpage {
-	color: #c1c1c1;
+	color: var(--ap-text-missing);
 	font-style: normal;
-	border-bottom: 1px dashed #c1c1c1;
+	border-bottom: 1px dashed var(--ap-text-missing);
 }
 .page img,
 fieldset.preview img {
@@ -62,9 +62,9 @@ fieldset.preview img {
 	padding-right: 3px;
 }
 .missingpage {
-	color: #999;
+	color: var(--ap-text-faint);
 	font-style: italic;
-	border-bottom: 1px dashed #c00;
+	border-bottom: 1px dashed var(--ap-link-red);
 }
 
 
@@ -72,40 +72,40 @@ fieldset.preview img {
 /*	Wiki formatting	*/
 
 .cite {
-	color: #c00;
+	color: var(--ap-link-red);
 }
 .cite a,
 #content .cite a {
-	color: #900;
+	color: var(--ap-link-visited);
 }
 .cite a:hover,
 #content .cite a:hover {
 }
 .cite a:active,
 #content .cite a:active {
-	color: #900;
+	color: var(--ap-link-visited);
 }
 
 .cl-grey {
-	color: #babfc7;
+	color: var(--ap-text-grey);
 }
 .cl-green {
-	color: #0CA;
+	color: var(--ap-text-cyan);
 }
 .cl-blue {
-	color: #0AC;
+	color: var(--ap-text-blue);
 }
 
 .email2 {
-	color: #8EB1C4;
+	color: var(--ap-email2);
 }
 .email1 {
-	color: #80A6BB;
+	color: var(--ap-email1);
 }
 
 mark {
-	color: #900;
-	background-color: #FCC;
+	color: var(--ap-link-visited);
+	background-color: var(--ap-mark-bg);
 	display: block;
 	padding: 2px;
 	margin: 5px;
@@ -118,13 +118,13 @@ table.usertable {
 	margin-top: 20px;
 }
 table.usertable th.userhead {
-	color: #fff;
+	color: var(--ap-text-inverse);
 	font-weight: 600;
-	background-color: #babfc7;
+	background-color: var(--ap-bg-table-head);
 	text-align: center;
 }
 table.usertable td.usercell {
-	background-color: #ededed;
+	background-color: var(--ap-bg-muted);
 	text-align: left;
 }
 table.usertable th.userhead,
@@ -145,18 +145,18 @@ table.dtable td.usercell {
 .action {
 	padding: 5px;
 	margin: 5px;
-	border: 1px dashed #333;
+	border: 1px dashed var(--ap-border-dark);
 }
 
 .include {
 	padding: 2px;
-	border: 1px solid #eee;
+	border: 1px solid var(--ap-border-faint);
 }
 .include .name {
 	font-size: 0.6875rem;
 	letter-spacing: 2px;
 	text-align: right;
-	background-color: #eee;
+	background-color: var(--ap-border-faint);
 	padding: 2px;
 }
 
@@ -171,8 +171,8 @@ table.dtable td.usercell {
 .sqllog .backtrace {
 	visibility: hidden;
 	width: 50%;
-	background-color: #131313;
-	color: #fff;
+	background-color: var(--ap-diag-bg);
+	color: var(--ap-text-inverse);
 	border-radius: 6px;
 	padding: 7px;
 
@@ -184,7 +184,7 @@ table.dtable td.usercell {
 }
 
 .sqllog:hover {
-	border: 1px solid #93cee9;
+	border: 1px solid var(--ap-diag-border);
 }
 
 .sqllog:hover .backtrace {

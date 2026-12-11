@@ -1,6 +1,8 @@
 /* basic -------------------------------------------------- */
 :root {
 	/* Light theme (default) */
+	color-scheme: light dark;
+
 	--ww-bg-primary: #fcfcfc;
 	--ww-bg-secondary: #fff;
 	--ww-bg-tertiary: #f0f0f0;
@@ -95,7 +97,13 @@
 }
 
 /* === MANUAL THEME OVERRIDE (data-theme) === */
+:root[data-theme="light"] {
+	color-scheme: light;
+}
+
 :root[data-theme="dark"] {
+	color-scheme: dark;
+
 	--ww-bg-primary: #1e1e1e;
 	--ww-bg-secondary: #252526;
 	--ww-bg-tertiary: #343434;

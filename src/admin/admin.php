@@ -77,7 +77,7 @@ if (AP_DEV_NOLOGIN && !$is_localhost)
 	header('Content-Type: text/html; charset=utf-8');
 ?>
 	<!DOCTYPE html>
-	<html dir="<?php echo $engine->user_lang_dir; ?>" lang="<?php echo $engine->user_lang; ?>">
+	<html dir="<?php echo $engine->user_lang_dir; ?>" lang="<?php echo $engine->user_lang; ?>" data-theme="<?php echo $engine->color_scheme(); ?>">
 		<head>
 			<title><?php echo $engine->_t('AdminPanel') . ' : ' . $engine->_t('Authorization'); ?></title>
 			<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -146,7 +146,7 @@ if (!$engine->db->recovery_password)
 	header('Content-Type: text/html; charset=utf-8');
 	?>
 	<!DOCTYPE html>
-	<html dir="<?php echo $engine->user_lang_dir; ?>" lang="<?php echo $engine->user_lang; ?>">
+	<html dir="<?php echo $engine->user_lang_dir; ?>" lang="<?php echo $engine->user_lang; ?>" data-theme="<?php echo $engine->color_scheme(); ?>">
 		<head>
 			<title><?php echo $engine->_t('AdminPanel') . ' : ' . $engine->_t('Authorization'); ?></title>
 			<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -226,7 +226,7 @@ if (!isset($engine->sess->ap_created))
 	header('Content-Type: text/html; charset=utf-8');
 ?>
 <!DOCTYPE html>
-<html dir="<?php echo $engine->user_lang_dir; ?>" lang="<?php echo $engine->user_lang; ?>">
+<html dir="<?php echo $engine->user_lang_dir; ?>" lang="<?php echo $engine->user_lang; ?>" data-theme="<?php echo $engine->color_scheme(); ?>">
 	<head>
 		<title><?php echo $engine->_t('AdminPanel') . ' : ' . $engine->_t('Authorization'); ?></title>
 		<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -393,7 +393,7 @@ unset($category);
 header('Content-Type: text/html; charset=utf-8');
 ?>
 <!DOCTYPE html>
-<html dir="<?php echo $engine->user_lang_dir; ?>" lang="<?php echo $engine->user_lang; ?>">
+<html dir="<?php echo $engine->user_lang_dir; ?>" lang="<?php echo $engine->user_lang; ?>" data-theme="<?php echo $engine->color_scheme(); ?>">
 	<head>
 		<meta charset="utf-8">
 		<title><?php echo $engine->_t('AdminPanel') . ' : ' . $title; ?></title>
