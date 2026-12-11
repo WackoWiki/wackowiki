@@ -1259,7 +1259,7 @@ $wacko_translation = [
 
 	'LanguageArray'	=> [
 		'ar' => 'Arabic',
-		'be' => 'Byelorussian',
+		'be' => 'Belarusian',
 		'bg' => 'Bulgarian',
 		'bn' => 'Bengali',
 		'cs' => 'Czech',
