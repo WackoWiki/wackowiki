@@ -282,18 +282,8 @@ function _q($string): string
 	return match ($config_global['db_driver']) {
 		'mysqli'		=> mysqli_real_escape_string($dblink_global, $string),
 		'sqlite'		=> $dblink_global->escapeString($string),
-		'sqlite_pdo'	=> strtr((string) $string, [
-			"'"		=> "''",
-		]),
-		default			=> strtr($string, [
-			"\x00"	=> '\x00',
-			"\n"	=> '\n',
-			"\r"	=> '\r',
-			'\\'	=> '\\\\',
-			"'"		=> "\'",
-			'"'		=> '\"',
-			"\x1a"	=> '\x1a'
-		]),
+		'sqlite_pdo'	=> Ut::escape_sqlite((string) $string),
+		default			=> Ut::escape_mysql((string) $string)
 	};
 }
 
