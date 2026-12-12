@@ -118,7 +118,12 @@ function available_languages(): array
 
 function set_language($iso): array
 {
-	require_once 'setup/lang/installer.all.php';
+	// The message files are read into the scope of this function, every
+	// call gets its own copy. A second call has to return the messages of
+	// the language that was asked for and not the ones of the first call.
+	$lang_all = [];
+
+	require 'setup/lang/installer.all.php';
 
 	// The name of the file of the language is built from $iso - it may never
 	// hold a path separator or any other unexpected character.
@@ -127,17 +132,18 @@ function set_language($iso): array
 		$iso = 'en';
 	}
 
-	if ($iso == 'en')
-	{
-		require_once 'setup/lang/installer.en.php';
-		$x[$iso] = array_merge ($lang, $lang_all);
-	}
-	else
-	{
-		require_once 'setup/lang/installer.' . $iso . '.php';
-		$x[$iso] = array_merge ($lang, $lang_all);
+	$lang = [];
 
-		require_once 'setup/lang/installer.en.php';
+	require 'setup/lang/installer.' . $iso . '.php';
+
+	$x[$iso] = array_merge ($lang, $lang_all);
+
+	if ($iso != 'en')
+	{
+		$lang = [];
+
+		require 'setup/lang/installer.en.php';
+
 		$x['en'] = array_merge ($lang, $lang_all);
 	}
 
@@ -290,35 +296,47 @@ function _q($string): string
 // write config
 function array_to_str(array $arr, string $name = ''): string
 {
-	$entries	= '';
-	$arrays		= '';
+	// The nested array keeps the path of its parents, otherwise the value
+	// of a deeply nested array ends up in the wrong place of the
+	// configuration.
+	$write = function (array $arr, array $path) use (&$write): string {
+		$entries	= '';
+		$arrays		= '';
 
-	$str = '$wacko_config' .
-			($name !== '' ? '[' . var_export((string) $name, true) . ']' : '') .
-			" = [\n";
+		$str = '$wacko_config';
 
-	foreach ($arr as $k => $v)
-	{
-		if (is_array($v))
+		foreach ($path as $key)
 		{
-			$arrays .= array_to_str($v, (string) $k);
+			$str .= '[' . var_export((string) $key, true) . ']';
 		}
-		else
+
+		$str .= " = [\n";
+
+		foreach ($arr as $k => $v)
 		{
-			if (is_object($v) || is_resource($v))
+			if (is_array($v))
 			{
-				throw new InvalidArgumentException('Unsupported config value type: ' . gettype($v));
+				$arrays .= $write($v, [...$path, (string) $k]);
 			}
+			else
+			{
+				if (is_object($v) || is_resource($v))
+				{
+					throw new InvalidArgumentException('Unsupported config value type: ' . gettype($v));
+				}
 
-			$entries .= "\t" . var_export((string) $k, true) .
-						' => ' . var_export($v, true) . ",\n";
+				$entries .= "\t" . var_export((string) $k, true) .
+							' => ' . var_export($v, true) . ",\n";
+			}
 		}
-	}
 
-	$str .= $entries . "];\n";
-	$str .= $arrays;
+		$str .= $entries . "];\n";
+		$str .= $arrays;
 
-	return $str;
+		return $str;
+	};
+
+	return $write($arr, $name !== '' ? [$name] : []);
 }
 
 // TODO: same functions as in dbpdo class

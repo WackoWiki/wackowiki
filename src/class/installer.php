@@ -97,7 +97,7 @@ class Installer
 		}
 		else
 		{
-			echo '<p><em>' . $lang['InvalidAction'] . '</em></p>';
+			echo '<p><em>' . _t('InvalidAction') . '</em></p>';
 		}
 
 		require_once 'setup/footer.php';

@@ -403,52 +403,63 @@ function insert_page($tag, $page, $lang, $config)
 
 // Inserting default pages
 
-if (isset($config['multilanguage']) && $config['multilanguage'] == 1)
+/**
+ * Insert the default pages of the wiki.
+ *
+ * A wiki with more than one language gets the pages of its own language
+ * and the entries of the menu of the other languages.
+ */
+function insert_all_pages(array $config): void
 {
-	if ($config['allowed_languages'])
+	if (isset($config['multilanguage']) && $config['multilanguage'] == 1)
 	{
-		$lang_list = explode(',', (string) $config['allowed_languages']);
+		if (!empty($config['allowed_languages']))
+		{
+			$lang_list = explode(',', (string) $config['allowed_languages']);
+		}
+		else
+		{
+			$lang_list = [];
+
+			if ($handle = opendir('setup/lang'))
+			{
+				while (false !== ($file = readdir($handle)))
+				{
+					if (1 == preg_match('/^inserts\.([a-z]{2}(-[a-z]{2})?)\.php$/', $file, $match))
+					{
+						$lang_list[] = $match[1];
+					}
+				}
+
+				closedir($handle);
+			}
+		}
+
+		$lang_list = array_diff($lang_list, [$config['language']]);
+
+		// system language is mandatory and must be the first include
+		array_unshift($lang_list, $config['language']);
 	}
 	else
 	{
-		if ($handle = opendir('setup/lang'))
-		{
-			while (false !== ($file = readdir($handle)))
-			{
-				if (1 == preg_match('/^inserts\.([a-z]{2}(-[a-z]{2})?)\.php$/', $file, $match))
-				{
-					$lang_list[] = $match[1];
-				}
-			}
-
-			closedir($handle);
-		}
+		$lang_list = [$config['language']];
 	}
-
-	$lang_list = array_diff($lang_list, [$config['language']]);
-
-	// system language is mandatory and must be the first include
-	array_unshift($lang_list, $config['language']);
 
 	foreach ($lang_list as $_lang)
 	{
 		unset($languages, $insert);
+
 		$inserts_file = 'setup/lang/inserts.' . $_lang . '.php';
 
 		if (@file_exists($inserts_file))
 		{
-			require_once $inserts_file;
+			// The file is read again and not only once: the pages of a
+			// language are inserted every time this function is called.
+			require $inserts_file;
+
 			insert_pages($insert, $config);
 		}
 	}
 }
-else
-{
-	$inserts_file = 'setup/lang/inserts.' . $config['language'] . '.php';
 
-	if (@file_exists($inserts_file))
-	{
-		require_once $inserts_file;
-		insert_pages($insert, $config);
-	}
-}
+insert_all_pages($config);
