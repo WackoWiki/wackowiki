@@ -87,6 +87,7 @@ class Wacko
 	public array $page_id_cache		= [];
 	public array $page_tag_cache	= [];
 	public array $wanted_cache		= [];
+	public array $comment_on_cache	= [];		// the page that a page comments
 
 	public $lang					= null;
 	public $languages				= null;
@@ -6870,10 +6871,11 @@ class Wacko
 	 * @param string	$user_name
 	 * @param bool		$use_parent
 	 * @param string	$new_tag
+	 * @param bool		$follow_comments	whether a comment follows the page it comments
 	 *
 	 * @return bool
 	 */
-	function has_access($privilege, $page_id = null, $user_name = '', $use_parent = true, $new_tag = ''): bool
+	function has_access($privilege, $page_id = null, $user_name = '', $use_parent = true, $new_tag = '', $follow_comments = true): bool
 	{
 		if (!$user_name)
 		{
@@ -6895,6 +6897,20 @@ class Wacko
 		if ($privilege == 'write')
 		{
 			$use_parent = 0;
+		}
+
+		// A comment is never more readable than the page it comments: the
+		// rights of a comment are a copy of the rights of the page at the
+		// time the comment was written. A page that is made private takes
+		// its comments with it.
+		if ($follow_comments && $privilege == 'read' && $page_id && !$new_tag)
+		{
+			$comment_on_id = $this->get_parent_of_comment($page_id);
+
+			if ($comment_on_id && !$this->has_access('read', $comment_on_id, $user_name, $use_parent, '', false))
+			{
+				return false;
+			}
 		}
 
 		// load acl
@@ -6924,6 +6940,83 @@ class Wacko
 
 		return isset($acl['list'])
 			&& $this->check_acl($user_name, $acl['list'], true);
+	}
+
+	/**
+	 * The page that a page comments (0 when the page is not a comment).
+	 *
+	 * @param int	$page_id
+	 *
+	 * @return int
+	 */
+	function get_comment_on_id($page_id): int
+	{
+		$page_id = (int) $page_id;
+
+		if (!$page_id)
+		{
+			return 0;
+		}
+
+		if (isset($this->comment_on_cache[$page_id]))
+		{
+			return $this->comment_on_cache[$page_id];
+		}
+
+		// the copy of the page knows the page that it comments
+		if (isset($this->page_cache[$page_id]))
+		{
+			$this->comment_on_cache[$page_id] = (int) ($this->page_cache[$page_id]['comment_on_id'] ?? 0);
+
+			return $this->comment_on_cache[$page_id];
+		}
+
+		$page = $this->db->load_single(
+			'SELECT comment_on_id ' .
+			'FROM ' . $this->prefix . 'page ' .
+			'WHERE page_id = ' . (int) $page_id . ' ' .
+			'LIMIT 1');
+
+		$this->comment_on_cache[$page_id] = (int) ($page['comment_on_id'] ?? 0);
+
+		return $this->comment_on_cache[$page_id];
+	}
+
+	/**
+	 * The page that holds the comment of a page (0 when the page is not a
+	 * comment).
+	 *
+	 * The chain of the comments is walked here: a comment of a comment
+	 * follows the page that holds the comment of the comment.
+	 *
+	 * @param int	$page_id
+	 *
+	 * @return int
+	 */
+	function get_parent_of_comment($page_id): int
+	{
+		$page_id	= (int) $page_id;
+		$seen		= [];
+		$parent_id	= 0;
+
+		while ($page_id && !isset($seen[$page_id]))
+		{
+			$seen[$page_id] = true;
+
+			$comment_on_id = $this->get_comment_on_id($page_id);
+
+			if (!$comment_on_id)
+			{
+				// The page is not a comment: the chain of the comments ends
+				// here.
+				break;
+			}
+
+			$parent_id = $comment_on_id;
+			$page_id = $comment_on_id;
+		}
+
+		return $parent_id;
 	}
 
 	/**
