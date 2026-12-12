@@ -513,16 +513,27 @@ class Http
 			}
 		}
 
+		header('Cache-Control: ' . $this->cache_control());
+	}
+
+	/**
+	 * The directive of the cache of the answer.
+	 *
+	 * @return string
+	 */
+	public function cache_control(): string
+	{
 		$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 		if ($this->is_authenticated() || !in_array($method, ['GET', 'HEAD']))
 		{
-			header('Cache-Control: private, no-store, max-age=0, must-revalidate');
+			// the answer belongs to the visitor: it is not stored anywhere
+			return 'private, no-store, max-age=0, must-revalidate';
 		}
-		else
-		{
-			header('Cache-Control: private, no-cache, max-age=0, must-revalidate');
-		}
+
+		// the answer of a guest may be kept by the browser, the browser has to
+		// ask the server before it uses it
+		return 'private, no-cache, max-age=0, must-revalidate';
 	}
 
 	// negotiate language with user's browser
