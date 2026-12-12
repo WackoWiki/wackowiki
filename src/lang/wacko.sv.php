@@ -10,6 +10,7 @@ $wacko_translation = [
 	// language
 	'lang_scheme'	=> [
 		'name'		=> 'Swedish',
+		'endonym'	=> 'Svenska',
 		'code'		=> 'sv',
 		'dir'		=> 'ltr',
 		'locale'	=> 'sv_SE',
@@ -1303,8 +1304,8 @@ $wacko_translation = [
 		'uk' => 'Ukrainska',
 		'uz' => 'uzbekiska',
 		'vi' => 'Vietnamesiska',
-		'zh' => 'Kinesiska',
-		'zh-tw' => 'Kinesiska',
+		'zh' => 'Kinesiska (förenklad)',
+		'zh-tw' => 'Kinesiska (traditionell)',
 	],
 
 	'AccountStatus'				=> 'Konto status',

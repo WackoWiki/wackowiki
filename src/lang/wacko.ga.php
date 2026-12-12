@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'Gaeilge',
+		'name'		=> 'Irish',
+		'endonym'	=> 'Gaeilge',
 		'code'		=> 'ga',
 		'dir'		=> 'ltr',
 		'locale'	=> 'ga_IE',
@@ -1305,8 +1306,8 @@ $wacko_translation = [
 		'uk' => 'Ukrénis',
 		'uz' => 'Uzbécis',
 		'vi' => 'Vietnaimis',
-		'zh' => 'Sínis',
-		'zh-tw' => 'Sínis',
+		'zh' => 'Sínis (Sín)',
+		'zh-tw' => 'Sínis (Taiwan)',
 	],
 
 	'AccountStatus'				=> 'Stádas an chuntais',

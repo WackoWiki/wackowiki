@@ -10,6 +10,7 @@ $wacko_translation = [
 	// language
 	'lang_scheme'	=> [
 		'name'		=> 'Bulgarian',
+		'endonym'	=> 'Български',
 		'code'		=> 'bg',
 		'dir'		=> 'ltr',
 		'locale'	=> 'bg_BG',
@@ -1332,7 +1333,7 @@ recovery_password
 		'uk' => 'Украински',
 		'uz' => 'Узбекски',
 		'vi' => 'Виетнамски',
-		'zh' => 'Китайски',
+		'zh' => 'Китайски (опростен)',
 		'zh-tw' => 'Китайски (Тайван)',
 	],
 

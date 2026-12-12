@@ -10,6 +10,7 @@ $wacko_translation = [
 	// language
 	'lang_scheme'	=> [
 		'name'		=> 'Hindi',
+		'endonym'	=> 'हिन्दी',
 		'code'		=> 'hi',
 		'dir'		=> 'ltr',
 		'locale'	=> 'hi_IN',
@@ -1335,7 +1336,7 @@ $
 		'uk' => 'यूक्रेनी',
 		'uz' => 'उज़्बेक',
 		'vi' => 'वियतनामी',
-		'zh' => 'चीनी',
+		'zh' => 'चीनी (सरलीकृत)',
 		'zh-tw' => 'चीनी (पारंपरिक)',
 	],
 

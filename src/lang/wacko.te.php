@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'తెలుగు',
+		'name'		=> 'Telugu',
+		'endonym'	=> 'తెలుగు',
 		'code'		=> 'te',
 		'dir'		=> 'ltr',
 		'locale'	=> 'te_IN',
@@ -1299,7 +1300,7 @@ $wacko_translation = [
 		'uk' => 'ఉక్రెనియన్',
 		'uz' => 'ఉజబెక్',
 		'vi' => 'వియత్నామీస్',
-		'zh' => 'చైనీస్',
+		'zh' => 'చైనీస్ (సరళం)',
 		'zh-tw' => 'చైనీస్ (తైవాన్)',
 	],
 

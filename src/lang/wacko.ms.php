@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'Bahasa Melayu',
+		'name'		=> 'Malay',
+		'endonym'	=> 'Bahasa Melayu',
 		'code'		=> 'ms',
 		'dir'		=> 'ltr',
 		'locale'	=> 'ms_MY',
@@ -1299,7 +1300,7 @@ $wacko_translation = [
 		'uk' => 'Bahasa Ukraine',
 		'uz' => 'Bahasa Uzbek',
 		'vi' => 'Bahasa Vietnam',
-		'zh' => 'Bahasa Cina',
+		'zh' => 'Bahasa Cina (Ringkas)',
 		'zh-tw' => 'Bahasa Cina (Taiwan)',
 	],
 

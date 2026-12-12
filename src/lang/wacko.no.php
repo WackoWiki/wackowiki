@@ -10,6 +10,7 @@ $wacko_translation = [
 	// language
 	'lang_scheme'	=> [
 		'name'		=> 'Norwegian',
+		'endonym'	=> 'Norsk',
 		'code'		=> 'no',
 		'dir'		=> 'ltr',
 		'locale'	=> 'no_NO',
@@ -1303,8 +1304,8 @@ $wacko_translation = [
 		'uk' => 'Ukrainsk',
 		'uz' => 'uzbekisk',
 		'vi' => 'Vietnamesisk',
-		'zh' => 'Kinesisk',
-		'zh-tw' => 'Kinesisk',
+		'zh' => 'Kinesisk (forenklet)',
+		'zh-tw' => 'Kinesisk (tradisjonelt)',
 	],
 
 	'AccountStatus'				=> 'Konto status',

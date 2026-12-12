@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'ไทย',
+		'name'		=> 'Thai',
+		'endonym'	=> 'ไทย',
 		'code'		=> 'th',
 		'dir'		=> 'ltr',
 		'locale'	=> 'th_TH',
@@ -1305,7 +1306,7 @@ $wacko_translation = [
 		'uk' => 'ยูเครน',
 		'uz' => 'อุซเบก',
 		'vi' => 'ภาษาเวียดนาม',
-		'zh' => 'จีน',
+		'zh' => 'จีน (ตัวย่อ)',
 		'zh-tw' => 'จีน (ดั้งเดิม)',
 	],
 

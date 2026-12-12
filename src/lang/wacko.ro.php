@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'Română',
+		'name'		=> 'Romanian',
+		'endonym'	=> 'Română',
 		'code'		=> 'ro',
 		'dir'		=> 'ltr',
 		'locale'	=> 'ro_RO',
@@ -1289,7 +1290,7 @@ $wacko_translation = [
 		'pl' => 'Poloneză',
 		'pt' => 'Portugheză',
 		'pt-br' => 'Portugheză-Brazilia',
-		'ro' => 'Romainiană',
+		'ro' => 'Română',
 		'ru' => 'Rusă',
 		'si' => 'singaleză',
 		'sk' => 'Slovacă',
@@ -1303,8 +1304,8 @@ $wacko_translation = [
 		'uk' => 'Ucraineană',
 		'uz' => 'uzbecă',
 		'vi' => 'Vietnameză',
-		'zh' => 'Chineză',
-		'zh-tw' => 'Chineză',
+		'zh' => 'Chineză (simplificată)',
+		'zh-tw' => 'Chineză (tradițională)',
 	],
 
 	'AccountStatus'				=> 'Starea contului',

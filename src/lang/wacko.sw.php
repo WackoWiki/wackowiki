@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'Kiswahili',
+		'name'		=> 'Swahili',
+		'endonym'	=> 'Kiswahili',
 		'code'		=> 'sw',
 		'dir'		=> 'ltr',
 		'locale'	=> 'sw_KE',
@@ -1305,7 +1306,7 @@ $wacko_translation = [
 		'uk' => 'Kiukraina',
 		'uz' => 'Kiuzbeki',
 		'vi' => 'Kivietnamu',
-		'zh' => 'Kichina',
+		'zh' => 'Kichina (Rahimu)',
 		'zh-tw' => 'Kichina (Taiwan)',
 	],
 

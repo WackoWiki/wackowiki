@@ -10,6 +10,7 @@ $wacko_translation = [
 	// language
 	'lang_scheme'	=> [
 		'name'		=> 'Korean',
+		'endonym'	=> '한국어',
 		'code'		=> 'ko',
 		'dir'		=> 'ltr',
 		'locale'	=> 'ko_KR',
@@ -1300,7 +1301,7 @@ $wacko_translation = [
 		'uk' => '우크라이나어',
 		'uz' => '우즈베크어',
 		'vi' => '베트남어',
-		'zh' => '중국어',
+		'zh' => '중국어(간체)',
 		'zh-tw' => '중국어(번체)',
 	],
 

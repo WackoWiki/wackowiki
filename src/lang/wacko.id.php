@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'Bahasa Inggris',
+		'name'		=> 'Indonesian',
+		'endonym'	=> 'Bahasa Indonesia',
 		'code'		=> 'id',
 		'dir'		=> 'ltr',
 		'locale'	=> 'id_ID',
@@ -1285,7 +1286,7 @@ Sebagai tindakan pencegahan, masalah telah dipertahankan dalam bentuk aslinya.',
 		'hi' => 'Hindi',
 		'hr' => 'Kroasia',
 		'hu' => 'Hongaria',
-		'id' => 'Indonesia',
+		'id' => 'Bahasa Indonesia',
 		'it' => 'Italia',
 		'ja' => 'Jepang',
 		'ka' => 'Georgia',
@@ -1315,7 +1316,7 @@ Sebagai tindakan pencegahan, masalah telah dipertahankan dalam bentuk aslinya.',
 		'uk' => 'Ukraina',
 		'uz' => 'Uzbek',
 		'vi' => 'Vietnam',
-		'zh' => 'Tionghoa',
+		'zh' => 'Tionghoa (Sederhana)',
 		'zh-tw' => 'Tionghoa (Tradisional)',
 	],
 

@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'ಕನ್ನಡ',
+		'name'		=> 'Kannada',
+		'endonym'	=> 'ಕನ್ನಡ',
 		'code'		=> 'kn',
 		'dir'		=> 'ltr',
 		'locale'	=> 'kn_IN',
@@ -1299,7 +1300,7 @@ $wacko_translation = [
 		'uk' => 'ಉಕ್ರೇನಿಯನ್',
 		'uz' => 'ಉಜ್ಬೆಕ್',
 		'vi' => 'ವಿಯೆಟ್ನಾಮೀಸ್',
-		'zh' => 'ಚೈನೀಸ್',
+		'zh' => 'ಚೈನೀಸ್ (ಸರಳಿಕೆ)',
 		'zh-tw' => 'ಚೈನೀಸ್ (ಟೈವಾನ್)',
 	],
 

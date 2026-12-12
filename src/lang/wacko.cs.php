@@ -10,6 +10,7 @@ $wacko_translation = [
 	// language
 	'lang_scheme'	=> [
 		'name'		=> 'Czech',
+		'endonym'	=> 'Čeština',
 		'code'		=> 'cs',
 		'dir'		=> 'ltr',
 		'locale'	=> 'cs_CZ',
@@ -1303,8 +1304,8 @@ $wacko_translation = [
 		'uk' => 'Ukrajinština',
 		'uz' => 'uzbekština',
 		'vi' => 'Vietnamština',
-		'zh' => 'Čínština',
-		'zh-tw' => 'Čínština',
+		'zh' => 'Čínština (zjednodušená)',
+		'zh-tw' => 'Čínština (tradiční)',
 	],
 
 	'AccountStatus'				=> 'Stav účtu',

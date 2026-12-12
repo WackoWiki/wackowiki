@@ -10,6 +10,7 @@ $wacko_translation = [
 	// language
 	'lang_scheme'	=> [
 		'name'		=> 'Hungarian',
+		'endonym'	=> 'Magyar',
 		'code'		=> 'hu',
 		'dir'		=> 'ltr',
 		'locale'	=> 'hu_HU',
@@ -1303,7 +1304,7 @@ $wacko_translation = [
 		'uk' => 'ukrán',
 		'uz' => 'üzbég',
 		'vi' => 'vietnami',
-		'zh' => 'kínai',
+		'zh' => 'kínai (egyszerűsített)',
 		'zh-tw' => 'kínai (tradicionális)',
 	],
 

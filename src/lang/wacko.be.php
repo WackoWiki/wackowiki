@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'Беларуская',
+		'name'		=> 'Belarusian',
+		'endonym'	=> 'Беларуская',
 		'code'		=> 'be',
 		'dir'		=> 'ltr',
 		'locale'	=> 'be_BY',
@@ -1299,8 +1300,8 @@ $wacko_translation = [
 		'uk' => 'Украінская',
 		'uz' => 'Узбекская',
 		'vi' => 'В\'етнамская',
-		'zh' => 'Кітайская',
-		'zh-tw' => 'Кітайская',
+		'zh' => 'Кітайская (спрошчаная)',
+		'zh-tw' => 'Кітайская (традыцыйная)',
 	],
 
 	'AccountStatus'				=> 'Стан уліковага запісу',

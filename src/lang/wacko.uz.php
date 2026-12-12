@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'Oʻzbekcha',
+		'name'		=> 'Uzbek',
+		'endonym'	=> 'Oʻzbekcha',
 		'code'		=> 'uz',
 		'dir'		=> 'ltr',
 		'locale'	=> 'uz_UZ',
@@ -1299,7 +1300,7 @@ $wacko_translation = [
 		'uk' => 'Ukraincha',
 		'uz' => 'Oʻzbekcha',
 		'vi' => 'Vetnamcha',
-		'zh' => 'Xitoycha',
+		'zh' => 'Xitoycha (soddalashtirilgan)',
 		'zh-tw' => 'Xitoycha (Tayvan)',
 	],
 

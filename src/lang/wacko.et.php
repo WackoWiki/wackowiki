@@ -10,6 +10,7 @@ $wacko_translation = [
 	// language
 	'lang_scheme'	=> [
 		'name'		=> 'Estonian',
+		'endonym'	=> 'Eesti',
 		'code'		=> 'et',
 		'dir'		=> 'ltr',
 		'locale'	=> 'et_EE',
@@ -1303,7 +1304,7 @@ $wacko_translation = [
 		'uk' => 'ukraina',
 		'uz' => 'usbeki',
 		'vi' => 'vietnami',
-		'zh' => 'hiina',
+		'zh' => 'hiina (lihtsustatud)',
 		'zh-tw' => 'hiina (traditsiooniline)',
 	],
 

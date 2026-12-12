@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'ქართული',
+		'name'		=> 'Georgian',
+		'endonym'	=> 'ქართული',
 		'code'		=> 'ka',
 		'dir'		=> 'ltr',
 		'locale'	=> 'ka_GE',
@@ -1297,8 +1298,8 @@ $wacko_translation = [
 		'uk' => 'უკრაინული',
 		'uz' => 'უზბეკური',
 		'vi' => 'ვიეტნამური',
-		'zh' => 'ჩინური',
-		'zh-tw' => 'ჩინური',
+		'zh' => 'ჩინური (მარტივი)',
+		'zh-tw' => 'ჩინური (ტრადიციული)',
 	],
 
 	'AccountStatus'				=> 'ანგარიშის სტატუსი',

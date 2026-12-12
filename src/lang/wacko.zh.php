@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'Chinese',
+		'name'		=> 'Chinese (Simplified)',
+		'endonym'	=> '简体中文',
 		'code'		=> 'zh',
 		'dir'		=> 'ltr',
 		'locale'	=> 'zh_CN',

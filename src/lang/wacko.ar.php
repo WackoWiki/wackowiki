@@ -10,6 +10,7 @@ $wacko_translation = [
 	// language
 	'lang_scheme'	=> [
 		'name'		=> 'Arabic',
+		'endonym'	=> 'العربية',
 		'code'		=> 'ar',
 		'dir'		=> 'rtl',
 		'locale'	=> 'ar_AA',
@@ -1303,8 +1304,8 @@ $wacko_translation = [
 		'uk' => 'أوكراني',
 		'uz' => 'أوزبكستانية',
 		'vi' => 'فيتنامي',
-		'zh' => 'الصينية',
-		'zh-tw' => 'الصينية',
+		'zh' => 'الصينية المبسطة',
+		'zh-tw' => 'الصينية التقليدية',
 	],
 
 	'AccountStatus'				=> 'حالة الحساب',

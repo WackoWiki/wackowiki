@@ -10,6 +10,7 @@ $wacko_translation = [
 	// language
 	'lang_scheme'	=> [
 		'name'		=> 'Japanese',
+		'endonym'	=> '日本語',
 		'code'		=> 'ja',
 		'dir'		=> 'ltr',
 		'locale'	=> 'ja_JP',
@@ -1303,8 +1304,8 @@ $wacko_translation = [
 		'uk' => 'ウクライナ語',
 		'uz' => 'ウズベク語',
 		'vi' => 'ベトナム語',
-		'zh' => '中国語',
-		'zh-tw' => '中国語',
+		'zh' => '中国語 (簡体字)',
+		'zh-tw' => '中国語 (繁体字)',
 	],
 
 	'AccountStatus'				=> 'アカウントの状態',

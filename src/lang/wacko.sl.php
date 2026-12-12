@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'Slovenščina',
+		'name'		=> 'Slovenian',
+		'endonym'	=> 'Slovenščina',
 		'code'		=> 'sl',
 		'dir'		=> 'ltr',
 		'locale'	=> 'sl_SI',
@@ -1297,8 +1298,8 @@ $wacko_translation = [
 		'uk' => 'Ukrajinski',
 		'uz' => 'Uzbekovski',
 		'vi' => 'Vietnamski',
-		'zh' => 'Kitajski',
-		'zh-tw' => 'Kitajski',
+		'zh' => 'Kitajski (poenostavljeni)',
+		'zh-tw' => 'Kitajski (tradicionalni)',
 	],
 
 	'AccountStatus'				=> 'Status računa',

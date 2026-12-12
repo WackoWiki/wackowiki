@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'Tiếng Việt',
+		'name'		=> 'Vietnamese',
+		'endonym'	=> 'Tiếng Việt',
 		'code'		=> 'vi',
 		'dir'		=> 'ltr',
 		'locale'	=> 'vi_VN',
@@ -1305,8 +1306,8 @@ $wacko_translation = [
 		'uk' => 'Tiếng Ukraina',
 		'uz' => 'Tiếng Uzbek',
 		'vi' => 'Tiếng Việt',
-		'zh' => 'Tiếng Trung',
-		'zh-tw' => 'Tiếng Trung',
+		'zh' => 'Tiếng Trung (giản thể)',
+		'zh-tw' => 'Tiếng Trung (phồn thể)',
 	],
 
 	'AccountStatus'				=> 'Trạng thái tài khoản',

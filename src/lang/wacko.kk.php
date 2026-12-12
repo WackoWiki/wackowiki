@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'Қазақ тілі',
+		'name'		=> 'Kazakh',
+		'endonym'	=> 'Қазақ тілі',
 		'code'		=> 'kk',
 		'dir'		=> 'ltr',
 		'locale'	=> 'kk_KZ',
@@ -1297,7 +1298,7 @@ $wacko_translation = [
 		'uk' => 'Украина тілі',
 		'uz' => 'Өзбек тілі',
 		'vi' => 'Вьетнам тілі',
-		'zh' => 'Қытай тілі',
+		'zh' => 'Қытай тілі (жеңілдетілген)',
 		'zh-tw' => 'Қытай тілі (Тайвань)',
 	],
 

@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'Türkçe',
+		'name'		=> 'Turkish',
+		'endonym'	=> 'Türkçe',
 		'code'		=> 'tr',
 		'dir'		=> 'ltr',
 		'locale'	=> 'tr_TR',
@@ -1305,8 +1306,8 @@ $wacko_translation = [
 		'uk' => 'Ukraynaca',
 		'uz' => 'Özbekçe',
 		'vi' => 'Vietnamca',
-		'zh' => 'Çince',
-		'zh-tw' => 'Çince',
+		'zh' => 'Çince (Basitleştirilmiş)',
+		'zh-tw' => 'Çince (Geleneksel)',
 	],
 
 	'AccountStatus'				=> 'Hesap durumu',

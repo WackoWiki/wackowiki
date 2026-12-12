@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'Farsi',
+		'name'		=> 'Persian',
+		'endonym'	=> 'فارسی',
 		'code'		=> 'fa',
 		'dir'		=> 'rtl',
 		'locale'	=> 'fa_IR',
@@ -1335,7 +1336,7 @@ recovery_password
 		'uk' => 'اوکراینی',
 		'uz' => 'ازبکی',
 		'vi' => 'ویتنامی',
-		'zh' => 'چینی',
+		'zh' => 'چینی ساده',
 		'zh-tw' => 'چینی سنتی',
 	],
 

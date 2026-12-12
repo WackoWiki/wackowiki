@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'বাংলা',
+		'name'		=> 'Bengali',
+		'endonym'	=> 'বাংলা',
 		'code'		=> 'bn',
 		'dir'		=> 'ltr',
 		'locale'	=> 'bn_BD',
@@ -1305,8 +1306,8 @@ $wacko_translation = [
 		'uk' => 'ইউক্রেনীয়',
 		'uz' => 'উজবেক',
 		'vi' => 'ভিয়েতনামীয়',
-		'zh' => 'চীনা',
-		'zh-tw' => 'চীনা',
+		'zh' => 'চীনা (সরল)',
+		'zh-tw' => 'চীনা (প্রচলিত)',
 	],
 
 	'AccountStatus'				=> 'অ্যাকাউন্টের অবস্থা',

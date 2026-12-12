@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'मराठी',
+		'name'		=> 'Marathi',
+		'endonym'	=> 'मराठी',
 		'code'		=> 'mr',
 		'dir'		=> 'ltr',
 		'locale'	=> 'mr_IN',
@@ -1299,7 +1300,7 @@ $wacko_translation = [
 		'uk' => 'युक्रेनियन',
 		'uz' => 'उझबेक',
 		'vi' => 'व्हिएतनामी',
-		'zh' => 'चीनी',
+		'zh' => 'चीनी (सरलीकृत)',
 		'zh-tw' => 'चीनी (पारंपरिक)',
 	],
 

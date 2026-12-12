@@ -10,6 +10,7 @@ $wacko_translation = [
 	// language
 	'lang_scheme'	=> [
 		'name'		=> 'Malagasy',
+		'endonym'	=> 'Malagasy',
 		'code'		=> 'mg',
 		'dir'		=> 'ltr',
 		'locale'	=> 'mg_MG',
@@ -1299,8 +1300,8 @@ $wacko_translation = [
 		'uk' => 'Ukraniana',
 		'uz' => 'Ozbek',
 		'vi' => 'Vietnamiana',
-		'zh' => 'Sinoa',
-		'zh-tw' => 'Sinoa',
+		'zh' => 'Sinoa (Sina)',
+		'zh-tw' => 'Sinoa (Tailoana)',
 	],
 
 	'AccountStatus'				=> 'Sata ny kaonty',

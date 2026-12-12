@@ -10,6 +10,7 @@ $wacko_translation = [
 	// language
 	'lang_scheme'	=> [
 		'name'		=> 'Greek',
+		'endonym'	=> 'Ελληνικά',
 		'code'		=> 'el',
 		'dir'		=> 'ltr',
 		'locale'	=> 'el_GR',
@@ -1303,8 +1304,8 @@ $wacko_translation = [
 		'uk' => 'Ουκρανικά',
 		'uz' => 'Ουζμπεκικά',
 		'vi' => 'Βιετναμικά',
-		'zh' => 'Κινέζικα',
-		'zh-tw' => 'Κινέζικα',
+		'zh' => 'Κινέζικα (απλοποιημένα)',
+		'zh-tw' => 'Κινέζικα (παραδοσιακά)',
 	],
 
 	'AccountStatus'				=> 'Κατάσταση λογαριασμού',

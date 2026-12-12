@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'தமிழ்',
+		'name'		=> 'Tamil',
+		'endonym'	=> 'தமிழ்',
 		'code'		=> 'ta',
 		'dir'		=> 'ltr',
 		'locale'	=> 'ta_IN',
@@ -1302,8 +1303,8 @@ $wacko_translation = [
 		'uk' => 'உக்ரைன்',
 		'uz' => 'உஸ்பேக்',
 		'vi' => 'வியட்நாம்',
-		'zh' => 'சீனம்',
-		'zh-tw' => 'சீனம்',
+		'zh' => 'சீனம் (எளிய)',
+		'zh-tw' => 'சீனம் (பாரம்பரியம்)',
 	],
 
 	'AccountStatus'				=> 'கணக்கின் நிலை',

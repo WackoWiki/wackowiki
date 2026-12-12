@@ -10,6 +10,7 @@ $wacko_translation = [
 	// language
 	'lang_scheme'	=> [
 		'name'		=> 'German',
+		'endonym'	=> 'Deutsch',
 		'code'		=> 'de',
 		'dir'		=> 'ltr',
 		'locale'	=> 'de_DE',
@@ -1303,8 +1304,8 @@ $wacko_translation = [
 		'uk' => 'Ukrainisch',
 		'uz' => 'Usbekisch',
 		'vi' => 'Vietnamesisch',
-		'zh' => 'Chinesisch',
-		'zh-tw' => 'Chinesisch',
+		'zh' => 'Chinesisch (vereinfacht)',
+		'zh-tw' => 'Chinesisch (traditionell)',
 	],
 
 	'AccountStatus'				=> 'Kontostatus',

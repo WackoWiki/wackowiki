@@ -9,7 +9,8 @@ $wacko_translation = [
 
 	// language
 	'lang_scheme'	=> [
-		'name'		=> 'Azərbaycanca',
+		'name'		=> 'Azerbaijani',
+		'endonym'	=> 'Azərbaycanca',
 		'code'		=> 'az',
 		'dir'		=> 'ltr',
 		'locale'	=> 'az_AZ',
@@ -1299,7 +1300,7 @@ $wacko_translation = [
 		'uk' => 'Ukrayna dili',
 		'uz' => 'Özbəkca',
 		'vi' => 'Vyetnam dili',
-		'zh' => 'Çin dili',
+		'zh' => 'Çin dili (Sadələşdirilmiş)',
 		'zh-tw' => 'Çin dili (Tayvan)',
 	],
 

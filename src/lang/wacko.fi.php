@@ -10,6 +10,7 @@ $wacko_translation = [
 	// language
 	'lang_scheme'	=> [
 		'name'		=> 'Finnish',
+		'endonym'	=> 'Suomi',
 		'code'		=> 'fi',
 		'dir'		=> 'ltr',
 		'locale'	=> 'fi_FI',
@@ -1303,8 +1304,8 @@ $wacko_translation = [
 		'uk' => 'Ukraina',
 		'uz' => 'uzbekki',
 		'vi' => 'vietnamilainen',
-		'zh' => 'Kiina',
-		'zh-tw' => 'Kiina',
+		'zh' => 'Kiina (yksinkertaistettu)',
+		'zh-tw' => 'Kiina (perinteinen)',
 	],
 
 	'AccountStatus'				=> 'Tilin tila',

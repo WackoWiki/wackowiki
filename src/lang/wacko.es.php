@@ -10,6 +10,7 @@ $wacko_translation = [
 	// language
 	'lang_scheme'	=> [
 		'name'		=> 'Spanish',
+		'endonym'	=> 'Español',
 		'code'		=> 'es',
 		'dir'		=> 'ltr',
 		'locale'	=> 'es_ES',
@@ -1289,7 +1290,7 @@ $wacko_translation = [
 		'pl' => 'polaco',
 		'pt' => 'portugués',
 		'pt-br' => 'Brasileño',
-		'ro' => 'Romano/a',
+		'ro' => 'Rumano/a',
 		'ru' => 'ruso',
 		'si' => 'sinhala',
 		'sk' => 'eslovaco',
@@ -1303,8 +1304,8 @@ $wacko_translation = [
 		'uk' => 'Ucraniano',
 		'uz' => 'uzbeko',
 		'vi' => 'vietnamita',
-		'zh' => 'chino',
-		'zh-tw' => 'chino',
+		'zh' => 'chino (simplificado)',
+		'zh-tw' => 'chino (tradicional)',
 	],
 
 	'AccountStatus'				=> 'Estado de la cuenta',
