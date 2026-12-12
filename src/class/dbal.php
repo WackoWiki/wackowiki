@@ -123,6 +123,22 @@ abstract class Dbal // need to be extended by Settings to be usable
 		};
 	}
 
+	/**
+	 * The year of a date of the database.
+	 *
+	 * The drivers of the wiki name the function of the year differently:
+	 * MySQL has YEAR(), SQLite has strftime(). The expression is the same
+	 * for both: the number of the year of the date of the column.
+	 *
+	 * @param string $column The column with the date.
+	 */
+	function year(string $column): string
+	{
+		return $this->is_sqlite
+			? "CAST(strftime('%Y', " . $column . ") AS INTEGER)"
+			: 'YEAR(' . $column . ')';
+	}
+
 	function is_null_date($t): bool
 	{
 		return Ut::is_empty($t) || !$t || $t === self::SQL_DATE_NULL;
