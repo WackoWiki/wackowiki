@@ -3045,7 +3045,10 @@ class Wacko
 					// ...and add one if so
 					if (!$user['pending'])
 					{
-						$this->set_watch_pending($user['user_id'], $comment_on_id);
+						// The pending notification belongs to the watch of the
+						// page that has changed: the watcher is not notified
+						// about the next change until they visit the page.
+						$this->set_watch_pending($user['user_id'], $object_id);
 					}
 					else
 					{
@@ -7625,7 +7628,17 @@ class Wacko
 		// remove old watch first to avoid double watches
 		$this->clear_watch($user_id, $page_id);
 
-		if ($this->has_access('read', $page_id))
+		// The watch belongs to a user: that user must be allowed to read
+		// the page, not the visitor of the request. The core subscribes
+		// the moderators of a new page, they are not the visitor.
+		$user_name = $this->get_user_name_by_id($user_id);
+
+		if (!$user_name)
+		{
+			return;
+		}
+
+		if ($this->has_access('read', $page_id, $user_name))
 		{
 			$this->db->sql_query(
 				'INSERT INTO ' . $this->prefix . 'watch (user_id, page_id, watch_time) ' .
@@ -7666,22 +7679,29 @@ class Wacko
 	function set_review($reviewer_id, $page_id)
 	{
 		// set / unset review
-		if ($this->has_access('read', $page_id))
-		{
-			$reviewed = !$this->page['reviewed'];
-
-			return $this->db->sql_query(
-				'UPDATE ' . $this->prefix . 'page SET ' .
-					'reviewed		= ' . (int) $reviewed . ', ' .
-					'reviewed_time	= ' . $this->db->utc_dt() . ', ' .
-					'reviewer_id	= ' . (int) $reviewer_id . ' ' .
-				'WHERE page_id = ' . (int) $page_id . ' ' .
-				$this->db->limit());
-		}
-		else
+		if (!$this->has_access('read', $page_id))
 		{
 			return false;
 		}
+
+		// The page that is reviewed is the page of the call, not the page of
+		// the request.
+		$page = $this->load_page('', $page_id, null, LOAD_CACHE, LOAD_META);
+
+		if (!$page)
+		{
+			return false;
+		}
+
+		$reviewed = !$page['reviewed'];
+
+		return $this->db->sql_query(
+			'UPDATE ' . $this->prefix . 'page SET ' .
+				'reviewed		= ' . (int) $reviewed . ', ' .
+				'reviewed_time	= ' . $this->db->utc_dt() . ', ' .
+				'reviewer_id	= ' . (int) $reviewer_id . ' ' .
+			'WHERE page_id = ' . (int) $page_id . ' ' .
+			$this->db->limit());
 	}
 
 	// MENUS
