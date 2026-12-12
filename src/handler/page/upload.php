@@ -12,7 +12,13 @@ use svgSanitize\Sanitizer;
 // - thumbnails
 
 
-$can_upload		= $this->can_upload();
+// The upload into the global space does not belong to a page: the right to
+// upload into the global space is the right of the wiki, not the right of the
+// page of the request.
+$is_global_upload	= isset($_POST['upload_to']) && $_POST['upload_to'] == 'global';
+$can_upload		= $is_global_upload
+	? $this->can_upload(true)
+	: $this->can_upload();
 $error			= '';
 $is_duplicate	= false;
 $is_global		= null;
