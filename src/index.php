@@ -61,6 +61,13 @@ switch ($route['route'])
 		break;
 
 	case 'wacko':
+		// The identity of the visitor must be known before the cache of the web
+		// server is asked: a visitor who is logged in must not receive the
+		// cached page of a guest.
+		isset($engine) && $engine->authenticate();
+		// The policy of the cache: the answer of a visitor is not stored
+		// anywhere, the answer of a guest is validated by the server.
+		$http->cache_policy();
 		$http->check_cache($route['page'], $route['method']);
 		$engine->run($route['page'], $route['method']);
 		$http->store_cache();

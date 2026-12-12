@@ -480,7 +480,9 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 			switch ($this->cf_cache_limiter)
 			{
 				case 'public':
-					header("Cache-Control: public, max-age=$age");
+					// NEVER 'public' for the pages of the wiki: the answer is
+					// personalized and must not be stored by a shared cache
+					header('Cache-Control: private, no-cache, max-age=0, must-revalidate');
 					break;
 
 				case 'private':
