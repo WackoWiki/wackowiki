@@ -121,7 +121,7 @@ class Email
 			$mail->isHTML(false);										// set email format to plain
 			$mail->ContentType	= 'text/plain';
 			$mail->WordWrap		= 80;
-			$mail->Priority		= $this->engine->db->email_priority;	// Urgent = 1, Not Urgent = 5, Disable = 0
+			$mail->Priority		= (int) $this->engine->db->email_priority;	// Urgent = 1, Not Urgent = 5, Disable = 0
 			$mail->CharSet		= 'utf-8';
 
 			$mail->Subject		= $subject;
