@@ -47,7 +47,7 @@ if ($this->has_access('read'))
 
 if ($this->db->allow_x11colors)
 {
-	$tpl->x11_colors = $this->db->base_path . Ut::file_path(THEME_DIR, '_common/X11colors.css');
+	$tpl->x11_colors = $this->db->base_path . Ut::file_path(THEME_DIR, '_common/x11colors.css');
 }
 
 $tpl->favicon = $this->get_favicon();

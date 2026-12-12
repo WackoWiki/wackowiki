@@ -535,7 +535,7 @@ async function buildStatic(scope) {
 /* ──────────────────────────────────────────────────────────────
  * Theme assets (source: <repo>/src/theme) — CSS is minified,
 // everything else is copied 1:1
- *   src/theme/_common/X11colors.css    → dist/theme/_common/X11colors.css
+ *   src/theme/_common/x11colors.css    → dist/theme/_common/x11colors.css
 //   src/theme/default/css/default.css  → dist/theme/default/css/default.css
 // ────────────────────────────────────────────────────────────── */
 async function resetThemeOut() {

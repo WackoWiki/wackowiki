@@ -1,5 +1,16 @@
-# Templatest Template Engine: Technical Documentation
+# Templatest in WackoWiki: the Template Engine of the Wiki
 
+> **This is the WackoWiki edition of the documentation of the engine.** The
+> syntax, the semantics and the API are the ones of the engine
+> [Templatest](https://github.com/WackoWiki/templatest); the examples and the
+> explanations are the ones of WackoWiki: the templates of the wiki, the pull
+> actions and the filters that the core registers, the rules that a template
+> of the wiki has to follow.
+>
+> The neutral documentation of the engine — the one that describes the
+> engine as a general purpose template engine, without the wiki around it —
+> lives in the repository of the engine and is linked at the
+> [end of this document](#the-original-documentation-of-the-engine).
 
 ## Table of Contents
 
@@ -22,6 +33,7 @@
 
 * Introduction
   * [Key Characteristics](#key-characteristics)
+  * [The Templates of WackoWiki](#the-templates-of-wackowiki)
 * Architecture Overview
   * [Class Hierarchy](#class-hierarchy)
   * [Processing Pipeline](#processing-pipeline)
@@ -60,27 +72,30 @@
   * [4. Conditional Defaults](#4-conditional-defaults)
   * [5. Pattern Cloning](#5-pattern-cloning)
 * Developer Guide
-  * [Loading and Initialization](#loading-and-initialization)
+  * [How the Wiki Loads a Template](#how-the-wiki-loads-a-template)
+  * [The Companion Template](#the-companion-template)
   * [Setting Data](#setting-data)
-  * [Adding Pull Functions](#adding-pull-functions)
-  * [Adding Custom Filters](#adding-custom-filters)
+  * [The Pull Actions of the Wiki](#the-pull-actions-of-the-wiki)
+  * [The Filters of the Wiki](#the-filters-of-the-wiki)
+  * [Adding a Pull Action or a Filter of Your Own](#adding-a-pull-action-or-a-filter-of-your-own)
   * [Character Encoding](#character-encoding)
   * [Rendering](#rendering)
   * [Error Handling](#error-handling)
-  * [API Reference](#api-reference)
+* [API Reference](#api-reference)
 * Examples
-  * [Example 1: Basic Layout](#example-1-basic-layout)
-  * [Example 2: Form with CSRF Protection](#example-2-form-with-csrf-protection)
-  * [Example 3: Data List with Filters](#example-3-data-list-with-filters)
-  * [Example 4: Internationalization with Pull](#example-4-internationalization-with-pull)
-  * [Example 5: Repeating Rows](#example-5-repeating-rows)
-  * [Example 6: Includes and Escaping](#example-6-includes-and-escaping)
+  * [Example 1: The Header of a Page](#example-1-the-header-of-a-page)
+  * [Example 2: A Form with the Token of the Wiki](#example-2-a-form-with-the-token-of-the-wiki)
+  * [Example 3: A List with the Filters of the Wiki](#example-3-a-list-with-the-filters-of-the-wiki)
+  * [Example 4: The Messages of the Wiki](#example-4-the-messages-of-the-wiki)
+  * [Example 5: The Repeating Rows of a List](#example-5-the-repeating-rows-of-a-list)
+  * [Example 6: The Includes and the Escaping](#example-6-the-includes-and-the-escaping)
 * Performance Considerations
   * [Caching](#caching)
   * [Static Optimization](#static-optimization)
   * [Large Templates](#large-templates)
   * [Measured](#measured)
 * Troubleshooting
+  * [The Index of the Messages of the Engine](#the-index-of-the-messages-of-the-engine)
   * [Template Not Found](#template-not-found)
   * [No Main Template Found](#no-main-template-found)
   * [Invalid Tag](#invalid-tag)
@@ -90,15 +105,22 @@
   * [Variable Undeclared](#variable-undeclared)
   * [Nothing To Set](#nothing-to-set)
   * [Unknown Pull](#unknown-pull)
+  * [The Template of an Action Is Not Found](#the-template-of-an-action-is-not-found)
+  * [The Underscore in a Name](#the-underscore-in-a-name)
+  * [The Token of the Form Is Missing](#the-token-of-the-form-is-missing)
+  * [The Message of the Wiki Is Empty](#the-message-of-the-wiki-is-empty)
+  * [The Text of the Page Is Not Escaped](#the-text-of-the-page-is-not-escaped)
 * [Summary](#summary)
+* [The Original Documentation of the Engine](#the-original-documentation-of-the-engine)
 
 ---
 
 ## Introduction
 
-**Templatest** is a compiled template engine for WackoWiki which combines:
+**Templatest** is the compiled template engine of WackoWiki. It combines:
 
-- **Push-style architecture** with pull methods (for CSRF tokens, i18n, etc.)
+- **Push-style architecture** with pull methods (for the CSRF token, the
+  messages, the addresses of the pages)
 - **Lazy evaluation** and topologically-ordered compilation
 - **Incremental building** freed from traditional von Neumann applicative constraints
 - **Efficient caching** with automatic cache invalidation
@@ -115,6 +137,43 @@ maintaining flexibility for runtime customization.
 - **Hierarchical processing**: Nested pattern support with automatic indentation
 - **No escaping by default**: Values are inserted verbatim unless the template asks for
   escaping (`.escape` directive or `| escape` filter). The default escape mode is `raw`.
+
+### The Templates of WackoWiki
+
+A **template** of the wiki is a `.tpl` file that the engine compiles. It holds
+the HTML of a part of the answer and the placeholders of the values that the
+core pushes into it.
+
+The templates of the wiki live in three families:
+
+| Family | Directory | The template of |
+|---|---|---|
+| the actions | `src/action/template/<name>.tpl` | the action `src/action/<name>.php` |
+| the handlers | `src/handler/page/template/<name>.tpl` | the handler `src/handler/page/<name>.php` |
+| the theme | `src/theme/<theme>/appearance/template/<name>.tpl` | the fragment `src/theme/<theme>/appearance/<name>.php` |
+
+A template is the **companion** of the file of the same name: when the core
+includes `src/action/search.php`, it looks for `src/action/template/search.tpl`
+and renders it. The companion is optional — a fragment without a companion
+writes its HTML itself.
+
+The rules that a template of the wiki has to follow:
+
+- **The names are alphanumeric.** A pattern and a variable are `[a-z][a-z\d]*`.
+  The underscore separates the segments of a path in the PHP API, it is not a
+  part of a name.
+- **The template holds no logic.** The core asks the database, the action asks
+  the core, and the template lays the answer out. A template which needs a
+  value that the core does not push asks for it in the PHP file beside it.
+- **The values are escaped by the template, not by the core.** The default
+  escape mode is `raw`: `[ ' title | e ' ]` for a text, `[ ' body | raw ' ]` for
+  a fragment of HTML that the core has built itself.
+- **The file uses the LF line ending.** A `\r` in the line of a pattern header
+  makes the header unrecognized and the file has no main pattern.
+
+The [glossary](glossary.md) of the wiki names the terms of the wiki (the page
+tag, the cluster, the handler, the action); the [glossary of the
+engine](#glossary) below names the terms of the template engine.
 
 ---
 
@@ -182,7 +241,7 @@ does not match is discarded silently and rewritten.
 
 ### Glossary
 
-The terms which are used throughout this document:
+The terms of the template engine which are used throughout this document:
 
 | Term | Meaning |
 |---|---|
@@ -201,6 +260,10 @@ The terms which are used throughout this document:
 | **block tag** | A tag which is alone on its line. The value is indented like the tag and gets a trailing newline. |
 | **inline tag** | A tag which is surrounded by text. The value is inserted as it is, its newlines are removed. |
 | **static** | A pattern without variables and without pulls. It is rendered once at compile time and inlined into its parent. |
+| **companion** | The template of the file of the same name, in the directory `template/` beside it. See [The Companion Template](#the-companion-template). |
+
+The terms of the wiki itself — the page tag, the cluster, the handler, the
+action — are named in the [glossary of the wiki](glossary.md).
 
 ---
 
@@ -1013,104 +1076,175 @@ set, a clone of a static pattern is rendered at once.
 
 ## Developer Guide
 
-### Loading and Initialization
+### How the Wiki Loads a Template
+
+The wiki never calls `Templatest::read()` itself: the core loads a fragment
+together with its companion template through `Wacko::include_buffered()`.
 
 ```php
-// Basic loading
-$tpl = Templatest::read('/path/to/template.tpl');
-
-// With caching
-$tpl = Templatest::read('/path/to/template.tpl', '/path/to/cache');
-
-// Clone for specific pattern
-$header = $tpl->header();
-$page = $tpl->page();
+// src/class/wacko.php
+$returned = include $__pathname;          // the fragment, in the scope of the engine
+$output   = (string) $tpl;                // the companion template, rendered
 ```
+
+The method does five things:
+
+1. It builds the path of the fragment (`Ut::file_path()`), so that the
+   fragment runs with the working directory of the wiki (`src/`).
+2. It looks for the **companion template** (see below) and compiles it with
+   `Templatest::read($__tpl, CACHE_TEMPLATE_DIR)`.
+3. It registers the **pull actions** and the **filters** of the wiki on that
+   template.
+4. It includes the fragment in the scope of the engine (`$this` is the engine,
+   `$tpl` is the template).
+5. It returns the result: the rendered template, the string that the fragment
+   returned, or the text that the fragment wrote.
+
+A fragment of the wiki is therefore written like this:
+
+```php
+<?php
+
+if (!defined('IN_WACKO'))
+{
+	exit;
+}
+
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
+
+// the values of the template are pushed into it
+$tpl->title = $this->page['title'] ?? $this->tag;
+```
+
+The docblock is not decoration: the static analyser of the wiki reads it to
+know which variables the fragment has in its scope. Every fragment of the
+distribution declares its scope that way.
+
+### The Companion Template
+
+The companion of a fragment is the template of the same name in the directory
+`template/` beside it:
+
+| The fragment | Its companion |
+|---|---|
+| `src/action/search.php` | `src/action/template/search.tpl` |
+| `src/handler/page/edit.php` | `src/handler/page/template/edit.tpl` |
+| `src/theme/default/appearance/header.php` | `src/theme/default/appearance/template/header.tpl` |
+
+The rule is a convention of the core, not a rule of the engine: the wiki
+looks for the companion of every fragment that it includes. A fragment
+without a companion is fine — it writes its HTML itself.
+
+A companion may **not** write anything: the core warns when a fragment writes
+something of its own *and* has a companion
+(`templated <file> also produce echo-output`).
 
 ### Setting Data
 
 ```php
-// Simple variable
-$tpl->set('name', 'John');
-$tpl->set('age', 30);
+// a simple variable
+$tpl->title = 'HomePage';
 
-// Nested variables (underscore syntax)
-$tpl->set('user_name', 'John');
-$tpl->set('user_email', 'john@example.com');
+// a map for a subpattern
+$tpl->user = ['name' => 'TestUser', 'email' => 'test@example.test'];
 
-// The same, with separate arguments
-$tpl->set('user', 'name', 'John');
+// a path with more than one segment
+$tpl->set('user', 'name', 'TestUser');
+$tpl->set(['user', 'email'], 'test@example.test');
 
-// The same, with an array of path segments
-$tpl->set(['user', 'name'], 'John');
-
-// A map for a subpattern
-$tpl->set('user', ['name' => 'John', 'email' => 'john@example.com']);
-
-// Instantiate a subpattern without assigning anything to it
-$tpl->set('user', true);
-
-// Magic property syntax, the same as set()
-$tpl->name = 'John';
+// a pull of the wiki
+$tpl->notice = Ut::perc_replace($this->_t('PageRestored'), $this->href('show'));
 ```
 
-A map at the top level, `$tpl->set(['name' => 'John'])`, is **not** supported — the
-map has to be the value of a path, as in `$tpl->set('user', ['name' => 'John'])`.
+The magic property syntax and `set()` are the same. The segments of a path
+are the names of the subpatterns and of the variable, the template has to
+contain a matching subpattern, e.g. `[= user _ = ... =]`. A path segment is
+never an underscore separated name, the underscore is the separator of the
+segments.
 
-The segments of a path are the names of the subpatterns and of the variable, the
-template has to contain a matching subpattern, e.g. `[= user _ = ... =]`. A path
-segment is never an underscore separated name, the underscore is the separator of
-the segments.
-
-Setting a variable which is already set commits the pattern and instantiates a new
-one, this is how repeating rows are produced:
+Setting a variable which is already set commits the pattern and instantiates a
+new one, this is how repeating rows are produced:
 
 ```php
 $tpl->row_title = 'first';
 $tpl->row_title = 'second';   // renders the row pattern twice
 ```
 
-Two different variables of the same pattern belong to the same instance, only the
-repeated setting of the *same* variable creates a new one.
+Two different variables of the same pattern belong to the same instance, only
+the repeated setting of the *same* variable creates a new one.
 
-### Adding Pull Functions
+### The Pull Actions of the Wiki
 
-```php
-// Define a pull handler
-$tpl->pull('csrf', function($is_block, $location) {
-    return htmlspecialchars($_SESSION['csrf_token']);
-});
+A **pull** is a function which the template calls while it is rendered. The
+core registers five of them for every template of the wiki:
 
-$tpl->pull('i18n', function($is_block, $location, $key, $lang = 'en') {
-    return get_translation($key, $lang);
-});
-
-// Usage in template:
-// [ ' csrf: ' ]
-// [ ' i18n: "welcome.message" "fr" ' ]
-```
-
-The handler receives the block/inline flag and the location of the tag (`file:line`)
-first, the arguments of the tag follow. An unknown pull is a fatal error at render
-time.
-
-### Adding Custom Filters
+| Pull | What it answers | Example |
+|---|---|---|
+| `_t` | the message of the wiki in the language of the visitor | `[ ' _t: SaveButton ' ]` |
+| `db` | a key of the configuration of the wiki | `[ ' db: site_name ' ]` |
+| `format_t` | a message of the wiki with the markup of the wiki rendered | `[ ' format_t: PageRestored ' ]` |
+| `href` | the address of a method of the page of the request | `[ ' href: edit ' ]` |
+| `csrf` | the token of a form and the name of its action | `[ ' csrf: save ' ]` |
 
 ```php
-// Single filter
-$tpl->filter('md5', function($value) {
-    return md5($value);
-});
-
-// Filter with parameters
-$tpl->filter('truncate_custom', function($value, $length, $suffix = '...') {
-    return substr($value, 0, $length) . $suffix;
-});
-
-// Usage in template:
-// [ ' email | md5 ' ]
-// [ ' description | truncate_custom 50 "..." ' ]
+// src/class/wacko.php — the registrations of the wiki
+$tpl->pull('_t',      function ($block, $loc, $str)                       { return $this->_t($str); });
+$tpl->pull('db',      function ($block, $loc, $str)                       { return $this->db[$str]; });
+$tpl->pull('format_t',function ($block, $loc, $str)                       { return $this->format_t($str); });
+$tpl->pull('href',    function ($block, $loc, $method = '', $param = '')  { return $this->href($method, '', $param); });
+$tpl->pull('csrf',    function ($block, $loc, $action)                    { ... });
 ```
+
+The `csrf` pull returns two hidden fields — the token and the name of the
+action — and it tells the response layer that the answer must not be cached:
+a page with a token in it is a page of a visitor.
+
+### The Filters of the Wiki
+
+A **filter** transforms a value inside the template. The core registers three
+of them for every template of the wiki:
+
+| Filter | What it does | Example |
+|---|---|---|
+| `_t` | reads the value as the name of a message | `[ ' page_title \| _t ' ]` |
+| `hide_page` | turns the address of a page into a hidden field (for the forms of the method `GET`) | `[ ' url \| hide_page ' ]` |
+| `number_format` | formats a number in the locale of the visitor | `[ ' size \| number_format 2 ' ]` |
+| `time_format` | formats the time of the database in the locale of the visitor | `[ ' modified \| time_format ' ]` |
+
+The filters of the engine (the built-in ones and the ones of the
+[TemplatestFilters](https://github.com/WackoWiki/templatest) class) are
+available as well — see [Built-in Filters](#built-in-filters).
+
+### Adding a Pull Action or a Filter of Your Own
+
+A pull or a filter of your own belongs to the fragment that needs it, not to
+the core: the core does not know the state of an extension.
+
+```php
+// src/action/myaction.php
+$tpl->pull('myvalue', function ($block, $loc, $name = '') {
+	return $this->_t('SomeMessage') . ': ' . $name;
+});
+
+$tpl->filter('myfilter', function ($value, $suffix = '!') {
+	return $value . $suffix;
+});
+```
+
+```html
+<!-- src/action/template/myaction.tpl -->
+[ ' myvalue: "answer" ' ]
+[ ' some_text | myfilter "?" ' ]
+```
+
+A pull which is not registered is a fatal error at render time
+(`using unknown pull <id>`), a filter which is not registered is a warning
+(`unknown filter <name>`) and the value stays empty.
 
 ### Character Encoding
 
@@ -1122,6 +1256,10 @@ $encoding = $tpl->get_encoding();
 The encoding of the engine is UTF-8, there is no setter for it. The escaper uses
 `iconv` or `mbstring` for the conversion of non UTF-8 strings, one of them has to be
 installed if such a string is escaped.
+
+The wiki itself is UTF-8 everywhere: the body of a page, the messages and the
+names of the files. The database holds UTF-8, the collation of the database
+decides the order of the pages.
 
 ### Rendering
 
@@ -1180,6 +1318,11 @@ set_error_handler(function($errno, $errstr) {
     }
 });
 ```
+
+The suite of the wiki treats a warning as a failure: `phpunit.xml.dist` sets
+`failOnWarning`, so a template which triggers a warning breaks the build.
+
+---
 
 ### API Reference
 
@@ -1273,288 +1416,219 @@ The built-in filters are the methods `filter_*` of the class, they are listed in
 
 ## Examples
 
-### Example 1: Basic Layout
+The examples below are taken from the templates of the wiki. They show the
+engine as it is used in WackoWiki: the pulls of the core, the filters of the
+core, the escaping per value and the companion template.
 
-**Template File** (`layout.tpl`):
+### Example 1: The Header of a Page
+
+The head of every page of the wiki is drawn by the theme. The template of the
+theme holds the patterns of the head, the core pushes the values into it.
+
+**Template File** (`src/theme/_common/_header.tpl`):
 ```
-[ ==== layout ==== ]
+[ === HtmlHead === ]
 <!DOCTYPE html>
-<html>
+<html
+	dir="[ ' dir ' ]"
+	lang="[ ' lang ' ]"
+	data-theme="[ ' mode ' ]"
+	[= user _ =
+		data-zenmode="[ ' zenmode ' ]"
+	=]
+	>
 <head>
-    <title>[ ' title ' ]</title>
+	<meta charset="utf-8">
+	<title>[ ' title | e ' ][ ' tag ' ][ ' method | enclose " (" ")" ' ] - [ ' db: site_name | e ' ]</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	[= norobots _ =
+		<meta name="robots" content="noindex, nofollow">
+	=]
+	<link rel="stylesheet" href="[ ' db: theme_url ' ]css/default.css">
 </head>
-<body>
-    <header>
-        [ ' header ' ]
-    </header>
-    <main>
-        [ ' content ' ]
-    </main>
-    <footer>
-        [ ' footer ' ]
-    </footer>
-</body>
-</html>
-
-[ ==== simpleheader ==== ]
-<h1>[ ' h1text ' ]</h1>
-
-[ ==== simplefooter ==== ]
-<p>&copy; [ ' year ' ]</p>
 ```
 
-**PHP Code**:
+**PHP Code** (`src/theme/_common/_header.php`):
 ```php
-$tpl = Templatest::read('layout.tpl', '/cache');
+$tpl->lang		= $this->page_lang;
+$tpl->dir		= $this->get_direction($this->page_lang);
 
-$tpl->set('title', 'My Website');
-$tpl->set('content', '<p>Main content here</p>');
+!Ut::is_empty($tpl->title = @$this->page['title']) || $tpl->tag = $this->add_spaces($this->tag);
+$this->method == 'show' || $tpl->method = $this->method;
 
-// a pattern is rendered on its own and inserted as a value
-$header = $tpl->simpleheader();
-$header->set('h1text', 'Welcome!');
-$tpl->set('header', (string) $header);
-
-$footer = $tpl->simplefooter();
-$footer->set('year', 2026);
-$tpl->set('footer', (string) $footer);
-
-echo $tpl;
+$tpl->norobots = (
+		   $this->method != 'show'
+		|| $this->db->noindex
+		|| !$this->page
+		|| !$this->page['latest']
+		|| $this->page['noindex']);
 ```
 
 **Output**:
-```
+```html
 <!DOCTYPE html>
-<html>
+<html dir="ltr" lang="en" data-theme="auto">
 <head>
-    <title>My Website</title>
+	<meta charset="utf-8">
+	<title>HomePage - WackoWiki</title>
+	...
 </head>
-<body>
-    <header>
-        <h1>Welcome!</h1>
-    </header>
-    <main>
-        <p>Main content here</p>
-    </main>
-    <footer>
-        <p>&copy; 2026</p>
-    </footer>
-</body>
-</html>
 ```
 
-The names of the patterns and of the variables must not contain an underscore,
-`h1text` is a variable, `h1_text` is not — and `simpleheader` is a pattern,
-`simple_header` is not.
+Three things are worth noticing:
 
-### Example 2: Form with CSRF Protection
+* The **`db:` pull** reads a key of the configuration of the wiki
+  (`site_name`, `theme_url`, `base_path`). The template does not know the
+  configuration, it asks for the values it needs.
+* The **`| e` filter** escapes the value for HTML. The wiki escapes every
+  value which comes from the visitor; the `| e` filter is the counterpart of
+  `Ut::html()` in PHP.
+* The **conditional pattern** `[= user _ = … =]` is rendered only when the
+  value `user` is set. The head of the page of a guest does not carry the
+  attributes of the head of the page of a visitor.
 
-**Template File** (`form.tpl`):
+### Example 2: A Form with the Token of the Wiki
+
+Every form of the wiki carries the token of the form. The token is created by
+the pull `csrf` while the template is rendered.
+
+**Template File** (`src/handler/page/template/show.tpl`):
 ```
-.escape html
-
-[ ==== form ==== ]
-<form method="POST">
-    [ ' csrf: | raw ' ]
-    [ ' formfields | raw ' ]
-    <button type="submit">[ ' buttontext | default "Submit" ' ]</button>
-</form>
-
-[ ==== textfield ==== ]
-<div class="form-group">
-    <label>[ ' label ' ]</label>
-    <input type="text" name="[ ' name ' ]" value="[ ' value | default "" ' ]">
-</div>
-
-[ ==== textareafield ==== ]
-<div class="form-group">
-    <label>[ ' label ' ]</label>
-    <textarea name="[ ' name ' ]">[ ' value | default "" ' ]</textarea>
-</div>
+[= reedit _ =
+	<form action="[ ' href ' ]" method="post" name="edit_revision">
+		[ ' csrf: edit_revision ' ]
+		<input type="hidden" name="previous" value="[ ' modified ' ]">
+		<input type="hidden" name="id" value="[ ' pageid ' ]">
+		<button type="submit" class="btn btn-primary">[ ' _t: ReEditOldRevision ' ]</button>
+	</form>
+=]
 ```
 
-The `| raw` filter switches the escaping off for the two values which contain HTML
-already, the values of the fields themselves stay escaped.
-
-**PHP Code**:
+**PHP Code** (`src/class/wacko.php` — the pull of the core):
 ```php
-$tpl = Templatest::read('form.tpl', '/cache');
+$tpl->pull('csrf',
+	function ($block, $loc, $action)
+	{
+		// do not cache pages with nonces!
+		$this->http->no_cache(false);
 
-// Add CSRF pull handler
-$tpl->pull('csrf', function($is_block, $location) {
-    $token = htmlspecialchars($_SESSION['csrf_token']);
-    return '<input type="hidden" name="csrf_token" value="' . $token . '">';
-});
+		// we enforce a minimum value of 30 seconds
+		$nonce = $this->sess->create_nonce($action, max(30, $this->db->form_token_time));
 
-// Build form fields
-$fields_html = '';
-
-// Text field
-$field = $tpl->textfield();
-$field->set('label', 'Email');
-$field->set('name', 'email');
-$field->set('value', 'user@example.com');
-$fields_html .= $field;
-
-// Textarea field
-$field = $tpl->textareafield();
-$field->set('label', 'Message');
-$field->set('name', 'message');
-$fields_html .= $field;
-
-$tpl->set('formfields', $fields_html);
-$tpl->set('buttontext', 'Send');
-
-echo $tpl;
+		return
+			'<input type="hidden" name="_nonce" value="' . $nonce . '">' . "\n" .
+			'<input type="hidden" name="_action" value="' . $action . '">' . "\n";
+	});
 ```
 
 **Output**:
-```
-<form method="POST">
-    <input type="hidden" name="csrf_token" value="TOKEN">
-    <div class="form-group">
-        <label>Email</label>
-        <input type="text" name="email" value="user@example.com">
-    </div>
-    <div class="form-group">
-        <label>Message</label>
-        <textarea name="message"></textarea>
-    </div>
-    <button type="submit">Send</button>
+```html
+<form action="/HomePage/_edit" method="post" name="edit_revision">
+	<input type="hidden" name="_nonce" value="a1b2c3d4e5">
+	<input type="hidden" name="_action" value="edit_revision">
+	<input type="hidden" name="previous" value="2026-12-12 10:15:00">
+	<input type="hidden" name="id" value="2">
+	<button type="submit" class="btn btn-primary">Re-edit old revision</button>
 </form>
 ```
 
-### Example 3: Data List with Filters
+The pull returns HTML, so the tag which calls it must not be escaped: the
+value of the pull is inserted as it is. The pull also tells the response layer
+that the answer must not be cached — a page with a token in it belongs to a
+visitor.
 
-**Template File** (`list.tpl`):
+### Example 3: A List with the Filters of the Wiki
+
+The list of the versions of a page is drawn with the filters of the core: the
+time of the database is formatted in the locale of the visitor, the note of the
+change is put into brackets.
+
+**Template File** (`src/handler/page/template/show.tpl`):
 ```
-[ ==== productlist ==== ]
-<ul class="products">
-    [ ' items ' ]
-</ul>
-
-[ ==== productitem ==== ]
-<li class="product">
-    <h3>[ ' name | upper ' ]</h3>
-    <p>[ ' description | truncate 100 ' ]</p>
-    <span class="price">[ ' price | number 2 "," "." ' ]</span>
-    <span class="status">[ ' active | select 1 ' ]Status: In Stock</span>
-</li>
+[= r _ =
+	<a href="[ ' href ' ]" [ ' class ' ]>
+		<span><strong>[ ' version ' ]</strong></span>
+		[ ' modified | time_format ' ]
+		[ ' username ' ]
+		[ ' editnote | enclose " [" "]" ' ]
+	</a>
+=]
 ```
 
-**PHP Code**:
+**PHP Code** (`src/class/wacko.php` — the filters of the core):
 ```php
-$tpl = Templatest::read('list.tpl', '/cache');
-
-$items_html = '';
-$products = [
-    ['name' => 'laptop', 'description' => 'High-performance computing device...', 'price' => 999.99, 'active' => 1],
-    ['name' => 'mouse', 'description' => 'Wireless mouse for productivity...', 'price' => 29.99, 'active' => 1],
-    ['name' => 'keyboard', 'description' => 'Mechanical keyboard...', 'price' => 149.99, 'active' => 0],
-];
-
-foreach ($products as $product) {
-    $item = $tpl->productitem();
-    $item->set('name', $product['name']);
-    $item->set('description', $product['description']);
-    $item->set('price', $product['price']);
-    $item->set('active', $product['active']);
-    $items_html .= $item;
-}
-
-$tpl->set('items', $items_html);
-
-echo $tpl;
+$tpl->filter('number_format',	function ($value, $decimal = 0)		{ return $this->number_format($value, $decimal); });
+$tpl->filter('time_format',		function ($value)					{ return $this->sql_time_format($value); });
 ```
 
 **Output**:
-```
-<ul class="products">
-    <li class="product">
-        <h3>LAPTOP</h3>
-        <p>High-performance computing device...</p>
-        <span class="price">999,99</span>
-        <span class="status"> selected Status: In Stock</span>
-    </li>
-    <li class="product">
-        <h3>MOUSE</h3>
-        <p>Wireless mouse for productivity...</p>
-        <span class="price">29,99</span>
-        <span class="status"> selected Status: In Stock</span>
-    </li>
-    <li class="product">
-        <h3>KEYBOARD</h3>
-        <p>Mechanical keyboard...</p>
-        <span class="price">149,99</span>
-        <span class="status">Status: In Stock</span>
-    </li>
-</ul>
+```html
+<a href="/HomePage/_diff">
+	<span><strong>3</strong></span>
+	12-12-2026 10:15:00
+	TestUser
+	[ fixed the typo ]
+</a>
 ```
 
-### Example 4: Internationalization with Pull
+The `time_format` filter reads the time of the database (UTC) and writes it
+in the format of the language of the visitor. The `enclose` filter is a
+filter of the engine: it puts the value between two strings.
 
-**Template File** (`i18n.tpl`):
+### Example 4: The Messages of the Wiki
+
+The texts of the interface are the messages of the wiki. A template reads a
+message with the pull `_t` (the whole text is the message) or with the filter
+`_t` (a value is the name of a message).
+
+**Template File**:
 ```
-[ ==== page ==== ]
-<h1>[ ' title: "page.title" ' ]</h1>
-<p>[ ' description: "page.description" ' ]</p>
-<button>[ ' button: "actions.submit" ' ]</button>
-<span class="lang">[ ' lang ' ]</span>
+<button type="submit" class="btn btn-primary">[ ' _t: SaveButton ' ]</button>
+<span class="page-title">[ ' page_title | _t ' ]</span>
 ```
 
-**PHP Code**:
+**PHP Code** (`src/class/wacko.php`):
 ```php
-$translations = [
-    'en' => [
-        'page.title' => 'Welcome',
-        'page.description' => 'This is a test page',
-        'actions.submit' => 'Submit',
-    ],
-    'fr' => [
-        'page.title' => 'Bienvenue',
-        'page.description' => 'Ceci est une page de test',
-        'actions.submit' => 'Soumettre',
-    ],
-];
-
-$current_lang = 'fr';
-
-$tpl = Templatest::read('i18n.tpl', '/cache');
-
-$tpl->pull('title', function($is_block, $location, $key) use ($translations, $current_lang) {
-    return htmlspecialchars($translations[$current_lang][$key] ?? $key);
-});
-
-$tpl->pull('description', function($is_block, $location, $key) use ($translations, $current_lang) {
-    return htmlspecialchars($translations[$current_lang][$key] ?? $key);
-});
-
-$tpl->pull('button', function($is_block, $location, $key) use ($translations, $current_lang) {
-    return htmlspecialchars($translations[$current_lang][$key] ?? $key);
-});
-
-// the pattern comes to life with the first value which is set
-$tpl->set('lang', $current_lang);
-
-echo $tpl;
+$tpl->pull('_t',	function ($block, $loc, $str)	{ return $this->_t($str); });
+$tpl->filter('_t',	function ($str)				{ return $this->_t($str); });
 ```
 
 **Output**:
-```
-<h1>Bienvenue</h1>
-<p>Ceci est une page de test</p>
-<button>Soumettre</button>
-<span class="lang">fr</span>
+```html
+<button type="submit" class="btn btn-primary">Save</button>
+<span class="page-title">HomePage</span>
 ```
 
-### Example 5: Repeating Rows
+A message with a placeholder is filled in PHP and pushed into the template as
+a value:
 
-A row which repeats itself is an inline subpattern with a variable. The subpattern
-is committed and a new instance is created whenever the same variable is set again.
-
-**Template File** (`rows.tpl`):
+```php
+$tpl->notice = Ut::perc_replace($this->_t('PageRestored'), $this->href('show'));
 ```
-[ ==== main ==== ]
+
+```html
+<div class="msg notice">[ ' notice ' ]</div>
+```
+
+The messages of the **system** — the log of the wiki, the notices of the
+administration panel — are read with the constant `SYSTEM_LANG`:
+
+```php
+$engine->log(1, $engine->_t('LogAdminLogout', SYSTEM_LANG));
+```
+
+The whole subject of the translations is in
+[`docs/translations.md`](translations.md).
+
+### Example 5: The Repeating Rows of a List
+
+A row which repeats itself is an inline subpattern with a variable. The
+subpattern is committed and a new instance is created whenever the same
+variable is set again.
+
+**Template File**:
+```
+[ === main === ]
 <ul>
 [= row _ =
 	<li>[ ' title ' ] — [ ' body ' ]</li>
@@ -1564,14 +1638,10 @@ is committed and a new instance is created whenever the same variable is set aga
 
 **PHP Code**:
 ```php
-$tpl = Templatest::read('rows.tpl', '/cache');
-
 $tpl->row_title = 'first';
 $tpl->row_body  = 'the first body';
 $tpl->row_title = 'second';
 $tpl->row_body  = 'the second body';
-
-echo $tpl;
 ```
 
 **Output**:
@@ -1592,57 +1662,54 @@ The property is `0` before the first value is set. Two different variables of th
 same pattern belong to the same instance, only the repeated setting of the *same*
 variable creates a new one.
 
-### Example 6: Includes and Escaping
+### Example 6: The Includes and the Escaping
 
-The patterns of an included file are merged into the patterns of the including file,
-and the escape mode of the directive applies to all of them.
+The patterns of an included file are merged into the patterns of the including
+file.
 
-**Template File** (`header.tpl`):
+**Template File** (`src/handler/page/template/show.tpl`):
 ```
-[ ==== pageheader ==== ]
-<header><h1>[ ' heading ' ]</h1></header>
-```
+.include _files.tpl
+.include _comments.tpl
 
-**Template File** (`page.tpl`):
-```
-.escape html
-
-.include header.tpl
-
-[ ==== main ==== ]
-<div class="body">
-    [ ' pageheader ' ]
-    <p>[ ' text ' ]</p>
-</div>
+[ === main === ]
+	<article id="page-show">
+		[ ' data | pre ' ]
+	</article>
 ```
 
-**PHP Code**:
-```php
-$tpl = Templatest::read('page.tpl', '/cache');
+The included file holds the panel of the files and the panel of the comments
+of the page; the patterns of it are the patterns of the including file.
 
-$tpl->set('pageheader', ['heading' => 'A & B <hello>']);
-$tpl->set('text', '5 < 6 & 7 > 6');
+**Template File** (`src/theme/default/appearance/template/header.tpl`):
+```
+.include ../../../_common/_header.tpl
 
-echo $tpl;
+[ === DefaultHead === ]
+[ ''' h HtmlHead ''' ]
+<body class="[ ' railsClass ' ]">
 ```
 
-**Output**:
+The path of the directive is relative to the directory of the file which
+contains it. The theme of the distribution includes the head of the wiki,
+which is shared by every theme (`src/theme/_common/_header.tpl`).
+
+The wiki does not use the directive `.escape`: it escapes every value with
+the filter `| e` (or with `| e attr` for an attribute). The default escape
+mode of the engine is `raw`, a value which is not escaped is inserted as it
+is — that is what a fragment of HTML which the core has built itself needs:
+
 ```html
-<div class="body">
-    <header><h1>A &amp; B &lt;hello&gt;</h1></header>
-    <p>5 &lt; 6 &amp; 7 &gt; 6</p>
-</div>
+<section id="section-content" class="page dbclick">
+	[ ' data | pre ' ]
+</section>
 ```
 
-The path of the directive is relative to the directory of the file which contains
-it. The included pattern is a pattern of its own, it can be cloned and rendered on
-its own as well:
+The body of the page is HTML which the core has rendered, it is inserted
+as it is. The title of the page is a text of the visitor, it is escaped:
 
-```php
-$header = $tpl->pageheader();
-$header->set('heading', 'A & B <hello>');
-
-echo $header;
+```html
+<h1>[ ' title | e ' ]</h1>
 ```
 
 ---
@@ -1692,7 +1759,7 @@ the chunk of its slot in place, the string is not copied again for every row.
 
 ## Troubleshooting
 
-The index of the messages of the engine:
+### The Index of the Messages of the Engine
 
 | Message | Kind | Cause | Section |
 |---|---|---|---|
@@ -1713,6 +1780,7 @@ The index of the messages of the engine:
 | `template set: \`<path>' variable trailed by <args> at <file>:<line>` | warning | the path has more segments than the variable has | [Setting Data](#setting-data) |
 | `value expected to be string, not <value> at <file>:<line>` | warning | the value is an array or an object without `__toString()` | [Setting Data](#setting-data) |
 | `nothing to set in pattern <pattern> at <file>:<line>` | warning | the pattern is static, it has no variables | [Nothing To Set](#nothing-to-set) |
+| `templated <file> also produce echo-output` | warning | the fragment writes something of its own and has a companion template | [The Companion Template](#the-companion-template) |
 
 The errors are thrown as a `Templatest\Exception\RuntimeException`, the warnings are
 triggered with `E_USER_WARNING`.
@@ -1796,13 +1864,84 @@ Error: using unknown pull csrf: at /path/to/template.tpl:15
 ```
 
 **Solution**: Register the pull function with `$tpl->pull('csrf', $callback)` before
-the template is rendered.
+the template is rendered. The core registers the pulls of the wiki for every
+template that it loads.
+
+### The Template of an Action Is Not Found
+
+The companion of a fragment is the template of the same name in the directory
+`template/` beside it. An action which writes its HTML itself has no
+companion, and nothing is wrong. An action which pushes values into `$tpl`
+and has no companion loses them: the values are never rendered.
+
+**Solution**: Put the template into `src/action/template/<name>.tpl` beside
+`src/action/<name>.php`. The name of the file has to be the name of the
+fragment, exactly.
+
+### The Underscore in a Name
+
+The underscore is not a part of the name of a pattern and not a part of the
+name of a variable: it is the separator of the segments of a path in the PHP
+API.
+
+```html
+<!-- wrong: the tag is literal text -->
+[ ' page_title ' ]
+
+<!-- right -->
+[ ' pagetitle ' ]
+```
+
+```php
+// right: the underscore separates the segments of the path
+$tpl->set('page', 'title', 'HomePage');
+```
+
+A template of the wiki which needs a name with two words uses a pattern for
+the parts (`[= page _ = … =]`) and addresses the parts with the path.
+
+### The Token of the Form Is Missing
+
+A form of the wiki without the token of the form is not processed: the core
+answers with the page of the error of the token. The token comes from the pull
+`csrf`:
+
+```html
+<form action="[ ' href ' ]" method="post">
+	[ ' csrf: save ' ]
+	...
+</form>
+```
+
+**Solution**: Check that the form calls the pull `csrf` with the name of the
+action, and that the name of the action is the one that the handler of the
+request expects.
+
+### The Message of the Wiki Is Empty
+
+`_t()` answers with an empty string when the wiki knows no message of that
+name. The reason is nearly always a typo in the name of the message, or a
+message which was not added to the message set of the language.
+
+**Solution**: Check the name of the message against `src/lang/wacko.en.php`.
+The name of a message is the contract between the code and the catalogue: a
+message which is renamed in the English file has to be renamed in every
+language file in the same commit.
+
+### The Text of the Page Is Not Escaped
+
+The default escape mode of the engine is `raw`: a value which is not escaped
+is inserted as it is. A value which comes from the visitor has to be escaped.
+
+**Solution**: Use the filter `| e` for a text and `| e attr` for an attribute.
+The body of the page (`[ ' data | pre ' ]`) is HTML which the core has
+rendered — it is inserted as it is on purpose.
 
 ---
 
 ## Summary
 
-Templatest is a compiled template engine for WackoWiki. The rules below are the
+Templatest is the compiled template engine of WackoWiki. The rules below are the
 ones which are violated the most often — they are the reason for most of the
 questions about the engine.
 
@@ -1814,8 +1953,8 @@ questions about the engine.
    more of them. A tag with a mismatched number of quotes and a tag which uses the
    double quote as the delimiter stay literal text.
 3. **The default escape mode is `raw`.** Nothing is escaped unless the template asks
-   for it: `.escape html` for a pattern or `| escape html` for a value. A `.escape`
-   directive with the name of a pattern only overrides a mode which is set already.
+   for it: `.escape html` for a pattern or `| escape html` for a value. The wiki
+   escapes per value instead: `| e` for a text, `| e attr` for an attribute.
 4. **A pattern comes to life with the first value which is set.** A template which
    consists of pull actions only renders an empty string until a variable of it is
    set.
@@ -1833,4 +1972,36 @@ questions about the engine.
    value of a path: `$tpl->set('user', ['name' => 'John'])`.
 10. **The template files have to use the LF line ending.** A `\r` in the line of a
     pattern header makes the header unrecognized and the file has no main pattern.
+11. **The companion of a fragment is the template of the same name** in the
+    directory `template/` beside it. A fragment which pushes values into `$tpl`
+    needs one, a fragment which writes its HTML itself needs none.
+12. **A fragment and its companion do not both write.** The core warns when a
+    fragment writes something of its own and has a companion template.
 
+---
+
+## The Original Documentation of the Engine
+
+This document is the WackoWiki edition of the documentation of the engine. The
+neutral document — the one that describes the engine as a general purpose
+template engine, with examples that do not belong to a wiki — lives in the
+repository of the engine:
+
+* **[Templatest — Technical Documentation](https://github.com/WackoWiki/templatest/blob/main/docs/TEMPLATEST_DOCUMENTATION.md)**
+  — the original document, the reference of the engine itself.
+* **[Templatest — README](https://github.com/WackoWiki/templatest/blob/main/README.md)**
+  — the quick reference: the syntax, the directives, the API.
+* **[Templatest on Packagist](https://packagist.org/packages/wackowiki/templatest)**
+  — the package and its releases.
+
+The two documents describe the same engine and the same syntax. This one
+describes the engine **inside WackoWiki**: the templates of the wiki, the pull
+actions and the filters which the core registers, the rules which a template
+of the wiki has to follow.
+
+The other documents of the wiki:
+
+* [`docs/glossary.md`](glossary.md) — the terms of the wiki (the page tag, the
+  cluster, the handler, the action, the theme).
+* [`docs/translations.md`](translations.md) — the message sets, the pulls of the
+  messages, the work of a new language.

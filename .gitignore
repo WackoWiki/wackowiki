@@ -50,6 +50,10 @@ node_modules/
 # PHPUnit
 /.phpunit.cache/
 
+# Python (the tools of the development)
+__pycache__/
+*.pyc
+
 # Eclipse IDE
 .buildpath
 .project

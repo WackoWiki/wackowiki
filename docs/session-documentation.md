@@ -1884,4 +1884,4 @@ The following improvements are planned:
 ---
 
 *Documentation generated: 2026-05-05*  
-*For latest updates, see: https://github.com/Trojer/wackowiki/blob/main/docs/SESSION_DOCUMENTATION.md*
+*For latest updates, see: https://github.com/WackoWiki/wackowiki/blob/main/docs/session-documentation.md*
