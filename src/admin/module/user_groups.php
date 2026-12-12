@@ -49,7 +49,9 @@ function admin_user_groups($engine, $module)
 	$action		= $_POST['_action'] ?? null;
 
 	$group_id	= (int) ($_GET['group_id'] ?? $_POST['group_id'] ?? null);
-	$change_id	= (int) ($_POST['group_id'] ?? null);
+	// The group of the list is chosen with the radio button "change_id",
+	// the forms of the group send their group with "group_id".
+	$change_id	= (int) ($_POST['change_id'] ?? $_POST['group_id'] ?? null);
 	$open		= (int) ($_POST['open']		?? 0);
 	$active		= (int) ($_POST['active']	?? 0);
 
@@ -297,22 +299,31 @@ function admin_user_groups($engine, $module)
 					AND is_system <> 1
 				LIMIT 1');
 
-			$engine->db->sql_query(
-				'DELETE ' .
-				'FROM ' . $prefix . 'usergroup ' .
-				'WHERE group_id = ' . (int) $usergroup['group_id']) . ' ' .
-					'AND is_system <> 1';
-			$engine->db->sql_query(
-				'DELETE ' .
-				'FROM ' . $prefix . 'usergroup_member ' .
-				'WHERE group_id = ' . (int) $usergroup['group_id']) . ' ' .
-					'AND is_system <> 1';
+			if ($usergroup)
+			{
+				$engine->db->sql_query(
+					'DELETE ' .
+					'FROM ' . $prefix . 'usergroup ' .
+					'WHERE group_id = ' . (int) $usergroup['group_id']) . ' ' .
+						'AND is_system <> 1';
+				$engine->db->sql_query(
+					'DELETE ' .
+					'FROM ' . $prefix . 'usergroup_member ' .
+					'WHERE group_id = ' . (int) $usergroup['group_id']) . ' ' .
+						'AND is_system <> 1';
 
-			$engine->config->invalidate_config_cache();
-			$engine->show_message(Ut::perc_replace($engine->_t('GroupsDeleted'), '<code>' . $usergroup['group_name'] . '</code>'), 'success');
-			$engine->log(4, Ut::perc_replace($engine->_t('LogGroupRemoved', SYSTEM_LANG), $usergroup['group_name']));
+				$engine->config->invalidate_config_cache();
+				$engine->show_message(Ut::perc_replace($engine->_t('GroupsDeleted'), '<code>' . $usergroup['group_name'] . '</code>'), 'success');
+				$engine->log(4, Ut::perc_replace($engine->_t('LogGroupRemoved', SYSTEM_LANG), $usergroup['group_name']));
+			}
 
 			unset($_GET['group_id'], $_POST['group_id']);
+
+			// The group is gone: the module shows the list of the groups
+			// and not the members of the group that has been deleted.
+			$group_id	= 0;
+			$change_id	= 0;
+			$p_group_id	= 0;
 		}
 	}
 
@@ -517,6 +528,15 @@ function admin_user_groups($engine, $module)
 			'WHERE group_id = ' . (int) $group_id . ' ' .
 			'LIMIT 1');
 
+		// The group of the request may be gone: the module says that no
+		// group matches and does not show the members of it.
+		if (!$usergroup)
+		{
+			$engine->show_message($engine->_t('GroupsNoMatching'), 'error');
+			$group_id = 0;
+		}
+		else
+		{
 		echo '<h2>' . $engine->_t('GroupsMembersFor') . ': ' . $usergroup['group_name'] . '</h2>';
 
 		$members = $engine->db->load_all(
@@ -570,6 +590,7 @@ function admin_user_groups($engine, $module)
 			 '<a href="' . $engine->href() . '" class="btn-link"><button type="button" class="btn-cancel">' . $engine->_t('CancelButton') . '</button></a>';
 
 		echo $engine->form_close();
+		}
 	}
 	else
 	{
