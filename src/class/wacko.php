@@ -111,6 +111,8 @@ class Wacko
 	public bool $linktracking		= false;
 	public $noautolinks				= null;		// formatter
 	public $numerate_links			= null;
+	public $formatter_page_id		= null;		// the page whose body is compiled
+	public ?string $resync_page_lang	= null;		// the language of the page that is resynced
 	public $tocs					= null;
 	public $post_wacko_action		= null;
 	public $post_wacko_maxp			= null;
@@ -5810,6 +5812,16 @@ class Wacko
 			return;
 		}
 
+		// the body is compiled for a page (a comment, a page of the resynchronization):
+		// the anchors of the headers of the body belong to that page and not to the
+		// page of the request
+		$previous_formatter_page_id	= $this->formatter_page_id;
+
+		if ($page_id)
+		{
+			$this->formatter_page_id = $page_id;
+		}
+
 		// build html body
 		$body_r		= $this->format($body, 'wacko');
 		$body_toc	= '';
@@ -5838,6 +5850,9 @@ class Wacko
 
 			#$page = $this->load_page(null, $page_id, null, LOAD_NOCACHE);
 		}
+
+		// restore the context of the formatter
+		$this->formatter_page_id = $previous_formatter_page_id;
 
 		return $body_r;
 	}
