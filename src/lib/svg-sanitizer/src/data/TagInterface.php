@@ -1,10 +1,10 @@
 <?php
-namespace svgSanitize\data;
+namespace enshrined\svgSanitize\data;
 
 /**
  * Interface TagInterface
  *
- * @package svgSanitize\tags
+ * @package enshrined\svgSanitize\tags
  */
 interface TagInterface
 {

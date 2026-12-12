@@ -1,10 +1,10 @@
 <?php
-namespace svgSanitize\data;
+namespace enshrined\svgSanitize\data;
 
 /**
  * Class AllowedTags
  *
- * @package svgSanitize\data
+ * @package enshrined\svgSanitize\data
  */
 class AllowedTags implements TagInterface
 {
