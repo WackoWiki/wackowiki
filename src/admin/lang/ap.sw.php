@@ -372,7 +372,7 @@ $ap_translation = [
 	'XmlSitemap'				=> 'Sitemap ya XML:',
 	'XmlSitemapInfo'			=> 'Inatengeneza faili ya XML yenye jina %1 ndani ya folda ya xml. Unaweza kuongeza njia ya sitemap kwenye faili ya robots.txt kwenye directory yako kuu kama ifuatayo:',
 	'XmlSitemapGz'				=> 'Ucompression wa sitemap ya XML:',
-	'XmlSitemapGzInfo'			=> 'Ukiwa unataka, unaweza kuch压缩 faili yako ya maandishi ya sitemap kwa kutumia gzip ili kupunguza mahitaji yako ya bandwidth.',
+	'XmlSitemapGzInfo'			=> 'Ukiwa unataka, unaweza kuchakata faili yako ya maandishi ya sitemap kwa kutumia gzip ili kupunguza mahitaji yako ya bandwidth.',
 	'XmlSitemapTime'			=> 'Muda wa kutengeneza sitemap ya XML:',
 	'XmlSitemapTimeInfo'		=> 'Inatengeneza sitemap mara moja kwa idadi maalum ya siku. Weka sifuri ili kuitengeneza kwenye kila mabadiliko ya kurasa.',
 
@@ -949,7 +949,7 @@ $ap_translation = [
 	'AllowedUploadExts'			=> 'Aina za faili zinazoruhusiwa:',
 	'AllowedUploadExtsInfo'		=> 'Kiendelezi kinachoruhusiwa cha kupakia faili, kizitenguliwa kwa koma (yaani, <code>png, ogg, mp4</code>); vinginevyo, kiendelezi chochote kinaruhusiwa.<br>Unapaswa kupunguza kiendelezi kinachoruhusiwa kwa kiasi cha chini kinachohitajika ili tovuti yako ifanye kazi vizuri.',
 	'CheckMimetype'				=> 'Angalia aina ya MIME:',
-	'CheckMimetypeInfo'			=> 'Baadhi ya vivinjari vinaweza kub被骗 kudhani aina ya MIME isi sahihi kwa faili zilizopakiwa. Chaguo hili linahakikisha kuwa faili kama hizo zinazoweza kusababisha tatizo hili zinakataliwa.',
+	'CheckMimetypeInfo'			=> 'Baadhi ya vivinjari vinaweza kudhamini kuwa aina ya MIME isi sahihi kwa faili zilizopakiwa. Chaguo hili linahakikisha kuwa faili kama hizo zinazoweza kusababisha tatizo hili zinakataliwa.',
 	'SvgSanitizer'				=> 'Kisafisi cha SVG:',
 	'SvgSanitizerInfo'			=> 'Hii inawezesha kusafisha faili za SVG ili kuzuia udhaifu wa SVG/XML kuwekwa.',
 	'TranslitFileName'			=> 'Badilisha majina ya faili kwa herufi zinazofanana:',
