@@ -30,7 +30,11 @@ function admin_system_log($engine, $module)
 
 	if (@$_POST['action'] == 'purge_log')
 	{
-		$sql = 'TRUNCATE ' . $engine->prefix . 'log';
+		// SQLite knows no TRUNCATE: the table is emptied with DELETE there.
+		$sql = $engine->db->is_sqlite
+			? 'DELETE FROM ' . $engine->prefix . 'log'
+			: 'TRUNCATE ' . $engine->prefix . 'log';
+
 		$engine->db->sql_query($sql);
 
 		// queries

@@ -848,7 +848,15 @@ function bb2_options($engine)
 
 	if ($action == 'purge_badbehaviour')
 	{
-		$sql = 'TRUNCATE ' . $engine->prefix . 'badbehaviour';
+		// The table of the log of the tool is the table of the library:
+		// the name of the table above (badbehaviour) does not exist and
+		// the query died with the error of the database. SQLite knows
+		// no TRUNCATE: the table is emptied with DELETE there.
+		$bb_table	= $engine->prefix . 'bad_behaviour';
+		$sql		= $engine->db->is_sqlite
+						? 'DELETE FROM ' . $bb_table
+						: 'TRUNCATE ' . $bb_table;
+
 		$engine->db->sql_query($sql);
 
 		// queries
