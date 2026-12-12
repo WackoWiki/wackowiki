@@ -797,8 +797,8 @@ function admin_user_users($engine, $module)
 			'total_revisions_desc'	=> 'u.total_revisions DESC ',
 			'total_uploads_asc'		=> 'u.total_uploads ASC ',
 			'total_uploads_desc'	=> 'u.total_uploads DESC ',
-			'user_asc'				=> 'u.user_name DESC ',
-			'user_desc'				=> 'u.user_name ASC ',
+			'user_asc'				=> 'u.user_name ASC ',
+			'user_desc'				=> 'u.user_name DESC ',
 			default					=> 'u.user_id DESC ',
 		};
 
@@ -862,11 +862,15 @@ function admin_user_users($engine, $module)
 		$status = $engine->_t('AccountStatusArray');
 
 		// collecting data
+		// The count has to see the same rows as the list below it: the
+		// accounts of the system are not users of the wiki.
 		$count = $engine->db->load_single(
 			'SELECT COUNT(user_name) AS n ' .
 			'FROM ' . $prefix . 'user u ' .
 				'LEFT JOIN ' . $prefix . 'user_setting s ON (u.user_id = s.user_id) ' .
-			($where ?: '')
+			($where ?: '') .
+			($where ? 'AND ' : 'WHERE ') .
+				'u.account_type = 0 '
 			);
 
 		$order_pagination	= !empty($_order) ? ['order' => Ut::html($_order)] : [];
