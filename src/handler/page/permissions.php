@@ -64,7 +64,7 @@ if ($action === 'set_permissions')
 
 	$user_id = $this->get_user_id();
 
-	$update_page_acls = function ($page) use (&$new_owner, $prefix, $upload_allowed, $user_id)
+	$update_page_acls = function ($page) use (&$new_owner, $prefix, $upload_allowed)
 	{
 		$page_id = $page['page_id'];
 
@@ -84,11 +84,15 @@ if ($action === 'set_permissions')
 
 		// Change permissions for all comments on this page
 		// TODO: need to rethink/redo
+		//
+		// The comments of the page follow the page: the rights of a comment
+		// are a copy of the rights of the page at the time the comment was
+		// written. Every comment of the page gets the new right to read,
+		// also the comments that other users have written.
 		$comments = $this->db->load_all(
 			'SELECT page_id ' .
 			'FROM ' . $prefix . 'page ' .
-			'WHERE comment_on_id = ' . (int) $page_id . ' ' .
-				'AND owner_id = ' . (int) $user_id); // STS ?? for admin too?
+			'WHERE comment_on_id = ' . (int) $page_id);
 
 		foreach ($comments as $comment)
 		{
