@@ -10,9 +10,13 @@ require_once 'setup/common.php';
 global $config;
 
 // If we have any config data in the _POST then it means they have somehow navigated backwards, so we should preserve their updated values.
-if (isset($_POST['config']))
+//
+// $config_parameters is also the source for the hidden form nodes, so it has to
+// be an array on every request - even on the very first GET.
+$config_parameters = is_array($_POST['config'] ?? null) ? $_POST['config'] : [];
+
+if (!empty($config_parameters))
 {
-	$config_parameters	= $_POST['config'];
 	$config				= array_merge ($config, $config_parameters);
 }
 
@@ -38,14 +42,14 @@ $lang[$install_action] ??= '';
 header('Content-Type: text/html; charset=utf-8');
 ?>
 <!DOCTYPE html>
-<html dir="<?php echo $lang['LangDir']; ?>" lang="<?php echo $config['language']; ?>">
+<html dir="<?php echo $lang['LangDir']; ?>" lang="<?php echo Ut::html((string) $config['language']); ?>">
 	<head>
 		<meta charset="utf-8">
 		<title><?php echo $title . ': ' . WACKO_VERSION . ' - ' . $lang[$install_action]; ?></title>
 		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<meta name="robots" content="noindex, nofollow, noarchive">
-		<link rel="stylesheet" href="<?php echo $base_path ?>setup/css/installer.css">
-		<link rel="shortcut icon" href="<?php echo $base_path ?>setup/images/favicon.ico" type="image/x-icon">
+		<link rel="stylesheet" href="<?php echo Ut::html((string) $base_path) ?>setup/css/installer.css">
+		<link rel="shortcut icon" href="<?php echo Ut::html((string) $base_path) ?>setup/images/favicon.ico" type="image/x-icon">
 	</head>
 	<body>
 		<div class="installer">

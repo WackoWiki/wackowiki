@@ -27,12 +27,12 @@
 
 			if(!db_driver_selected)
 			{
-				alert('<?php echo $lang['ErrorNoDbDriverSelected'];?>');
+				alert(<?php echo json_encode((string) $lang['ErrorNoDbDriverSelected'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);?>);
 				db_driver_selected = false;
 			}
 			else if(f.elements["config[DeleteTables]"].checked)
 			{
-				if(!confirm('<?php echo $lang['ConfirmTableDeletion'];?>'))
+				if(!confirm(<?php echo json_encode((string) $lang['ConfirmTableDeletion'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);?>))
 				{
 					db_driver_selected = false;
 				}
@@ -43,11 +43,11 @@
 	// -->
 </script>
 
-<form action="<?php echo $base_path ?>?installAction=install-database" method="post" name="form1">
+<form action="<?php echo Ut::html((string) $base_path) ?>?installAction=install-database" method="post" name="form1">
 <?php
 write_config_hidden_nodes($config_parameters);
 
-echo '   <input type="hidden" name="password" value="' . Ut::html($_POST['password'] ?? '') . '">' . "\n";
+echo '   <input type="hidden" name="password" value="' . Ut::html((string) ($_POST['password'] ?? '')) . '">' . "\n";
 
 // If none of the PHP SQL extensions are loaded then let the user know there is a problem
 if (!extension_loaded('mysqli') && !extension_loaded('pdo'))
@@ -214,32 +214,32 @@ if ($config['debug'] >= 3)
 		<?php echo $separator; ?>
 		<label class="label_top" for="db_host"><?php echo $lang['DbHost'];?></label>
 		<p class="notop"><?php echo $lang['DbHostDesc']; ?></p>
-		<input type="text" maxlength="1000" id="db_host" name="config[db_host]" value="<?php echo $config['db_host'] ?>" placeholder="localhost" class="text_input" required>
+		<input type="text" maxlength="1000" id="db_host" name="config[db_host]" value="<?php echo Ut::html((string) $config['db_host']) ?>" placeholder="localhost" class="text_input" required>
 		<br>
 		<?php echo $separator; ?>
 		<label class="label_top" for="db_port"><?php echo $lang['DbPort'];?></label>
 		<p class="notop"><?php echo $lang['DbPortDesc']; ?></p>
-		<input type="number" maxlength="10" id="db_port" name="config[db_port]" value="<?php echo $config['db_port'] ?>" class="text_input">
+		<input type="number" maxlength="10" id="db_port" name="config[db_port]" value="<?php echo Ut::html((string) $config['db_port']) ?>" class="text_input">
 		<br>
 		<?php echo $separator; ?>
 		<label class="label_top" for="db_name"><?php echo $lang['DbName'];?></label>
 		<p class="notop"><?php echo $lang['DbNameDesc']; ?></p>
-		<input type="text" maxlength="64" id="db_name" name="config[db_name]" value="<?php echo $config['db_name'] ?>" class="text_input" required>
+		<input type="text" maxlength="64" id="db_name" name="config[db_name]" value="<?php echo Ut::html((string) $config['db_name']) ?>" class="text_input" required>
 		<br>
 		<?php echo $separator; ?>
 		<label class="label_top" for="db_user"><?php echo $lang['DbUser'];?></label>
 		<p class="notop"><?php echo $lang['DbUserDesc']; ?></p>
-		<input type="text" maxlength="50" id="db_user" name="config[db_user]" value="<?php echo $config['db_user'] ?>" class="text_input" required>
+		<input type="text" maxlength="50" id="db_user" name="config[db_user]" value="<?php echo Ut::html((string) $config['db_user']) ?>" class="text_input" required>
 		<br>
 		<?php echo $separator; ?>
 		<label class="label_top" for="db_password"><?php echo $lang['DbPassword'];?></label>
 		<p class="notop"><?php echo $lang['DbPasswordDesc']; ?></p>
-		<input type="password" maxlength="50" id="db_password" name="config[db_password]" autocomplete="off" value="<?php echo $config['db_password'] ?>" class="text_input">
+		<input type="password" maxlength="50" id="db_password" name="config[db_password]" autocomplete="off" value="<?php echo Ut::html((string) $config['db_password']) ?>" class="text_input">
 		<br>
 		<?php echo $separator; ?>
 		<label class="label_top" for="table_prefix"><?php echo $lang['Prefix'];?></label>
 		<p class="notop"><?php echo $lang['PrefixDesc']; ?></p>
-		<input type="text" maxlength="64" id="table_prefix" name="config[table_prefix]" value="<?php echo $config['table_prefix'] ?>" pattern="[\p{L}\p{Nd}\_]+" class="text_input">
+		<input type="text" maxlength="64" id="table_prefix" name="config[table_prefix]" value="<?php echo Ut::html((string) $config['table_prefix']) ?>" pattern="[\p{L}\p{Nd}\_]+" class="text_input">
 		<br>
 		<?php echo $separator;
 	}

@@ -1,4 +1,4 @@
-<form action="<?php echo $base_path ?>?installAction=config-site" method="post">
+<form action="<?php echo Ut::html((string) $base_path) ?>?installAction=config-site" method="post">
 <?php
 write_config_hidden_nodes($config_parameters);
 ?>
@@ -83,7 +83,7 @@ write_config_hidden_nodes($config_parameters);
 	<?php
 	if ($config['is_update'])
 	{
-		echo '<li>Version: ' . $db_version . '   ' . output_image($valid_db_version) . "<br><br></li>\n";
+		echo '<li>Version: ' . Ut::html((string) $db_type) . ' ' . Ut::html((string) $db_version) . '   ' . output_image($valid_db_version) . "<br><br></li>\n";
 	}
 	?>
 
@@ -169,7 +169,7 @@ write_config_hidden_nodes($config_parameters);
 	$file_permissions_result = true;
 
 	// If the cache directory is writable then we can enable caching as default
-	echo '<input type="hidden" name="config[cache]" value="' . (is_writable(CACHE_PAGE_DIR) ? '1' : $config['cache']) . '">' . "\n";
+	echo '<input type="hidden" name="config[cache]" value="' . Ut::html((string) (is_writable(CACHE_PAGE_DIR) ? '1' : $config['cache'])) . '">' . "\n";
 	?>
 <h2><?php echo $lang['Permissions']; ?></h2>
 <ul>

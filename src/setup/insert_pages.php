@@ -244,14 +244,14 @@ function insert_page($tag, $title, $body, $lang, $config, $critical = false, $se
 					{
 						if (mysqli_errno($dblink_global) != 0)
 						{
-							output_error(Ut::perc_replace($data[1], $tag) . ' - ' . mysqli_error($dblink_global));
+							output_error(Ut::perc_replace($data[1], Ut::html((string) $tag)) . ' - ' . Ut::html(mysqli_error($dblink_global)));
 						}
 					}
 				}
 			}
 			else if ($critical)
 			{
-				output_error(Ut::perc_replace($lang_global['ErrorPageAlreadyExists'], $tag));
+				output_error(Ut::perc_replace($lang_global['ErrorPageAlreadyExists'], Ut::html((string) $tag)));
 			}
 
 			break;
@@ -267,7 +267,7 @@ function insert_page($tag, $title, $body, $lang, $config, $critical = false, $se
 
 					if ($critical)
 					{
-						output_error(Ut::perc_replace($lang_global['ErrorPageAlreadyExists'], $tag));
+						output_error(Ut::perc_replace($lang_global['ErrorPageAlreadyExists'], Ut::html((string) $tag)));
 					}
 				}
 
@@ -302,7 +302,7 @@ function insert_page($tag, $title, $body, $lang, $config, $critical = false, $se
 
 						if ($error[0] != '00000')
 						{
-							output_error(Ut::perc_replace($data[1], $tag) . ' - ' . ($error[2]));
+							output_error(Ut::perc_replace($data[1], Ut::html((string) $tag)) . ' - ' . Ut::html((string) ($error[2] ?? '')));
 						}
 					}
 				}

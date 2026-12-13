@@ -283,7 +283,7 @@ switch ($config['db_driver'])
 						test_mysqli(
 							$value[0],
 							$value[1],
-							Ut::perc_replace($lang['ErrorAlreadyExists'], '<code>' . $value[2] . '</code>')
+							Ut::perc_replace($lang['ErrorAlreadyExists'], '<code>' . Ut::html((string) $value[2]) . '</code>')
 						);
 					}
 
@@ -462,7 +462,7 @@ switch ($config['db_driver'])
 						test_pdo(
 							$value[0],
 							$value[1],
-							Ut::perc_replace($lang['ErrorAlreadyExists'], '<code>' . $value[2] . '</code>')
+							Ut::perc_replace($lang['ErrorAlreadyExists'], '<code>' . Ut::html((string) $value[2]) . '</code>')
 						);
 					}
 
@@ -528,7 +528,7 @@ if (!$fatal_error)
 {
 ?>
 <p><?php echo Ut::perc_replace($lang['NextStep'], '<code>' . CONFIG_FILE . '</code>');?></p>
-<form action="<?php echo $base_path; ?>?installAction=write-config" method="post">
+<form action="<?php echo Ut::html((string) $base_path); ?>?installAction=write-config" method="post">
 <?php
 	// set detected db_vendor
 	$config_parameters['db_vendor'] = $config['db_vendor'];

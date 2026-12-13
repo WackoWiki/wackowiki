@@ -14,7 +14,7 @@ function write_config_hidden_nodes($config_parameters, $show = true)
 				$value = implode(',', $value);
 			}
 
-			$nodes .= "\t" . '<input type="hidden" name="config[' . $key . ']" value="' . $value . '">' . "\n";
+			$nodes .= "\t" . '<input type="hidden" name="config[' . Ut::html((string) $key) . ']" value="' . Ut::html((string) $value) . '">' . "\n";
 		}
 
 		if ($show)
@@ -40,7 +40,7 @@ function output_image($ok)
 
 	$text = $ok ? $lang['OK'] : $lang['Problem'];
 
-	return '<img src="' . $base_path . 'image/spacer.png" width="20" height="20" alt="' . $text . '" title="' . $text . '" class="tickcross ' . ($ok ? 'tick' : 'cross') . '">';
+	return '<img src="' . Ut::html((string) $base_path) . 'image/spacer.png" width="20" height="20" alt="' . Ut::html((string) $text) . '" title="' . Ut::html((string) $text) . '" class="tickcross ' . ($ok ? 'tick' : 'cross') . '">';
 }
 
 // TODO: same function as in wacko class
@@ -173,22 +173,35 @@ function test_pdo($text, $query, $error_text = '')
 }
 
 // write config
-function array_to_str ($arr, $name = '')
+//
+// The values of the file of the configuration are written with
+// var_export: a value that holds an apostrophe (the name of the site
+// for example) does not break the file any more, the file is always a
+// valid PHP file.
+function array_to_str(array $arr, string $name = ''): string
 {
 	$entries	= '';
 	$arrays		= '';
 
-	$str = "\$wacko_config" . ($name ? "[\"" . $name . "\"]" : "") . " = [\n";
+	$str = '$wacko_config' .
+			($name !== '' ? '[' . var_export((string) $name, true) . ']' : '') .
+			" = [\n";
 
 	foreach ($arr as $k => $v)
 	{
 		if (is_array($v))
 		{
-			$arrays .= array_to_str($v, $k);
+			$arrays .= array_to_str($v, (string) $k);
 		}
 		else
 		{
-			$entries .= "\t'" . $k . '\' => \'' . str_replace("\n", "\\n", $v) . "',\n";
+			if (is_object($v) || is_resource($v))
+			{
+				throw new InvalidArgumentException('Unsupported config value type: ' . gettype($v));
+			}
+
+			$entries .= "\t" . var_export((string) $k, true) .
+						' => ' . var_export($v, true) . ",\n";
 		}
 	}
 
