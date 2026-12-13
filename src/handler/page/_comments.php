@@ -6,7 +6,7 @@ if (!defined('IN_WACKO'))
 }
 
 // pagination
-$pagination = $this->pagination($this->page['comments'], $this->db->comments_count, 'p', ['show_comments' => 1, '#' => 'header-comments']);
+$pagination = $this->pagination($this->page['comments'] ?? 0, $this->db->comments_count, 'p', ['show_comments' => 1, '#' => 'header-comments']);
 
 // comments form output begins
 if ($this->has_access('read'))

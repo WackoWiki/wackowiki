@@ -154,7 +154,7 @@ else
 	// edit or source tab
 	if ($this->is_admin()
 		|| ($this->forum
-			? ($this->is_owner() || $this->is_moderator()) && (int) $this->page['comments'] == 0
+			? ($this->is_owner() || $this->is_moderator()) && (int) ($this->page['comments'] ?? 0) == 0
 			: $this->has_access('write')))
 	{
 		$echo_tab('edit', 'EditTip', 'EditText', 1, '', 'e');
