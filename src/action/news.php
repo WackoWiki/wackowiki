@@ -121,6 +121,13 @@ if (!empty($this->db->news_cluster))
 	$order_by_mode =
 		"ORDER BY " . $order_by . " ";
 
+	// The mode of the list: an unknown mode and a mode without its date
+	// are the latest list.
+	if ($mode != 'category' && $mode != 'week' && !($mode == 'from' && $date))
+	{
+		$mode	= 'latest';
+	}
+
 	if ($mode == 'latest')
 	{
 		$p_mode = ['mode' => 'latest'];
@@ -184,7 +191,7 @@ if (!empty($this->db->news_cluster))
 			$selector .
 			$order_by_mode;
 	}
-	else if ($mode == 'from' && $date)
+	else
 	{
 		$p_mode = ['mode' => 'week'];
 		$date	= $this->db->date($date);

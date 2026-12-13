@@ -115,8 +115,15 @@ function admin_config_appearance($engine, $module)
 					$error = $engine->_t('UploadMaxSizeReached');
 				}
 
-				$size			= [0, 0];
 				$size			= @getimagesize($tmp_name);
+
+				if ($size === false)
+				{
+					// The file is not a picture that the wiki knows:
+					// the picture has no size then.
+					$size	= [0, 0];
+					$error	= $engine->_t('UploadNotAPicture');
+				}
 
 				if ($file == 'logo')
 				{
@@ -144,9 +151,6 @@ function admin_config_appearance($engine, $module)
 
 					if ($file == 'logo')
 					{
-						$size			= [0, 0];
-						$size			= @getimagesize($tmp_name);
-
 						$config['logo_height']			= (int) $size[1];
 						$config['logo_width']			= (int) $size[0];
 					}

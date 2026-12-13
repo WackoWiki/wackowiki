@@ -46,9 +46,22 @@ if ($this->is_admin())
 		if ($_FILES['_import']['error'] == 0
 			&& $fd = fopen($_FILES['_import']['tmp_name'], 'r'))
 		{
-			// check for false and empty strings
-			if (($contents = fread($fd, filesize($_FILES['_import']['tmp_name']))) === '')
+			$size = filesize($_FILES['_import']['tmp_name']);
+
+			if ($size === false || $size < 1)
 			{
+				fclose($fd);
+
+				return false;
+			}
+
+			// check for false and empty strings
+			$contents = fread($fd, $size);
+
+			if ($contents === false || $contents === '')
+			{
+				fclose($fd);
+
 				return false;
 			}
 

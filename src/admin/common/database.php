@@ -361,6 +361,44 @@ function get_table($engine, $table, $drop = true): string
 	return ($schema_create);
 }
 
+/**
+ * The ids of the pages of a cluster.
+ *
+ * The backup of a cluster keeps the files of the pages of the cluster: the
+ * names of the files hold the id of their page. The ids of the pages are read
+ * once, the backup of the tables and the backup of the files use them.
+ *
+ * The state of the backup belongs to the panel of the administration, the
+ * engine of the wiki does not know it.
+ *
+ * @param mixed	$engine	The engine of the wiki.
+ * @param string	$root	The name of the cluster.
+ *
+ * @return array	The ids of the pages of the cluster.
+ */
+function admin_cluster_page_ids($engine, $root): array
+{
+	static $cluster_pages = [];
+
+	if (!isset($cluster_pages[$root]))
+	{
+		$cluster_pages[$root] = [];
+
+		$pages = $engine->db->load_all(
+			'SELECT page_id ' .
+			'FROM ' . $engine->prefix . 'page ' .
+			'WHERE tag LIKE ' . $engine->db->q($root . '/%') . ' ' .
+				'OR tag = ' . $engine->db->q($root) . ' ');
+
+		foreach ($pages as $page)
+		{
+			$cluster_pages[$root][] = (int) $page['page_id'];
+		}
+	}
+
+	return $cluster_pages[$root];
+}
+
 // extract and compress table dump into the out file
 // $tables var is a tables definition array
 function get_data($engine, $tables, $pack, $table, $root = ''): int
@@ -372,43 +410,24 @@ function get_data($engine, $tables, $pack, $table, $root = ''): int
 	// sql clauses
 	if ($root && $tables[$table]['where'])
 	{
-		// all cluster related page_id's
-		static $cluster_pages;
-
-		// get array with cluster related page_id's
-		if (!isset($cluster_pages[$root]))
-		{
-			$_root = $root;
-			$pages = $engine->db->load_all(
-				"SELECT page_id " .
-				"FROM " . $engine->prefix . "page " .
-				"WHERE tag LIKE " . $engine->db->q($_root . '/%') . " " .
-					"OR tag = " . $engine->db->q($_root) . " ");
-
-			foreach ($pages as $page)
-			{
-				if ($page != '')
-				{
-					$result	.= "'" . $page['page_id'] . "', ";
-
-					// we'll need this for backing up the related cluster files
-					$engine->cluster_pages[$root][]	= $page['page_id'];
-				}
-			}
-
-			$result					= mb_substr($result, 0, mb_strlen($result) - 2);
-			$cluster_pages[$root]	= $result;
-		}
+		// the ids of the pages of the cluster, quoted for the statement
+		$page_ids = admin_cluster_page_ids($engine, $root);
+		$result = implode(', ', array_map(
+			static function (int $page_id): string {
+				return "'" . $page_id . "'";
+			},
+			$page_ids
+		));
 
 		if ($table != $engine->prefix . 'page')	// not page table
 		{
-			$where = "WHERE {$tables[$table]['where']} IN (" . $cluster_pages[$root] . ") ";
+			$where = "WHERE {$tables[$table]['where']} IN (" . $result . ") ";
 		}
 		else
 		{
 			$where = "WHERE tag LIKE " . $engine->db->q($root . '/%') . " " .
 						"OR tag = " . $engine->db->q($root) . " " .
-						"OR comment_on_id IN (" . $cluster_pages[$root] . ") ";
+						"OR comment_on_id IN (" . $result . ") ";
 		}
 	}
 
@@ -522,7 +541,7 @@ function get_files($engine, $directories, $pack, $dir, $root)
 			// for cluster backup process only affected cluster files
 			if ($root && $cluster
 				&& (preg_match('/@((d*\d)+)@/sm', $file_name, $matches)
-					&& !in_array($matches[1], $engine->cluster_pages[$root]))
+					&& !in_array($matches[1], admin_cluster_page_ids($engine, $root)))
 			)
 			{
 				continue;

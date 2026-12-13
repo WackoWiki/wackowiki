@@ -161,6 +161,7 @@ if ($this->has_access('read'))
 				// previous & next revision navigation
 				$revision_id	= $this->page['revision_id'];
 				$key			= array_search($revision_id, array_column($revisions, 'revision_id'));
+				$key			= $key === false? 0 : (int) $key;
 				$diffmode		= $this->db->default_diff_mode;
 
 				if (array_key_exists($key + 1, $revisions))

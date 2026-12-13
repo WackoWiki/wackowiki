@@ -38,8 +38,8 @@ if (    $this->db->show_permalink == 1
 			"FROM " . $this->prefix . "revision " .
 			"WHERE page_id = " . (int) $this->page['page_id'] . " " .
 			"ORDER BY version_id DESC " .
-			"LIMIT 1");
-		$version_id = $old_version['version_id'] + 1;
+			"LIMIT 1") ?? [];
+		$version_id = (int) ($old_version['version_id'] ?? 0) + 1;
 	}
 
 	$ids = [$this->page['page_id'], $version_id];

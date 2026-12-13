@@ -82,6 +82,8 @@ if ($pages = $this->db->load_all(
 			? "DESC"
 			: ""), true))
 {
+	$page_ids = [];
+
 	// pick all subpages up to the desired depth level
 	if ($depth > 0)
 	{

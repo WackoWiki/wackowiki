@@ -33,11 +33,12 @@ write_config_hidden_nodes($config_parameters);
 	// only available for update at this stage
 	if ($config['is_update'])
 	{
-		$_db_version		= $db->load_single("SELECT version()");
-		$db_version			= $_db_version['version()'];
-		$min_db_version		= preg_match('/MariaDB/', $db_version, $matches)
-			? DB_MIN_VERSION['mariadb']
-			: DB_MIN_VERSION['mysql'];
+		// The version of the server of the database holds the name of the
+		// database in it: the number that the wiki compares with the
+		// version that it needs stands at its beginning.
+		$_db_version		= (string) ($db->load_single("SELECT version() AS version")['version'] ?? '');
+		$db_version			= explode('-', $_db_version, 2)[0];
+		$min_db_version		= installer_database_type($_db_version)[1];
 		$valid_db_version	= (bool) version_compare($db_version, $min_db_version, '>=');
 	}
 

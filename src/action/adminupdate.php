@@ -518,7 +518,7 @@ if ($this->is_admin())
 						: '') .
 					$file['file_name']);
 
-			$mime_type = mime_content_type($file_path);
+			$mime_type = mime_content_type($file_path) ?: '';
 
 			if (isset($_POST['set_mime_type']))
 			{
@@ -596,6 +596,12 @@ if ($this->is_admin())
 					$file['file_name']);
 
 				$file_hash = sha1_file($file_path);
+
+				if ($file_hash === false)
+				{
+					// the file cannot be read: its hash stays as it is
+					continue;
+				}
 
 				// update database with the new file hash
 				$this->db->sql_query(

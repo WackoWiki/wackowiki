@@ -55,7 +55,8 @@ if (@$_POST['_action'] === 'clone_page')
 				"OR tag = " . $this->db->q($from) . ") " .
 				"AND comment_on_id = 0");
 
-		$slashes	= (int) @utf8_count_chars($from, 1)['/']; // @ to return 0 when no slashes used
+		$char_counts	= utf8_count_chars($from, 1);
+		$slashes		= (int) ($char_counts['/'] ?? 0);
 		$work		= [];
 
 		foreach ($pages as $page)
@@ -99,7 +100,7 @@ if (@$_POST['_action'] === 'clone_page')
 
 		foreach ($work as $src => $dst)
 		{
-			$this->clone_page($src, $dst, '', $edit_note);
+			$this->clone_page($src, $dst, $edit_note);
 			$this->log(4, Ut::perc_replace($this->_t('LogClonedPage', SYSTEM_LANG), $src, $dst));
 			$log->log_l_message = Ut::perc_replace($this->_t('PageCloned'), $this->link('/' . $dst));
 		}

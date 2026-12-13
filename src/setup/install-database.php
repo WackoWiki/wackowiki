@@ -164,11 +164,14 @@ switch ($config['db_driver'])
 			// check min database version
 			$_db_version	= mysqli_query($dblink, "SELECT version()");
 			$_db_version	= mysqli_fetch_assoc($_db_version);
-			$db_version		= $_db_version['version()'];
+			$_db_version	= (string) ($_db_version['version()'] ?? '');
 
-			$min_db_version		= preg_match('/MariaDB/', $db_version, $matches)
-				? DB_MIN_VERSION['mariadb']
-				: DB_MIN_VERSION['mysql'];
+			// The version of the server of the database holds the name of the
+			// database in it: the number that the wiki compares with the
+			// version that it needs stands at its beginning.
+			$db_version		= explode('-', $_db_version, 2)[0];
+
+			$min_db_version		= installer_database_type($_db_version)[1];
 			$valid_db_version	= (bool) version_compare($db_version, $min_db_version, '>=');
 
 			echo '<li>' . ($valid_db_version
@@ -346,11 +349,14 @@ switch ($config['db_driver'])
 		// check min database version
 		$_db_version	= $dblink->query("SELECT version()");
 		$_db_version	= $_db_version->fetch(PDO::FETCH_ASSOC);
-		$db_version		= $_db_version['version()'];
+		$_db_version	= (string) ($_db_version['version()'] ?? '');
 
-		$min_db_version		= preg_match('/MariaDB/', $db_version, $matches)
-			? DB_MIN_VERSION['mariadb']
-			: DB_MIN_VERSION['mysql'];
+		// The version of the server of the database holds the name of the
+		// database in it: the number that the wiki compares with the
+		// version that it needs stands at its beginning.
+		$db_version		= explode('-', $_db_version, 2)[0];
+
+		$min_db_version		= installer_database_type($_db_version)[1];
 		$valid_db_version	= (bool) version_compare($db_version, $min_db_version, '>=');
 
 		echo '<li>' . ($valid_db_version
