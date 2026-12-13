@@ -985,10 +985,16 @@ class Wacko
 		// 3. still nothing? file under wanted
 		if (!$page)
 		{
-			($page_id
-				? $this->cache_wanted_page('', $page_id)
-				: $this->cache_wanted_page($tag)
-			);
+			// The page itself may exist while the version that the caller
+			// asks for does not: the core must not remember the page as
+			// wanted, the page is there.
+			if (!$revision_id || !$this->_load_page($tag, $page_id, null, $cache, LOAD_META, $deleted))
+			{
+				($page_id
+					? $this->cache_wanted_page('', $page_id)
+					: $this->cache_wanted_page($tag)
+				);
+			}
 		}
 
 		return $page;
@@ -1072,6 +1078,13 @@ class Wacko
 								: 'AND p.deleted <> 1 ') .
 						'AND revision_id = ' . (int) $revision_id . ' ' .
 						'LIMIT 1');
+
+					// The version that the caller asks for does not exist (or
+					// it is hidden from the visitor): the core answers nothing.
+					if (!$page)
+					{
+						return null;
+					}
 
 					$page['owner_id'] = $owner_id;
 				}

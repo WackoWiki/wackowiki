@@ -56,17 +56,20 @@ if ($a == $b)
 	return;
 }
 
-$load_diff_page = function ($revision_id)
+$page_id = (int) $this->page['page_id'];
+
+$load_diff_page = function ($revision_id) use ($page_id)
 {
 	// extracting
 	if ($revision_id > 0)
 	{
-		return $this->db->load_single(
-			"SELECT r.page_id, r.version_id, r.revision_id, r.modified, r.body, r.edit_note, r.minor_edit, r.page_size, r.page_lang, u.user_name " .
-			"FROM " . $this->prefix . "revision r " .
-				"LEFT JOIN " . $this->prefix . "user u ON (r.user_id = u.user_id) " .
-			"WHERE r.revision_id = " . (int) $revision_id . " " .
-			"LIMIT 1");
+		// The core knows which versions of a page may be shown: a version
+		// that has been removed is hidden from everybody but the
+		// administrators. The core also knows that the version belongs to
+		// the page of the request.
+		return $this->load_page(
+			'', $page_id, $revision_id, LOAD_NOCACHE, LOAD_ALL, $this->is_admin()
+		);
 	}
 	else
 	{
@@ -74,13 +77,22 @@ $load_diff_page = function ($revision_id)
 			"SELECT p.page_id, p.version_id, 0 AS revision_id, p.modified, p.body, p.edit_note, p.minor_edit, p.page_size, p.page_lang, u.user_name " .
 			"FROM " . $this->prefix . "page p " .
 				"LEFT JOIN " . $this->prefix . "user u ON (p.user_id = u.user_id) " .
-			"WHERE p.page_id = " . (int) $this->get_page_id() . " " .
+			"WHERE p.page_id = " . (int) $page_id . " " .
 			"LIMIT 1");
 	}
 };
 
 $page_a = $load_diff_page($a);
 $page_b = $load_diff_page($b);
+
+// A version that may not be shown (a version that has been removed, a
+// version of another page) cannot be compared: the handler shows no
+// difference.
+if (!$page_a || !$page_b)
+{
+	$tpl->nodiff = true;
+	return;
+}
 
 if ($page_a && $page_b
 	&& $this->page['page_id'] == $page_a['page_id']
