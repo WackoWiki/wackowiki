@@ -279,11 +279,15 @@ if ($this->has_access('read')
 	if ($this->db->section_edit && isset($_GET['section']))
 	{
 		$section = $this->get_section($this->page['body'], $section_id);
-		$s_level = substr_count($section['h'], '=') - 1;
 
-		// assign section as page body
-		$this->page['body']		= $section['body'];
-		$this->page['title']	= $section['title'];
+		if ($section)
+		{
+			$s_level = substr_count((string) $section['h'], '=') - 1;
+
+			// assign section as page body
+			$this->page['body']		= $section['body'];
+			$this->page['title']	= $section['title'];
+		}
 	}
 
 	// fetch fields
