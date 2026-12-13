@@ -2653,6 +2653,12 @@ class Wacko
 	// user email wrapper
 	function send_user_email($user, $subject, $body, $xtra_headers = []): void
 	{
+		// The wiki does not send a mail when the mail of the wiki is off.
+		if (!$this->db->enable_email)
+		{
+			return;
+		}
+
 		if ($user === 'System')
 		{
 			$user = [
@@ -2662,10 +2668,10 @@ class Wacko
 			];
 		}
 
-		$save		= $this->set_language($user['user_lang'], true, true);
+		$save		= $this->set_language($user['user_lang'] ?? $this->db->language, true, true);
 
-		$email_to	= $user['email'];
-		$name_to	= $user['user_name'];
+		$email_to	= (string) ($user['email'] ?? '');
+		$name_to	= (string) ($user['user_name'] ?? '');
 		$prefix		= '[' . ($this->db->email_subject_prefix ?: $this->db->site_name) . '] ';
 
 		$subject	= $prefix . $subject;
@@ -2678,6 +2684,11 @@ class Wacko
 					$this->db->base_url;
 
 		$this->set_language($save, true);
+
+		if (!$email_to || !$subject || !$body)
+		{
+			return;
+		}
 
 		$email = new Email($this);
 		$email->send_mail($email_to, $name_to, $subject, $body, null, $xtra_headers);
