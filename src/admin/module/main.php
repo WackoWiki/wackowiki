@@ -24,7 +24,9 @@ function admin_main($engine, $module)
 	// (un)lock website
 	if ($action == 'lock')
 	{
-		$engine->config->lock();
+		// The button of the panel opens and closes the site: the state
+		// of the lock is toggled.
+		$engine->config->toggle_lock();
 
 		$engine->http->redirect($engine->href());
 	}
