@@ -12,7 +12,13 @@ use svgSanitize\Sanitizer;
 // - thumbnails
 
 
-$can_upload		= $this->can_upload();
+// The upload into the global space does not belong to a page: the right to
+// upload into the global space is the right of the wiki, not the right of the
+// page of the request.
+$is_global_upload	= isset($_POST['upload_to']) && $_POST['upload_to'] == 'global';
+$can_upload		= $is_global_upload
+	? $this->can_upload(true)
+	: $this->can_upload();
 $error			= '';
 $is_duplicate	= false;
 $is_global		= null;
@@ -190,7 +196,7 @@ if (isset($_POST['upload']) & $can_upload)
 			if ($t_name && preg_match('/[a-zA-Z0-9]{1,10}/u', $ext))
 			{
 				// write @page_id@ to file name
-				if (isset($_POST['upload_to']) && $_POST['upload_to'] != 'global')
+				if (!$is_global_upload)
 				{
 					$is_global	= false;
 					$fs_name	= '@' . $this->page['page_id'] . '@' . $t_name;

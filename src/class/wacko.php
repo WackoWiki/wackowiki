@@ -6674,6 +6674,18 @@ class Wacko
 	}
 
 	// check if user has the right to upload files
+	/**
+	 * The right to upload a file.
+	 *
+	 * The core does not read the request of the visitor: the right to upload
+	 * comes from the rights of the wiki and from the rights of the page of the
+	 * request. The caller that uploads a file into the global space asks for
+	 * the right of the global space.
+	 *
+	 * @param bool	$global	whether the file goes into the global space
+	 *
+	 * @return bool
+	 */
 	function can_upload($global = false): bool
 	{
 		$user_name		= GUEST;
@@ -6707,9 +6719,7 @@ class Wacko
 						&& $this->has_access('write')
 						&& $this->has_access('read')
 						|| $this->is_owner()
-						|| $this->is_admin() )
-						|| (isset($_POST['upload_to']) && $_POST['upload_to'] == 'global' // for action -> upload handler
-					);
+						|| $this->is_admin() );
 			}
 		}
 		else
