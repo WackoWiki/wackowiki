@@ -10,7 +10,7 @@ https://wackowiki.org/doc/Dev/Projects/Typografica
 
 class Paragrafica
 {
-	public $ignore		= '/(<!--notypo-->.*?<!--\/notypo-->)/us'; // regex to be ignored
+	public $ignore		= '/(<!--notypo-->.*?<!--\/notypo-->|<blockquote\b[^>]*>.*?<\/blockquote>)/usi'; // regex to be ignored
 	// paragpaph is a chicken-feed like this: <t->text, text, just text<-t>
 	public $wacko;
 	public $toc;
@@ -119,6 +119,11 @@ class Paragrafica
 
 	function correct($what)
 	{
+		if ($what === '' || $what === null)
+		{
+			return '';
+		}
+
 		// -2. ignoring a regexp (or ignoring next regexp)
 		$ignored = [];
 		{
@@ -154,7 +159,12 @@ class Paragrafica
 
 		foreach ($this->t2[0] as $t)
 		{
-			$what = preg_replace($t, '$1' . $this->mark2, $what);
+			// A closing block tag must terminate the preceding region as well as
+			// start a new one after it. Otherwise the preceding candidate region
+			// can swallow the closing tag. If that region is auto-paragraphed,
+			// structural markup such as </div> ends up inside <p class="auto">,
+			// producing invalid HTML for indented quotes and code blocks.
+			$what = preg_replace($t, $this->mark1 . '$1' . $this->mark2, $what);
 		}
 
 		foreach ($this->t1[1] as $t)
@@ -195,12 +205,17 @@ class Paragrafica
 		while ($_w != $what);
 
 		// 3. replace each <t->...<-t> with <p class="auto">...</p>
-		$pcount = 0;
+		$pcount			= 0;
+		$quote_depth	= 0;
 		$pieces = explode($this->mark2, $what);
 
 		foreach ($pieces as $k => $v)
 		{
-			if ($k > 0)
+			// Regions originating inside a blockquote belong to that quote.
+			// They must not be turned into independent automatic paragraphs.
+			$in_quote = $quote_depth > 0;
+
+			if ($k > 0 && !$in_quote)
 			{
 				$pos	= strpos($v, $this->mark1);
 				$pos2	= strpos($v, $this->mark3);
@@ -242,6 +257,13 @@ class Paragrafica
 					}
 				}
 			}
+
+			// Update the quote context only after processing this piece: a quote
+			// opened or closed in this piece affects subsequent pieces, not the
+			// region at its beginning.
+			$quote_depth += preg_match_all('!<blockquote\b[^>]*>!i', $v);
+			$quote_depth -= preg_match_all('!</blockquote>!i', $v);
+			$quote_depth = max(0, $quote_depth);
 		}
 
 		$what = implode('', $pieces);
