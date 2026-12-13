@@ -1421,7 +1421,10 @@ class Wacko
 		$this->preload_acl($_page_ids);
 
 		// current page
-		if (isset($this->page_id_cache[$this->tag]))
+		//
+		// The core may preload the links outside of a page of the request:
+		// there is no name of the page then.
+		if ($this->tag && isset($this->page_id_cache[$this->tag]))
 		{
 			// cache all acls to avoid multiple queries to get non-read privileges
 			$this->preload_acl([$this->page_id_cache[$this->tag]], null);
@@ -1685,12 +1688,14 @@ class Wacko
 
 		$pagination = $this->pagination($count_pages['n'], $limit);
 
-		if ($pages = $this->db->load_all(
+		$pages = $this->db->load_all(
 		"SELECT p.page_id, p.owner_id, p.user_id, p.tag, p.title, p.created, p.modified, p.edit_note, p.minor_edit,
 				p.reviewed, p.latest, p.handler, p.comment_on_id, p.page_lang, p.page_size, r1.page_size as parent_size, u.user_name " .
 		$selector .
 		"ORDER BY p.modified DESC " .
-		$pagination['limit'], true))
+		$pagination['limit'], true);
+
+		if ($pages)
 		{
 			foreach ($pages as $page)
 			{
@@ -1699,9 +1704,11 @@ class Wacko
 			}
 
 			$this->preload_acl($page_ids);
-
-			return [$pages, $pagination];
 		}
+
+		// The core answers with the list of the pages that have changed and
+		// with the pagination, also when the list is empty.
+		return [$pages, $pagination];
 	}
 
 	// used for comment feed
@@ -1935,25 +1942,41 @@ class Wacko
 			$user_name = GUEST;
 		}
 
+		$user_id	= 0;
+
 		if ($user_name && $user_name != GUEST)
 		{
-			$owner_id	= $user_id	= $this->get_user_id($user_name);
+			// The name of a user is not case-sensitive: the core finds the
+			// user by the name in any case.
+			$user = $this->db->load_single(
+				'SELECT user_id, user_name ' .
+				'FROM ' . $this->prefix . 'user ' .
+				'WHERE LOWER(user_name) = ' . $this->db->q(mb_strtolower($user_name)) . ' ' .
+				'LIMIT 1');
+
+			$user_id	= (int) ($user['user_id'] ?? 0);
+		}
+
+		if ($user_id)
+		{
+			// The page belongs to the user that the caller names.
+			$user_name	= (string) $user['user_name'];
+			$owner_id	= $user_id;
 			$registered	= true;
 		}
 		// current user is owner; if user is logged in! otherwise, no owner.
 		else if ($this->get_user_name())
 		{
+			// The page belongs to the visitor: the name that the caller
+			// names does not belong to a user of the wiki.
 			$user_name	= $this->get_user_name();
 			$owner_id	= $user_id	= $this->get_user_id();
 			$registered	= true;
 		}
-		else if ($this->forum || $comment_on_id)
-		{
-			$owner_id	= $user_id	= 0; // GUEST
-			$registered	= false;
-		}
 		else
 		{
+			// The page belongs to nobody: the visitor is a guest.
+			$user_name	= GUEST;
 			$owner_id	= $user_id	= 0;
 			$registered	= false;
 		}
@@ -4796,7 +4819,8 @@ class Wacko
 	 * Sanitize a string
 	 *
 	 * @param string	$string		String to sanitize.
-	 * @param bool		$keep_nl	optional Whether to keep newlines. Default: false.
+	 * @param bool		$keep_nl	optional Whether to remove the newlines of
+	 * 							the string. Default: false.
 	 *
 	 * @return string Sanitized string.
 	 */
@@ -5572,6 +5596,15 @@ class Wacko
 			}
 		}
 
+		// The body does not have the section that the caller asks for: the
+		// core must not build a section that does not exist. The caller
+		// (the handler of the edit) reads the level of the section, it would
+		// read a field that is not there.
+		if (!isset($p[$section_id]))
+		{
+			return null;
+		}
+
 		if ($mode === 'replace' && $new_section)
 		{
 			// replace section
@@ -5648,13 +5681,19 @@ class Wacko
 
 	function replace_section($body, $section_id, $new_section): string
 	{
-		return $this->merge_sections(
-			$this->extract_sections(
-				$body,
-				$section_id,
-				'replace',
-				$new_section)
-			);
+		$sections = $this->extract_sections(
+			$body,
+			$section_id,
+			'replace',
+			$new_section);
+
+		if ($sections === null)
+		{
+			// The body does not have the section: the body stays as it is.
+			return $body;
+		}
+
+		return $this->merge_sections($sections);
 	}
 
 	// GROUPS
@@ -5865,7 +5904,10 @@ class Wacko
 	 */
 	function create_auth_token($user): void
 	{
-		$session_days	= ($user['session_length'] > 0) ? $user['session_length'] : $this->db->session_length;
+		// The row of the user may not hold the setting of the session (the
+		// wiki reads it with a join that may find nothing): the core must
+		// not warn about a key that is not there.
+		$session_days	= (($user['session_length'] ?? 0) > 0) ? $user['session_length'] : $this->db->session_length;
 		$selector		= Ut::http64_encode(Ut::random_bytes(9));
 		$authenticator	= Ut::random_bytes(33);
 		$token_expires	= $this->db->date(time() + $session_days * DAYSECS);
@@ -6942,7 +6984,12 @@ class Wacko
 		// load $this->acl['list'] for specified privilege
 		$access		= $this->has_access($privilege, $page_id);
 		$acl		= [];
-		$acl		= explode("\n", $this->acl['list']);
+		$acl		= explode("\n", (string) $this->acl['list']);
+
+		// The names of the users are not case-sensitive: the list of the
+		// rights of a page holds the names as they were written, the
+		// rights of a visitor are the rights of their name.
+		$acl_lower	= array_map('mb_strtolower', $acl);
 
 		if (in_array('', $acl))
 		{
@@ -6956,7 +7003,7 @@ class Wacko
 		{
 			$mode = 'registered';
 		}
-		else if (in_array(mb_strtolower($user['user_name'] ?? ''), $acl) && count($acl) == 1)
+		else if (in_array(mb_strtolower($user['user_name'] ?? ''), $acl_lower) && count($acl) == 1)
 		{
 			$mode = 'private';
 		}
@@ -7271,39 +7318,48 @@ class Wacko
 	//		$size	=
 	function set_user_trail($size = 5): void
 	{
+		// The trail of the visitor is the trail of the page of the request:
+		// the core has no trail without a page.
+		if (!$size || !isset($this->page['page_id']))
+		{
+			return;
+		}
+
 		$page_id = $this->page['page_id'];
 
-		if ($size)
+		if (isset($this->sess->user_trail))
 		{
-			if (isset($this->sess->user_trail))
-			{
-				$count = count($this->sess->user_trail);
+			$count = count($this->sess->user_trail);
 
-				if (!(isset($this->sess->user_trail[$count - 1][0])
-					&&      $this->sess->user_trail[$count - 1][0] == $page_id))
+			if (!(isset($this->sess->user_trail[$count - 1][0])
+				&&      $this->sess->user_trail[$count - 1][0] == $page_id))
+			{
+				// this is about navigation, remove double entries
+				$trail = [];
+
+				foreach ($this->sess->user_trail as $link)
 				{
-					// this is about navigation, remove double entries
-					foreach ($this->sess->user_trail as $link)
+					if ($page_id != $link[0])
 					{
-						if ($page_id != $link[0])
-						{
-							$trail[] = $link;
-						}
+						$trail[] = $link;
 					}
-
-					if (count($trail) > $size)
-					{
-						$trail	= array_slice($trail, -$size);
-					}
-
-					$trail[-1]					= [$page_id, $this->page['tag'], $this->page['title']];
-					$this->sess->user_trail		= $trail;
 				}
+
+				if (count($trail) > $size)
+				{
+					$trail	= array_slice($trail, -$size);
+				}
+
+				// The page that the visitor visits now is the last page
+				// of the trail: the trail is a list, the page is appended
+				// to it.
+				$trail[]					= [$page_id, $this->page['tag'], $this->page['title']];
+				$this->sess->user_trail		= $trail;
 			}
-			else
-			{
-				$this->sess->user_trail[] = [$page_id, $this->page['tag'], $this->page['title']];
-			}
+		}
+		else
+		{
+			$this->sess->user_trail[] = [$page_id, $this->page['tag'], $this->page['title']];
 		}
 	}
 
@@ -7322,6 +7378,10 @@ class Wacko
 			$size		= (int) $size + 1;
 			$i			= 0;
 
+			// The page of the request is the last page of the trail: the
+			// core may answer without a page of the request.
+			$page_id	= (int) ($this->page['page_id'] ?? 0);
+
 			foreach ($this->sess->user_trail as $link)
 			{
 				if ($i < $size)
@@ -7329,8 +7389,8 @@ class Wacko
 					$item = $title ? $link[2] : $link[1];
 
 					if ($linking
-						&& (	$this->page['page_id'] != $link[0]
-							|| ($this->page['page_id'] == $link[0]) && $this->method != 'show'))
+						&& (	$page_id != $link[0]
+							|| ($page_id == $link[0]) && $this->method != 'show'))
 					{
 						$item = $this->link($link[1], '', $item);
 					}
@@ -7343,6 +7403,10 @@ class Wacko
 
 			return implode($separator, $result);
 		}
+
+		// The visitor has not visited a page yet: the trail is empty, not
+		// missing.
+		return '';
 	}
 
 	// MAINTENANCE
@@ -7761,9 +7825,20 @@ class Wacko
 
 		$page = $this->load_page($tag);
 
+		if (!$page)
+		{
+			// The page of the table of the contents does not exist: the table
+			// is empty. The core must not read the page that is not there.
+			$this->tocs[$tag] = [];
+
+			return [];
+		}
+
 		if ($link === -1)
 		{
-			$_link = ($this->page['tag'] != $page['tag']) ? $this->href('', $page['tag']) : '';
+			// The core may build the table of the contents outside of a page
+			// of the request: there is no name of the page then.
+			$_link = (($this->page['tag'] ?? '') != $page['tag']) ? $this->href('', $page['tag']) : '';
 		}
 		else
 		{
@@ -7831,7 +7906,7 @@ class Wacko
 		// #1. hash toc
 		$hash = [];
 
-		foreach ($this->post_wacko_toc as $v)
+		foreach ((array) $this->post_wacko_toc as $v)
 		{
 			$hash[$v[0]] = $v;
 		}
@@ -7869,18 +7944,33 @@ class Wacko
 
 	function numerate_toc_callback_p($matches): string
 	{
-		if (!($style = $this->paragrafica_styles[$this->post_wacko_action['p']]))
+		$style_name = $this->post_wacko_action['p'];
+
+		if (!isset($this->paragrafica_styles[$style_name]))
 		{
-			$this->post_wacko_action['p'] = 'before';
-			$style = $this->paragrafica_styles['before'];
+			// The style of the paragraphs is the one of the wiki: the visitor
+			// must not be able to break the page with a style that the wiki
+			// does not know.
+			$style_name	= 'before';
+			$this->post_wacko_action['p'] = $style_name;
 		}
 
-		$len	= strlen($this->post_wacko_maxp);
+		$style = $this->paragrafica_styles[$style_name];
+
+		$len	= strlen((string) $this->post_wacko_maxp);
+
+		// The paragraph that the table of the contents does not know has no
+		// number: the core must not end the request with an error.
+		$number	= $this->post_wacko_toc_hash[$matches[2]][66] ?? null;
+
 		$link	= '<a href="#' . $matches[2] . '">' .
-			utf8_str_pad($this->post_wacko_toc_hash[$matches[2]][66], $len, '0', STR_PAD_LEFT) .
+			($number === null
+				? ''
+				: utf8_str_pad((string) $number, $len, '0', STR_PAD_LEFT)
+			) .
 			'</a>';
 
-		foreach ($this->paragrafica_patches[$this->post_wacko_action['p']] as $v)
+		foreach ($this->paragrafica_patches[$style_name] as $v)
 		{
 			$style[$v] = str_replace('##', $link, $style[$v]);
 		}
@@ -9047,6 +9137,10 @@ class Wacko
 
 			return false;
 		}
+
+		// The wiki names no domain: the domain of the address was not
+		// checked, the core has no answer.
+		return null;
 	}
 
 	/**
@@ -9436,7 +9530,7 @@ class Wacko
 			$out .= '<label for="' . $name . '">' . $this->_t('DefaultLicense') . ' </label>';
 		}
 
-		$out .= '<select id="license" name="license">' . "\n";
+		$out .= '<select id="' . $name . '" name="' . $name . '">' . "\n";
 		$out .= '<option value="">--</option>' . "\n";
 		$licenses = $this->_t('LicenseArray');
 
@@ -9548,6 +9642,13 @@ class Wacko
 
 	function binary_multiples_factor ($size, $prefix = true): int
 	{
+		if (!is_numeric($size))
+		{
+			// The size is not a number: the core has no factor for it (the
+			// sibling factor_multiples() answers with the size itself).
+			return 0;
+		}
+
 		$count	= 9;
 		$x		= 0;
 
