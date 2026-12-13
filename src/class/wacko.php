@@ -4243,18 +4243,42 @@ class Wacko
 			$tpl	= 'userlink';
 		}
 		// interwiki -> wiki:page
-		else if (preg_match('/^([[:alnum:]]+):([' . self::PATTERN['ALPHANUM_P'] . '\.\~\!\$\&\'\(\)\*\+\,\;\=\:\@\?\#]*)$/u', $tag, $matches))
+		else if (preg_match('/^([[:alnum:]]+):([' . self::PATTERN['ALPHANUM_P'] . '\.\~\!\$\&\'\(\)\*\+\,\;\=\:\@\?\#\%]*)$/u', $tag, $matches))
 		{
-			$_parts	= explode('/', $matches[2]);
+			// the fragment ("#Section" or "#:~:text=from,to") is separated from the page
+			// name, it must not be encoded - a text fragment directive is literal
+			$fragment	= '';
+			$page		= $matches[2];
+
+			if (($pos = strpos($page, '#')) !== false)
+			{
+				$fragment	= substr($page, $pos);
+				$page		= substr($page, 0, $pos);
+			}
+
+			$_parts	= explode('/', $page);
+			$__parts = [];
 
 			foreach ($_parts as $part)
 			{
-				$__parts[] = str_replace('%23', '#', rawurlencode($part));
+				// decode before encoding, otherwise a percent encoded character would be
+				// encoded twice ("%20" -> "%2520")
+				$__parts[] = str_replace('%23', '#', rawurlencode(rawurldecode($part)));
 			}
 
 			$parts	= implode('/', $__parts);
 
 			$href	= $this->get_inter_wiki_url($matches[1], $parts);
+
+			// the fragment is appended as it is
+			if ($href && $fragment !== '')
+			{
+				$href .= $fragment;
+			}
+
+			// escape the ampersand for the href attribute
+			$href	= str_replace('&', '&amp;', str_replace('&amp;', '&', (string) $href));
+
 			$class	= 'iw-' . mb_strtolower($matches[1]);
 			$icon	= $this->_t('Icon.Outer');
 			$tpl	= 'outerlink';
@@ -5328,7 +5352,7 @@ class Wacko
 			}
 
 			// tagging
-			if (strpos($url, '%s'))
+			if (str_contains($url, '%s'))
 			{
 				return str_replace('%s', $tag, $url);
 			}
