@@ -1,10 +1,10 @@
 <?php
-namespace svgSanitize\data;
+namespace enshrined\svgSanitize\data;
 
 /**
  * Class AllowedAttributes
  *
- * @package svgSanitize\data
+ * @package enshrined\svgSanitize\data
  */
 class AllowedAttributes implements AttributeInterface
 {
@@ -143,6 +143,7 @@ class AllowedAttributes implements AttributeInterface
             'direction',
             'display',
             'divisor',
+            'dominant-baseline',
             'dur',
             'edgemode',
             'elevation',
