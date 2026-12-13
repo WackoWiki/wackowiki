@@ -1,4 +1,4 @@
-<form action="<?php echo $base_path ?>?installAction=version-check" method="post">
+<form action="<?php echo Ut::html((string) $base_path) ?>?installAction=version-check" method="post">
 <?php
 
 // Check if Upgrade or Fresh Install
@@ -42,7 +42,7 @@ else
 		"</p>\n";
 }
 
-echo '<input type="hidden" value="' . $config['is_update'] . '" name="config[is_update]">';
+echo '<input type="hidden" value="' . Ut::html((string) $config['is_update']) . '" name="config[is_update]">';
 
 echo '<p>' . $lang['LangDesc'] . "</p>\n";
 
@@ -51,10 +51,13 @@ $n = 1;
 echo '<br><ul class="checkbox_input column-3">' . "\n";
 
 // available languages
-foreach ($lang['LanguageArray'] as $key => $value)
+$language_array = $lang['LanguageArray'];
+$language_array = is_array($language_array) ? $language_array : [];
+
+foreach ($language_array as $key => $value)
 {
 	echo "\t<li>\n\t\t";
-	echo '<input type="radio" id="lang_' . $key . '" name="config[language]" value="' . $key . '"';
+	echo '<input type="radio" id="lang_' . Ut::html((string) $key) . '" name="config[language]" value="' . Ut::html((string) $key) . '"';
 
 	// default or selected language
 	if (   (isset($_POST['config']['language']) && $_POST['config']['language'] == $key)
@@ -65,7 +68,7 @@ foreach ($lang['LanguageArray'] as $key => $value)
 	}
 
 	echo " onClick=\"this.form.action='?installAction=lang'; submit(); \"";
-	echo ' class="input_lang"><label for="lang_' . $key . '" class="label_lang">' . $value . ' (' . $key . ")</label>";
+	echo ' class="input_lang"><label for="lang_' . Ut::html((string) $key) . '" class="label_lang">' . Ut::html((string) $value) . ' (' . Ut::html((string) $key) . ")</label>";
 	echo "\n\t</li>\n";
 }
 

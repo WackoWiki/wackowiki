@@ -197,14 +197,14 @@ function insert_page($tag, $title, $body, $lang, $rights = 'Admins', $critical =
 					{
 						if (mysqli_errno($dblink_global) != 0)
 						{
-							output_error(Ut::perc_replace($data[1], $tag) . ' - ' . mysqli_error($dblink_global));
+							output_error(Ut::perc_replace($data[1], Ut::html((string) $tag)) . ' - ' . Ut::html(mysqli_error($dblink_global)));
 						}
 					}
 				}
 			}
 			else if ($critical)
 			{
-				output_error(Ut::perc_replace($lang_global['ErrorPageAlreadyExists'], $tag));
+				output_error(Ut::perc_replace($lang_global['ErrorPageAlreadyExists'], Ut::html((string) $tag)));
 			}
 
 			break;
@@ -220,7 +220,7 @@ function insert_page($tag, $title, $body, $lang, $rights = 'Admins', $critical =
 
 					if ($critical)
 					{
-						output_error(Ut::perc_replace($lang_global['ErrorPageAlreadyExists'], $tag));
+						output_error(Ut::perc_replace($lang_global['ErrorPageAlreadyExists'], Ut::html((string) $tag)));
 					}
 				}
 
@@ -248,7 +248,7 @@ function insert_page($tag, $title, $body, $lang, $rights = 'Admins', $critical =
 
 						if ($error[0] != '00000')
 						{
-							output_error(Ut::perc_replace($data[1], $tag) . ' - ' . ($error[2]));
+							output_error(Ut::perc_replace($data[1], Ut::html((string) $tag)) . ' - ' . Ut::html((string) ($error[2] ?? '')));
 						}
 					}
 				}
@@ -264,7 +264,7 @@ if (isset($config['multilanguage']) && $config['multilanguage'] == 1)
 {
 	if ($config['allowed_languages'])
 	{
-		$lang_list = explode(',', $config['allowed_languages']);
+		$lang_list = explode(',', (string) $config['allowed_languages']);
 	}
 	else
 	{

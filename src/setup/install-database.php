@@ -145,7 +145,7 @@ switch ($config['db_driver'])
 			test(
 				$lang['TestConnectionString'],
 				false,
-				$lang['ErrorDbConnection'] . '<br>' . 'MySQLi Error: ' . $e->getMessage());
+				$lang['ErrorDbConnection'] . '<br>' . 'MySQLi Error: ' . Ut::html($e->getMessage()));
 			$fatal_error = true;
 		}
 
@@ -178,8 +178,8 @@ switch ($config['db_driver'])
 				? $lang['TestDatabaseVersion'] . ' ' . output_image($valid_db_version)
 				: Ut::perc_replace(
 					$lang['ErrorDatabaseVersion'],
-					'<code>' . $db_version . '</code>',
-					'<code>' . $min_db_version . '</code>') . ' ' .
+					'<code>' . Ut::html((string) $db_version) . '</code>',
+					'<code>' . Ut::html((string) $min_db_version) . '</code>') . ' ' .
 					output_image($valid_db_version)
 				) . '</li>';
 
@@ -245,7 +245,7 @@ switch ($config['db_driver'])
 						test_mysqli(
 							$value[0],
 							$value[1],
-							Ut::perc_replace($lang['ErrorAlreadyExists'], '<code>' . $value[2] . '</code>')
+							Ut::perc_replace($lang['ErrorAlreadyExists'], '<code>' . Ut::html((string) $value[2]) . '</code>')
 						);
 					}
 
@@ -339,7 +339,7 @@ switch ($config['db_driver'])
 			test(
 				$lang['TestConnectionString'],
 				false,
-				$lang['ErrorDbConnection'] . '<br>' . 'PDO Error: ' . $e->getMessage());
+				$lang['ErrorDbConnection'] . '<br>' . 'PDO Error: ' . Ut::html($e->getMessage()));
 			$fatal_error = true;
 		}
 
@@ -363,8 +363,8 @@ switch ($config['db_driver'])
 			? $lang['TestDatabaseVersion'] . ' ' . output_image($valid_db_version)
 			: Ut::perc_replace(
 				$lang['ErrorDatabaseVersion'],
-				'<code>' . $db_version . '</code>',
-				'<code>' . $min_db_version . '</code>') . ' ' .
+				'<code>' . Ut::html((string) $db_version) . '</code>',
+				'<code>' . Ut::html((string) $min_db_version) . '</code>') . ' ' .
 				output_image($valid_db_version)
 			) . '</li>';
 
@@ -425,7 +425,7 @@ switch ($config['db_driver'])
 						test_pdo(
 							$value[0],
 							$value[1],
-							Ut::perc_replace($lang['ErrorAlreadyExists'], '<code>' . $value[2] . '</code>')
+							Ut::perc_replace($lang['ErrorAlreadyExists'], '<code>' . Ut::html((string) $value[2]) . '</code>')
 						);
 					}
 
@@ -491,7 +491,7 @@ if (!$fatal_error)
 {
 ?>
 <p><?php echo Ut::perc_replace($lang['NextStep'], '<code>' . CONFIG_FILE . '</code>');?></p>
-<form action="<?php echo $base_path; ?>?installAction=write-config" method="post">
+<form action="<?php echo Ut::html((string) $base_path); ?>?installAction=write-config" method="post">
 <?php
 	write_config_hidden_nodes($config_parameters);
 ?>
