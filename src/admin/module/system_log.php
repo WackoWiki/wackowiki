@@ -31,6 +31,7 @@ function admin_system_log($engine, $module)
 	if (@$_POST['action'] == 'purge_log')
 	{
 		$sql = 'TRUNCATE ' . $engine->prefix . 'log';
+
 		$engine->db->sql_query($sql);
 
 		// queries

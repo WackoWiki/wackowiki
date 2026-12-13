@@ -844,7 +844,12 @@ function bb2_options($engine)
 
 	if ($action == 'purge_badbehaviour')
 	{
-		$sql = 'TRUNCATE ' . $engine->prefix . 'badbehaviour';
+		// The table of the log of the tool is the table of the library:
+		// the name of the table above (badbehaviour) does not exist and
+		// the query died with the error of the database.
+		$bb_table	= $engine->prefix . 'bad_behaviour';
+		$sql		= 'TRUNCATE ' . $bb_table;
+
 		$engine->db->sql_query($sql);
 
 		// queries
