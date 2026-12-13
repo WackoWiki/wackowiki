@@ -139,8 +139,11 @@ class Paragrafica
 		// -1. remove t-prefix;
 		$what = str_replace($this->mark_prefix, '', $what);
 
-		$page_id = $this->wacko->page['page_id']
-					?? ($this->wacko->resync_page_id
+		// the anchors of the headers of the body belong to the page whose body is
+		// compiled (a comment, a page of the resynchronization), the page of the
+		// request is only the fallback
+		$page_id = $this->wacko->formatter_page_id
+					?? ($this->wacko->page['page_id']
 						?? substr((string) hash('crc32', (string) time()), 0, 5));
 
 		// 1. insert terminators appropriately
