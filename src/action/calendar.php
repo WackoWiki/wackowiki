@@ -183,8 +183,14 @@ for ($month; $month <= $_range; $month++)
 {
 	$tpl->enter('m_month_');
 
-	$generate_calendar($year, $month, $days, $daywidth, null, $firstday, []);
-	$days = []; // reset highlight array as we highlight only once per range
+	// set highlight context. The day "today" belongs to the month of the
+	// calendar of the visitor, a day that the visitor names belongs to
+	// the month that the calendar shows.
+	$_days = ($highlight == 'today' && ($month != $current_month || $year != $current_year))
+				? []
+				: $days;
+
+	$generate_calendar($year, $month, $_days, $daywidth, null, $firstday, []);
 
 	if ($n % 3 == 0 && $month < $_range)
 	{
