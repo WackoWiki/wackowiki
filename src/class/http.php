@@ -156,6 +156,30 @@ class Http
 		return [$page, hash('sha1', $page)];
 	}
 
+	/**
+	 * The value of a parameter of the query string, as a string.
+	 *
+	 * A parameter of the request can be an array ("a[]=1&a[]=2"). The cache
+	 * has to tell two requests apart, so the value is written in a form that
+	 * cannot be mistaken for the value of a scalar parameter.
+	 */
+	private static function query_value($value): string
+	{
+		if (is_array($value))
+		{
+			$items = [];
+
+			foreach ($value as $item)
+			{
+				$items[] = self::query_value($item);
+			}
+
+			return '[' . implode(',', $items) . ']';
+		}
+
+		return (string) $value;
+	}
+
 	private function construct_id($page, $method, $query, $lang)
 	{
 		return Ut::join_path(CACHE_PAGE_DIR, Ut::http64_encode(hash('sha1', ($page . '_' . $method . '_' . $query . '_' . $lang), true)));
@@ -182,7 +206,7 @@ class Http
 
 		foreach ($_query as $k => $v)
 		{
-			$query .= urlencode($k) . '=' . urlencode($v) . '&';
+			$query .= urlencode((string) $k) . '=' . urlencode(self::query_value($v)) . '&';
 		}
 
 		$this->query = $query;
@@ -349,7 +373,7 @@ class Http
 			// 1. Content-Security-Policy: http://www.w3.org/TR/CSP2/
 			if ($this->db->csp)
 			{
-				switch ($this->db->csp)
+				switch ((int) $this->db->csp)
 				{
 					// default
 					case 1:
@@ -360,6 +384,12 @@ class Http
 					case 2:
 						$file_name	= 'csp_custom.conf';
 						break;
+
+					// A mode that is not known falls back to the policy of
+					// the wiki, it must not end the request.
+					default:
+						$file_name	= 'csp.conf';
+						break;
 				}
 
 				$csp_header = $this->get_header_conf($file_name);
@@ -369,7 +399,7 @@ class Http
 			// 2. Permissions-Policy: https://www.w3.org/TR/permissions-policy/
 			if ($this->db->permissions_policy)
 			{
-				switch ($this->db->permissions_policy)
+				switch ((int) $this->db->permissions_policy)
 				{
 					// default
 					case 1:
@@ -379,6 +409,12 @@ class Http
 					// custom
 					case 2:
 						$file_name	= 'permissions_policy_custom.conf';
+						break;
+
+					// A mode that is not known falls back to the policy of
+					// the wiki, it must not end the request.
+					default:
+						$file_name	= 'permissions_policy.conf';
 						break;
 				}
 
@@ -401,7 +437,14 @@ class Http
 					8	=> 'unsafe-url'
 				];
 
-				header('Referrer-Policy: ' . $policy[$this->db->referrer_policy]);
+				$value = $policy[$this->db->referrer_policy] ?? '';
+
+				// A mode that is not known has no policy, an empty header
+				// would only confuse the browser.
+				if ($value !== '')
+				{
+					header('Referrer-Policy: ' . $value);
+				}
 			}
 
 			// 4. Strict-Transport-Security:
@@ -423,9 +466,11 @@ class Http
 	// TODO: cache, validate, strip possible comments
 	function get_header_conf($file_name)
 	{
-		$csp_config		= file_get_contents(Ut::join_path(CONFIG_DIR, $file_name));
+		$csp_config		= @file_get_contents(Ut::join_path(CONFIG_DIR, $file_name));
 
-		return			str_replace(["\r", "\n", "\t"], '', $csp_config);
+		// A configuration file that is not there is a mistake of the
+		// administrator, the request goes on without the header.
+		return str_replace(["\r", "\n", "\t"], '', $csp_config === false ? '' : $csp_config);
 	}
 
 	/**
@@ -604,7 +649,8 @@ class Http
 
 			foreach (Ut::file_glob(LANG_DIR, 'wacko.[a-z][a-z]{\-[a-z][a-z],}.php') as $file)
 			{
-				$lang = substr($file, 11, -4);
+				$lang = basename($file, '.php');
+				$lang = substr($lang, strlen('wacko.'));
 				$list[$lang] = $lang;
 			}
 
@@ -650,9 +696,12 @@ class Http
 			{
 				$ips = preg_split('/[\s,]+/', $_SERVER[$ip], -1, PREG_SPLIT_NO_EMPTY);
 				$ips = array_diff($ips, $reverse_proxy_addresses);
-				$ips = array_filter($ips, function($ip){
+				// The keys of the addresses are not consecutive after the
+				// filter, the first address of the list is not necessarily
+				// the one with the key 0.
+				$ips = array_values(array_filter($ips, function($ip){
 					return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE);
-				});
+				}));
 
 				if ($ips)
 				{
@@ -676,22 +725,67 @@ class Http
 	function status($code): void
 	{
 		static $text = [
-			200 => 'OK',
-			206 => 'Partial Content',
-			301 => 'Moved Permanently',
-			302 => 'Moved Temporarily',
-			304 => 'Not Modified',
-			400 => 'Bad Request',
-			401 => 'Unauthorized',
-			403 => 'Forbidden',
-			404 => 'Not Found',
-			405 => 'Method Not Allowed',
-			409 => 'Conflict',
-			410 => 'Gone',
-			416 => 'Requested Range Not Satisfiable',
-			500 => 'Internal Server Error',
-			501 => 'Not Implemented',
-			503 => 'Service Unavailable',
+			100	=> 'Continue',
+			101	=> 'Switching Protocols',
+			102	=> 'Processing',
+			103	=> 'Early Hints',
+			200	=> 'OK',
+			201	=> 'Created',
+			202	=> 'Accepted',
+			203	=> 'Non-Authoritative Information',
+			204	=> 'No Content',
+			205	=> 'Reset Content',
+			206	=> 'Partial Content',
+			207	=> 'Multi-Status',
+			208	=> 'Already Reported',
+			226	=> 'IM Used',
+			300	=> 'Multiple Choices',
+			301	=> 'Moved Permanently',
+			302	=> 'Moved Temporarily',
+			303	=> 'See Other',
+			304	=> 'Not Modified',
+			305	=> 'Use Proxy',
+			307	=> 'Temporary Redirect',
+			308	=> 'Permanent Redirect',
+			400	=> 'Bad Request',
+			401	=> 'Unauthorized',
+			402	=> 'Payment Required',
+			403	=> 'Forbidden',
+			404	=> 'Not Found',
+			405	=> 'Method Not Allowed',
+			406	=> 'Not Acceptable',
+			407	=> 'Proxy Authentication Required',
+			408	=> 'Request Timeout',
+			409	=> 'Conflict',
+			410	=> 'Gone',
+			411	=> 'Length Required',
+			412	=> 'Precondition Failed',
+			413	=> 'Content Too Large',
+			414	=> 'URI Too Long',
+			415	=> 'Unsupported Media Type',
+			416	=> 'Requested Range Not Satisfiable',
+			417	=> 'Expectation Failed',
+			421	=> 'Misdirected Request',
+			422	=> 'Unprocessable Content',
+			423	=> 'Locked',
+			424	=> 'Failed Dependency',
+			425	=> 'Too Early',
+			426	=> 'Upgrade Required',
+			428	=> 'Precondition Required',
+			429	=> 'Too Many Requests',
+			431	=> 'Request Header Fields Too Large',
+			451	=> 'Unavailable For Legal Reasons',
+			500	=> 'Internal Server Error',
+			501	=> 'Not Implemented',
+			502	=> 'Bad Gateway',
+			503	=> 'Service Unavailable',
+			504	=> 'Gateway Timeout',
+			505	=> 'HTTP Version Not Supported',
+			506	=> 'Variant Also Negotiates',
+			507	=> 'Insufficient Storage',
+			508	=> 'Loop Detected',
+			510	=> 'Not Extended',
+			511	=> 'Network Authentication Required',
 		];
 
 		if (!isset($text[$code]))
@@ -791,8 +885,13 @@ class Http
 			return 404;
 		}
 
-		if (!($size = @filesize($path))
-			|| !($mtime = @filemtime($path))
+		// A file of zero bytes is a file, it is not a file that is not
+		// allowed to be read.
+		$size = @filesize($path);
+		$mtime = @filemtime($path);
+
+		if ($size === false
+			|| $mtime === false
 			|| !@is_readable($path)
 			|| !is_file($path)
 			|| is_link($path))
@@ -936,7 +1035,9 @@ class Http
 	private function request_uri()
 	{
 		$base = parse_url($this->db->base_url);
-		$base = trim($base['path'], '/');
+		// A wiki that is installed in the root of its host has no path in
+		// the URL of the site.
+		$base = trim($base['path'] ?? '', '/');
 
 		$uri = explode('?', $_SERVER['REQUEST_URI'], 2);
 		$path = rawurldecode($uri[0]); // %xx not yet decoded in REQUEST_URI
@@ -977,7 +1078,17 @@ class Http
 			return;
 		}
 
-		header('Content-Length: ' . ($len = ob_get_length()));
+		$len = ob_get_length();
+
+		// Without a buffer there is no body that could be measured, a
+		// length of zero would tell the browser that the response is
+		// complete.
+		if ($len === false)
+		{
+			return;
+		}
+
+		header('Content-Length: ' . $len);
 
 		if ($len < 860 || $len > (1 << 20))
 		{
