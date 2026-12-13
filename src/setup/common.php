@@ -28,6 +28,27 @@ function write_config_hidden_nodes($config_parameters, $show = true)
 	}
 }
 
+/**
+ * The name of the database of the wiki and the version that the wiki needs.
+ *
+ * The server of the database reports its version with the name of the
+ * database in it: a server of MariaDB reports a version like
+ * "10.6.17-MariaDB-1:10.6.17+maria~ubu2204". The name of the database
+ * decides the version that the wiki needs.
+ *
+ * @param string $version The version that the server of the database reports.
+ *
+ * @return array The name of the database and the version that it needs.
+ */
+function installer_database_type(string $version): array
+{
+	$is_mariadb = (bool) preg_match('/MariaDB/', $version);
+
+	return $is_mariadb
+		? ['MariaDB', DB_MIN_VERSION['mariadb']]
+		: ['MySQL', DB_MIN_VERSION['mysql']];
+}
+
 function output_error($error_text = '')
 {
 	echo '<ul class="install_error"><li>' . $error_text . '</li></ul>' . "\n";

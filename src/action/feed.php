@@ -128,7 +128,7 @@ else
 
 				if ($title != '' && $count_feeds == 1)
 				{
-					$tpl->header	= $this->link($feed->get_permalink(), '', $title, '', false, true);
+					$tpl->header	= $this->link($feed->get_permalink() ?? '', '', $title, '', false, true);
 					$tpl->class		= $class;
 				}
 				if ($title != '' && $count_feeds > 1)
@@ -137,10 +137,10 @@ else
 				}
 				else if (!$title && $count_feeds == 1)
 				{
-					$tpl->header	= $this->link($feed->get_permalink(), '', $feed->get_title(), '', false, true);
+					$tpl->header	= $this->link($feed->get_permalink() ?? '', '', $feed->get_title() ?? '', '', false, true);
 					$tpl->class		= $class;
 				}
-				else if (!$title && $count_feeds > 1)
+				else if (!$title)
 				{
 					$tpl->header	= $this->_t('FeedMulti');
 				}
@@ -153,7 +153,7 @@ else
 				if ($title != '' && $count_feeds == 1)
 				{
 					$tpl->header	= $this->_t('FeedTitle');
-					$tpl->title		= $this->link($feed->get_permalink(), '', $title, '', false, true);
+					$tpl->title		= $this->link($feed->get_permalink() ?? '', '', $title, '', false, true);
 				}
 
 				if ($title != '' && $count_feeds > 1)
@@ -164,9 +164,9 @@ else
 				else if (!$title && $count_feeds == 1)
 				{
 					$tpl->header	= $this->_t('FeedTitle');
-					$tpl->title		= $this->link($feed->get_permalink(), '', $feed->get_title(), '', false, true);
+					$tpl->title		= $this->link($feed->get_permalink() ?? '', '', $feed->get_title() ?? '', '', false, true);
 				}
-				else if (!$title && $count_feeds > 1)
+				else if (!$title)
 				{
 					$tpl->header	= $this->_t('FeedMulti');
 				}
@@ -210,7 +210,7 @@ else
 			}
 
 			// headline
-			$tpl->link		= $this->link($item->get_permalink(), '', $item->get_title(), '', false, true);
+			$tpl->link		= $this->link($item->get_permalink() ?? '', '', $item->get_title() ?? '', '', false, true);
 
 			if ($count_feeds > 1)
 			{

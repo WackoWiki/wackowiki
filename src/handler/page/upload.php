@@ -56,25 +56,35 @@ $sanitize_filename = function($name)
 {
 	// prepare for translit
 	$name	= str_replace(['@', '%20', '+'], '_', $name);
-	$name	= preg_replace('/[\r\n\t ]+/u', '_', $name);
+	$name	= preg_replace('/[\r\n\t ]+/u', '_', $name) ?? $name;
 
 	// remove multi full stop, spacing underscore and hyphen-minus
-	$name	= preg_replace('/(-{2,})/u', '-', $name);
-	$name	= preg_replace('/(_{2,})/u', '_', $name);
-	$name	= preg_replace('/(\.{2,})/u', '.', $name);
+	$name	= preg_replace('/(-{2,})/u', '-', $name) ?? $name;
+	$name	= preg_replace('/(_{2,})/u', '_', $name) ?? $name;
+	$name	= preg_replace('/(\.{2,})/u', '.', $name) ?? $name;
 
 	// remove consecutive occurrences (.- / -.)
 	$name	= str_replace(['.-', '-.'], '', $name);
 	$name	= utf8_trim($name, ' .-_');
 
-	$name	= Ut::normalize($name);
-	$name	= preg_replace('/[^' . self::PATTERN['ALPHANUM_P'] . '\.]/u', '', $name);
+	// The normalizer does not answer when the name is not a text: the name
+	// of the file is empty then.
+	$normalized	= Ut::normalize($name);
+	$name		= $normalized === false ? '' : $normalized;
+	$name		= preg_replace('/[^' . self::PATTERN['ALPHANUM_P'] . '\.]/u', '', $name) ?? '';
 
 	// file name transliteration
 	if ($this->db->upload_translit)
 	{
-		$t_name	= Ut::translit($name, $this->db->upload_translit_lower);
-		$t_name	= preg_replace('/[\p{Z}]+/u', '_', $t_name);
+		$t_name	= Ut::translit($name, (bool) $this->db->upload_translit_lower);
+
+		if ($t_name === false)
+		{
+			// the transliteration did not work: the name stays as it is
+			$t_name = $name;
+		}
+
+		$t_name	= preg_replace('/[\p{Z}]+/u', '_', $t_name) ?? '';
 	}
 	else
 	{
@@ -126,6 +136,12 @@ $sanitize_svg = function($svg_file)
 
 	$dirty_svg = file_get_contents($svg_file);
 
+	if ($dirty_svg === false)
+	{
+		// The file is not there: there is nothing to clean.
+		return '';
+	}
+
 	return $sanitizer->sanitize($dirty_svg);
 };
 
@@ -163,7 +179,7 @@ if (isset($_POST['upload']) & $can_upload)
 			// check out $data
 			$orig_name	= basename($_FILES['file']['name']);
 			$tmp_name	= $_FILES['file']['tmp_name'];
-			$mime_type	= mime_content_type($tmp_name);
+			$mime_type	= mime_content_type($tmp_name) ?: '';
 
 			// check file extension
 			$_data		= explode('.', $orig_name);

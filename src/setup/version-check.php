@@ -35,21 +35,16 @@ write_config_hidden_nodes($config_parameters);
 	{
 		if (in_array($config['db_driver'], ['sqlite', 'sqlite_pdo']))
 		{
-			$db_version		= $db->load_single('SELECT sqlite_version() AS version')['version'];
+			$db_version		= (string) ($db->load_single('SELECT sqlite_version() AS version')['version'] ?? '');
 			$db_type			= 'SQLite';
 			$min_db_version		= DB_MIN_VERSION['sqlite'];
 		}
 		else
 		{
 			// get MariaDB / mysql version
-			$_db_version		= $db->load_single('SELECT version() AS version')['version'];
+			$_db_version		= (string) ($db->load_single('SELECT version() AS version')['version'] ?? '');
 			$db_version			= explode('-', $_db_version, 2)[0];
-			$db_type			= (preg_match('/MariaDB/', $_db_version, $matches)
-				? 'MariaDB '
-				: 'MySQL ');
-			$min_db_version		= $db_type == 'MariaDB'
-				? DB_MIN_VERSION['mariadb']
-				: DB_MIN_VERSION['mysql'];
+			[$db_type, $min_db_version] = installer_database_type($_db_version);
 		}
 
 		$valid_db_version	= (bool) version_compare($db_version, $min_db_version, '>=');

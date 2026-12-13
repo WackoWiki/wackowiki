@@ -102,15 +102,20 @@ if ($user_id = $this->get_user_id())
 		$selector =
 			'WHERE w.user_id = ' . (int) $user_id . ' ';
 
+		// The watches of the pages that are gone for good are removed by the
+		// core. A watch that lives on without its page would show a page
+		// without a name, so the list joins the pages themselves.
 		$sql_count	=
 			'SELECT COUNT( DISTINCT w.page_id ) as n ' .
-			"FROM {$prefix}watch w " .
+			"FROM {$prefix}watch AS w " .
+				"INNER JOIN {$prefix}page AS p " .
+					'ON (p.page_id = w.page_id) ' .
 			$selector;
 
 		$sql =
 			'SELECT MAX(w.page_id) AS page_id, p.owner_id, p.user_id, p.tag, p.title ' .
 			"FROM {$prefix}watch AS w " .
-				"LEFT JOIN {$prefix}page AS p " .
+				"INNER JOIN {$prefix}page AS p " .
 					'ON (p.page_id = w.page_id) ' .
 			$selector .
 			'GROUP BY p.tag, p.user_id, p.owner_id, p.title, p.page_id ';
@@ -120,7 +125,7 @@ if ($user_id = $this->get_user_id())
 	$tpl->tabs	= $this->tab_menu($tabs, $mode, '', $profile + ['mode' => $profile_mode, '#' => 'list'], $mode_selector);
 	$tpl->title	=  $info;
 
-	$count		= $this->db->load_single($sql_count, true);
+	$count		= $this->db->load_single($sql_count, true) ?? [];
 	$pagination	= $this->pagination($count['n'], $max, 'p', $profile + $tab_mode + ['mode' => 'mywatches', '#' => 'list']);
 	$pages		= $this->db->load_all($sql . $pagination['limit']);
 

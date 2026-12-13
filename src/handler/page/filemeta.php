@@ -51,7 +51,9 @@ $meta_navigation = function ($can_upload)
 
 $format_desc = function($text, $lang)
 {
-	return $this->format($text, 'typografica', ['lang' => $lang]);
+	// The caption of a file may be empty: the column of the database holds
+	// nothing then. The formatter of the wiki renders a text.
+	return $this->format((string) $text, 'typografica', ['lang' => (string) $lang]);
 };
 
 $clean_text = function ($string)
@@ -113,7 +115,7 @@ if ($action && !empty($file))
 			$caption		= $clean_text((string) $_POST['caption']);
 			$author			= $this->sanitize_text_field(mb_substr($_POST['author'], 0, 250), true);
 			$source			= $this->sanitize_text_field(mb_substr($_POST['source'], 0, 250), true);
-			$source_url		= filter_var($_POST['source_url'], FILTER_VALIDATE_URL);
+			$source_url		= filter_var($_POST['source_url'], FILTER_VALIDATE_URL) ?: '';
 			$license_id		= (int) ($_POST['license'] ?? 0);
 			$file_lang		= $this->validate_language($_POST['file_lang'] ?? $file['file_lang']);
 
