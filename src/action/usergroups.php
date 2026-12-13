@@ -59,9 +59,16 @@ if ($user = $this->get_user())
 				INNER JOIN ' . $this->prefix . 'user u ON (gm.user_id = u.user_id)
 				INNER JOIN ' . $this->prefix . 'usergroup g ON (gm.group_id = g.group_id)', true);
 
+		$ug = [];
+		$ug_ids = [];
+
 		foreach ($result as $row)
 		{
 			$ug[$row['group_name']][] = $row['user_name'];
+
+			// The list of the members holds the names of the users, the
+			// check below needs their ids.
+			$ug_ids[$row['group_name']][] = (int) $row['user_id'];
 		}
 
 		$i = 1;
@@ -81,7 +88,7 @@ if ($user = $this->get_user())
 			 If they are an Admin show them all users in all groups
 			 else they are a normal logged-in user so just show them groups they belong to.
 			 */
-			if ($this->is_admin() || in_array($user['user_id'], $group_members))
+			if ($this->is_admin() || in_array((int) $user['user_id'], $ug_ids[$group_name]))
 			{
 				$tpl->group	= $this->group_link($group_name, true, false);
 
