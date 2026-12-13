@@ -42,12 +42,17 @@ class SessionDbalStore extends Session
 			$this->db->sql_query('SELECT RELEASE_LOCK(' . $this->lock . ')');
 			$this->lock = null;
 		}
+
+		$this->id = null;
+
 		return true;
 	}
 
 	protected function store_destroy(): bool
 	{
-		if ($this->lock)
+		// The id of the row is the hash of the id of the session, it is
+		// known when the session was read or written.
+		if ($this->id !== null)
 		{
 			$this->db->sql_query('DELETE FROM ' . $this->cf_dbal_table_name . ' WHERE session_id = "' . $this->id . '"');
 			$this->store_close();
@@ -121,14 +126,22 @@ class SessionDbalStore extends Session
 
 	private function lock(&$id): bool
 	{
-		if ($this->lock && $this->id == $id)
+		// The row of the session is the hash of the id of the session, the
+		// secret of the wiki is not part of the name of the row.
+		$hash = Ut::http64_encode(hash_hmac('sha1', $id, $this->cf_secret, true));
+
+		if ($this->id === $hash)
 		{
+			// The session is already locked, the lock is held until the
+			// session is closed.
+			$id = $hash;
+
 			return true;
 		}
 
 		$this->store_close();
 
-		$id = Ut::http64_encode(hash_hmac('sha1', $id, $this->cf_secret, true));
+		$id = $hash;
 
 		$lock = '"session_' . $id . '"';
 

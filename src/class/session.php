@@ -102,7 +102,14 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 
 			if (count($this->sticky__log) > 15)
 			{
-				$this->sticky__log = array_slice($this->sticky__log, 0, 1) + ['...'] + array_slice($this->sticky__log, -10, null);
+				// The first entry of the log is the start of the session,
+				// the marker stands for the entries in between and the
+				// last ten entries are the recent regenerations.
+				$this->sticky__log = array_merge(
+					array_slice($this->sticky__log, 0, 1),
+					['...'],
+					array_slice($this->sticky__log, -10)
+				);
 			}
 
 			// let old page live for some seconds to gather missing requests (ajax etc.)
@@ -111,7 +118,17 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 				$this->__expire = ($delete_old? 0 : $now + 5); // STS magic number
 			}
 
-			$this->write_session();
+			if ($delete_old)
+			{
+				// The old session must not be used any more, the data of the
+				// visitor must not stay in the store of the wiki.
+				$this->store_destroy();
+			}
+			else
+			{
+				$this->write_session();
+			}
+
 			unset($this->__expire);
 
 			// and pray so it will stop.. ;)
@@ -147,7 +164,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		if ($name || !$this->name)
 		{
 			// filter name
-			$name = preg_replace('/[^a-zA-Z\d_\-]+/', '', $name);
+			$name = preg_replace('/[^a-zA-Z\d_\-]+/', '', (string) $name);
 
 			if (!$name || ctype_digit($name))
 			{
@@ -160,7 +177,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		$id_from_cookie = (!$id && ($id = $this->get_cookie($this->name)));
 
 		if ($id && $this->cf_referer_check
-			&& strstr($_SERVER['HTTP_REFERER'], $this->cf_referer_check) === false)
+			&& strstr((string) ($_SERVER['HTTP_REFERER'] ?? ''), $this->cf_referer_check) === false)
 		{
 			$id = null;
 		}
@@ -416,7 +433,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 
 		foreach ($nonces as $index => $expires)
 		{
-			if ($expires < $now)
+			if ($expires <= $now)
 			{
 				unset($nonces[$index]);
 			}
@@ -456,7 +473,9 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 
 	protected function store_validate_id($id)
 	{
-		return preg_match('/^[a-zA-Z\d]{21}$/', $id);
+		// A visitor can send a cookie with an array as its value, the id of
+		// a session is always a string.
+		return is_string($id) && preg_match('/^[a-zA-Z\d]{21}$/', $id) === 1;
 	}
 
 	// clean vars on hard reset, leave sticky_ vars in place
@@ -518,7 +537,11 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 	// legacy get/set/delete from engine
 	function get_cookie($name)
 	{
-		return @$_COOKIE[$this->cf_cookie_prefix . $name];
+		// A visitor can send a cookie with an array as its value, the value of
+		// a cookie of the wiki is always a string.
+		$value = @$_COOKIE[$this->cf_cookie_prefix . $name];
+
+		return is_scalar($value)? $value : null;
 	}
 
 	// persistent: false, or number of days (0 for config default's days)
@@ -614,18 +637,24 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		$found	= 0;
 		$readd	= [];
 
-		foreach (headers_list() as $name => $value)
+		foreach (headers_list() as $line)
 		{
-			if (!strcasecmp((string) $name, $set))
+			// The list of the headers of the response is a list of lines,
+			// not a list of names and values.
+			if (stripos($line, $set . ':') !== 0)
 			{
-				if (!strncmp($value, $cookie, $clen) && substr($value, $clen, 1) == '=')
-				{
-					++$found;
-				}
-				else
-				{
-					$readd[] = $value;
-				}
+				continue;
+			}
+
+			$value = trim(substr($line, strlen($set) + 1));
+
+			if (!strncmp($value, $cookie, $clen) && substr($value, $clen, 1) == '=')
+			{
+				++$found;
+			}
+			else
+			{
+				$readd[] = $value;
 			}
 		}
 
