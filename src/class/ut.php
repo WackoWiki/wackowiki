@@ -635,6 +635,9 @@ class Ut
 			case 'k':
 			case 'K':
 				return $val *= 1024;
+			// a plain byte value, e.g. "0" or "-1" as reported by php.ini
+			default:
+				return $val;
 		}
 	}
 
