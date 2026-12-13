@@ -183,8 +183,8 @@ class Settings extends Dbal implements ArrayAccess
 
 	public function __get($i)
 	{
-		//return array_key_exists($i, $this->config)? $this->config[$i] : null;
-		return $this->config[$i];
+		// a missing configuration key must not raise a notice
+		return $this->config[$i] ?? null;
 	}
 
 	public function __set($i, $value)
