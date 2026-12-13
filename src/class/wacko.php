@@ -89,6 +89,7 @@ class Wacko
 	public $page_tag_cache			= [];
 	public $wanted_cache			= [];
 	public $comment_on_cache		= [];		// the page that a page comments
+	public $user_id_cache			= [];		// the id of a user, by the name of the user
 
 	public $lang					= null;
 	public $languages				= null;
@@ -2013,8 +2014,12 @@ class Wacko
 		}
 
 		// check privileges
-		if ( ($this->page && $this->has_access('write', $page_id))
-			|| (!$this->page && $this->has_access('create', '', $user_name, '', $tag))
+		//
+		// The page that is written is not the page of the request: the right
+		// to write a page that is there comes from that page, the right to
+		// create a page comes from the cluster of its name.
+		if ( ($page_id && $this->has_access('write', $page_id))
+			|| (!$page_id && $this->has_access('create', '', $user_name, '', $tag))
 			|| ($comment_on_id && $this->has_access('comment', $comment_on_id))
 			|| $user_page)
 		{
@@ -6161,6 +6166,140 @@ class Wacko
 		return (int) @$user['user_id']; // 0 if no such user
 	}
 
+	/**
+	 * The id of a user of the wiki, by the name of the user.
+	 *
+	 * The name of a user is not case-sensitive: the wiki finds a user by
+	 * the name in any case.
+	 *
+	 * @param string $user_name The name of the user.
+	 *
+	 * @return int The id of the user, zero when there is no such user.
+	 */
+	function get_user_id_by_name(string $user_name): int
+	{
+		$user_name = mb_strtolower(trim($user_name));
+
+		if ($user_name === '')
+		{
+			return 0;
+		}
+
+		if (!isset($this->user_id_cache[$user_name]))
+		{
+			$user = $this->db->load_single(
+				'SELECT user_id ' .
+				'FROM ' . $this->prefix . 'user ' .
+				'WHERE LOWER(user_name) = ' . $this->db->q($user_name) . ' ' .
+				'LIMIT 1'
+			);
+
+			$this->user_id_cache[$user_name] = (int) ($user['user_id'] ?? 0);
+		}
+
+		return $this->user_id_cache[$user_name];
+	}
+
+	/**
+	 * The name of a user of the wiki.
+	 *
+	 * The core needs the name of a user when it works with the rights of
+	 * that user: the rights of a page are the rights of the names of the
+	 * users, not of their numbers.
+	 *
+	 * @param int $user_id The id of the user.
+	 *
+	 * @return string The name of the user, an empty string when there is no
+	 *                such user.
+	 */
+	function get_user_name_by_id(int $user_id): string
+	{
+		if (!$user_id)
+		{
+			return '';
+		}
+
+		$user = $this->db->load_single(
+			'SELECT user_name ' .
+			'FROM ' . $this->prefix . 'user ' .
+			'WHERE user_id = ' . (int) $user_id . ' ' .
+			'LIMIT 1'
+		);
+
+		return (string) ($user['user_name'] ?? '');
+	}
+
+	/**
+	 * Is a user the visitor of the request?
+	 *
+	 * The visitor of the request is the user of the session: their rights
+	 * are known without a query.
+	 *
+	 * @param string $user_name The name of the user.
+	 */
+	function is_the_visitor(string $user_name): bool
+	{
+		$visitor_name = mb_strtolower($this->get_user_name() ?? '');
+
+		return $visitor_name !== '' && $visitor_name === mb_strtolower($user_name);
+	}
+
+	/**
+	 * Is a user an administrator of the wiki?
+	 *
+	 * The core asks about the rights of the other users too (the watchers
+	 * of a page, the moderators): the administrator of the wiki does not
+	 * lend their rights to them.
+	 *
+	 * @param string $user_name The name of the user.
+	 */
+	function is_admin_by_name(string $user_name): bool
+	{
+		if (!isset($this->db->groups['Admins']) || !is_array($this->db->groups['Admins']))
+		{
+			return false;
+		}
+
+		if ($this->is_the_visitor($user_name))
+		{
+			return (bool) $this->is_admin();
+		}
+
+		$user_id = $this->get_user_id_by_name($user_name);
+
+		return $user_id > 0 && in_array($user_id, $this->db->groups['Admins']);
+	}
+
+	/**
+	 * Is a user the owner of a page?
+	 *
+	 * @param int    $page_id   The id of the page.
+	 * @param string $user_name The name of the user.
+	 */
+	function is_owner_by_name(int $page_id, string $user_name): bool
+	{
+		if (!$page_id || $user_name === '')
+		{
+			return false;
+		}
+
+		if ($this->is_the_visitor($user_name))
+		{
+			return $this->is_owner($page_id);
+		}
+
+		$user_id = $this->get_user_id_by_name($user_name);
+
+		if (!$user_id)
+		{
+			return false;
+		}
+
+		$owner_id = $this->get_page_owner_id($page_id);
+
+		return $owner_id !== null && $owner_id === $user_id;
+	}
+
 	// Returns boolean indicating if the current user is allowed to see comments at all
 	function user_allowed_comments(): bool
 	{
@@ -6634,7 +6773,13 @@ class Wacko
 					}
 				}
 
-				$this->cache_acl($page_id, $privilege, $use_defaults, $acl);
+				// The rights of a page that does not exist yet are the rights
+				// of the cluster of its name: they are not cached under the id
+				// zero, the clusters of two names are not the same.
+				if ($page_id)
+				{
+					$this->cache_acl($page_id, $privilege, $use_defaults, $acl);
+				}
 			}
 		}
 
@@ -6661,7 +6806,13 @@ class Wacko
 
 		if (!($page_id = (int) $page_id))
 		{
-			$page_id = @$this->page['page_id'];
+			// A page that is to be created has no page of its own yet: the
+			// rights of the cluster of its name are its rights, not the
+			// rights of the page of the request.
+			if (!$new_tag && isset($this->page['page_id']))
+			{
+				$page_id = (int) $this->page['page_id'];
+			}
 		}
 
 		// if still no page_id, use tag
@@ -6702,14 +6853,31 @@ class Wacko
 		}
 
 		// if current user is owner or admin, return true. they can do anything!
+		//
+		// A page that is to be created has no owner yet: the owner of the
+		// page of the request must not create every page of the wiki.
+		//
+		// The rights of another user are the rights of that user: the
+		// administrator of the wiki does not lend their rights to the
+		// watchers of a page, the owner of a page does not own the pages
+		// of the other users.
 		if (!in_array($user_name, ['', GUEST])
-			&& ($this->is_owner($page_id) || $this->is_admin()))
+			&& ($this->is_admin_by_name($user_name)
+				|| (!$new_tag && $this->is_owner_by_name($page_id, $user_name))))
 		{
 			$acl = explode("\n", $this->acl['list']);
 
 			if (!in_array('*', $acl) && !in_array('$', $acl))
 			{
-				$this->acl['list']	.= (!empty($this->acl['list']) ? "\n" : '') . $user_name;
+				// The names of the users are not case-sensitive: the list
+				// of the rights of a page must not hold the name of the
+				// user twice.
+				$names = array_map('mb_strtolower', $acl);
+
+				if (!in_array(mb_strtolower($user_name), $names))
+				{
+					$this->acl['list']	.= (!empty($this->acl['list']) ? "\n" : '') . $user_name;
+				}
 			}
 
 			return true;
