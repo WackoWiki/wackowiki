@@ -173,6 +173,31 @@ function insert_page($tag, $title, $body, $lang, $rights = 'Admins', $critical =
 		$insert_data[]	= [$default_menu_item,	$lang_global['ErrorInsertDefaultMenuItem']];
 	}
 
+	// The menu of the wiki must not hold an entry that leads to a page that
+	// does not exist: the page of the entry is looked up again before the
+	// entry is written.
+	$menu_guard	= function ($query) use ($prefix, $page_select, $config_global, $dblink_global)
+	{
+		// Only the rows of the menu are guarded.
+		if (stripos($query, 'INSERT INTO ' . $prefix . 'menu') !== 0)
+		{
+			return true;
+		}
+
+		switch ($config_global['db_driver'])
+		{
+			case 'mysqli_legacy':
+				$result = mysqli_query($dblink_global, $page_select);
+
+				return ($result && mysqli_num_rows($result) > 0);
+
+			default: // PDO (mysql_pdo)
+				$result = @$dblink_global->query($page_select);
+
+				return ($result && $result->fetchColumn() > 0);
+		}
+	};
+
 	switch ($config_global['db_driver'])
 	{
 		case 'mysqli_legacy':
@@ -187,6 +212,13 @@ function insert_page($tag, $title, $body, $lang, $rights = 'Admins', $critical =
 			{
 				foreach ($insert_data as $data)
 				{
+					// The entry of the menu is written only when the page of the
+					// entry is there.
+					if (!$menu_guard($data[0]))
+					{
+						continue;
+					}
+
 					mysqli_query($dblink_global, $data[0]);
 
 					/*
@@ -231,6 +263,13 @@ function insert_page($tag, $title, $body, $lang, $rights = 'Admins', $critical =
 			{
 				foreach ($insert_data as $data)
 				{
+					// The entry of the menu is written only when the page of the
+					// entry is there.
+					if (!$menu_guard($data[0]))
+					{
+						continue;
+					}
+
 					@$dblink_global->query($data[0]);
 
 					/* try
