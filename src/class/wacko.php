@@ -4789,34 +4789,50 @@ class Wacko
 
 	function create_thumbnail($tbn_image, $src_image, $width, $height): void
 	{
-		if (!file_exists($tbn_image))
+		if (file_exists($tbn_image))
 		{
-			@set_time_limit(0);
-			@ignore_user_abort(true);
-
-			try
-			{
-				$thumb = new PHPThumb\GD($src_image);
-			}
-			catch (Exception $e)
-			{
-				// handle error here however you'd like
-			}
-
-			if (is_object($thumb))
-			{
-				$start = microtime(true);
-
-				$thumb->setOptions(['jpegQuality' => (int) $this->db->jpeg_quality]);
-				$thumb->resize($width, $height);
-
-				// requires correct write permissions!
-				$thumb->save($tbn_image);
-
-				$time = microtime(true) - $start;
-				$this->log(5, Ut::perc_replace($this->_t('LogThumbnailGeneration'), $this->number_format($time, 3)) . ' -> ' . $src_image . ' (' . $width . '×' . $height . ')');
-			}
+			return;
 		}
+
+		// the source of the thumbnail must exist, otherwise it cannot be built
+		if (!file_exists($src_image))
+		{
+			$this->log(3, 'The source of the thumbnail is missing: ' . $src_image);
+
+			return;
+		}
+
+		@set_time_limit(0);
+		@ignore_user_abort(true);
+
+		$thumb = null;
+
+		try
+		{
+			$thumb = new PHPThumb\GD($src_image);
+		}
+		catch (Throwable $e)
+		{
+			$this->log(3, 'The thumbnail could not be built: ' . $e->getMessage());
+
+			return;
+		}
+
+		if (!is_object($thumb))
+		{
+			return;
+		}
+
+		$start = microtime(true);
+
+		$thumb->setOptions(['jpegQuality' => (int) $this->db->jpeg_quality]);
+		$thumb->resize($width, $height);
+
+		// requires correct write permissions!
+		$thumb->save($tbn_image);
+
+		$time = microtime(true) - $start;
+		$this->log(5, Ut::perc_replace($this->_t('LogThumbnailGeneration'), $this->number_format($time, 3)) . ' -> ' . $src_image . ' (' . $width . '×' . $height . ')');
 	}
 
 	function image_link($src, $class, $id, $title, $alt = null, $scale = null): string
