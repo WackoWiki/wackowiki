@@ -1,10 +1,10 @@
 <?php
-namespace svgSanitize\data;
+namespace enshrined\svgSanitize\data;
 
 /**
  * Class AttributeInterface
  *
- * @package svgSanitize\data
+ * @package enshrined\svgSanitize\data
  */
 interface AttributeInterface
 {

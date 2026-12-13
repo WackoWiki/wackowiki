@@ -1,5 +1,5 @@
 <?php
-namespace svgSanitize\Exceptions;
+namespace enshrined\svgSanitize\Exceptions;
 
 use Exception;
 

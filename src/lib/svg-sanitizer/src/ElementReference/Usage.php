@@ -1,5 +1,5 @@
 <?php
-namespace svgSanitize\ElementReference;
+namespace enshrined\svgSanitize\ElementReference;
 
 class Usage
 {
