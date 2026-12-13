@@ -379,13 +379,16 @@ class WackoFormatter
 		$wacko		= & $this->object;
 		$callback	= [&$this, 'wacko_callback'];
 
-		if (isset($wacko->page['page_id']))
+		// the anchors of the headers of the body belong to the page whose body is
+		// compiled (a comment, a page of the resynchronization), the page of the
+		// request is only the fallback
+		if (isset($wacko->formatter_page_id))
+		{
+			$this->page_id = $wacko->formatter_page_id;
+		}
+		else if (isset($wacko->page['page_id']))
 		{
 			$this->page_id = $wacko->page['page_id'];
-		}
-		else if (isset($wacko->resync_page_id))
-		{
-			$this->page_id = $wacko->resync_page_id;
 		}
 
 		if (!$this->page_id || $wacko->new_comment)
