@@ -7163,7 +7163,7 @@ class Wacko
 		{
 			$mode = 'registered';
 		}
-		else if (in_array(mb_strtolower($user['user_name']), $acl) && count($acl) == 1)
+		else if (in_array(mb_strtolower($user['user_name'] ?? ''), $acl) && count($acl) == 1)
 		{
 			$mode = 'private';
 		}
@@ -7172,10 +7172,18 @@ class Wacko
 			$mode = 'custom';
 		}
 
-		return
-			'<a href="' . $link . '" title="' . $this->_t('AccessMode') . '" class="tag acl-' . $mode . '">' .
-				$this->_t($acl_modes[$mode]) .
-			'</a>';
+		// The badge links to the rights of the page only for the owner of the
+		// page and for the administrator of the wiki: the other visitors cannot
+		// use the handler of the rights.
+		$can_manage	= $this->is_owner($page_id) || $this->is_admin();
+
+		$label	= $this->_t($acl_modes[$mode]);
+		$title	= $this->_t('AccessMode');
+		$class	= 'tag acl-' . $mode;
+
+		return $can_manage
+			? '<a href="' . $link . '" title="' . $title . '" class="' . $class . '">' . $label . '</a>'
+			: '<span title="' . $title . '" class="' . $class . '">' . $label . '</span>';
 	}
 
 	// WATCHES
