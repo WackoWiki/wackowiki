@@ -30,7 +30,9 @@ print page or file license.
 if (!isset($intro))			$intro		= 1;
 if (!isset($license))		$license	= '';
 if (!isset($icon))			$icon		= 0;
-#if (!isset($license_id))	$license_id	= '';
+// The id of the license is null when the visitor does not name one: the
+// check below asks for the license of the page with isset().
+if (!isset($license_id))	$license_id	= null;
 
 // check for license_id
 if (empty($license) && !isset($license_id) && $this->db->enable_license)
