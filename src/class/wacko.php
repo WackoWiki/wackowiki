@@ -505,9 +505,12 @@ class Wacko
 	function utc2localtime($utc)
 	{
 		$user	= $this->get_user();
+		// The time zone of the user is a number of the database (DECIMAL):
+		// the data layer hands it over as a text, the arithmetic of PHP 8
+		// does not know a text.
 		$tz		= ($user
-					? $user['timezone'] + $user['dst']
-					: $this->db->timezone + $this->db->dst);
+					? (float) $user['timezone'] + (float) $user['dst']
+					: (float) $this->db->timezone + (float) $this->db->dst);
 
 		return $utc + $tz * 3600;
 	}
