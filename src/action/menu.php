@@ -74,7 +74,7 @@ if ($this->is_admin() && $system)
 else
 {
 	$user		= $this->get_user();
-	$_user_id	= $user['user_id'];
+	$_user_id	= (int) ($user['user_id'] ?? 0);
 }
 
 /// Processing of our special form
