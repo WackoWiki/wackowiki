@@ -855,12 +855,12 @@ function admin_user_users($engine, $module)
 		// set user_name ordering
 		if ($_order == 'user_asc')
 		{
-			$order				= 'ORDER BY user_name DESC ';
+			$order				= 'ORDER BY user_name ASC ';
 			$order_user			= 'user_desc';
 		}
 		else if ($_order == 'user_desc')
 		{
-			$order				= 'ORDER BY user_name ASC ';
+			$order				= 'ORDER BY user_name DESC ';
 			$order_user			= 'user_asc';
 		}
 		else
@@ -887,11 +887,15 @@ function admin_user_users($engine, $module)
 		$status = $engine->_t('AccountStatusArray');
 
 		// collecting data
+		// The count has to see the same rows as the list below it: the
+		// accounts of the system are not users of the wiki.
 		$count = $engine->db->load_single(
 			'SELECT COUNT(user_name) AS n ' .
 			'FROM ' . $prefix . 'user u ' .
 				'LEFT JOIN ' . $prefix . 'user_setting s ON (u.user_id = s.user_id) ' .
-			($where ?: '')
+			($where ?: '') .
+			($where ? 'AND ' : 'WHERE ') .
+				'u.account_type = 0 '
 			);
 
 		$order_pagination	= !empty($_order) ? ['order' => Ut::html($_order)] : [];
