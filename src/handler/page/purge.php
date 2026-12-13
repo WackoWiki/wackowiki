@@ -22,6 +22,10 @@ if (@$_POST['_action'] === 'purge_data')
 	$dontkeep	= (isset($_POST['dontkeep']) && $this->is_admin());
 	$title		= $this->tag . ' ' . $this->page['title'];
 
+	// The list of the notices of the purge: the page may have no comment,
+	// no file and no revision, and the cache of the page may be empty.
+	$message = [];
+
 	if (isset($_POST['comments']))
 	{
 		$this->remove_comments($this->tag, false, $dontkeep);

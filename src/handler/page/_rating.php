@@ -9,12 +9,18 @@ if ($this->db->footer_rating && ($this->db->footer_rating != 2 || $this->get_use
 {
 	// registering local functions
 	// determine if user has rated a given page
-	function handler_show_page_is_rated(&$engine, $page_id)
+	// The helper is declared in the global scope: the panel is a part of
+	// every page, a process that answers more than one request must not
+	// declare the function twice.
+	if (!function_exists('handler_show_page_is_rated'))
 	{
-		$cookie	= $engine->sess->get_cookie('rating');
-		$ids	= explode(';', $cookie);
+		function handler_show_page_is_rated(&$engine, $page_id)
+		{
+			$cookie	= $engine->sess->get_cookie('rating');
+			$ids	= explode(';', $cookie);
 
-		return (bool) array_search($page_id, $ids);
+			return (bool) array_search($page_id, $ids);
+		}
 	}
 }
 
