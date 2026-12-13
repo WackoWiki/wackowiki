@@ -180,35 +180,47 @@ function test_pdo($text, $query, $error_text = '')
 // valid PHP file.
 function array_to_str(array $arr, string $name = ''): string
 {
-	$entries	= '';
-	$arrays		= '';
+	// The nested array keeps the path of its parents, otherwise the value
+	// of a deeply nested array ends up in the wrong place of the
+	// configuration.
+	$write = function (array $arr, array $path) use (&$write): string {
+		$entries	= '';
+		$arrays		= '';
 
-	$str = '$wacko_config' .
-			($name !== '' ? '[' . var_export((string) $name, true) . ']' : '') .
-			" = [\n";
+		$str = '$wacko_config';
 
-	foreach ($arr as $k => $v)
-	{
-		if (is_array($v))
+		foreach ($path as $key)
 		{
-			$arrays .= array_to_str($v, (string) $k);
+			$str .= '[' . var_export((string) $key, true) . ']';
 		}
-		else
+
+		$str .= " = [\n";
+
+		foreach ($arr as $k => $v)
 		{
-			if (is_object($v) || is_resource($v))
+			if (is_array($v))
 			{
-				throw new InvalidArgumentException('Unsupported config value type: ' . gettype($v));
+				$arrays .= $write($v, [...$path, (string) $k]);
 			}
+			else
+			{
+				if (is_object($v) || is_resource($v))
+				{
+					throw new InvalidArgumentException('Unsupported config value type: ' . gettype($v));
+				}
 
-			$entries .= "\t" . var_export((string) $k, true) .
-						' => ' . var_export($v, true) . ",\n";
+				$entries .= "\t" . var_export((string) $k, true) .
+							' => ' . var_export($v, true) . ",\n";
+			}
 		}
-	}
 
-	$str .= $entries . "];\n";
-	$str .= $arrays;
+		$str .= $entries . "];\n";
+		$str .= $arrays;
 
-	return $str;
+		return $str;
+	};
+
+	return $write($arr, $name !== '' ? [$name] : []);
 }
 
 // TODO: same function as in dbpdo class
