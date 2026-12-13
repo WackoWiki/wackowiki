@@ -13,8 +13,18 @@ $password_hashed		= password_hash(
 
 $file_path	= Ut::join_path(UPLOAD_GLOBAL_DIR, $config['site_logo']);
 $image_size	= @getimagesize($file_path);
-$file_size	= filesize($file_path);
-$file_hash	= sha1_file($file_path);
+$file_size	= @filesize($file_path);
+$file_hash	= @sha1_file($file_path);
+
+// the logo of the site may be missing (or may not be readable): the installation
+// continues without the picture
+if (!is_array($image_size))
+{
+	$image_size = [0, 0];
+}
+
+$file_size	= $file_size === false ? 0 : $file_size;
+$file_hash	= is_string($file_hash) ? $file_hash : '';
 
 // sub-select query for user_id
 $q_user_id	= "SELECT user_id FROM {$pref}user WHERE user_name = '" . _q($config['admin_name']) . "' LIMIT 1";
