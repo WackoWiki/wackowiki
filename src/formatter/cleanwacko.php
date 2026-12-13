@@ -20,10 +20,15 @@ $text = preg_replace('/(http:|https:|ftp:|nntp:)\/\//u',	'\\1@@@@',				$text);
 $text = preg_replace('/-{5}([A-Z ]+?)-{5}/u',				'&&&&&\\1&&&&&',		$text);
 
 // Cut a simple counting
+//
+// The two slashes are the marker of the italic text, they are also the
+// separator of the protocol of an address: the slashes of an address are
+// not markup and they must survive the cleanup of the markup.
+$text = preg_replace('/(?<!:)\/\//u', '', $text);
+
 $text = str_replace(
 	[
 		'**',
-		'//',
 		'__',
 		'----',
 		'---',
