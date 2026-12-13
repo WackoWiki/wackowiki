@@ -169,6 +169,15 @@ class Wacko
 		// sanitize array allow only integer values
 		$ids_string = array_map('intval', $ids);
 
+		// The list of the ids is never empty: a query with an empty list
+		// ("IN ()") is a syntax error in MySQL, the request of the wiki
+		// would end with the error of the database. The id 0 does not
+		// exist, the list of no id matches no row and excludes no row.
+		if (!$ids_string)
+		{
+			return '0';
+		}
+
 		// implode the array to be used in a SQL statement
 		return implode(', ', $ids_string);
 	}
@@ -1279,6 +1288,7 @@ class Wacko
 		$exists		= [];
 		$pages		= [];
 		$spages		= [];
+		$q_spages	= [];
 		$p_ids		= [];
 		$user		= $this->get_user();
 		$lang		= $this->get_user_language();
@@ -5478,6 +5488,7 @@ class Wacko
 		$a = 0;	// value [0|1|2|3]
 		$s = 0;	// section_id
 		$n = 0;
+		$p = [];	// the sections of the body
 
 		foreach ($_body as $i => $value)
 		{
@@ -5524,6 +5535,10 @@ class Wacko
 
 		// get body section with nested sections (smaller headers)
 		$__body = [];
+
+		// The level of the section of the caller: the level of a section that
+		// is deeper than the section of the caller is compared with it.
+		$h_level = 0;
 
 		foreach ($p as $sec => $value)
 		{
@@ -6422,6 +6437,7 @@ class Wacko
 		if ($privileges)
 		{
 			$default_privileges	= ['read', 'write', 'create', 'upload', 'comment'];
+			$q_privilege			= [];
 
 			foreach ($privileges as $privilege)
 			{
@@ -6910,7 +6926,7 @@ class Wacko
 	function show_access_mode($page_id = null, $tag = '',  $privilege = 'read'): string
 	{
 		if (!$page_id)	{$page_id	= $this->page['page_id']	?? null;}
-		if (!$tag)		{$tag		= $this->page['tag']		?? null;}
+		if (!$tag)		{$tag		= $this->page['tag']		?? '';}
 
 		$user		= $this->get_user();
 		$link		= $this->href('permissions', $tag);
@@ -8062,6 +8078,7 @@ class Wacko
 	function delete_pages($pages): void
 	{
 		$rev	= count($this->page_id_cache) > 1 ? array_flip($this->page_id_cache) : false;
+		$page_ids	= [];
 
 		foreach ($pages as $page_id)
 		{
@@ -8075,6 +8092,14 @@ class Wacko
 
 		$this->db->sql_query(
 			'DELETE FROM ' . $this->prefix . 'revision ' .
+			'WHERE page_id IN (' . $this->ids_string($page_ids) . ')');
+
+		// The watches of the pages that are gone: a watch of a page that
+		// does not exist any more is a watch of nothing. The rows of the
+		// watches would live on without the page that they watch, and the
+		// list of the watched pages would show a page without a name.
+		$this->db->sql_query(
+			'DELETE FROM ' . $this->prefix . 'watch ' .
 			'WHERE page_id IN (' . $this->ids_string($page_ids) . ')');
 	}
 

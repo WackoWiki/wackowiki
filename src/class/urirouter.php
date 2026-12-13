@@ -253,7 +253,7 @@ class UriRouter
 
 								$ids = $hashids->decode(preg_replace('#[^a-zA-Z\d]+#', '', $var));
 
-								if (($n = count($ids)) == $exp[1] + 1)
+								if (($n = count($ids)) == (int) ($exp[1] ?? 0) + 1)
 								{
 									$match2 = array_slice($ids, 0, $n - 1);
 									$hash = ($n == 2)? $ids[0] . $seed : implode($seed, $match2);
