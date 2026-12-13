@@ -55,8 +55,10 @@ function admin_db_repair($engine, $module, $tables)
 				{
 					echo '<li>' . Ut::perc_replace($engine->_t('TableRepairFailed'), '<code>' . $table['name'] . '</code>', '<code>' . $check['Msg_text'] . '</code>') . '</li>';
 
-					$problems[$table]	= $check['Msg_text'];
-					$okay				= false;
+					// The key of the list of the problems is the name of
+					// the table: the row of the table is not a key.
+					$problems[$table['name']]	= $check['Msg_text'];
+					$okay							= false;
 				}
 			}
 
