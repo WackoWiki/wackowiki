@@ -101,7 +101,11 @@ function admin_config_basic($engine, $module)
 		$config['opensearch']					= (int) ($_POST['opensearch'] ?? 0);
 
 		// create OpenSearch description file
-		if ($engine->db->opensearch == 0 && $config['source_handler'])
+		// The file belongs to the wiki as long as the description of the
+		// search is switched on. The module of the wiki changes the key
+		// source_handler itself, the value of the form is the one of the
+		// setting.
+		if ($config['opensearch'] && $config['source_handler'])
 		{
 			$xml = new Feed($engine);
 			$xml->open_search();
