@@ -59,6 +59,14 @@ class Wacko
 	public $module;
 	public $method					= '';
 
+	// the identity of the visitor of the request:
+	// $auth_user		the profile of the visitor (array|false)
+	// $auth_done		the visitor has been resolved
+	// $logout_done	the visitor has left the wiki: do not resolve them again
+	private $auth_user				= false;
+	private bool $auth_done			= false;
+	private bool $logout_done		= false;
+
 	public bool $forum				= false;
 	public bool $canonical			= false;
 	public bool $static_feed		= false;	// disables section edit link in post_wacko
@@ -6169,6 +6177,42 @@ class Wacko
 		}
 	}
 
+	/**
+	 * Resolve the identity of the visitor of the request.
+	 *
+	 * The identity must be known before the cache of the web server is asked:
+	 * a visitor who is logged in through the token of the session (or through
+	 * the cookie of the session) must not receive the cached page of a guest.
+	 *
+	 * @return array|false	the profile of the visitor of the request
+	 */
+	public function authenticate()
+	{
+		if ($this->logout_done)
+		{
+			return $this->auth_user;
+		}
+
+		if (!$this->auth_done)
+		{
+			$this->auth_done = true;
+
+			// The core of the 6.1 branch answers with null when the visitor
+			// is nobody: the identity of the visitor of the request is false.
+			if (!($this->auth_user = $this->get_user() ?: false))
+			{
+				if ($user = $this->check_auth_token())
+				{
+					// re-login by auth token
+					$this->soft_login($user);
+					$this->auth_user = $this->get_user() ?: $user;
+				}
+			}
+		}
+
+		return $this->auth_user;
+	}
+
 	function session_notice($message): void
 	{
 		$lang			= !empty($this->user_lang) ? $this->user_lang : SYSTEM_LANG;
@@ -6214,6 +6258,10 @@ class Wacko
 			$this->delete_auth_token($user['user_id']);
 
 			$this->sess->delete_cookie(AUTH_TOKEN);
+
+			// do not resolve the identity of this visitor again in this request
+			$this->logout_done = true;
+			$this->auth_user	= false;
 
 			$this->sess->restart();
 			$this->sess->sticky_login = 0;
@@ -7667,7 +7715,8 @@ class Wacko
 	// MAIN EXECUTION ROUTINE
 	function run($tag, $method): void
 	{
-		$this->http->cache_promisc();
+		// the policy of the cache depends on the identity of the visitor
+		$this->http->cache_policy();
 
 		// mandatory tls?
 		if ($this->db->tls_implicit && !$this->http->tls_session)
@@ -7707,12 +7756,8 @@ class Wacko
 			$this->login_page();
 		}
 
-		// start user session
-		if (!($user = $this->get_user()) && ($user = $this->check_auth_token()))
-		{
-			// re-login by auth token
-			$this->soft_login($user);
-		}
+		// start user session (usually already resolved by authenticate() in index.php)
+		$user = $this->authenticate();
 
 		// user settings
 		// set user theme prior to user_lang to load theme lang files -> load_translation()

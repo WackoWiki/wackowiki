@@ -204,7 +204,9 @@ class Http
 
 				header('Last-Modified: '	. $server_last_modified);
 				header('ETag: '				. $server_etag);
-				header('Cache-Control: max-age=10800');
+				// the policy of the answer: the page of the cache of the web
+				// server belongs to the visitor who asked for it
+				$this->cache_policy();
 				header('Vary: Accept-Encoding');
 
 				$matching_last_modified	= $client_last_modified == $server_last_modified;
@@ -466,10 +468,53 @@ class Http
 		}
 	}
 
-	function cache_promisc(): void
+	/**
+	 * Is the visitor of the request known?
+	 *
+	 * The answer of a page that belongs to a visitor is personalized: it must
+	 * not be stored by a shared cache and it must not be served to another
+	 * visitor from the cache of the web server.
+	 */
+	public function is_authenticated(): bool
 	{
-		// to be replaced then by no_cache or what
-		header('Cache-Control: public');
+		return isset($this->sess) && isset($this->sess->user_profile);
+	}
+
+	/**
+	 * The cache policy of the answer.
+	 *
+	 * The visitor who is logged in gets an answer that belongs to them alone:
+	 * the answer is not stored anywhere. The guest gets an answer that the
+	 * browser may keep, but the browser has to ask the server before it uses
+	 * it (the answer of the server holds the state of the wiki).
+	 */
+	public function cache_policy(): void
+	{
+		if (headers_sent())
+		{
+			return;
+		}
+
+		// never override an explicit "no-store" (the page of the login, the
+		// pages that show the form of the session, ...)
+		foreach (headers_list() as $header)
+		{
+			if (stripos($header, 'Cache-Control:') === 0 && stripos($header, 'no-store') !== false)
+			{
+				return;
+			}
+		}
+
+		$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+		if ($this->is_authenticated() || !in_array($method, ['GET', 'HEAD']))
+		{
+			header('Cache-Control: private, no-store, max-age=0, must-revalidate');
+		}
+		else
+		{
+			header('Cache-Control: private, no-cache, max-age=0, must-revalidate');
+		}
 	}
 
 	// negotiate language with user's browser
