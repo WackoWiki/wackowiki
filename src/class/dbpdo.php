@@ -57,26 +57,53 @@ class DbPDO implements DbInterface
 
 	function query($query)
 	{
-		$result = $this->dblink->query($query);
-
-		if ($result)
+		try
 		{
-			if ($result->errorCode() != '00000')
-			{
-				ob_end_clean();
+			$result = $this->dblink->query($query);
+		}
+		catch (PDOException $e)
+		{
+			$this->end_request((int) $e->getCode(), $e->getMessage(), $query);
+		}
 
-				if ($this->db->debug > 2)
-				{
-					die('Query failed: ' . $query . ' (' . $result->errorCode() . ': ' . $result->errorInfo() . ')');
-				}
-				else
-				{
-					die('DBAL error: SQL query failed.');
-				}
-			}
+		// The silent mode of the wiki hides the error of the database
+		// from PHP, the wiki still has to know that the query was
+		// broken.
+		if ($result === false)
+		{
+			$error = $this->dblink->errorInfo();
+
+			$this->end_request((int) ($error[0] ?? 0), (string) ($error[2] ?? ''), $query);
 		}
 
 		return $result;
+	}
+
+	/**
+	 * End the request when a query is broken.
+	 *
+	 * Every driver of the wiki ends the request when a query is broken,
+	 * the mode of the errors of the wiki decides how much of the error
+	 * is written.
+	 */
+	private function end_request(int $code, string $message, string $query): void
+	{
+		// The buffer of the response is thrown away, the error of the
+		// database replaces the response of the wiki.
+		if (ob_get_level() > 0)
+		{
+			ob_end_clean();
+		}
+
+		if ($this->config->debug > 2)
+		{
+			# $e->getTraceAsString()
+			die('Query failed: [' . $code . '] ' . $message . ' -> ' . $query);
+		}
+		else
+		{
+			die('DBAL error: SQL query failed.');
+		}
 	}
 
 	function quote($string): string
@@ -88,15 +115,7 @@ class DbPDO implements DbInterface
 		// Manually string quoting since pdo::quote is double escaping single quotes which is causing chaos
 		// Got this from: http://www.gamedev.net/community/forums/topic.asp?topic_id=448909
 		// More reading: http://www.sitepoint.com/forums/showthread.php?t=337881
-		return strtr((string) $string, [
-			"\x00"	=> '\x00',
-			"\n"	=> '\n',
-			"\r"	=> '\r',
-			'\\'	=> '\\\\',
-			"'"		=> "\'",
-			'"'		=> '\"',
-			"\x1a"	=> '\x1a'
-		]);
+		return Ut::escape_mysql((string) $string);
 	}
 
 	function free_result($results)
