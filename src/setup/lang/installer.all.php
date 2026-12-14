@@ -5,11 +5,13 @@ $lang_all = [
    common strings
 */
 'LanguageArray'	=> [
+	'af' => 'Afrikaans',
 	'ar' => 'العربية',
 	'az' => 'Azərbaycanca',
 	'be' => 'Беларуская',
 	'bg' => 'Български',
 	'bn' => 'বাংলা',
+	'ca' => 'Català',
 	'cs' => 'Čeština',
 	'da' => 'Dansk',
 	'de' => 'Deutsch',
@@ -21,6 +23,7 @@ $lang_all = [
 	'fi' => 'Suomi',
 	'fr' => 'Français',
 	'ga' => 'Gaeilge',
+	'gl' => 'Galego',
 	'hi' => 'हिन्दी',
 	'hr' => 'Hrvatski',
 	'hu' => 'Magyar',
