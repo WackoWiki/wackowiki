@@ -21,6 +21,9 @@ install_guard();
 /** @var list<array{string, string}> $create_table */
 /** @var list<array{string, string, string}> $insert_records */
 /** @var array<string, list<array{string, string, string}>> $upgrade */
+/** @var string $create_collation */
+/** @var string $verify_collation */
+/** @var list<string> $sync_identity_sequences */
 
 $upgrade_msg = [
 	'alter' => [
@@ -117,8 +120,19 @@ if ($config['is_update'])
  mysqli which is the default clause or pdo
  */
 
+if ($config['db_driver'] === 'pgsql')
+{
+	$config = normalize_pgsql_config($config);
+}
+
 $port			= trim((string) ($config['db_port'] ?? ''));
 $fatal_error	= false;
+
+if ($config['db_driver'] === 'pgsql' && !check_pgsql_table_prefix($config['table_prefix'] ?? null))
+{
+	output_error(_t('ErrorDbConnection') . '<br>' . _t('PrefixDesc'));
+	$fatal_error = true;
+}
 
 // check WackoWiki version
 if (!$version = trim($config['wacko_version']))
@@ -134,12 +148,14 @@ if (isset($config['wacko_version']))
 	}
 }
 
-$sql_modes = match((int) $config['sql_mode'])
-{
-	1		=> SQL_MODE_LAX[$config['db_vendor']],
-	2		=> SQL_MODE_STRICT[$config['db_vendor']],
-	default	=> 0, // server SQL mode
-};
+$sql_modes = in_array($config['db_vendor'], ['mysql', 'mariadb'], true)
+	? match((int) $config['sql_mode'])
+	{
+		1		=> SQL_MODE_LAX[$config['db_vendor']],
+		2		=> SQL_MODE_STRICT[$config['db_vendor']],
+		default	=> 0, // server SQL mode
+	}
+	: 0;
 
 try
 {
@@ -596,14 +612,10 @@ switch ($config['db_driver'])
 
 	 [mysql_pdo]	:  MySQL
 	 [sqlite_pdo]	:  SQLite
+	 [pgsql]		:  PostgreSQL
 	 */
 	default:
-		$dsn = match ($config['db_driver']) {
-			'mysql_pdo'		=> "mysql:host=" . $config['db_host'] . ($config['db_port'] != '' ? ";port=" . $config['db_port'] : '') . ";dbname=" . $config['db_name'] . ($config['db_charset'] != '' ? ";charset=" . $config['db_charset'] : ''),
-			# 'pgsql'		=> $config['db_driver'] . ":dbname=" . $config['db_name'] . ";host=" . $config['db_host'].($config['db_port'] != "" ? ";port=" . $config['db_port'] : ""),
-			'sqlite_pdo'	=> "sqlite:" . $config['db_name'],
-			default			=> '',
-		};
+		$dsn = installer_database_dsn($config);
 
 		echo '<ul>' . "\n";
 
@@ -660,13 +672,18 @@ switch ($config['db_driver'])
 					$config['db_user'],
 					$config['db_password']);
 
+				$dblink->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+				foreach (installer_session_statements($config['db_driver']) as $statement)
+				{
+					$dblink->exec($statement);
+				}
+
 				test(
 					_t('TestConnectionString'),
 					true,
 					_t('ErrorDbConnection')
 				);
-
-				$dblink->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 			}
 			catch (PDOException $e)
 			{
@@ -689,7 +706,16 @@ switch ($config['db_driver'])
 			}
 
 			// check min database version
-			if ($config['db_driver'] == 'sqlite_pdo')
+			if ($config['db_driver'] === 'pgsql')
+			{
+				$_db_version	= $dblink->query('SHOW server_version');
+				$db_version		= $_db_version instanceof PDOStatement
+					? (string) $_db_version->fetchColumn()
+					: '';
+				$min_db_version	= DB_MIN_VERSION['pgsql'];
+				$config			= normalize_pgsql_config($config);
+			}
+			else if ($config['db_driver'] == 'sqlite_pdo')
 			{
 				$_db_version	= $dblink->query("SELECT sqlite_version() AS version");
 				$db_version		= $_db_version instanceof PDOStatement
@@ -741,7 +767,12 @@ switch ($config['db_driver'])
 			require_once 'setup/_insert_config.php';
 			require_once 'setup/_insert_default.php';
 
-			if ($config['db_driver'] == 'sqlite_pdo')
+			if ($config['db_driver'] === 'pgsql')
+			{
+				require_once 'setup/database/pgsql.php';
+				require_once 'setup/database/pgsql_updates.php';
+			}
+			else if ($config['db_driver'] == 'sqlite_pdo')
 			{
 				require_once 'setup/database/sqlite.php';
 				require_once 'setup/database/sqlite_updates.php';
@@ -753,6 +784,40 @@ switch ($config['db_driver'])
 			}
 
 			require_once 'setup/_insert_queries.php';
+
+			if ($config['db_driver'] === 'pgsql')
+			{
+				// The name columns rely on this ICU collation. Creating it is a
+				// hard requirement: never substitute the database default.
+				$collation_created = test_pdo(
+					'PostgreSQL / ICU',
+					$create_collation,
+					_t('ErrorDbConnection')
+				);
+
+				if ($collation_created)
+				{
+					$collation_result	= $dblink->query($verify_collation);
+					$collation_ok		= $collation_result instanceof PDOStatement
+						&& in_array($collation_result->fetchColumn(), [true, 1, '1', 't'], true);
+
+					test(
+						'PostgreSQL / ICU',
+						$collation_ok,
+						_t('ErrorDbConnection')
+					);
+					$fatal_error = !$collation_ok;
+				}
+				else
+				{
+					$fatal_error = true;
+				}
+
+				if ($fatal_error)
+				{
+					break;
+				}
+			}
 
 			if (isset($config['DeleteTables']) && $config['DeleteTables'] == 'on')
 			{
@@ -865,6 +930,19 @@ switch ($config['db_driver'])
 			install_flush();
 			require_once 'setup/insert_pages.php';
 			echo '</li>' . "\n";
+
+			if ($config['db_driver'] === 'pgsql')
+			{
+				foreach ($sync_identity_sequences as $sequence_query)
+				{
+					test_pdo(
+						Ut::perc_replace(_t('UpdateTable'), '<code>identity</code>'),
+						$sequence_query,
+						Ut::perc_replace(_t('ErrorUpdatingTable'), '<code>identity</code>')
+					);
+				}
+			}
+
 			echo '<li>' . _t('InstallPagesEnd') . '</li>' . "\n";
 			echo '</ul>' . "\n";
 		}
@@ -885,8 +963,16 @@ if (!$fatal_error)
 <p><?php echo Ut::perc_replace(_t('NextStep'), '<code>' . CONFIG_FILE . '</code>');?></p>
 <form action="<?php echo Ut::html((string) $base_path); ?>?installAction=write-config" method="post" name="install_database">
 <?php
-	// set detected db_vendor
-	$config_parameters['db_vendor'] = $config['db_vendor'];
+	// Persist the detected vendor and the normalized connection settings.
+	// In particular, a blank PostgreSQL port becomes its actual default.
+	foreach ([
+		'db_driver', 'db_host', 'db_port', 'db_name', 'db_user', 'db_password',
+		'db_charset', 'db_collation', 'db_engine', 'db_vendor', 'sql_mode',
+		'table_prefix',
+	] as $key)
+	{
+		$config_parameters[$key] = $config[$key];
+	}
 
 	write_config_hidden_nodes($config_parameters);
 ?>

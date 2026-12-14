@@ -5,6 +5,7 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+use BadBehaviour\Adapter\WackoWikiAdapter;
 use BadBehaviour\Core\ResultCode;
 
 ##########################################################
@@ -81,9 +82,7 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 		// when the library of the bad behaviour logs the first request.
 		if (bb_ensure_log_table($engine))
 		{
-			// SQLite knows no TRUNCATE: the table is emptied with DELETE.
-			$sql = ($engine->db->is_sqlite ? 'DELETE FROM ' : 'TRUNCATE ') . $engine->prefix . 'bad_behaviour';
-			$engine->db->sql_query($sql);
+			bb_adapter($engine)->purge_log($engine->prefix . 'bad_behaviour');
 			$engine->db->invalidate_sql_cache();
 		}
 	}
@@ -369,11 +368,48 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
  *
  * @param Wacko	$engine	The engine of the wiki.
  *
- * @return \BadBehaviour\Adapter\WackoWikiAdapter	The adapter of the library.
+ * @return WackoWikiAdapter	The adapter of the library.
  */
-function bb_adapter(Wacko $engine): \BadBehaviour\Adapter\WackoWikiAdapter
+function bb_adapter(Wacko $engine): WackoWikiAdapter
 {
-	return new \BadBehaviour\Adapter\WackoWikiAdapter($engine->db);
+	return new WackoWikiAdapter($engine->db);
+}
+
+/**
+ * Whether the panel builds statements for PostgreSQL.
+ */
+function bb_is_postgresql(Wacko $engine): bool
+{
+	return in_array(strtolower((string) $engine->db->db_driver), ['pgsql', 'postgres', 'postgresql'], true);
+}
+
+/**
+ * Quote an identifier when the driver reserves it.
+ *
+ * Most names of the log are ordinary, unquoted SQL identifiers. The column
+ * named "check" is a keyword of PostgreSQL and keeps its quotes there;
+ * MySQL, MariaDB and SQLite keep their established backticks.
+ */
+function bb_identifier(Wacko $engine, string $identifier): string
+{
+	if (!preg_match('/^[a-zA-Z0-9_]+$/', $identifier))
+	{
+		throw new InvalidArgumentException('Invalid SQL identifier: ' . $identifier);
+	}
+
+	return bb_is_postgresql($engine)
+		? '"' . $identifier . '"'
+		: '`' . $identifier . '`';
+}
+
+/**
+ * Aggregate the distinct texts of a group.
+ */
+function bb_string_agg(Wacko $engine, string $expression): string
+{
+	return bb_is_postgresql($engine)
+		? "string_agg(DISTINCT " . $expression . ", ',')"
+		: 'GROUP_CONCAT(DISTINCT ' . $expression . ')';
 }
 
 /**
@@ -438,20 +474,7 @@ function bb_get_response(Wacko $engine, string $key): array
  */
 function bb_log_table_exists(Wacko $engine): bool
 {
-	$table = $engine->prefix . 'bad_behaviour';
-
-	if ($engine->db->is_sqlite)
-	{
-		$row = $engine->db->load_single(
-			"SELECT name FROM sqlite_master WHERE type = 'table' AND name = " . $engine->db->q($table)
-		);
-
-		return (bool) $row;
-	}
-
-	$row = $engine->db->load_single('SHOW TABLES LIKE ' . $engine->db->q($table));
-
-	return (bool) $row;
+	return bb_adapter($engine)->table_exists($engine->prefix . 'bad_behaviour');
 }
 
 /**
@@ -2028,14 +2051,10 @@ function bb_time_window(Wacko $engine): array
 		return ['sql' => '', 'label' => $w['label'], 'seconds' => 0, 'key' => $since];
 	}
 
-	// The driver of the database of the wiki is in the configuration.
-	$driver = strtolower((string) $engine->db->db_driver);
-
-	$is_sqlite = ($driver === 'sqlite' || $driver === 'sqlite3' || str_contains($driver, 'sqlite'));
-
-	$sql = $is_sqlite
-		? "AND `date` >= datetime('now', '-{$w['seconds']} seconds') "
-		: "AND `date` >= DATE_SUB(NOW(), INTERVAL {$w['seconds']} SECOND) ";
+	// The data layer owns the UTC clock and the interval syntax. In
+	// particular, PostgreSQL subtracts an interval from its UTC timestamp;
+	// it knows neither NOW()-based MySQL intervals nor SQLite modifiers.
+	$sql = 'AND date >= ' . $engine->db->date_sub((int) $w['seconds'], 'seconds') . ' ';
 
 	return ['sql' => $sql, 'label' => $w['label'], 'seconds' => $w['seconds'], 'key' => $since];
 }
@@ -2184,7 +2203,7 @@ function bb_insert_stats(Wacko $engine): string
 {
 	$count = $engine->db->load_single(
 		"SELECT COUNT(log_id) AS n FROM " . $engine->prefix . 'bad_behaviour ' .
-		" WHERE `status_code` NOT LIKE 'allowed'"
+		" WHERE status_code NOT LIKE 'allowed'"
 	);
 
 	return $engine->number_format($count !== null ? (int) ($count['n'] ?? 0) : 0);
@@ -2201,12 +2220,12 @@ function bb_insert_stats(Wacko $engine): string
  */
 function bb_top_blocked(Wacko $engine, string $window_sql, int $limit = 10): array
 {
-	$sql = 'SELECT `ip`, COUNT(*) AS hits, MIN(`date`) AS first_seen, MAX(`date`) AS last_seen, '
-		. "GROUP_CONCAT(DISTINCT `status_code`) AS codes, "
-		. "GROUP_CONCAT(DISTINCT `bot_category`) AS categories "
+	$sql = 'SELECT ip, COUNT(*) AS hits, MIN(date) AS first_seen, MAX(date) AS last_seen, '
+		. bb_string_agg($engine, 'status_code') . ' AS codes, '
+		. bb_string_agg($engine, 'bot_category') . ' AS categories '
 		. 'FROM ' . $engine->prefix . 'bad_behaviour '
-		. "WHERE `status_code` != 'allowed' " . $window_sql
-		. 'GROUP BY `ip` ORDER BY hits DESC LIMIT ' . (int)$limit;
+		. "WHERE status_code != 'allowed' " . $window_sql
+		. 'GROUP BY ip ORDER BY hits DESC LIMIT ' . (int) $limit;
 	return $engine->db->load_all($sql, true) ?: [];
 }
 
@@ -2220,10 +2239,10 @@ function bb_top_blocked(Wacko $engine, string $window_sql, int $limit = 10): arr
  */
 function bb_status_severity(Wacko $engine, string $window_sql): array
 {
-	$sql = 'SELECT `status_code`, COUNT(*) AS n '
+	$sql = 'SELECT status_code, COUNT(*) AS n '
 		. 'FROM ' . $engine->prefix . 'bad_behaviour '
 		. 'WHERE 1=1 ' . $window_sql
-		. 'GROUP BY `status_code` ORDER BY n DESC';
+		. 'GROUP BY status_code ORDER BY n DESC';
 	$rows = $engine->db->load_all($sql, true) ?: [];
 
 	$groups = [
@@ -2258,11 +2277,11 @@ function bb_status_severity(Wacko $engine, string $window_sql): array
  */
 function bb_bot_breakdown(Wacko $engine, string $window_sql): array
 {
-	$sql = 'SELECT `bot_category`, COUNT(*) AS n, '
-		. 'SUM(CASE WHEN `bot_verified` = 1 THEN 1 ELSE 0 END) AS verified_count '
+	$sql = 'SELECT bot_category, COUNT(*) AS n, '
+		. 'SUM(CASE WHEN bot_verified = 1 THEN 1 ELSE 0 END) AS verified_count '
 		. 'FROM ' . $engine->prefix . 'bad_behaviour '
-		. 'WHERE `bot_category` IS NOT NULL AND `bot_category` != \'\'' . $window_sql
-		. 'GROUP BY `bot_category` ORDER BY n DESC';
+		. 'WHERE bot_category IS NOT NULL AND bot_category != \'\'' . $window_sql
+		. 'GROUP BY bot_category ORDER BY n DESC';
 	return $engine->db->load_all($sql, true) ?: [];
 }
 
@@ -2280,20 +2299,20 @@ function bb_geo_summary(Wacko $engine, string $window_sql): array
 
 	$has_geo = $engine->db->load_single(
 		'SELECT COUNT(log_id) AS n FROM ' . $engine->prefix . 'bad_behaviour '
-		. 'WHERE `country` IS NOT NULL AND `country` != \'\'' . $window_sql
+		. 'WHERE country IS NOT NULL AND country != \'\'' . $window_sql
 	);
 	if (!$has_geo || (int)$has_geo['n'] === 0) return $out;
 
 	$out['countries'] = $engine->db->load_all(
-		'SELECT `country`, COUNT(*) AS n FROM ' . $engine->prefix . 'bad_behaviour '
-		. 'WHERE `country` IS NOT NULL AND `country` != \'\'' . $window_sql
-		. 'GROUP BY `country` ORDER BY n DESC LIMIT 10', true
+		'SELECT country, COUNT(*) AS n FROM ' . $engine->prefix . 'bad_behaviour '
+		. 'WHERE country IS NOT NULL AND country != \'\'' . $window_sql
+		. 'GROUP BY country ORDER BY n DESC LIMIT 10', true
 	) ?: [];
 
 	$out['asns'] = $engine->db->load_all(
-		'SELECT `asn`, COUNT(*) AS n FROM ' . $engine->prefix . 'bad_behaviour '
-		. 'WHERE `asn` IS NOT NULL AND `asn` != \'\'' . $window_sql
-		. 'GROUP BY `asn` ORDER BY n DESC LIMIT 10', true
+		'SELECT asn, COUNT(*) AS n FROM ' . $engine->prefix . 'bad_behaviour '
+		. 'WHERE asn IS NOT NULL AND asn != \'\'' . $window_sql
+		. 'GROUP BY asn ORDER BY n DESC LIMIT 10', true
 	) ?: [];
 
 	return $out;
@@ -2321,10 +2340,10 @@ function bb_geo_summary(Wacko $engine, string $window_sql): array
  */
 function bb_result_breakdown(Wacko $engine, string $window_sql): array
 {
-	$sql = 'SELECT `status_code`, `enforcement_action`, COUNT(*) AS n '
+	$sql = 'SELECT status_code, enforcement_action, COUNT(*) AS n '
 		. 'FROM ' . $engine->prefix . 'bad_behaviour '
 		. 'WHERE 1=1 ' . $window_sql
-		. 'GROUP BY `status_code`, `enforcement_action`';
+		. 'GROUP BY status_code, enforcement_action';
 
 	try {
 		$rows = $engine->db->load_all($sql, true) ?: [];
@@ -2660,6 +2679,8 @@ function bb_summary(Wacko $engine): void
 function bb_manage(Wacko $engine): void
 {
 	$bb_table = $engine->prefix . 'bad_behaviour';
+	$bb_table_sql = bb_adapter($engine)->quote_identifier($bb_table);
+	$check_column = bb_identifier($engine, 'check');
 
 	// === Filter reads ===
 	$g_search		 = trim((string)($_GET['search']		 ?? ''));
@@ -2692,20 +2713,20 @@ function bb_manage(Wacko $engine): void
 	{
 		if (preg_match('/^[0-9a-f]{4}(-[0-9a-f]{4}){2,}$/i', $g_search))
 		{
-			$where .= 'AND `support_key` = ' . $engine->db->q($g_search) . ' ';
+			$where .= 'AND support_key = ' . $engine->db->q($g_search) . ' ';
 		}
 		else
 		{
 			$search_escaped = str_replace(['\\','%','_'], ['\\\\','\\%','\\_'], $g_search);
 			$like = $engine->db->q('%' . $search_escaped . '%');
 			$where .= 'AND ('
- 	. '`user_agent`  LIKE ' . $like . ' OR '
- 	. '`request_uri` LIKE ' . $like . ' OR '
- 	. '`host`		LIKE ' . $like . ' OR '
- 	. '`ip`		  LIKE ' . $like . ' OR '
- 	. '`status_code` LIKE ' . $like . ' OR '
- 	. '`support_key` LIKE ' . $like
- 	. ') ';
+				. 'user_agent LIKE ' . $like . ' OR '
+				. 'request_uri LIKE ' . $like . ' OR '
+				. 'host LIKE ' . $like . ' OR '
+				. 'ip LIKE ' . $like . ' OR '
+				. 'status_code LIKE ' . $like . ' OR '
+				. 'support_key LIKE ' . $like
+				. ') ';
 		}
 	}
 
@@ -2716,55 +2737,55 @@ function bb_manage(Wacko $engine): void
 	];
 	if ($g_bot_category !== '' && in_array($g_bot_category, $valid_categories, true))
 	{
-		$where .= 'AND `bot_category` = ' . $engine->db->q($g_bot_category) . ' ';
+		$where .= 'AND bot_category = ' . $engine->db->q($g_bot_category) . ' ';
 	}
 
 	$valid_methods = ['GET','POST','HEAD','PUT','PATCH','DELETE','OPTIONS','TRACE'];
 	if ($g_request_method !== '' && in_array($g_request_method, $valid_methods, true))
 	{
-		$where .= 'AND `request_method` = ' . $engine->db->q($g_request_method) . ' ';
+		$where .= 'AND request_method = ' . $engine->db->q($g_request_method) . ' ';
 	}
 
 	if (!empty($g_key))
 	{
-		$where .= 'AND `status_code` = ' . $engine->db->q($g_key) . ' ';
+		$where .= 'AND status_code = ' . $engine->db->q($g_key) . ' ';
 	}
 	elseif ($g_blocked === 'true')
 	{
-		$where .= "AND `status_code` != 'allowed' ";
+		$where .= "AND status_code != 'allowed' ";
 	}
 	elseif ($g_blocked === 'false')
 	{
-		$where .= "AND `status_code`  = 'allowed' ";
+		$where .= "AND status_code  = 'allowed' ";
 	}
 
-	if (!empty($g_ip))			$where .= 'AND `ip` = ' . $engine->db->q($g_ip) . ' ';
-	if (!empty($g_user_agent))	$where .= 'AND `user_agent_hash` = ' . $engine->db->q($g_user_agent) . ' ';
-	if (!empty($g_request_uri))   $where .= 'AND `request_uri_hash` = ' . $engine->db->q($g_request_uri) . ' ';
+	if (!empty($g_ip))			$where .= 'AND ip = ' . $engine->db->q($g_ip) . ' ';
+	if (!empty($g_user_agent))	$where .= 'AND user_agent_hash = ' . $engine->db->q($g_user_agent) . ' ';
+	if (!empty($g_request_uri))   $where .= 'AND request_uri_hash = ' . $engine->db->q($g_request_uri) . ' ';
 	if ($g_date_from !== '' && preg_match('/^\d{4}-\d{2}-\d{2}/', $g_date_from))
-		$where .= 'AND `date` >= ' . $engine->db->q($g_date_from) . ' ';
+		$where .= 'AND date >= ' . $engine->db->q($g_date_from) . ' ';
 		if ($g_date_to !== '' && preg_match('/^\d{4}-\d{2}-\d{2}/', $g_date_to))
-			$where .= 'AND `date` <= ' . $engine->db->q($g_date_to . ' 23:59:59') . ' ';
-	if ($g_slow)				  $where .= 'AND `request_time_ms` > 1000 ';
+			$where .= 'AND date <= ' . $engine->db->q($g_date_to . ' 23:59:59') . ' ';
+	if ($g_slow)				  $where .= 'AND request_time_ms > 1000 ';
 
 	// Resolved filter
 	if ($g_resolved === 'active')
 	{
-		$where .= 'AND `resolved_at` IS NULL ';
+		$where .= 'AND resolved_at IS NULL ';
 	}
 	elseif ($g_resolved === 'resolved')
 	{
-		$where .= 'AND `resolved_at` IS NOT NULL ';
+		$where .= 'AND resolved_at IS NOT NULL ';
 	}
 
 	// Check filter
 	if ($g_check === '1')
 	{
-		$where .= 'AND `check` = 1 ';
+		$where .= 'AND ' . $check_column . ' = 1 ';
 	}
 	elseif ($g_check === '0')
 	{
-		$where .= 'AND `check` = 0 ';
+		$where .= 'AND ' . $check_column . ' = 0 ';
 	}
 
 	// === Pagination ===
@@ -2824,10 +2845,10 @@ function bb_manage(Wacko $engine): void
 		'SELECT log_id, ip, host, date, request_method, request_uri, server_protocol, '
 		. 'http_headers, user_agent, user_agent_hash, request_entity, status_code, '
 		. 'status_message, bot_category, bot_verified, support_key, ja3, request_time_ms, '
-		. 'resolved_at, `check` '
-		. 'FROM `' . $bb_table . '` '
+		. 'resolved_at, ' . $check_column . ' '
+		. 'FROM ' . $bb_table_sql . ' '
 		. 'WHERE 1=1 ' . $where
-		. 'ORDER BY `' . $g_sort . '` ' . $g_dir . ', `log_id` DESC '
+		. 'ORDER BY ' . bb_identifier($engine, $g_sort) . ' ' . $g_dir . ', log_id DESC '
 		. $pagination['limit']
 		);
 
@@ -3162,7 +3183,7 @@ if ($results):
 			$host = (string) @gethostbyaddr($result['ip']);
 			$engine->db->sql_query(
 				'UPDATE ' . $engine->prefix . 'bad_behaviour SET host = ' . $engine->db->q($host) . ' '
-				. 'WHERE log_id = ' . (int)$result['log_id'] . ' ' . $engine->db->limit()
+				. 'WHERE log_id = ' . (int) $result['log_id']
 			);
 		}
 

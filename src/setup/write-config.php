@@ -14,7 +14,13 @@ if (in_array($config['db_driver'] ?? '', ['mysqli', 'mysql_pdo']) && empty($conf
 	$config['db_port'] = '3306';
 }
 
-if ((string) ($config['db_collation'] ?? '') === '0')
+if (($config['db_driver'] ?? '') === 'pgsql')
+{
+	// PostgreSQL has no MySQL engine, SQL mode, charset or connection
+	// collation setting. UTF-8 and UTC are guarantees of the DB session.
+	$config = normalize_pgsql_config($config);
+}
+else if ((string) ($config['db_collation'] ?? '') === '0')
 {
 	$config['db_collation'] = 'utf8mb4_unicode_520_ci';
 }
@@ -64,6 +70,7 @@ $config_file['db_port']				= $config['db_port'];
 $config_file['db_name']				= $config['db_name'];
 $config_file['db_user']				= $config['db_user'];
 $config_file['db_password']			= $config['db_password'];
+$config_file['db_sslmode']			= $config['db_sslmode'] ?? '';
 $config_file['sql_mode']			= $config['sql_mode'];
 $config_file['table_prefix']		= $config['table_prefix'];
 // security values

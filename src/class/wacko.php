@@ -8925,7 +8925,7 @@ class Wacko
 						? ''
 						: 'AND p.deleted <> 1 ') .
 				'ORDER BY p.created ' . ($sort ? 'DESC, p.page_id DESC' : ', p.page_id') . ' ' .
-				"LIMIT {$limit}, {$count}");
+				"LIMIT $count OFFSET $limit");
 	}
 
 	// ACCESS CONTROL
@@ -9312,13 +9312,13 @@ class Wacko
 				' . $this->db->q($privilege) . ',
 				' . $this->db->q($list) . '
 			)' .
-			(!$this->db->is_sqlite
-				? '	ON DUPLICATE KEY UPDATE
-						privilege	= VALUES(privilege),
-						list		= VALUES(list)'
-				: '	ON CONFLICT(page_id, privilege) DO UPDATE SET
+			($this->db->is_sqlite || $this->db->db_driver === 'pgsql'
+				? '	ON CONFLICT(page_id, privilege) DO UPDATE SET
 						privilege		= excluded.privilege,
 						list			= excluded.list'
+				: '	ON DUPLICATE KEY UPDATE
+						privilege	= VALUES(privilege),
+						list		= VALUES(list)'
 			)
 		);
 
@@ -12680,7 +12680,7 @@ class Wacko
 			}
 
 			$pagination['text']		= $text;
-			$pagination['limit']	= "LIMIT {$pagination['offset']}, $perpage";
+			$pagination['limit']	= "LIMIT $perpage OFFSET {$pagination['offset']}";
 		}
 
 		return $pagination;

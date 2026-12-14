@@ -134,6 +134,8 @@ if (!isset($letters)
 }
 
 // get index pages
+$letter_column = $title ? 'title' : 'tag';
+
 $selector =
 	'FROM ' . $this->prefix . 'page ' .
 	'WHERE comment_on_id = 0 ' .
@@ -149,10 +151,11 @@ $selector =
 			: '') .
 		($letter !== ''
 			? 'AND ' .
-				($title
-					? 'title '
-					: 'tag ') .
-				'COLLATE ' . $this->db->collate() . ' LIKE ' . $this->db->q($letter . '%') . ' '
+				($this->db->db_driver === 'pgsql'
+					// PostgreSQL 15 does not allow LIKE on a nondeterministic
+					// collation. Compare the first character by equality instead.
+					? 'LEFT(' . $letter_column . ', 1) COLLATE ' . $this->db->collate() . ' = ' . $this->db->q($letter) . ' '
+					: $letter_column . ' COLLATE ' . $this->db->collate() . ' LIKE ' . $this->db->q($letter . '%') . ' ')
 			: '');
 
 $count = $this->db->load_single(
@@ -171,11 +174,7 @@ $page_ids			= [];
 if ($pages = $this->db->load_all(
 	'SELECT page_id, owner_id, user_id, tag, title, page_lang ' .
 	$selector .
-	'ORDER BY ' .
-		($title
-			? 'title '
-			: 'tag ') .
-		'COLLATE ' . $this->db->collate() . ' ASC ' .
+	'ORDER BY ' . $letter_column . ' COLLATE ' . $this->db->collate() . ' ASC ' .
 	$pagination['limit'], true))
 {
 	foreach ($pages as $page)

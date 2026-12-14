@@ -65,6 +65,147 @@ function installer_database_type(string $version): array
 		: ['MySQL', DB_MIN_VERSION['mysql']];
 }
 
+/**
+ * The drivers that the database page may offer for this installation.
+ *
+ * An upgrade stays in the family of its current database. The extension is
+ * checked by the page itself, which also makes this list usable by tests on
+ * a host without every PDO extension.
+ *
+ * @param array<string, mixed> $config The configuration of the installer.
+ * @return list<array{0: string, 1: string, 2: string}> The extension, the
+ *		driver of the configuration and the label of every candidate.
+ */
+function installer_database_drivers(array $config): array
+{
+	$pgsql	= ($config['db_driver'] ?? '') === 'pgsql'
+		|| ($config['db_vendor'] ?? '') === 'postgresql';
+	$sqlite	= !empty($config['is_sqlite'])
+		|| in_array($config['db_driver'] ?? '', ['sqlite', 'sqlite_pdo'], true);
+
+	if (empty($config['is_update']))
+	{
+		return [
+			['mysqli',		'mysqli',		'MySQLi (' . _t('Recommended') . ')'],
+			['pdo_mysql',	'mysql_pdo',	'PDO MySQL'],
+			['pdo_pgsql',	'pgsql',		'PDO PostgreSQL'],
+			['pdo_sqlite',	'sqlite_pdo',	'PDO SQLite'],
+			['sqlite',		'sqlite',		'SQLite'],
+		];
+	}
+
+	if ($pgsql)
+	{
+		return [['pdo_pgsql', 'pgsql', 'PDO PostgreSQL']];
+	}
+
+	if ($sqlite)
+	{
+		return [
+			['pdo_sqlite',	'sqlite_pdo',	'PDO SQLite'],
+			['sqlite',		'sqlite',		'SQLite'],
+		];
+	}
+
+	return [
+		['mysqli',		'mysqli',		'MySQLi (' . _t('Recommended') . ')'],
+		['pdo_mysql',	'mysql_pdo',	'PDO MySQL'],
+	];
+}
+
+/**
+ * Whether PDO can actually open a driver, including builds that compile the
+ * driver statically instead of reporting a separate PHP extension.
+ */
+function installer_pdo_driver_available(string $driver): bool
+{
+	return extension_loaded('pdo') && in_array($driver, PDO::getAvailableDrivers(), true);
+}
+
+/**
+ * The data source name of a PDO connection of the installer.
+ *
+ * @param array<string, mixed> $config The configuration of the installer.
+ */
+function installer_database_dsn(array $config): string
+{
+	$driver = (string) ($config['db_driver'] ?? '');
+	$port	= trim((string) ($config['db_port'] ?? ''));
+
+	if ($driver === 'pgsql' && $port === '')
+	{
+		$port = '5432';
+	}
+
+	return match ($driver)
+	{
+		'mysql_pdo'		=> 'mysql:host=' . $config['db_host']
+			. ($port !== '' ? ';port=' . $port : '')
+			. ';dbname=' . $config['db_name']
+			. ($config['db_charset'] !== '' ? ';charset=' . $config['db_charset'] : ''),
+		'pgsql'			=> 'pgsql:host=' . $config['db_host']
+			. ';port=' . $port
+			. ';dbname=' . $config['db_name']
+			. (in_array($config['db_sslmode'] ?? '', ['disable', 'allow', 'prefer', 'require', 'verify-ca', 'verify-full'], true)
+				? ';sslmode=' . $config['db_sslmode']
+				: ''),
+		'sqlite_pdo'	=> 'sqlite:' . $config['db_name'],
+		default			=> '',
+	};
+}
+
+/**
+ * PostgreSQL folds unquoted identifiers to lower case. Keeping the prefix
+ * lower-case ASCII also makes it safe in the catalogue queries of the
+ * installer. Twenty-five bytes leave room for the longest prefixed index
+ * name within PostgreSQL's 63-byte identifier limit.
+ */
+function check_pgsql_table_prefix(mixed $prefix): bool
+{
+	return is_string($prefix) && preg_match('/\A[a-z0-9_]{1,25}\z/', $prefix) === 1;
+}
+
+/**
+ * The session guarantees of a database connection of the installer.
+ *
+ * @return list<string>
+ */
+function installer_session_statements(string $driver): array
+{
+	if ($driver !== 'pgsql')
+	{
+		return [];
+	}
+
+	return [
+		"SET client_encoding = 'UTF8'",
+		"SET TIME ZONE 'UTC'",
+		'SET standard_conforming_strings = on',
+	];
+}
+
+/**
+ * Normalize the values that have no meaning as MySQL settings on
+ * PostgreSQL. The connection itself sets the UTF-8 client encoding.
+ *
+ * @param array<string, mixed> $config The configuration of the installer.
+ * @return array<string, mixed>
+ */
+function normalize_pgsql_config(array $config): array
+{
+	$config['db_port']		= trim((string) ($config['db_port'] ?? '')) ?: '5432';
+	$config['db_charset']	= '';
+	$config['db_collation']	= '';
+	$config['db_engine']	= 'PostgreSQL';
+	$config['db_vendor']	= 'postgresql';
+	$config['sql_mode']		= 0;
+	$config['db_sslmode']	= in_array($config['db_sslmode'] ?? '', ['disable', 'allow', 'prefer', 'require', 'verify-ca', 'verify-full'], true)
+		? $config['db_sslmode']
+		: '';
+
+	return $config;
+}
+
 // Draws a tick or cross next to a result
 function output_image(bool $ok): string
 {
@@ -464,6 +605,16 @@ function install_fail_fast_locks(): void
 {
 	global $config, $dblink;
 
+	if (($config['db_driver'] ?? '') === 'pgsql')
+	{
+		if ($dblink instanceof PDO)
+		{
+			$dblink->exec("SET lock_timeout = '15s'");
+		}
+
+		return;
+	}
+
 	if (in_array($config['db_driver'], ['sqlite', 'sqlite_pdo'], true))
 	{
 		if ($config['db_driver'] === 'sqlite' && $dblink instanceof SQLite3)
@@ -525,11 +676,14 @@ function test(string $text, bool $condition, string $error_text = ''): bool
 	return true;
 }
 
-function install_run_statement(string $text, string $query, string $error_text, callable $run): void
+function install_run_statement(string $text, string $query, string $error_text, callable $run): bool
 {
+	global $config;
+
 	install_step(trim(strip_tags($text)));
 	echo '<li>' . $text . '   ';
 	install_flush();
+	$ok = false;
 
 	try
 	{
@@ -548,37 +702,48 @@ function install_run_statement(string $text, string $query, string $error_text, 
 	}
 	catch (Throwable $e)
 	{
+		$ok = false;
 		echo output_image(false);
 		output_error($error_text
 			. '<br>' . install_escape($e->getMessage() . ($e->getCode() ? ' (' . $e->getCode() . ')' : ''))
 			. '<br><code>' . install_sql_excerpt($query) . '</code>');
 	}
 
+	// The version is advanced by the next step. A failed PostgreSQL schema
+	// change must never offer that step: PostgreSQL upgrades are resumable,
+	// so the administrator can correct the error and run the installer again.
+	if (!$ok && ($config['db_driver'] ?? '') === 'pgsql')
+	{
+		$GLOBALS['fatal_error'] = true;
+	}
+
 	echo '</li>' . "\n";
 	install_flush();
+
+	return $ok;
 }
 
-function test_mysqli(string $text, string $query, string $error_text = ''): void
+function test_mysqli(string $text, string $query, string $error_text = ''): bool
 {
 	global $dblink;
 
-	install_run_statement($text, $query, $error_text,
+	return install_run_statement($text, $query, $error_text,
 		static fn () => mysqli_query($dblink, $query));
 }
 
-function test_sqlite(string $text, string $query, string $error_text = ''): void
+function test_sqlite(string $text, string $query, string $error_text = ''): bool
 {
 	global $dblink;
 
-	install_run_statement($text, $query, $error_text,
+	return install_run_statement($text, $query, $error_text,
 		static fn () => $dblink->exec($query));
 }
 
-function test_pdo(string $text, string $query, string $error_text = ''): void
+function test_pdo(string $text, string $query, string $error_text = ''): bool
 {
 	global $dblink;
 
-	install_run_statement($text, $query, $error_text,
+	return install_run_statement($text, $query, $error_text,
 		static fn () => $dblink->exec($query));
 }
 
@@ -592,6 +757,9 @@ function _q(?string $string): string
 		'mysqli'		=> mysqli_real_escape_string($dblink_global, $string),
 		'sqlite'		=> $dblink_global->escapeString($string),
 		'sqlite_pdo'	=> Ut::escape_sqlite((string) $string),
+		// PostgreSQL runs with standard_conforming_strings = on: only a
+		// single quote is special, a backslash stays a literal backslash.
+		'pgsql'			=> str_replace("'", "''", $string),
 		default			=> Ut::escape_mysql((string) $string)
 	};
 }
@@ -656,6 +824,7 @@ function utc_dt(): string
 	return match ($config_global['db_driver'])
 	{
 		'sqlite', 'sqlite_pdo'	=> "datetime('now')",
+		'pgsql'					=> "(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')",
 		default					=> "UTC_TIMESTAMP()",
 	};
 }

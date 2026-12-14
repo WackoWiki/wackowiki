@@ -112,7 +112,7 @@ function admin_system_statistics(Wacko $engine, string $module, array $tables = 
 	</table>
 	<?php
 	}
-	else
+	else if (admin_database_is_postgresql($engine) || admin_database_is_mysql($engine))
 	{
 	?>
 	<table class="db-stats formation lined">
@@ -123,7 +123,31 @@ function admin_system_statistics(Wacko $engine, string $module, array $tables = 
 			<th><?php echo $engine->_t('DbIndex');?></th>
 		</tr>
 <?php
-	$results	= $engine->db->load_all("SHOW TABLE STATUS FROM `{$engine->db->db_name}`", true);
+	if (admin_database_is_postgresql($engine))
+	{
+		$results = [];
+
+		foreach ($engine->db->load_all(
+			'SELECT c.relname AS name, GREATEST(c.reltuples, 0)::bigint AS rows, '
+				. 'pg_table_size(c.oid) AS data_size, pg_indexes_size(c.oid) AS index_size '
+			. 'FROM pg_catalog.pg_class c '
+				. 'JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace '
+			. "WHERE c.relkind IN ('r', 'p') AND n.nspname = current_schema() "
+			. 'ORDER BY c.relname', true) as $table)
+		{
+			$results[] = [
+				'Name'			=> (string) $table['name'],
+				'Rows'			=> (int) $table['rows'],
+				'Data_length'	=> (int) $table['data_size'],
+				'Index_length'	=> (int) $table['index_size'],
+			];
+		}
+	}
+	else
+	{
+		$results = $engine->db->load_all("SHOW TABLE STATUS FROM `{$engine->db->db_name}`", true);
+	}
+
 	$trows		= 0;
 	$tdata		= 0;
 	$tindex		= 0;
@@ -159,6 +183,10 @@ function admin_system_statistics(Wacko $engine, string $module, array $tables = 
 	?>
 	</table>
 	<?php
+	}
+	else
+	{
+		throw new RuntimeException('The database engine is not supported by the statistics module.');
 	}
 	?>
 	<br>

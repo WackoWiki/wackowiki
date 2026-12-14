@@ -269,7 +269,7 @@ $config_insert .= "('maint_last_update', " . utc_dt() . ") ";
 $insert_config =	"INSERT INTO " . $config['table_prefix'] . "config (config_name, config_value)
 						VALUES " .
 							$config_insert .
-						(in_array($config_global['db_driver'], ['sqlite', 'sqlite_pdo'])
+						(in_array($config_global['db_driver'], ['sqlite', 'sqlite_pdo', 'pgsql'], true)
 							? "ON CONFLICT(config_name) DO UPDATE SET
 								config_name		= excluded.config_name,
 								config_value	= excluded.config_value;"

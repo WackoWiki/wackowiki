@@ -13,9 +13,9 @@ if (!defined('IN_WACKO'))
  * accessors of its own, the configuration keys are the properties of this
  * class.
  *
- * @property string	$db_driver		The driver of the database: mysqli, mysql_pdo, sqlite, sqlite_pdo.
+ * @property string	$db_driver		The driver of the database: mysqli, mysql_pdo, sqlite, sqlite_pdo, pgsql.
  * @property int		$sql_mode		The SQL mode of the server: 0 (the mode of the server), 1 (lax), 2 (strict).
- * @property string	$db_vendor		The vendor of the database: mysql, sqlite.
+ * @property string	$db_vendor		The vendor of the database: mysql, mariadb, sqlite, postgresql.
  * @property string	$db_collation	The collation of the database.
  * @property bool	$is_sqlite		The database is a SQLite database.
  * @property int		$debug			The level of the diagnostics of the wiki.
@@ -24,6 +24,7 @@ if (!defined('IN_WACKO'))
  * @property string	$db_host		The host of the database.
  * @property string	$db_user		The user of the database.
  * @property string	$db_password	The password of the user of the database.
+ * @property string	$db_sslmode		The TLS mode of PostgreSQL, empty for the default of libpq.
  * @property string	$db_name		The name of the database (the file of the database of SQLite).
  * @property int		$db_port		The port of the database.
  * @property string	$db_charset		The character set of the database.
@@ -81,27 +82,30 @@ abstract class Dbal // need to be extended by Settings to be usable
 		{
 			$this->db = match ($this->db_driver)
 			{
-				'sqlite'					=> new DbSqlite	($this),
-				'mysql_pdo', 'sqlite_pdo'	=> new DbPDO	($this),
-				default						=> new DbMysqli	($this),
+				'sqlite'							=> new DbSqlite	($this),
+				'mysql_pdo', 'sqlite_pdo', 'pgsql'	=> new DbPDO	($this),
+				default								=> new DbMysqli	($this),
 			};
 
-			// change the current SQL mode at runtime
-			$sql_modes = match((int) $this->sql_mode) {
-				1		=> SQL_MODE_LAX[$this->db_vendor],
-				2		=> SQL_MODE_STRICT[$this->db_vendor],
-				default	=> 0, // server SQL mode
-			};
-
-			if ($sql_modes)
+			// The SQL mode and the connection collation are settings of MySQL
+			// and MariaDB. PostgreSQL configures its session in DbPDO.
+			if (in_array($this->db_vendor, ['mysql', 'mariadb'], true))
 			{
-				$this->driver()->query("SET SESSION sql_mode = '$sql_modes'");
-			}
+				$sql_modes = match((int) $this->sql_mode) {
+					1		=> SQL_MODE_LAX[$this->db_vendor],
+					2		=> SQL_MODE_STRICT[$this->db_vendor],
+					default	=> 0, // server SQL mode
+				};
 
-			// Set database collation
-			if ($this->db_collation && !$this->is_sqlite)
-			{
-				$this->driver()->query("SET collation_connection = '$this->db_collation'");
+				if ($sql_modes)
+				{
+					$this->driver()->query("SET SESSION sql_mode = '$sql_modes'");
+				}
+
+				if ($this->db_collation)
+				{
+					$this->driver()->query("SET collation_connection = '$this->db_collation'");
+				}
 			}
 		}
 	}
@@ -159,6 +163,7 @@ abstract class Dbal // need to be extended by Settings to be usable
 		return match ($this->db_driver)
 		{
 			'sqlite', 'sqlite_pdo'	=> "datetime('now')",
+			'pgsql'					=> "(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')",
 			default					=> "UTC_TIMESTAMP()",
 		};
 	}
@@ -171,6 +176,18 @@ abstract class Dbal // need to be extended by Settings to be usable
 	 */
 	function date_sub(int $value, string $interval): string
 	{
+		if ($this->db_driver === 'pgsql')
+		{
+			$unit = match ($interval)
+			{
+				'days'		=> 'days',
+				'seconds'	=> 'secs',
+				default		=> throw new InvalidArgumentException('The interval of the date is unknown: ' . $interval),
+			};
+
+			return "((CURRENT_TIMESTAMP AT TIME ZONE 'UTC') - make_interval({$unit} => " . $value . '))';
+		}
+
 		if ($this->is_sqlite)
 		{
 			return match ($interval)
@@ -180,23 +197,21 @@ abstract class Dbal // need to be extended by Settings to be usable
 				default		=> throw new InvalidArgumentException('The interval of the date is unknown: ' . $interval),
 			};
 		}
-		else
+
+		return match ($interval)
 		{
-			return match ($interval)
-			{
-				'days'		=> 'DATE_SUB(UTC_TIMESTAMP(), INTERVAL ' . $value . ' DAY)',
-				'seconds'	=> 'DATE_SUB(UTC_TIMESTAMP(), INTERVAL ' . $value . ' SECOND)',
-				default		=> throw new InvalidArgumentException('The interval of the date is unknown: ' . $interval),
-			};
-		}
+			'days'		=> 'DATE_SUB(UTC_TIMESTAMP(), INTERVAL ' . $value . ' DAY)',
+			'seconds'	=> 'DATE_SUB(UTC_TIMESTAMP(), INTERVAL ' . $value . ' SECOND)',
+			default		=> throw new InvalidArgumentException('The interval of the date is unknown: ' . $interval),
+		};
 	}
 
 	function binary(): string
 	{
 		return match ($this->db_driver)
 		{
-			'sqlite', 'sqlite_pdo'	=> 'TEXT', // TODO: https://www.sqlite.org/lang_expr.html#castexpr
-			default					=> 'BINARY',
+			'sqlite', 'sqlite_pdo', 'pgsql'	=> 'TEXT',
+			default							=> 'BINARY',
 		};
 	}
 
@@ -205,6 +220,7 @@ abstract class Dbal // need to be extended by Settings to be usable
 		return match ($this->db_driver)
 		{
 			'sqlite', 'sqlite_pdo'	=> 'NOCASE',
+			'pgsql'					=> 'wacko_unicode_ci_ai',
 			default					=> 'utf8mb4_unicode_520_ci',
 		};
 	}
@@ -213,9 +229,28 @@ abstract class Dbal // need to be extended by Settings to be usable
 	{
 		return match ($this->db_driver)
 		{
-			'sqlite', 'sqlite_pdo'	=> '',
-			default					=> 'LIMIT 1',
+			'sqlite', 'sqlite_pdo', 'pgsql'	=> '',
+			default							=> 'LIMIT 1',
 		};
+	}
+
+	/**
+	 * Compare a text with a regular expression of the database.
+	 *
+	 * MySQL and SQLite name the operator REGEXP. PostgreSQL uses its POSIX
+	 * operators: ~ is case-sensitive, ~* ignores the case.
+	 *
+	 * @param string	$expression		The SQL expression that yields the text.
+	 * @param string	$pattern		The regular expression.
+	 * @param bool		$case_sensitive	Whether the case matters.
+	 */
+	function regexp(string $expression, string $pattern, bool $case_sensitive = true): string
+	{
+		$operator = $this->db_driver === 'pgsql'
+			? ($case_sensitive ? '~' : '~*')
+			: 'REGEXP';
+
+		return $expression . ' ' . $operator . ' ' . $this->q($pattern);
 	}
 
 	/**
@@ -229,9 +264,12 @@ abstract class Dbal // need to be extended by Settings to be usable
 	 */
 	function year(string $column): string
 	{
-		return $this->is_sqlite
-			? "CAST(strftime('%Y', " . $column . ") AS INTEGER)"
-			: 'YEAR(' . $column . ')';
+		return match ($this->db_driver)
+		{
+			'sqlite', 'sqlite_pdo'	=> "CAST(strftime('%Y', " . $column . ") AS INTEGER)",
+			'pgsql'					=> 'CAST(EXTRACT(YEAR FROM ' . $column . ') AS INTEGER)',
+			default					=> 'YEAR(' . $column . ')',
+		};
 	}
 
 	function is_null_date(mixed $t): bool

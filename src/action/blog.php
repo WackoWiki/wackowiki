@@ -148,7 +148,7 @@ if (!empty($tag))
 		$p_mode = ['mode' => 'latest'];
 
 		$selector =
-			"WHERE p.tag REGEXP '^{$tag}{$blog_levels}$' " .
+			'WHERE ' . $this->db->regexp('p.tag', '^' . $tag . $blog_levels . '$') . ' ' .
 				'AND p.comment_on_id = 0 ' .
 				'AND p.deleted <> 1 ';
 
@@ -167,7 +167,7 @@ if (!empty($tag))
 
 		$selector =
 				"INNER JOIN {$prefix}category_assignment c ON (c.object_id = p.page_id) " .
-			"WHERE p.tag REGEXP '^{$tag}{$blog_levels}$' " .
+			'WHERE ' . $this->db->regexp('p.tag', '^' . $tag . $blog_levels . '$') . ' ' .
 				'AND c.category_id = ' . (int) $category_id . ' ' .
 				'AND c.object_type_id = 1 ' .
 				'AND p.comment_on_id = 0 ' .
@@ -192,7 +192,7 @@ if (!empty($tag))
 		$p_mode = ['mode' => 'week'];
 
 		$selector =
-			"WHERE p.tag REGEXP '^{$tag}{$blog_levels}$' " .
+			'WHERE ' . $this->db->regexp('p.tag', '^' . $tag . $blog_levels . '$') . ' ' .
 				'AND p.created > ' . $this->db->date_sub(7, 'days') . ' ' .
 				'AND p.comment_on_id = 0 ' .
 				'AND p.deleted <> 1 ';
@@ -212,7 +212,7 @@ if (!empty($tag))
 		$date	= $this->db->date($date);
 
 		$selector =
-			"WHERE p.tag REGEXP '^{$tag}{$blog_levels}$' " .
+			'WHERE ' . $this->db->regexp('p.tag', '^' . $tag . $blog_levels . '$') . ' ' .
 				'AND p.created > ' . $this->db->q($date) . ' ' .
 				'AND p.comment_on_id = 0 ' .
 				'AND p.deleted <> 1 ';

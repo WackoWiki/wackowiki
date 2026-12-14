@@ -51,6 +51,20 @@ class Ut
 	}
 
 	/*
+	 * Escape a value for a standard-conforming string of PostgreSQL.
+	 *
+	 * A quote is doubled. Backslashes and line breaks keep their literal
+	 * meaning; MySQL's backslash escapes would change the value. PostgreSQL
+	 * rejects a null byte in a text value instead of silently changing it.
+	 */
+	static function escape_pgsql(string $string): string
+	{
+		return strtr($string, [
+			"'"	=> "''",
+		]);
+	}
+
+	/*
 	 * Escape a value for the SQL of MySQL.
 	 *
 	 * The rules are the rules of mysqli_real_escape_string(): the null

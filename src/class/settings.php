@@ -627,13 +627,13 @@ class Settings extends Dbal implements ArrayAccess
 				"INSERT INTO {$this->table_prefix}config (config_name, config_value)
 					VALUES " .
 						implode(', ', $values) . " " .
-					(!$this->is_sqlite
-						? "ON DUPLICATE KEY UPDATE
-							config_name		= VALUES(config_name),
-							config_value	= VALUES(config_value)"
-						: "ON CONFLICT(config_name) DO UPDATE SET
+					($this->is_sqlite || $this->db_driver === 'pgsql'
+						? "ON CONFLICT(config_name) DO UPDATE SET
 							config_name		= excluded.config_name,
 							config_value	= excluded.config_value"
+						: "ON DUPLICATE KEY UPDATE
+							config_name		= VALUES(config_name),
+							config_value	= VALUES(config_value)"
 					)
 				);
 

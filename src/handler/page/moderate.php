@@ -12,6 +12,62 @@ if (!defined('IN_WACKO'))
  * @var \Templatest\TemplatestUser $tpl
  */
 
+/**
+ * The id that the next page can use when a topic becomes a comment.
+ *
+ * PostgreSQL keeps identity state in an owned sequence. The maximum is
+ * considered as well because a restore may have inserted explicit ids.
+ * pg_sequence_last_value() is NULL for a sequence that has not been used.
+ */
+if (!function_exists('moderate_next_page_id'))
+{
+	function moderate_next_page_id(Wacko $engine): int
+	{
+		$page_table = $engine->prefix . 'page';
+
+		if ($engine->db->db_driver === 'pgsql' || $engine->db->db_vendor === 'postgresql')
+		{
+			$sequence = 'pg_get_serial_sequence(' . $engine->db->q($page_table) . ', '
+				. $engine->db->q('page_id') . ')';
+			$row = $engine->db->load_single(
+				'SELECT GREATEST('
+					. 'COALESCE(pg_sequence_last_value(' . $sequence . '), 0) + 1, '
+					. 'COALESCE((SELECT MAX(page_id) FROM ' . $page_table . '), 0) + 1'
+				. ') AS next_id'
+			);
+
+			return (int) ($row['next_id'] ?? 1);
+		}
+
+		if ($engine->db->is_sqlite)
+		{
+			$row = $engine->db->load_single(
+				'SELECT COALESCE(MAX(page_id), 0) + 1 AS next_id FROM ' . $page_table
+			);
+
+			return (int) ($row['next_id'] ?? 1);
+		}
+
+		if (in_array($engine->db->db_driver, ['mysqli', 'mysql_pdo'], true)
+			|| in_array($engine->db->db_vendor, ['mysql', 'mariadb'], true))
+		{
+			$status = $engine->db->load_all('SHOW TABLE STATUS');
+
+			foreach ($status as $row)
+			{
+				if ($row['Name'] == $page_table)
+				{
+					return (int) $row['Auto_increment'];
+				}
+			}
+
+			return 1;
+		}
+
+		throw new RuntimeException('The database engine is not supported by forum moderation.');
+	}
+}
+
 // redirect to show method if page doesn't exist
 if (!$this->page || $this->page['comment_on_id'])
 {
@@ -132,18 +188,7 @@ $moderate_merge_topics = function($base, $topics, $move_topics = true) use ($mod
 			// for the forum moderation only
 			if ($move_topics)
 			{
-				// find latest number
-				$status	= $this->db->load_all('SHOW TABLE STATUS');
-
-				$num	= 0;
-
-				foreach ($status as $row)
-				{
-					if ($row['Name'] == $this->prefix . 'page')
-					{
-						$num = (int) $row['Auto_increment'];
-					}
-				}
+				$num = moderate_next_page_id($this);
 
 				// resave topic body as comment
 				$page = $this->load_page($topic) ?? [];

@@ -57,8 +57,8 @@ $search_text = function ($target, $tag, $use_regex, $limit, $filter = [], $delet
 	{
 		$match =
 			($use_regex
-				? '(CAST(a.body AS '	. $this->db->binary() . ') REGEXP '	. $this->db->q($target) . ' ' .
-				  'OR CAST(a.title AS '	. $this->db->binary() . ') REGEXP '	. $this->db->q($target) . ') '
+				? '(' . $this->db->regexp('CAST(a.body AS ' . $this->db->binary() . ')', $target) . ' ' .
+				  'OR ' . $this->db->regexp('CAST(a.title AS ' . $this->db->binary() . ')', $target) . ') '
 				: '(CAST(a.body AS '	. $this->db->binary() . ') LIKE '	. $this->db->q('%' . $target . '%') . ' ' .
 				  'OR CAST(a.title AS '	. $this->db->binary() . ') LIKE '	. $this->db->q('%' . $target . '%') . ') '
 		);
@@ -67,7 +67,7 @@ $search_text = function ($target, $tag, $use_regex, $limit, $filter = [], $delet
 	{
 		$match =
 			($use_regex
-				? '(CAST(a.body AS ' . $this->db->binary() . ') REGEXP '	. $this->db->q($target) . ') '
+				? '(' . $this->db->regexp('CAST(a.body AS ' . $this->db->binary() . ')', $target) . ') '
 				: '(CAST(a.body AS ' . $this->db->binary() . ') LIKE '	. $this->db->q('%' . $target . '%') . ') '
 			);
 	}
@@ -75,7 +75,7 @@ $search_text = function ($target, $tag, $use_regex, $limit, $filter = [], $delet
 	{
 		$match =
 			($use_regex
-				? '(CAST(a.title AS ' . $this->db->binary() . ') REGEXP '	. $this->db->q($target) . ') '
+				? '(' . $this->db->regexp('CAST(a.title AS ' . $this->db->binary() . ')', $target) . ') '
 				: '(CAST(a.title AS ' . $this->db->binary() . ') LIKE '	. $this->db->q('%' . $target . '%') . ') '
 		);
 	}

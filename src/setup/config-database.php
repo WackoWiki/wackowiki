@@ -13,6 +13,19 @@
 	data-msg-no-driver="<?php echo Ut::html((string) install_label('ErrorNoDbDriverSelected', 'Please select a database driver.')) ?>"
 	data-msg-confirm-delete="<?php echo Ut::html((string) install_label('ConfirmTableDeletion', 'Do you really want to delete all existing tables?')) ?>">
 <?php
+$is_pgsql	= ($config['db_driver'] ?? '') === 'pgsql';
+$is_mysql	= in_array($config['db_driver'] ?? '', ['mysqli', 'mysql_pdo'], true);
+
+if ($is_pgsql)
+{
+	$config = normalize_pgsql_config($config);
+
+	if (empty($config['is_update']) && (string) ($config['table_prefix'] ?? '') === '')
+	{
+		$config['table_prefix'] = 'wacko_';
+	}
+}
+
 write_config_hidden_nodes($config_parameters);
 
 echo '   <input type="hidden" name="password" value="' . Ut::html($_POST['password'] ?? '') . '">' . "\n";
@@ -22,7 +35,8 @@ if (   !extension_loaded('mysqli')
 	&& !extension_loaded('sqlite3')
 	&& (!extension_loaded('pdo')
 		|| (	!extension_loaded('pdo_mysql')
-			&&	!extension_loaded('pdo_sqlite'))
+			&&	!extension_loaded('pdo_sqlite')
+			&&	!installer_pdo_driver_available('pgsql'))
 		)
 	)
 {
@@ -51,52 +65,35 @@ else
 		$config['db_driver'] = 'mysqli';
 	}
 
-	$drivers	= [];
+	// An upgrade cannot switch between database families.
+	$drivers		= installer_database_drivers($config);
+	$first_driver	= true;
 
-	if (!$config['is_update'])
+	foreach ($drivers as $driver)
 	{
-		$drivers[]	= ['mysqli',		'mysqli',		'MySQLi (' . _t('Recommended') . ')'];
-		$drivers[]	= ['pdo_mysql',		'mysql_pdo',	'PDO MySQL'];
-		$drivers[]	= ['pdo_sqlite',	'sqlite_pdo',	'PDO SQLite'];
-		$drivers[]	= ['sqlite',		'sqlite',		'SQLite'];
-		// $drivers[]	= ['pdo',		'pgsql',		'PDO PostgreSQL'];
-	}
-	else
-	{
-		// Can't switch between SQLite and MariaDB / MySQL during upgrade routine!
-		if ($config['is_sqlite'])
-		{
-			$drivers[]	= ['pdo_sqlite',	'sqlite_pdo',	'PDO SQLite'];
-			$drivers[]	= ['sqlite',		'sqlite',		'SQLite'];
-		}
-		else
-		{
-			$drivers[]	= ['mysqli',		'mysqli',		'MySQLi (' . _t('Recommended') . ')'];
-			$drivers[]	= ['pdo_mysql',		'mysql_pdo',	'PDO MySQL'];
-		}
-	}
-
-	foreach ($drivers as $k => $driver)
-	{
-		if (extension_loaded($driver[0]) || ($driver[0] == 'sqlite' && class_exists('SQLite3')))
+		if (extension_loaded($driver[0])
+			|| ($driver[0] == 'sqlite' && class_exists('SQLite3'))
+			|| ($driver[0] == 'pdo_pgsql' && installer_pdo_driver_available('pgsql')))
 		{
 			echo '<li>
 						<input type="radio" id="db_driver_' . $driver[0] . '" name="config[db_driver]" value="' . $driver[1] . '" ' .
 						($config['db_driver']
 							? ($config['db_driver'] == $driver[1]		? 'checked' : '')
-							: ($k == 0									? 'checked' : '')
+							: ($first_driver								? 'checked' : '')
 							) .
 							' data-submit-action="?installAction=config-database"' .
 							'>
 						<label for="db_driver_' . $driver[0] . '">' . $driver[2] . "</label>
 					</li>\n";
+
+			$first_driver = false;
 		}
 	}
 ?>
 	</ul>
 	<br>
 <?php
-if (!in_array($config['db_driver'], ['sqlite', 'sqlite_pdo']))
+if ($is_mysql)
 {
 	echo $separator; ?>
 	<label class="label_top" for="sql_mode"><?php echo _t('DbSqlMode');?></label>
@@ -191,6 +188,8 @@ if (!in_array($config['db_driver'], ['sqlite', 'sqlite_pdo']))
 		if (!in_array($config['db_driver'], ['sqlite', 'sqlite_pdo']))
 		{
 			echo $separator;
+			if ($is_mysql)
+			{
 			?>
 			<h2><?php echo _t('DbEngine');?></h2>
 			<p class="notop"><?php echo _t('DbEngineDesc'); ?></p>
@@ -219,6 +218,9 @@ if (!in_array($config['db_driver'], ['sqlite', 'sqlite_pdo']))
 			?>
 			</ul>
 			<br>
+			<?php
+			}
+			?>
 
 			<?php echo $separator; ?>
 			<label class="label_top" for="db_host"><?php echo _t('DbHost');?></label>
@@ -271,6 +273,8 @@ if (!in_array($config['db_driver'], ['sqlite', 'sqlite_pdo']))
 		}
 		else
 		{
+			$prefix_length	= $is_pgsql ? 25 : 64;
+			$prefix_pattern	= $is_pgsql ? '[a-z0-9_]+' : '[\p{L}\p{Nd}\_]+';
 			?>
 			<label class="label_top" for="db_user"><?php echo _t('DbUser');?></label>
 			<p class="notop"><?php echo _t('DbUserDesc'); ?></p>
@@ -284,7 +288,7 @@ if (!in_array($config['db_driver'], ['sqlite', 'sqlite_pdo']))
 			<?php echo $separator; ?>
 			<label class="label_top" for="table_prefix"><?php echo _t('Prefix');?></label>
 			<p class="notop"><?php echo _t('PrefixDesc'); ?></p>
-			<input type="text" maxlength="64" id="table_prefix" name="config[table_prefix]" value="<?php echo Ut::html((string) $config['table_prefix']) ?>" pattern="[\p{L}\p{Nd}\_]+" class="text_input">
+			<input type="text" maxlength="<?php echo $prefix_length ?>" id="table_prefix" name="config[table_prefix]" value="<?php echo Ut::html((string) $config['table_prefix']) ?>" pattern="<?php echo Ut::html($prefix_pattern) ?>" class="text_input"<?php echo $is_pgsql ? ' required' : '' ?>>
 			<br>
 			<?php echo $separator;
 		}

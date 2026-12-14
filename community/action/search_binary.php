@@ -44,32 +44,27 @@ $search_text = function (string $target, string $tag, bool $use_regex, int $limi
 	$prefix			= $this->prefix;
 	$match			= '';
 
+	$body = 'CAST(a.body AS ' . $this->db->binary() . ')';
+	$title = 'CAST(a.title AS ' . $this->db->binary() . ')';
+	$body_match = $use_regex
+		? $this->db->regexp($body, $target)
+		: $body . ' LIKE ' . $this->db->q('%' . $target . '%');
+	$title_match = $use_regex
+		? $this->db->regexp($title, $target)
+		: $title . ' LIKE ' . $this->db->q('%' . $target . '%');
+
 	// choose match scope
 	if (($pages || $comments) && $titles)
 	{
-		$match =
-			($use_regex
-				? '(CAST(a.body AS ' . $this->db->binary() . ') REGEXP '	. $this->db->q($target) . ' ' .
-				  'OR CAST(a.title AS ' . $this->db->binary() . ') REGEXP '	. $this->db->q($target) . ') '
-				: '(CAST(a.body AS ' . $this->db->binary() . ') LIKE '		. $this->db->q('%' . $target . '%') . ' ' .
-				  'OR CAST(a.title AS ' . $this->db->binary() . ') LIKE '	. $this->db->q('%' . $target . '%') . ') '
-		);
+		$match = '(' . $body_match . ' OR ' . $title_match . ') ';
 	}
 	else if ($pages || $comments)
 	{
-		$match =
-			($use_regex
-				? '(CAST(a.body AS ' . $this->db->binary() . ') REGEXP '	. $this->db->q($target) . ') '
-				: '(CAST(a.body AS ' . $this->db->binary() . ') LIKE '		. $this->db->q('%' . $target . '%') . ') '
-			);
+		$match = '(' . $body_match . ') ';
 	}
 	else if ($titles)
 	{
-		$match =
-			($use_regex
-				? '(CAST(a.title AS ' . $this->db->binary() . ') REGEXP '	. $this->db->q($target) . ') '
-				: '(CAST(a.title AS ' . $this->db->binary() . ') LIKE '		. $this->db->q('%' . $target . '%') . ') '
-		);
+		$match = '(' . $title_match . ') ';
 	}
 	else
 	{

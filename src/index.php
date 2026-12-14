@@ -4,16 +4,15 @@ const IN_WACKO = 'wacko';
 include 'lib/mb_extends/mb_extends.php';
 include 'class/init.php';
 
-use BadBehaviour\Core\BadBehaviour;
 use BadBehaviour\Adapter\WackoWikiAdapter;
+use BadBehaviour\Core\BadBehaviour;
 
 $db = new Settings();
 
 if ($db->ext_bad_behaviour)
 {
-	// The adapter of the library takes the data layer of the wiki: the
-	// library names the surface of the database that it needs, the data
-	// layer of the wiki answers it.
+	// The maintained upstream adapter owns the SQL of every supported database:
+	// MySQL, MariaDB, SQLite and PostgreSQL.
 	$adapter = new WackoWikiAdapter($db);
 	$bb = BadBehaviour::with_adapter($adapter);
 

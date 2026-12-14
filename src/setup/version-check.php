@@ -44,7 +44,15 @@ write_config_hidden_nodes($config_parameters);
 	// only available for update at this stage
 	if ($config['is_update'])
 	{
-		if (in_array($config['db_driver'], ['sqlite', 'sqlite_pdo']))
+		if ($config['db_driver'] === 'pgsql')
+		{
+			// SHOW reports the numeric server version without the vendor
+			// suffix that SELECT version() adds on PostgreSQL.
+			$db_version		= (string) ($db->load_single('SHOW server_version')['server_version'] ?? '');
+			$db_type		= 'PostgreSQL';
+			$min_db_version	= DB_MIN_VERSION['pgsql'];
+		}
+		else if (in_array($config['db_driver'], ['sqlite', 'sqlite_pdo']))
 		{
 			$db_version		= (string) ($db->load_single('SELECT sqlite_version() AS version')['version'] ?? '');
 			$db_type			= 'SQLite';
@@ -69,7 +77,8 @@ write_config_hidden_nodes($config_parameters);
 		||  class_exists('SQLite3')
 		|| (extension_loaded('pdo')
 			&& (   extension_loaded('pdo_mysql')
-				|| extension_loaded('pdo_sqlite')));
+				|| extension_loaded('pdo_sqlite')
+				|| installer_pdo_driver_available('pgsql')));
 
 	/*
 		With PDO it is not enough that we can just say "ok we've detected PDO".
@@ -80,8 +89,7 @@ write_config_hidden_nodes($config_parameters);
 		This is a copy of the array from database-config.php
 	*/
 
-	$accepted_pdo_drivers	= [];
-	$accepted_pdo_drivers[]	= 'mysql';
+	$accepted_pdo_drivers	= ['mysql', 'sqlite', 'pgsql'];
 
 	$detected = 0;
 
@@ -114,6 +122,7 @@ write_config_hidden_nodes($config_parameters);
 
 	<li>MySQLi	<?php echo output_image(extension_loaded('mysqli')); ?></li>
 	<li>PDO		<?php echo output_image($detected > 0); ?></li>
+	<li>PDO PostgreSQL	<?php echo output_image(installer_pdo_driver_available('pgsql')); ?></li>
 	<li>SQLite	<?php echo output_image(class_exists('SQLite3')); ?></li>
 </ul>
 	<?php

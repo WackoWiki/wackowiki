@@ -47,7 +47,13 @@ function admin_system_log(Wacko $engine, string $module): void
 			}
 			catch (Throwable $e) {}
 		}
-		else
+		else if (admin_database_is_postgresql($engine))
+		{
+			// The panel promises a fresh log, including its identity sequence.
+			// Do not use MySQL's AUTO_INCREMENT fallback on PostgreSQL.
+			$engine->db->sql_query('TRUNCATE TABLE ' . $engine->prefix . 'log RESTART IDENTITY');
+		}
+		else if (admin_database_is_mysql($engine))
 		{
 			// MySQL / MariaDB: TRUNCATE drops+recreates, resets AUTO_INCREMENT for free.
 			// Wrapped in try/catch in case TRUNCATE is blocked (e.g. by FK constraints in InnoDB).
@@ -65,6 +71,10 @@ function admin_system_log(Wacko $engine, string $module): void
 				}
 				catch (Throwable $e) {}
 			}
+		}
+		else
+		{
+			throw new RuntimeException('The database engine is not supported by the log purge.');
 		}
 
 		$engine->db->invalidate_sql_cache();

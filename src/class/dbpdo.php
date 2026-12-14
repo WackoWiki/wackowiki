@@ -30,6 +30,7 @@ class DbPDO implements DbInterface
 		{
 			'mysql_pdo'		=> 'mysql',
 			'sqlite_pdo'	=> 'sqlite',
+			'pgsql'			=> 'pgsql',
 			// The driver of the site is unknown: the class of the driver
 			// cannot be built.
 			default			=> die('Error loading WackoWiki DBAL: unknown database driver "' . $config->db_driver . '".'),
@@ -40,6 +41,14 @@ class DbPDO implements DbInterface
 		$dsn .= match ($driver)
 		{
 			'sqlite'		=> $config->db_name,
+			'pgsql'			=> 'host=' . $config->db_host .
+							($config->db_port
+								? ';port=' . $config->db_port
+								: '') .
+							';dbname=' . $config->db_name .
+							(in_array($config->db_sslmode ?? '', ['disable', 'allow', 'prefer', 'require', 'verify-ca', 'verify-full'], true)
+								? ';sslmode=' . $config->db_sslmode
+								: ''),
 			default			=> 'host=' . $config->db_host .
 							($config->db_port
 								? ';port=' . $config->db_port
@@ -77,6 +86,15 @@ class DbPDO implements DbInterface
 					});
 				}
 			}
+			else if ($driver === 'pgsql')
+			{
+				// The wiki stores timestamps in UTC and quotes strings according
+				// to the SQL standard. These settings are part of the connection
+				// contract, not settings of the server of the site.
+				$this->dblink->exec("SET client_encoding = 'UTF8'");
+				$this->dblink->exec("SET TIME ZONE 'UTC'");
+				$this->dblink->exec('SET standard_conforming_strings = on');
+			}
 
 		}
 		catch (PDOException $e)
@@ -104,7 +122,7 @@ class DbPDO implements DbInterface
 	 * @param string|null	$password	The password of the user.
 	 * @param array<int, mixed>	$options	The options of the connection.
 	 */
-	private function connect(string $dsn, ?string $user, ?string $password, array $options): PDO
+	protected function connect(string $dsn, ?string $user, ?string $password, array $options): PDO
 	{
 		return new PDO($dsn, $user, $password, $options);
 	}
@@ -188,6 +206,7 @@ class DbPDO implements DbInterface
 		// More reading: http://www.sitepoint.com/forums/showthread.php?t=337881
 		return match ($this->config->db_driver) {
 			'sqlite_pdo'	=> Ut::escape_sqlite((string) $string),
+			'pgsql'			=> Ut::escape_pgsql((string) $string),
 			default			=> Ut::escape_mysql((string) $string)
 		};
 	}
@@ -208,8 +227,26 @@ class DbPDO implements DbInterface
 	{
 		$row = $results->fetch(PDO::FETCH_ASSOC);
 
-		// The driver answers with false when the result has no more rows.
-		return is_array($row) ? $row : false;
+		if (!is_array($row))
+		{
+			return false;
+		}
+
+		if ($this->config->db_driver === 'pgsql')
+		{
+			// PDO PostgreSQL can return a BYTEA value as a stream. The data
+			// layer promises strings, just like the other database drivers.
+			foreach ($row as &$value)
+			{
+				if (is_resource($value))
+				{
+					$value = stream_get_contents($value);
+				}
+			}
+			unset($value);
+		}
+
+		return $row;
 	}
 
 	function affected_rows(mixed $results): int

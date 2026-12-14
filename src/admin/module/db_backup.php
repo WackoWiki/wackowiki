@@ -66,18 +66,24 @@ function admin_db_backup(Wacko $engine, string $module, array $tables = [], arra
 			$val = substr($val, 7);
 
 			// collect table names for sql recreation query
-			if ($key == 'structure' && $val)
+			if ($key == 'structure' && $val && isset($tables[$val]))
 			{
 				$structure[] = $val;
 			}
 			// extract table data
-			else if ($key == 'data' && $val)
+			else if ($key == 'data' && $val && isset($tables[$val]))
 			{
 				$data[] = $val;
 
-				if ($engine->db->db_engine == 'InnoDB')
+				if (admin_database_is_mysql($engine))
 				{
 					get_data($engine, $tables, $pack, $val, $root);
+				}
+				else if (admin_database_is_postgresql($engine) && $root)
+				{
+					// A full PostgreSQL backup is a custom pg_dump archive.
+					// Only a cluster needs the row-limited JSON representation.
+					admin_postgresql_get_data($engine, $tables, $pack, $val, $root);
 				}
 			}
 			// compress files
@@ -100,7 +106,20 @@ function admin_db_backup(Wacko $engine, string $module, array $tables = [], arra
 			}
 
 		}
-		else
+		else if (admin_database_is_postgresql($engine))
+		{
+			try
+			{
+				admin_postgresql_backup($engine, $tables, $pack, $structure, $data, $root);
+			}
+			catch (Throwable $error)
+			{
+				$engine->show_message('PostgreSQL backup failed: ' . Ut::html($error->getMessage()), 'error');
+
+				return;
+			}
+		}
+		else if (admin_database_is_mysql($engine))
 		{
 			// write sql for recreating selected tables
 			if ($structure)
@@ -163,6 +182,10 @@ function admin_db_backup(Wacko $engine, string $module, array $tables = [], arra
 				chmod($file_name, CHMOD_FILE);
 			}
 		}
+		else
+		{
+			throw new RuntimeException('The database engine is not supported by the backup module.');
+		}
 
 		// save backup log
 		clearstatcache();
@@ -181,7 +204,10 @@ function admin_db_backup(Wacko $engine, string $module, array $tables = [], arra
 			'data'			=> implode(';', $data),
 			'files'			=> implode(';', $files),
 			'wacko_version'	=> WACKO_VERSION,
-			'db_engine'		=> $engine->db->db_engine,
+			'db_engine'		=> admin_database_is_postgresql($engine) ? 'PostgreSQL' : $engine->db->db_engine,
+			'backup_format'	=> (admin_database_is_postgresql($engine)
+				? ($root ? 'postgresql-json-v1' : 'postgresql-custom-v1')
+				: null),
 			'size'			=> get_directory_size($pack),
 			'note'			=> $note,
 			// TODO: add metadata to avoid conflicts
@@ -220,7 +246,7 @@ function admin_db_backup(Wacko $engine, string $module, array $tables = [], arra
 		{
 ?>
 		<p>
-			<?php if ($engine->db->db_engine === 'InnoDB') {echo $engine->_t('BackupSettings');} ?>
+			<?php if (admin_database_is_mysql($engine) || admin_database_is_postgresql($engine)) {echo $engine->_t('BackupSettings');} ?>
 		</p>
 		<br>
 

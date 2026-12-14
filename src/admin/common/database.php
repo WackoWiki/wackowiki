@@ -141,6 +141,12 @@ if (!isset($tables, $directories))
 			'where'	=> 'page_id',
 			'order'	=> 'page_id',
 			'limit'	=> 1000
+		],
+		$prefix . 'word' => [
+			'name'	=> $prefix . 'word',
+			'where'	=> false,
+			'order'	=> 'word_id',
+			'limit'	=> 1000
 		]
 	];
 
@@ -170,6 +176,86 @@ function ensure_dir(string $dir): void
 	}
 
 	@chmod($dir, CHMOD_DIR);
+}
+
+/**
+ * Whether the wiki runs on PostgreSQL.
+ *
+ * The driver is the authoritative answer. The vendor and the engine are
+ * accepted as well so that a settings double and an older configuration can
+ * use the administration helpers without pretending to be MySQL.
+ */
+function admin_database_is_postgresql(Wacko $engine): bool
+{
+	return $engine->db->db_driver === 'pgsql'
+		|| $engine->db->db_vendor === 'postgresql'
+		|| $engine->db->db_engine === 'PostgreSQL';
+}
+
+/**
+ * Whether the wiki runs on MySQL or MariaDB.
+ */
+function admin_database_is_mysql(Wacko $engine): bool
+{
+	if ($engine->db->is_sqlite || admin_database_is_postgresql($engine))
+	{
+		return false;
+	}
+
+	return in_array($engine->db->db_driver, ['mysqli', 'mysql_pdo'], true)
+		|| in_array($engine->db->db_vendor, ['mysql', 'mariadb'], true)
+		|| in_array($engine->db->db_engine, ['InnoDB', 'MyISAM'], true);
+}
+
+/**
+ * Quote an identifier that comes from the catalog of PostgreSQL.
+ */
+function admin_postgresql_identifier(string $identifier): string
+{
+	return '"' . str_replace('"', '""', $identifier) . '"';
+}
+
+/**
+ * The schema in which the wiki tables live.
+ */
+function admin_postgresql_schema(Wacko $engine): string
+{
+	$row = $engine->db->load_single('SELECT current_schema() AS schema_name');
+	$schema = (string) ($row['schema_name'] ?? '');
+
+	if ($schema === '')
+	{
+		throw new RuntimeException('PostgreSQL did not provide the schema of the wiki tables.');
+	}
+
+	return $schema;
+}
+
+/**
+ * A table archive does not contain the custom collation of its name columns.
+ * Recreate and verify that collation before a full archive is restored.
+ */
+function admin_postgresql_ensure_collation(Wacko $engine): void
+{
+	$engine->db->sql_query(
+		'CREATE COLLATION IF NOT EXISTS "wacko_unicode_ci_ai" (' .
+			"provider = icu, locale = 'und-u-ks-level1', deterministic = false)"
+	);
+	$row = $engine->db->load_single(
+		'SELECT EXISTS (
+			SELECT 1 FROM pg_collation
+			WHERE collname = \'wacko_unicode_ci_ai\'
+				AND collnamespace = (SELECT oid FROM pg_namespace WHERE nspname = current_schema())
+				AND collprovider = \'i\'
+				AND colllocale = \'und-u-ks-level1\'
+				AND collisdeterministic = false
+		) AS valid'
+	);
+
+	if (!in_array($row['valid'] ?? null, [true, 1, '1', 't'], true))
+	{
+		throw new RuntimeException('PostgreSQL could not create the required wacko_unicode_ci_ai collation.');
+	}
 }
 
 // set backup directory
@@ -453,6 +539,34 @@ function admin_cluster_page_ids(Wacko $engine, string $root): array
 }
 
 /**
+ * The clause that limits a table of a backup to a cluster.
+ *
+ * An empty cluster is represented by the id zero, not by an empty IN list:
+ * MySQL and PostgreSQL reject IN (), and an empty list must select no rows.
+ *
+ * @param array<string, array<string, mixed>> $tables The definition of the tables.
+ */
+function admin_backup_table_where(Wacko $engine, array $tables, string $table, string $root): string
+{
+	if (!$root || !$tables[$table]['where'])
+	{
+		return '';
+	}
+
+	$page_ids = admin_cluster_page_ids($engine, $root);
+	$ids = $page_ids ? implode(', ', $page_ids) : '0';
+
+	if ($table != $engine->prefix . 'page')
+	{
+		return "WHERE {$tables[$table]['where']} IN (" . $ids . ') ';
+	}
+
+	return 'WHERE tag LIKE ' . $engine->db->q($root . '/%') . ' '
+		. 'OR tag = ' . $engine->db->q($root) . ' '
+		. 'OR comment_on_id IN (' . $ids . ') ';
+}
+
+/**
  * Extract and compress table dump into the out file.
  *
  * @param Wacko                               $engine The engine of the wiki.
@@ -465,36 +579,13 @@ function get_data(Wacko $engine, array $tables, string $pack, string $table, str
 {
 	$where = '';
 	$tweak = '';
-	$result = '';
 
-	// sql clauses
-	if ($root && $tables[$table]['where'])
-	{
-		// all cluster related page_id's
-		$page_ids = admin_cluster_page_ids($engine, $root);
-
-		// the ids of the pages of the cluster, quoted for the statement
-		$result = implode(', ', array_map(
-			static function (int $page_id): string {
-				return "'" . $page_id . "'";
-			},
-			$page_ids
-		));
-
-		if ($table != $engine->prefix . 'page')	// not page table
-		{
-			$where = "WHERE {$tables[$table]['where']} IN (" . $result . ') ';
-		}
-		else
-		{
-			$where = 'WHERE tag LIKE ' . $engine->db->q($root . '/%') . ' ' .
-						'OR tag = ' . $engine->db->q($root) . ' ' .
-						'OR comment_on_id IN (' . $result . ') ';
-		}
-	}
+	$where = admin_backup_table_where($engine, $tables, $table, $root);
 
 	$order = "ORDER BY {$tables[$table]['order']} ";
-	$limit = "LIMIT %1, {$tables[$table]['limit']} ";
+	$limit = (admin_database_is_postgresql($engine)
+		? "LIMIT {$tables[$table]['limit']} OFFSET %1 "
+		: "LIMIT %1, {$tables[$table]['limit']} ");
 
 	// tweak
 	if ($table == $engine->prefix . 'page')
@@ -808,6 +899,364 @@ function put_data(Wacko $engine, string $pack, string $table, string $mode): int
 	return $t;
 }
 
+/**
+ * The columns of a table of PostgreSQL, in the order in which they are stored.
+ *
+ * Generated columns are reported but are never inserted explicitly. This is
+ * what keeps a generated full-text-search column under the control of its
+ * expression during a partial restore.
+ *
+ * @return list<array<string, string>>
+ */
+function admin_postgresql_columns(Wacko $engine, string $table): array
+{
+	$rows = $engine->db->load_all(
+		'SELECT a.attname AS column_name, '
+			. 'format_type(a.atttypid, a.atttypmod) AS data_type, '
+			. 'a.attidentity AS identity, a.attgenerated AS generated, '
+			. "COALESCE(pg_get_expr(d.adbin, d.adrelid), '') AS column_default "
+		. 'FROM pg_catalog.pg_attribute a '
+			. 'LEFT JOIN pg_catalog.pg_attrdef d '
+				. 'ON d.adrelid = a.attrelid AND d.adnum = a.attnum '
+		. 'WHERE a.attrelid = to_regclass(' . $engine->db->q($table) . ') '
+			. 'AND a.attnum > 0 AND NOT a.attisdropped '
+		. 'ORDER BY a.attnum'
+	);
+	$columns = [];
+
+	foreach ($rows as $row)
+	{
+		$columns[] = [
+			'column_name'	=> (string) ($row['column_name'] ?? ''),
+			'data_type'		=> (string) ($row['data_type'] ?? ''),
+			'identity'		=> (string) ($row['identity'] ?? ''),
+			'generated'		=> (string) ($row['generated'] ?? ''),
+			'column_default'	=> (string) ($row['column_default'] ?? ''),
+		];
+	}
+
+	if (!$columns)
+	{
+		throw new RuntimeException('PostgreSQL table metadata is unavailable for ' . $table . '.');
+	}
+
+	return $columns;
+}
+
+/**
+ * Write a cluster table as JSON rows without losing SQL types.
+ *
+ * PostgreSQL uses this format only for partial backups. A full site backup is
+ * a custom pg_dump archive. Strings that are not UTF-8 (and streams returned
+ * for bytea values) are base64 encoded, so binary data survives the trip.
+ *
+ * @param array<string, array<string, mixed>> $tables The definition of the tables.
+ */
+function admin_postgresql_get_data(Wacko $engine, array $tables, string $pack, string $table, string $root): int
+{
+	$columns = admin_postgresql_columns($engine, $table);
+	$insertable = array_values(array_filter(
+		$columns,
+		static fn(array $column): bool => $column['generated'] === ''
+	));
+	$names = array_map(
+		static fn(array $column): string => admin_postgresql_identifier($column['column_name']),
+		$insertable
+	);
+
+	if (!$names)
+	{
+		throw new RuntimeException('PostgreSQL table has no restorable columns: ' . $table);
+	}
+
+	$where = admin_backup_table_where($engine, $tables, $table, $root);
+	$file_name = Ut::file_path($pack, $table . BACKUP_FILE_DUMP_SUFFIX);
+	$file = gzopen($file_name, 'wb' . BACKUP_COMPRESSION_RATE);
+
+	if ($file === false)
+	{
+		throw new RuntimeException('The dump of the table cannot be opened: ' . $file_name);
+	}
+
+	$offset = 0;
+	$total = 0;
+
+	try
+	{
+		while ($data = $engine->db->load_all(
+			'SELECT ' . implode(', ', $names) . ' FROM ' . admin_postgresql_identifier($table) . ' '
+				. $where
+				. "ORDER BY {$tables[$table]['order']} "
+				. "LIMIT {$tables[$table]['limit']} OFFSET " . $offset
+		))
+		{
+			foreach ($data as $row)
+			{
+				$offset++;
+
+				if ($table == $engine->prefix . 'page')
+				{
+					$row['body_r'] = '';
+					$row['body_toc'] = '';
+				}
+
+				foreach ($row as $name => $value)
+				{
+					if (is_resource($value))
+					{
+						$value = stream_get_contents($value);
+
+						if ($value === false)
+						{
+							throw new RuntimeException('A binary column of ' . $table . ' cannot be read.');
+						}
+					}
+
+					if (is_string($value)
+						&& (!mb_check_encoding($value, 'UTF-8') || str_contains($value, "\0")))
+					{
+						$row[$name] = ['__wacko_binary' => base64_encode($value)];
+					}
+				}
+
+				$json = json_encode(
+					$row,
+					JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION
+				);
+				gzwrite($file, $json . "\n");
+				$total++;
+			}
+		}
+	}
+	finally
+	{
+		gzclose($file);
+	}
+
+	chmod($file_name, CHMOD_FILE);
+
+	return $total;
+}
+
+/**
+ * The columns of the first unique key that PostgreSQL can use for a conflict.
+ *
+ * The primary key wins. A plain unique index is the fallback for a table that
+ * has no primary key; expression and partial indexes are not conflict targets.
+ *
+ * @return list<string>
+ */
+function admin_postgresql_conflict_columns(Wacko $engine, string $table): array
+{
+	$rows = $engine->db->load_all(
+		'SELECT i.indexrelid::text AS index_id, i.indisprimary AS is_primary, '
+			. 'a.attname AS column_name '
+		. 'FROM pg_catalog.pg_index i '
+			. 'JOIN pg_catalog.pg_attribute a '
+				. 'ON a.attrelid = i.indrelid AND a.attnum = ANY (i.indkey) '
+		. 'WHERE i.indrelid = to_regclass(' . $engine->db->q($table) . ') '
+			. 'AND (i.indisprimary OR i.indisunique) '
+			. 'AND i.indpred IS NULL AND i.indexprs IS NULL '
+		. 'ORDER BY i.indisprimary DESC, i.indexrelid, a.attnum'
+	);
+
+	if (!$rows)
+	{
+		return [];
+	}
+
+	$index_id = (string) ($rows[0]['index_id'] ?? '');
+	$columns = [];
+
+	foreach ($rows as $row)
+	{
+		if ((string) ($row['index_id'] ?? '') !== $index_id)
+		{
+			break;
+		}
+
+		$columns[] = (string) $row['column_name'];
+	}
+
+	return $columns;
+}
+
+/**
+ * Restore a JSON cluster dump with PostgreSQL conflict semantics.
+ *
+ * The replace option is ON CONFLICT DO UPDATE, never MySQL REPLACE. The
+ * ignore option is ON CONFLICT DO NOTHING, never INSERT IGNORE. Explicit
+ * identities use OVERRIDING SYSTEM VALUE and the owned sequences are moved
+ * forward afterwards, without moving a sequence backwards.
+ */
+function admin_postgresql_put_data(Wacko $engine, string $pack, string $table, bool $ignore_duplicates): int
+{
+	$columns = admin_postgresql_columns($engine, $table);
+	$insertable = array_values(array_filter(
+		$columns,
+		static fn(array $column): bool => $column['generated'] === ''
+	));
+	$quoted_table = admin_postgresql_identifier($table);
+	$column_names = array_map(
+		static fn(array $column): string => admin_postgresql_identifier($column['column_name']),
+		$insertable
+	);
+	$override = array_filter(
+		$insertable,
+		static fn(array $column): bool => $column['identity'] === 'a'
+	) ? ' OVERRIDING SYSTEM VALUE' : '';
+	$conflict = $ignore_duplicates ? [] : admin_postgresql_conflict_columns($engine, $table);
+	$quoted_conflict = array_map('admin_postgresql_identifier', $conflict);
+	$file_name = Ut::file_path(BACKUP_DIR, $pack, $table . BACKUP_FILE_DUMP_SUFFIX);
+	$file = gzopen($file_name, 'rb');
+
+	if ($file === false)
+	{
+		throw new RuntimeException('The dump of the table cannot be opened: ' . $file_name);
+	}
+
+	$total = 0;
+
+	try
+	{
+		while (($line = gzgets($file)) !== false)
+		{
+			if (trim($line) === '')
+			{
+				continue;
+			}
+
+			try
+			{
+				$row = json_decode($line, true, 512, JSON_THROW_ON_ERROR);
+			}
+			catch (JsonException $error)
+			{
+				throw new RuntimeException(
+					'The PostgreSQL cluster dump is not a JSON row dump: ' . $file_name,
+					0,
+					$error
+				);
+			}
+
+			if (!is_array($row))
+			{
+				throw new RuntimeException('The PostgreSQL cluster dump has a broken row: ' . $file_name);
+			}
+
+			$values = [];
+
+			foreach ($insertable as $column)
+			{
+				$name = $column['column_name'];
+
+				if (!array_key_exists($name, $row))
+				{
+					throw new RuntimeException('The PostgreSQL cluster dump has no column ' . $name . ' for ' . $table . '.');
+				}
+
+				$value = $row[$name];
+
+				if (is_array($value) && isset($value['__wacko_binary']))
+				{
+					$value = base64_decode((string) $value['__wacko_binary'], true);
+
+					if ($value === false)
+					{
+						throw new RuntimeException('The PostgreSQL cluster dump has broken binary data for ' . $table . '.');
+					}
+				}
+
+				if ($value === null)
+				{
+					$values[] = 'NULL';
+				}
+				else if ($column['data_type'] === 'bytea')
+				{
+					$value = (string) $value;
+					$hex = str_starts_with($value, '\\x') && ctype_xdigit(substr($value, 2))
+						? substr($value, 2)
+						: bin2hex($value);
+					$values[] = $engine->db->q('\\x' . $hex) . '::bytea';
+				}
+				else if (is_bool($value))
+				{
+					$values[] = $value ? 'TRUE' : 'FALSE';
+				}
+				else if (is_int($value) || is_float($value))
+				{
+					$values[] = (string) $value;
+				}
+				else
+				{
+					$values[] = $engine->db->q((string) $value);
+				}
+			}
+
+			$sql = 'INSERT INTO ' . $quoted_table
+				. ' (' . implode(', ', $column_names) . ')' . $override
+				. ' VALUES (' . implode(', ', $values) . ')';
+
+			if ($ignore_duplicates)
+			{
+				$sql .= ' ON CONFLICT DO NOTHING';
+			}
+			else
+			{
+				if (!$conflict)
+				{
+					throw new RuntimeException('PostgreSQL cannot replace rows of ' . $table . ': the table has no usable unique key.');
+				}
+
+				$updates = [];
+
+				foreach ($insertable as $column)
+				{
+					$name = $column['column_name'];
+
+					if (!in_array($name, $conflict, true))
+					{
+						$quoted = admin_postgresql_identifier($name);
+						$updates[] = $quoted . ' = EXCLUDED.' . $quoted;
+					}
+				}
+
+				$sql .= ' ON CONFLICT (' . implode(', ', $quoted_conflict) . ') '
+					. ($updates ? 'DO UPDATE SET ' . implode(', ', $updates) : 'DO NOTHING');
+			}
+
+			$engine->db->sql_query($sql);
+			$total++;
+		}
+	}
+	finally
+	{
+		gzclose($file);
+	}
+
+	// Explicit ids do not advance an owned sequence. Move it only forward;
+	// an empty table with an unused sequence still starts at its first value.
+	foreach ($insertable as $column)
+	{
+		if ($column['identity'] === '' && !str_contains($column['column_default'], 'nextval('))
+		{
+			continue;
+		}
+
+		$sequence = 'pg_get_serial_sequence(' . $engine->db->q($table) . ', '
+			. $engine->db->q($column['column_name']) . ')';
+		$max = '(SELECT MAX(' . admin_postgresql_identifier($column['column_name'])
+			. ') FROM ' . $quoted_table . ')';
+		$engine->db->sql_query(
+			'SELECT setval(' . $sequence . ', '
+				. 'GREATEST(COALESCE(' . $max . ', 1), COALESCE(pg_sequence_last_value(' . $sequence . '), 1)), '
+				. '(' . $max . ' IS NOT NULL OR pg_sequence_last_value(' . $sequence . ') IS NOT NULL))'
+		);
+	}
+
+	return $total;
+}
+
 function sqlite_backup(string $source_db_path, string $backup_dir): string
 {
 	// Validate source database
@@ -871,6 +1320,407 @@ function sqlite_restore(string $pack, string $target_db_path): string
 	}
 
 	return $backup_file;
+}
+
+/**
+ * Whether a backup belongs to the database engine of the running wiki.
+ */
+function admin_backup_same_engine(Wacko $engine, string $backup_engine): bool
+{
+	if (admin_database_is_postgresql($engine))
+	{
+		return in_array($backup_engine, ['PostgreSQL', 'pgsql', 'postgresql'], true);
+	}
+
+	if ($engine->db->is_sqlite)
+	{
+		return $backup_engine === 'SQLite3';
+	}
+
+	if (admin_database_is_mysql($engine))
+	{
+		return in_array($backup_engine, ['InnoDB', 'MyISAM'], true);
+	}
+
+	return false;
+}
+
+/**
+ * Run a PostgreSQL client without a shell and without credentials in argv.
+ *
+ * The connection values travel in the environment understood by libpq. The
+ * command itself is an array, so a table pattern, a space in a path or a
+ * character special to a shell is one literal argument.
+ *
+ * @param list<string> $arguments The arguments after the name of the client.
+ */
+function admin_postgresql_run_client(Wacko $engine, string $client, array $arguments, string $working_directory): string
+{
+	if (!function_exists('proc_open'))
+	{
+		throw new RuntimeException('PostgreSQL backup requires proc_open; no database was changed.');
+	}
+
+	$binary = $engine->db->get_string($client . '_binary', $client);
+	$binary = $binary !== '' ? $binary : $client;
+
+	if ((str_contains($binary, '/') || str_contains($binary, '\\')) && !is_executable($binary))
+	{
+		throw new RuntimeException('PostgreSQL client is not executable: ' . $binary);
+	}
+
+	$environment = getenv();
+	$connection = [
+		'PGHOST'		=> (string) ($engine->db->db_host ?? ''),
+		'PGPORT'		=> (string) ($engine->db->db_port ?? ''),
+		'PGUSER'		=> (string) ($engine->db->db_user ?? ''),
+		'PGPASSWORD'	=> (string) ($engine->db->db_password ?? ''),
+		'PGDATABASE'	=> (string) ($engine->db->db_name ?? ''),
+		'PGCONNECT_TIMEOUT'	=> '10',
+	];
+
+	if (($ssl_mode = (string) ($engine->db->db_sslmode ?? '')) !== '')
+	{
+		$connection['PGSSLMODE'] = $ssl_mode;
+	}
+
+	foreach ($connection as $name => $value)
+	{
+		if ($value !== '' || $name === 'PGPASSWORD')
+		{
+			$environment[$name] = $value;
+		}
+	}
+
+	$stdout_file = tempnam($working_directory, '.pg-stdout-');
+	$stderr_file = tempnam($working_directory, '.pg-stderr-');
+
+	if ($stdout_file === false || $stderr_file === false)
+	{
+		if ($stdout_file !== false)
+		{
+			@unlink($stdout_file);
+		}
+
+		if ($stderr_file !== false)
+		{
+			@unlink($stderr_file);
+		}
+
+		throw new RuntimeException('Unable to create the PostgreSQL client log files.');
+	}
+
+	$descriptors = [
+		0	=> ['pipe', 'r'],
+		1	=> ['file', $stdout_file, 'w'],
+		2	=> ['file', $stderr_file, 'w'],
+	];
+	$command = array_merge([$binary], $arguments);
+	$process = null;
+
+	try
+	{
+		$process = proc_open($command, $descriptors, $pipes, $working_directory, $environment);
+
+		if (!is_resource($process))
+		{
+			throw new RuntimeException('Unable to start the PostgreSQL client ' . $client . '.');
+		}
+
+		// The clients need no standard input. Closing it also lets psql or a
+		// client wrapper finish instead of waiting for more input.
+		fclose($pipes[0]);
+		$status = proc_close($process);
+		$process = null;
+		$stdout = (string) file_get_contents($stdout_file);
+		$stderr = (string) file_get_contents($stderr_file);
+
+		if ($status !== 0)
+		{
+			$detail = trim($stderr !== '' ? $stderr : $stdout);
+			throw new RuntimeException(
+				'PostgreSQL client ' . $client . ' failed with status ' . $status
+					. ($detail !== '' ? ': ' . $detail : '.')
+					. ' Check that the PostgreSQL 15+ client tools are installed and can connect.'
+			);
+		}
+
+		return $stdout . $stderr;
+	}
+	finally
+	{
+		if (is_resource($process))
+		{
+			proc_terminate($process);
+			proc_close($process);
+		}
+
+		@unlink($stdout_file);
+		@unlink($stderr_file);
+	}
+}
+
+/**
+ * The owned sequences that belong to the selected tables.
+ *
+ * @param list<string> $tables The tables whose identity state is dumped.
+ * @return list<string> The names of the sequences.
+ */
+function admin_postgresql_sequences(Wacko $engine, array $tables): array
+{
+	if (!$tables)
+	{
+		return [];
+	}
+
+	$quoted = array_map(static fn(string $table): string => $engine->db->q($table), $tables);
+	$rows = $engine->db->load_all(
+		'SELECT DISTINCT s.relname AS sequence_name '
+		. 'FROM pg_catalog.pg_class s '
+			. 'JOIN pg_catalog.pg_namespace n ON n.oid = s.relnamespace '
+			. 'JOIN pg_catalog.pg_depend d ON d.objid = s.oid '
+				. "AND d.classid = 'pg_class'::regclass AND d.refclassid = 'pg_class'::regclass "
+				. "AND d.deptype IN ('a', 'i') "
+			. 'JOIN pg_catalog.pg_class t ON t.oid = d.refobjid '
+		. "WHERE s.relkind = 'S' AND n.nspname = current_schema() "
+			. 'AND starts_with(s.relname, ' . $engine->db->q($engine->prefix) . ') '
+			. 'AND t.relname IN (' . implode(', ', $quoted) . ') '
+		. 'ORDER BY s.relname'
+	);
+
+	return array_map(
+		static fn(array $row): string => (string) $row['sequence_name'],
+		$rows
+	);
+}
+
+/**
+ * Make prefix-limited custom archives of the wiki with pg_dump.
+ *
+ * Only the selected wiki tables and their owned sequences enter an archive.
+ * Extensions, other applications and every other schema object stay outside
+ * it. The custom format keeps identities, bytea values, indexes and full-text-
+ * search definitions exactly as PostgreSQL wrote them. Independent structure
+ * and data selections become two archives so that a structure-only table never
+ * contributes rows that the administrator did not select.
+ *
+ * @param array<string, array<string, mixed>> $tables The tables known to the wiki.
+ * @param list<string>                       $structure The selected structures.
+ * @param list<string>                       $data The selected table data.
+ * @param string                             $root The cluster, or an empty full backup.
+ */
+function admin_postgresql_backup(Wacko $engine, array $tables, string $pack, array $structure, array $data, string $root = ''): string
+{
+	$known = array_keys($tables);
+	$structure = array_values(array_intersect($structure, $known));
+	$data = array_values(array_intersect($data, $known));
+	$jobs = [];
+
+	if ($root)
+	{
+		// The rows of a cluster are already in their JSON table dumps. This
+		// archive is informational schema only and is never used to drop a
+		// partially restored table.
+		if ($structure)
+		{
+			$jobs[] = ['file' => 'structure.pg', 'objects' => $structure, 'option' => '--schema-only'];
+		}
+	}
+	else if ($structure && $data && !array_diff($structure, $data) && !array_diff($data, $structure))
+	{
+		$jobs[] = ['file' => 'backup.pg', 'objects' => $structure, 'option' => ''];
+	}
+	else
+	{
+		if ($structure)
+		{
+			$jobs[] = ['file' => 'structure.pg', 'objects' => $structure, 'option' => '--schema-only'];
+		}
+
+		if ($data)
+		{
+			$jobs[] = ['file' => 'data.pg', 'objects' => $data, 'option' => '--data-only'];
+		}
+	}
+
+	$created = [];
+	$schema = $jobs ? admin_postgresql_identifier(admin_postgresql_schema($engine)) : '';
+
+	foreach ($jobs as $job)
+	{
+		$archive = Ut::file_path($pack, $job['file']);
+		$arguments = [
+			'--format=custom',
+			'--file=' . $archive,
+			'--no-owner',
+			'--no-privileges',
+		];
+
+		if ($job['option'] !== '')
+		{
+			$arguments[] = $job['option'];
+		}
+
+		foreach ($job['objects'] as $table)
+		{
+			$arguments[] = '--table=' . $schema . '.' . admin_postgresql_identifier($table);
+		}
+
+		// A table selector does not guarantee that the owned sequence and its
+		// current value are dumped. Name every owned sequence explicitly, but
+		// never a sequence of an unselected table.
+		foreach (admin_postgresql_sequences($engine, $job['objects']) as $sequence)
+		{
+			$arguments[] = '--table=' . $schema . '.' . admin_postgresql_identifier($sequence);
+		}
+
+		admin_postgresql_run_client($engine, 'pg_dump', $arguments, $pack);
+
+		if (!is_file($archive))
+		{
+			throw new RuntimeException('pg_dump completed without creating the archive: ' . $archive);
+		}
+
+		chmod($archive, CHMOD_FILE);
+		$created[] = $archive;
+	}
+
+	return $created[0] ?? '';
+}
+
+/**
+ * Restore a PostgreSQL backup and return its processing log.
+ *
+ * A full restore cleans only objects listed in the prefix-limited archive;
+ * unrelated database objects are not dropped. A cluster restore never drops
+ * a table: it uses the installed schema and applies its conflict option to
+ * the rows of the cluster only.
+ *
+ * @param array<string, mixed>              $log The metadata of the backup.
+ * @param array<string, array<string, mixed>> $tables The tables known to the wiki.
+ */
+function admin_postgresql_restore(Wacko $engine, string $pack, array $log, bool $ignore_duplicates, array $tables = []): string
+{
+	$cluster = (string) ($log['cluster'] ?? '');
+	$structure = array_values(array_filter(explode(';', (string) ($log['structure'] ?? ''))));
+	$data = array_values(array_filter(explode(';', (string) ($log['data'] ?? ''))));
+
+	if ($tables)
+	{
+		$known = array_keys($tables);
+		$structure = array_values(array_intersect($structure, $known));
+		$data = array_values(array_intersect($data, $known));
+	}
+	$directory = Ut::file_path(BACKUP_DIR, $pack);
+	$output = [];
+
+	if (!$cluster)
+	{
+		if (($log['backup_format'] ?? '') !== 'postgresql-custom-v1')
+		{
+			throw new RuntimeException('This package is not a PostgreSQL custom archive; restoring it with MySQL SQL is not supported.');
+		}
+
+		admin_postgresql_ensure_collation($engine);
+
+		$jobs = [];
+		$combined = Ut::file_path($directory, 'backup.pg');
+		$structure_archive = Ut::file_path($directory, 'structure.pg');
+		$data_archive = Ut::file_path($directory, 'data.pg');
+
+		if (is_file($combined))
+		{
+			$jobs[] = ['archive' => $combined, 'option' => '', 'clean' => true];
+		}
+		else
+		{
+			if ($structure)
+			{
+				if (!is_file($structure_archive))
+				{
+					throw new RuntimeException('PostgreSQL structure archive not found: ' . $structure_archive);
+				}
+
+				$jobs[] = ['archive' => $structure_archive, 'option' => '--schema-only', 'clean' => true];
+			}
+
+			if ($data)
+			{
+				if (!is_file($data_archive))
+				{
+					throw new RuntimeException('PostgreSQL data archive not found: ' . $data_archive);
+				}
+
+				$jobs[] = ['archive' => $data_archive, 'option' => '--data-only', 'clean' => false];
+			}
+		}
+
+		if (!$jobs)
+		{
+			throw new RuntimeException('PostgreSQL backup archive not found in ' . $directory);
+		}
+
+		foreach ($jobs as $job)
+		{
+			$arguments = [
+				'--format=custom',
+				'--exit-on-error',
+				'--single-transaction',
+				'--no-owner',
+				'--no-privileges',
+				'--dbname=' . (string) $engine->db->db_name,
+			];
+
+			if ($job['clean'])
+			{
+				// pg_restore cleans only objects listed in this archive. No
+				// database-wide drop and no unrelated object is involved.
+				$arguments[] = '--clean';
+				$arguments[] = '--if-exists';
+			}
+			else if ($replace = array_diff($data, $structure))
+			{
+				// A data-only archive has no schema objects to clean. Empty
+				// exactly those tables whose schema is not being restored;
+				// truncating them again after a schema restore is unnecessary.
+				$quoted = array_map('admin_postgresql_identifier', array_values($replace));
+				$engine->db->sql_query(
+					'TRUNCATE TABLE ' . implode(', ', $quoted) . ' RESTART IDENTITY'
+				);
+			}
+
+			if ($job['option'] !== '')
+			{
+				$arguments[] = $job['option'];
+			}
+
+			$arguments[] = $job['archive'];
+			$output[] = admin_postgresql_run_client($engine, 'pg_restore', $arguments, $directory);
+		}
+
+		$output[] = 'PostgreSQL custom archive restored; objects outside the archive were left alone.';
+	}
+	else
+	{
+		if (($log['backup_format'] ?? '') !== 'postgresql-json-v1')
+		{
+			throw new RuntimeException('This package is not a PostgreSQL JSON cluster backup.');
+		}
+
+		if ($structure)
+		{
+			$output[] = 'PostgreSQL cluster restore kept the installed table structures; no table was dropped.';
+		}
+
+		foreach ($data as $table)
+		{
+			$total = admin_postgresql_put_data($engine, $pack, $table, $ignore_duplicates);
+			$output[] = $table . ': ' . $total . ' records ('
+				. ($ignore_duplicates ? 'ON CONFLICT DO NOTHING' : 'ON CONFLICT DO UPDATE') . ').';
+		}
+	}
+
+	return implode("\n", array_filter($output));
 }
 
 /**

@@ -215,7 +215,7 @@ function insert_page(string $tag, array $page, string $lang, array $config): voi
 				'" . _q($menu_title) . "',
 				'" . (int) $menu_position . "'
 			)" .
-			(in_array($config_global['db_driver'], ['sqlite', 'sqlite_pdo'])
+			(in_array($config_global['db_driver'], ['sqlite', 'sqlite_pdo', 'pgsql'], true)
 				? "ON CONFLICT(user_id, page_id, menu_lang) DO UPDATE SET
 					menu_title = excluded.menu_title;"
 				: "ON DUPLICATE KEY UPDATE
@@ -243,7 +243,7 @@ function insert_page(string $tag, array $page, string $lang, array $config): voi
 			'" . _q($menu_title) . "',
 			'" . (int) $menu_position . "'
 		)" .
-		(in_array($config_global['db_driver'], ['sqlite', 'sqlite_pdo'])
+		(in_array($config_global['db_driver'], ['sqlite', 'sqlite_pdo', 'pgsql'], true)
 			? "ON CONFLICT(user_id, page_id, menu_lang) DO UPDATE SET
 				menu_title = excluded.menu_title;"
 			: "ON DUPLICATE KEY UPDATE

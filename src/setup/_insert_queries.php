@@ -77,6 +77,7 @@
  * @var string	$alter_user_setting_r6_3_8
  * @var string	$alter_user_setting_r6_3_9
  * @var string	$create_index_page_parent_id_r6_3_10
+ * @var string	$create_index_page_fts_r6_3_10
  */
 
 // Install Query Arrays
@@ -182,6 +183,11 @@ $upgrade['6.3.0'][]	= ['update',	'config',			$update_config_r6_3_0];
 
 // page
 $upgrade['6.3.2'][]		= ['create',	'page',				$create_index_page_parent_id_r6_3_10];
+
+if (($config['db_driver'] ?? '') === 'pgsql')
+{
+	$upgrade['6.3.2'][]	= ['create',	'page',				$create_index_page_fts_r6_3_10];
+}
 
 
 #$upgrade['6.2.0'][]	= ['update',	'page',				$update_page_r6_x_0];

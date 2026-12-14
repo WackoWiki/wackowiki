@@ -50,22 +50,32 @@ class SessionDbalStore extends Session
 		{
 			$table = $this->cf_dbal_table_name;
 
-			// SQLite does not know the options of the table of MySQL.
-			$this->db->sql_query($this->db->is_sqlite
-				? "
+			$create_table = match ($this->db->db_driver)
+			{
+				'pgsql' => "
+					CREATE TABLE IF NOT EXISTS {$table} (
+						session_id VARCHAR(32) NOT NULL DEFAULT '',
+						session_data BYTEA NOT NULL,
+						session_expire BIGINT NOT NULL DEFAULT 0,
+						PRIMARY KEY (session_id)
+					)",
+				'sqlite', 'sqlite_pdo' => "
 					CREATE TABLE IF NOT EXISTS `{$table}` (
 						`session_id` VARCHAR(32) NOT NULL DEFAULT '',
 						`session_data` BLOB NOT NULL,
 						`session_expire` INT(11) NOT NULL DEFAULT '0',
 						PRIMARY KEY (`session_id`)
-					)"
-				: "
+					)",
+				default => "
 					CREATE TABLE IF NOT EXISTS `{$table}` (
 						`session_id` VARCHAR(32) NOT NULL DEFAULT '',
 						`session_data` BLOB NOT NULL,
 						`session_expire` INT(11) NOT NULL DEFAULT '0',
 						PRIMARY KEY (`session_id`)
-					) ENGINE=InnoDB DEFAULT CHARSET=utf8");
+					) ENGINE=InnoDB DEFAULT CHARSET=utf8",
+			};
+
+			$this->db->sql_query($create_table);
 
 			$this->created = true;
 		}
@@ -80,7 +90,9 @@ class SessionDbalStore extends Session
 	{
 		if ($this->lock)
 		{
-			$this->db->sql_query('SELECT RELEASE_LOCK(' . $this->lock . ')');
+			$this->db->sql_query($this->db->db_driver === 'pgsql'
+				? 'SELECT pg_advisory_unlock(' . $this->lock . ')'
+				: 'SELECT RELEASE_LOCK(' . $this->lock . ')');
 			$this->lock = null;
 		}
 
@@ -98,7 +110,7 @@ class SessionDbalStore extends Session
 		// known when the session was read or written.
 		if ($this->id !== null)
 		{
-			$this->db->sql_query('DELETE FROM ' . $this->cf_dbal_table_name . ' WHERE session_id = "' . $this->id . '"');
+			$this->db->sql_query('DELETE FROM ' . $this->cf_dbal_table_name . ' WHERE session_id = ' . $this->db->q($this->id));
 			$this->store_close();
 		}
 		return true;
@@ -127,8 +139,8 @@ class SessionDbalStore extends Session
 			FROM
 				' . $this->cf_dbal_table_name . '
 			WHERE
-				session_id = "' . $id . '" AND
-				session_expire > "' . time() . '"
+				session_id = ' . $this->db->q($id) . ' AND
+				session_expire > ' . time() . '
 			LIMIT 1
 		');
 
@@ -157,37 +169,44 @@ class SessionDbalStore extends Session
 
 		$table = $this->cf_dbal_table_name;
 
-		// SQLite does not know the "ON DUPLICATE KEY UPDATE" of MySQL.
-		$this->db->sql_query($this->db->is_sqlite
-			? '
-				INSERT OR REPLACE INTO
-					' . $table . ' (
-						session_id,
-						session_data,
-						session_expire
-					)
+		$values = '
 				VALUES (
-					"' . $id . '",
-					' . $this->db->q($text) . ',
-					"' . (time() + $this->cf_gc_maxlifetime) . '"
-				)
-			'
-			: '
-				INSERT INTO
-					' . $table . ' (
-						session_id,
-						session_data,
-						session_expire
-					)
-				VALUES (
-					"' . $id . '",
-					' . $this->db->q($text) . ',
-					"' . (time() + $this->cf_gc_maxlifetime) . '"
-				)
+					' . $this->db->q($id) . ',
+					' . ($this->db->db_driver === 'pgsql'
+						// Hexadecimal BYTEA input preserves every byte, including
+						// backslashes and null bytes, with standard SQL strings.
+						? 'decode(' . $this->db->q(bin2hex($text)) . ", 'hex')"
+						: $this->db->q($text)) . ',
+					' . (time() + $this->cf_gc_maxlifetime) . '
+				)';
+
+		$this->db->sql_query(match ($this->db->db_driver)
+		{
+			'pgsql' => '
+				INSERT INTO ' . $table . ' (
+					session_id,
+					session_data,
+					session_expire
+				)' . $values . '
+				ON CONFLICT(session_id) DO UPDATE SET
+					session_data = excluded.session_data,
+					session_expire = excluded.session_expire',
+			'sqlite', 'sqlite_pdo' => '
+				INSERT OR REPLACE INTO ' . $table . ' (
+					session_id,
+					session_data,
+					session_expire
+				)' . $values,
+			default => '
+				INSERT INTO ' . $table . ' (
+					session_id,
+					session_data,
+					session_expire
+				)' . $values . '
 				ON DUPLICATE KEY UPDATE
 					session_data = VALUES(session_data),
-					session_expire = VALUES(session_expire)
-			');
+					session_expire = VALUES(session_expire)',
+		});
 
 		// $this->db->affected_rows - 2 on update, 1 on insert
 
@@ -203,8 +222,7 @@ class SessionDbalStore extends Session
 			DELETE FROM
 				' . $this->cf_dbal_table_name . '
 			WHERE
-				session_expire < "' . time() . '"
-		');
+				session_expire < ' . time());
 
 		# Ut::dbg('gc', $this->db->affected_rows);
 
@@ -249,8 +267,36 @@ class SessionDbalStore extends Session
 			return true;
 		}
 
-		$lock = '"session_' . $id . '"';
+		if ($this->db->db_driver === 'pgsql')
+		{
+			// A session-level advisory lock spans the request without needing a
+			// database transaction. Sixty bits fit in a signed PHP integer and
+			// in the BIGINT argument of the PostgreSQL locking functions.
+			$lock = (string) hexdec(substr(hash('sha256', $id), 0, 15));
+			$started = microtime(true);
 
+			while (true)
+			{
+				$res = $this->db->load_single('SELECT pg_try_advisory_lock(' . $lock . ') AS q');
+
+				if ($res && in_array($res['q'] ?? null, [true, 1, '1', 't'], true))
+				{
+					$this->lock	= $lock;
+					$this->id	= $id;
+
+					return true;
+				}
+
+				if (microtime(true) - $started >= $this->cf_dbal_lock_timeout)
+				{
+					return false;
+				}
+
+				usleep(50000);
+			}
+		}
+
+		$lock = $this->db->q('session_' . $id);
 		$res = $this->db->load_single('SELECT GET_LOCK(' . $lock . ', ' . $this->cf_dbal_lock_timeout . ') AS q');
 
 		if ($res && @$res['q'] == 1)

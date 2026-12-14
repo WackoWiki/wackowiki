@@ -112,7 +112,7 @@ else
 
 		// delete duplicate images
 		$existing = $this->db->load_single(
-			"SELECT upload_id " .
+			"SELECT file_id " .
 			"FROM " . $this->prefix . "file " .
 			"WHERE page_id		= " . (int) $this->get_page_id() . " " .
 			"AND file_name		= " . $this->db->q($gname . '.png'));
@@ -138,19 +138,22 @@ else
 		}
 
 		$this->db->sql_query(
-			"INSERT INTO " . $this->prefix . "file SET " .
-				"page_id			= " . (int) $this->get_page_id() . ", " .
-				"user_id			= " . (int) $user_id . ", " .
-				"file_name			= " . $this->db->q($gname . '.png') . ", " .
-				"file_lang			= " . $this->db->q($this->page_lang) . ", " .
-				"file_description	= " . $this->db->q($bin . 'created image (' . date('Y-m-d H:i:s') . ' ' . $imagesize[0] . 'x' . $imagesize[1] . ')' ) . ", " .
-				"file_size			= " . (int) filesize($fname . '.png') . ", " .
-				"picture_w			= " . (int) $imagesize[0] . ", " .
-				"picture_h			= " . (int) $imagesize[1] . ", " .
-				"file_ext			= " . $this->db->q('png') . ", " .
-				"mime_type			= " . $this->db->q('image/png') . ", " .
-				"created			= UTC_TIMESTAMP(), " .
-				"modified			= UTC_TIMESTAMP()");
+			"INSERT INTO " . $this->prefix . "file (
+				page_id, user_id, file_name, file_lang, file_description,
+				file_size, picture_w, picture_h, file_ext, mime_type, created, modified
+			) VALUES (" .
+				(int) $this->get_page_id() . ", " .
+				(int) $user_id . ", " .
+				$this->db->q($gname . '.png') . ", " .
+				$this->db->q($this->page_lang) . ", " .
+				$this->db->q($bin . 'created image (' . date('Y-m-d H:i:s') . ' ' . $imagesize[0] . 'x' . $imagesize[1] . ')' ) . ", " .
+				(int) filesize($fname . '.png') . ", " .
+				(int) $imagesize[0] . ", " .
+				(int) $imagesize[1] . ", " .
+				$this->db->q('png') . ", " .
+				$this->db->q('image/png') . ", " .
+				$this->db->utc_dt() . ", " .
+				$this->db->utc_dt() . ")");
 
 		// step 3: prepare and run the map command
 		$mapcmd		= $gv_settings['bin'] . " -Tcmap $tmpname.dot";

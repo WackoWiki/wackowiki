@@ -224,7 +224,7 @@ class Feed
 				'AND p.comment_on_id = 0 ' .
 				'AND p.noindex <> 1 ' .
 				'AND p.deleted <> 1 ' .
-				"AND p.tag REGEXP '^{$news_cluster}{$news_levels}$' " .
+				'AND ' . $this->engine->db->regexp('p.tag', '^' . $news_cluster . $news_levels . '$') . ' ' .
 			'ORDER BY p.created DESC ' .
 			'LIMIT ' . (int) $limit);
 
@@ -469,7 +469,10 @@ class Feed
 				'AND p.comment_on_id = 0 ' .
 				'AND p.noindex <> 1 ' .
 				'AND p.deleted <> 1 ' .
-			'ORDER BY p.modified DESC, CAST(p.tag AS ' . $this->engine->db->binary() . ')');
+			'ORDER BY p.modified DESC, ' .
+			($this->engine->db->db_driver === 'pgsql'
+				? 'p.tag COLLATE "C"'
+				: 'CAST(p.tag AS ' . $this->engine->db->binary() . ')'));
 
 		$sitemap_gz		= $this->engine->db->get_int('xml_sitemap_gz');
 		$stylesheet		= Ut::file_path(THEME_DIR, '_common/sitemap.xsl');

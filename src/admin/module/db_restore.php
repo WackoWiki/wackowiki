@@ -194,7 +194,7 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 
 			return;
 		}
-		else if ($engine->db->db_engine !== $log['db_engine'])
+		else if (!admin_backup_same_engine($engine, (string) $log['db_engine']))
 		{
 			$engine->show_message(
 				Ut::perc_replace($engine->_t('DbEngineInvalid'), ' <code>' . $engine->db->db_engine . '</code>'),
@@ -249,10 +249,14 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 				'<a href="' . $engine->href() . '" class="btn-link"><button type="button" id="button">' . $engine->_t('RestoreNo') . '</button></a>' .
 				'<br><small>' . $engine->_t('ConfirmDbRestoreInfo') . '</small>';
 
+			$options_info = admin_database_is_postgresql($engine)
+				? 'For a PostgreSQL cluster restore, replacing rows uses ON CONFLICT DO UPDATE and ignoring duplicates uses ON CONFLICT DO NOTHING. A full custom-archive restore leaves objects outside the archive alone.'
+				: $engine->_t('RestoreOptionsInfo');
+
 			echo
 				'<br><br>
 				<p><small>' .
-				$engine->_t('RestoreOptionsInfo') .
+				$options_info .
 				'</small></p>';
 
 			echo $engine->form_close();
@@ -306,7 +310,23 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 				}
 
 			}
-			else #if ($log['db_engine'] === 'InnoDB')
+			else if (admin_database_is_postgresql($engine))
+			{
+				$results .= date('H:i:s') . " - PostgreSQL restore\n" .
+					'––––––––––––––––––––––––––––––––––––––––––––––––' . "\n";
+
+				try
+				{
+					$results .= admin_postgresql_restore($engine, $pack, $log, $ikeys === true, $tables) . "\n\n";
+				}
+				catch (Throwable $error)
+				{
+					$engine->show_message('PostgreSQL restore failed: ' . Ut::html($error->getMessage()), 'error');
+
+					return;
+				}
+			}
+			else if (admin_database_is_mysql($engine))
 			{
 				// request structure restore
 				$results .= date('H:i:s') . ' - ' . $engine->_t('RestoreTableStructure') . "\n" .
@@ -371,6 +391,10 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 				{
 					$results .= $engine->_t('SkippedRecords') . "\n\n\n";
 				}
+			}
+			else
+			{
+				throw new RuntimeException('The database engine is not supported by the restore module.');
 			}
 
 			// request files restore

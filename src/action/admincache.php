@@ -45,8 +45,9 @@ if ($this->is_admin())
 				? 'DELETE FROM '
 				: 'TRUNCATE ');
 
-			// empties cache table and reset AUTO_INCREMENT value to its start value
-			$this->db->sql_query($sql_truncate . $this->prefix . 'cache');
+			// Empty the cache table and reset its identity value.
+			$this->db->sql_query($sql_truncate . $this->prefix . 'cache' .
+				($this->db->db_driver === 'pgsql' ? ' RESTART IDENTITY' : ''));
 			$done->page_n = $n;
 		}
 

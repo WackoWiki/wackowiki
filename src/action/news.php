@@ -153,7 +153,7 @@ if (!empty($this->db->news_cluster))
 		$p_mode = ['mode' => 'latest'];
 
 		$selector =
-			"WHERE p.tag REGEXP '^{$news_cluster}{$news_levels}$' " .
+			'WHERE ' . $this->db->regexp('p.tag', '^' . $news_cluster . $news_levels . '$') . ' ' .
 				'AND p.comment_on_id = 0 ' .
 				'AND p.deleted <> 1 ';
 
@@ -172,7 +172,7 @@ if (!empty($this->db->news_cluster))
 
 		$selector =
 				"INNER JOIN {$prefix}category_assignment c ON (c.object_id = p.page_id) " .
-			"WHERE p.tag REGEXP '^{$news_cluster}{$news_levels}$' " .
+			'WHERE ' . $this->db->regexp('p.tag', '^' . $news_cluster . $news_levels . '$') . ' ' .
 				'AND c.category_id = ' . (int) $category_id . ' ' .
 				'AND c.object_type_id = 1 ' .
 				'AND p.comment_on_id = 0 ' .
@@ -197,8 +197,8 @@ if (!empty($this->db->news_cluster))
 		$p_mode = ['mode' => 'week'];
 
 		$selector =
-			"WHERE p.tag REGEXP '^{$news_cluster}{$news_levels}$' " .
-				'AND p.created > DATE_SUB( ' . $this->db->utc_dt() . ', INTERVAL 7 DAY ) ' .
+			'WHERE ' . $this->db->regexp('p.tag', '^' . $news_cluster . $news_levels . '$') . ' ' .
+				'AND p.created > ' . $this->db->date_sub(7, 'days') . ' ' .
 				'AND p.comment_on_id = 0 ' .
 				'AND p.deleted <> 1 ';
 
@@ -217,7 +217,7 @@ if (!empty($this->db->news_cluster))
 		$date	= $this->db->date($date);
 
 		$selector =
-			"WHERE p.tag REGEXP '^{$news_cluster}{$news_levels}$' " .
+			'WHERE ' . $this->db->regexp('p.tag', '^' . $news_cluster . $news_levels . '$') . ' ' .
 				'AND p.created > ' . $this->db->q($date) . ' ' .
 				'AND p.comment_on_id = 0 ' .
 				'AND p.deleted <> 1 ';

@@ -188,7 +188,7 @@ function admin_maint_inconsistencies(Wacko $engine, string $module): void
 					LEFT JOIN ' . $prefix . 'page p ON (f.page_id = p.page_id)
 				WHERE
 					p.page_id IS NULL AND
-					f.page_id NOT LIKE 0');
+					f.page_id <> 0');
 
 			$inconsistencies['2.7'] = ['upload without page and not global', count($upload2)];
 				// -> DELETE

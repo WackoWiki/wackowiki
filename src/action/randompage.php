@@ -68,7 +68,7 @@ if ($count['n'] > 0)
 	$result = $this->db->load_single(
 		'SELECT p.tag ' .
 		$query .
-		'LIMIT ' . Ut::rand(0, $count['n'] - 1) . ', 1'
+		'LIMIT 1 OFFSET ' . Ut::rand(0, $count['n'] - 1)
 		, true) ?? [];
 }
 

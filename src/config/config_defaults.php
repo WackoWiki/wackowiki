@@ -18,12 +18,13 @@ $server_name	= (string) ($_SERVER['SERVER_NAME'] ?? '');
 $script_name	= (string) ($_SERVER['SCRIPT_NAME'] ?? '');
 
 $wacko_config_defaults = [
-	'db_driver'						=> '',	// mysqli, mysql_pdo, sqlite, sqlite_pdo
+	'db_driver'						=> '',	// mysqli, mysql_pdo, sqlite, sqlite_pdo, pgsql
 	'db_host'						=> 'localhost',
 	'db_port'						=> '',
 	'db_name'						=> 'wacko',
 	'db_user'						=> '',
 	'db_password'					=> '',
+	'db_sslmode'					=> '',
 	'db_collation'					=> 'utf8mb4_unicode_520_ci',
 	'db_charset'					=> 'utf8mb4',
 	'db_engine'						=> 'InnoDB',

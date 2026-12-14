@@ -53,12 +53,30 @@ function admin_system_info(Wacko $engine, string $module): void
 								);
 
 
+	$sql_mode_global = '';
+	$sql_mode_session = '';
+
 	if ($engine->db->is_sqlite)
 	{
 		$_db_version			= $engine->db->load_single('SELECT sqlite_version() AS version');
 		$db_version				= 'SQLite ' . (string) ($_db_version['version'] ?? '');
 	}
-	else
+	else if (admin_database_is_postgresql($engine))
+	{
+		$_db_version = $engine->db->load_single('SELECT version() AS version');
+		$version_text = (string) ($_db_version['version'] ?? '');
+		$db_version = 'PostgreSQL';
+
+		if (preg_match('/^PostgreSQL\s+(\S+)/', $version_text, $matches))
+		{
+			$db_version .= ' ' . $matches[1];
+		}
+		else if ($version_text !== '')
+		{
+			$db_version = $version_text;
+		}
+	}
+	else if (admin_database_is_mysql($engine))
 	{
 		// get MariaDB / mysql version
 		$_db_version			= $engine->db->load_single('SELECT version() AS version');
@@ -72,6 +90,10 @@ function admin_system_info(Wacko $engine, string $module): void
 		$_sql_mode				= $engine->db->load_single('SELECT @@GLOBAL.sql_mode, @@SESSION.sql_mode');
 		$sql_mode_global		= (string) ($_sql_mode['@@GLOBAL.sql_mode'] ?? '');
 		$sql_mode_session		= (string) ($_sql_mode['@@SESSION.sql_mode'] ?? '');
+	}
+	else
+	{
+		throw new RuntimeException('The database engine is not supported by the system information module.');
 	}
 
 	$unicode_version		= implode('.', array_slice(IntlChar::getUnicodeVersion(), 0, 2));
@@ -108,7 +130,7 @@ function admin_system_info(Wacko $engine, string $module): void
 	$sysinfo['tls_mode']			= [$engine->_t('TrafficProtection'), $tls_mode];
 	$sysinfo['db_version']			= [$engine->_t('DbVersion'), $db_version];
 
-	if (!$engine->db->is_sqlite)
+	if (admin_database_is_mysql($engine))
 	{
 		$sysinfo['sql_mode_global']		= [$engine->_t('SqlModesGlobal'), wordwrap($sql_mode_global, 80, "\n", true)];
 		$sysinfo['sql_mode_session']	= [$engine->_t('SqlModesSession'), wordwrap($sql_mode_session, 80, "\n", true)];

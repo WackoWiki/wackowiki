@@ -156,7 +156,7 @@ if ($can_view)
 		"SELECT f.file_id, f.page_id, f.user_id, f.file_size, f.picture_w, f.picture_h, f.file_ext, f.file_lang, f.file_name, f.file_description, f.created, u.user_name AS user " .
 		$selector .
 		"ORDER BY f." . $order_by . " " .
-		"LIMIT {$pagination['offset']}, {$limit}", true);
+		"LIMIT $limit OFFSET {$pagination['offset']}", true);
 
 	// display
 	if (!$global)

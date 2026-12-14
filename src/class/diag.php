@@ -259,9 +259,26 @@ class Diag
 
 				if ($config['debug'] >= 3)
 				{
-					// [C] MySQL character set
+					// [C] Database session
 
-					if (!$config['is_sqlite'])
+					if ($config['db_driver'] === 'pgsql' || $config['db_vendor'] === 'postgresql')
+					{
+						$query = "SELECT current_setting('server_encoding') AS server_encoding, "
+							. "current_setting('lc_collate') AS lc_collate, "
+							. "current_setting('TimeZone') AS timezone";
+
+						if ($row = $engine->db->load_single($query, true))
+						{
+							echo "<p class=\"debug\">PostgreSQL session</p>\n<ul>\n";
+							echo "\t<li>server_encoding: " . ($row['server_encoding'] ?? '') . "</li>\n";
+							echo "\t<li>lc_collate: " . ($row['lc_collate'] ?? '') . "</li>\n";
+							echo "\t<li>TimeZone: " . ($row['timezone'] ?? '') . "</li>\n";
+							echo "</ul>\n";
+						}
+					}
+					else if (!$config['is_sqlite']
+						&& (in_array($config['db_driver'], ['mysqli', 'mysql_pdo'], true)
+							|| in_array($config['db_vendor'], ['mysql', 'mariadb'], true)))
 					{
 						$query = "SHOW VARIABLES WHERE Variable_name LIKE 'character\_set\_%' OR Variable_name LIKE 'collation\_connection';";
 

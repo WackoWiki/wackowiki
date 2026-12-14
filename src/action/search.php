@@ -52,6 +52,12 @@ $full_text_search = function ($phrase, $tag, $limit, $scope, $filter = [], $dele
 	// Escape the phrase for FTS5 MATCH: wrap in double quotes and escape internal quotes
 	$fts_phrase = '"' . str_replace('"', '""', $phrase) . '"';
 
+	$is_pgsql = $this->db->db_driver === 'pgsql';
+	$pg_vector = "to_tsvector('simple', coalesce(a.title, '') || ' ' || coalesce(a.body, ''))";
+	$pg_query = "websearch_to_tsquery('simple', " . $this->db->q($phrase) . ')';
+	$pg_match = $pg_vector . ' @@ ' . $pg_query;
+	$pg_score = 'ts_rank(' . $pg_vector . ', ' . $pg_query . ')';
+
 	$selector =
 		($category_id
 			? 'LEFT JOIN ' . $prefix . 'category_assignment ca ON (a.page_id = ca.object_id) '
@@ -68,21 +74,28 @@ $full_text_search = function ($phrase, $tag, $limit, $scope, $filter = [], $dele
 				) f ON a.page_id = f.rowid '
 		) .
 		'WHERE (' .
-			(!$this->db->is_sqlite
-				?	'(MATCH
-						(a.body) AGAINST(' . $this->db->q($phrase) . ' IN BOOLEAN MODE) ' .
-						'OR lower(a.title) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ') ' .
-						'OR lower(a.tag) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ') ' .
-						'OR lower(a.description) LIKE lower('	. $this->db->q('%' . $phrase . '%') . ') ' .
-						'OR lower(a.keywords) LIKE lower('		. $this->db->q('%' . $phrase . '%') . ') ' .
-					') '
-				:
-					'(lower(a.title) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ') ' .
+			($is_pgsql
+				? '(' . $pg_match . ' ' .
+					'OR lower(a.title) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ') ' .
 					'OR lower(a.tag) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ') ' .
 					'OR lower(a.description) LIKE lower('	. $this->db->q('%' . $phrase . '%') . ') ' .
 					'OR lower(a.keywords) LIKE lower('		. $this->db->q('%' . $phrase . '%') . ') ' .
-					'OR f.rowid IS NOT NULL ' .
 					') '
+				: (!$this->db->is_sqlite
+					? '(MATCH
+							(a.body) AGAINST(' . $this->db->q($phrase) . ' IN BOOLEAN MODE) ' .
+							'OR lower(a.title) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ') ' .
+							'OR lower(a.tag) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ') ' .
+							'OR lower(a.description) LIKE lower('	. $this->db->q('%' . $phrase . '%') . ') ' .
+							'OR lower(a.keywords) LIKE lower('		. $this->db->q('%' . $phrase . '%') . ') ' .
+						') '
+					: '(lower(a.title) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ') ' .
+						'OR lower(a.tag) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ') ' .
+						'OR lower(a.description) LIKE lower('	. $this->db->q('%' . $phrase . '%') . ') ' .
+						'OR lower(a.keywords) LIKE lower('		. $this->db->q('%' . $phrase . '%') . ') ' .
+						'OR f.rowid IS NOT NULL ' .
+						') '
+				)
 			) .
 			($tag
 				? 'AND (a.tag LIKE '	. $this->db->q($tag . '/%') . ' ' .
@@ -116,9 +129,12 @@ $full_text_search = function ($phrase, $tag, $limit, $scope, $filter = [], $dele
 	// load search results
 	$results = $this->db->load_all(
 		'SELECT a.page_id, a.owner_id, a.user_id, a.tag, a.title, a.created, a.modified, a.body, a.comment_on_id, a.page_lang, a.page_size, a.comments, ' .
-			(!$this->db->is_sqlite
-				? 'MATCH(a.body) AGAINST(' . $this->db->q($phrase) . ' IN BOOLEAN MODE) AS score, '
-				: ''
+			($is_pgsql
+				? $pg_score . ' AS score, '
+				: (!$this->db->is_sqlite
+					? 'MATCH(a.body) AGAINST(' . $this->db->q($phrase) . ' IN BOOLEAN MODE) AS score, '
+					: ''
+				)
 			) .
 			'u.user_name, o.user_name as owner_name ' .
 		'FROM ' . $prefix . 'page a ' .

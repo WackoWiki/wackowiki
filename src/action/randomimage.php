@@ -80,7 +80,7 @@ if ($count['n'])
 			'LEFT JOIN  ' . $prefix . 'page p ON (f.page_id = p.page_id) ' .
 			'INNER JOIN ' . $prefix . 'user u ON (f.user_id = u.user_id) ' .
 		$selector .
-		'LIMIT ' . Ut::rand(0, $count['n'] - 1) . ', 1'
+		'LIMIT 1 OFFSET ' . Ut::rand(0, $count['n'] - 1)
 		, true) ?? [];
 
 	$path1	= 'file:/';

@@ -28,7 +28,7 @@ function admin_db_repair(Wacko $engine, string $module, array $tables = []): voi
 {
 	$check = '';
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo admin_database_is_postgresql($engine) ? 'PostgreSQL maintenance' : $engine->_t_set($module)['title']; ?></h1>
 	<br>
 <?php
 	if ($engine->db->is_sqlite)
@@ -151,7 +151,73 @@ function admin_db_repair(Wacko $engine, string $module, array $tables = []): voi
 			<?php	echo $engine->form_close();
 		}
 	}
-	else
+	else if (admin_database_is_postgresql($engine))
+	{
+		// PostgreSQL has no CHECK TABLE / REPAIR TABLE counterpart. ANALYZE
+		// refreshes planner statistics; REINDEX is an explicit, optional index
+		// rebuild and is never presented as proof that a table was repaired.
+		if (isset($_POST['repair']))
+		{
+			$optimize = 2 == ($_POST['action'] ?? 1);
+			$reindex = $optimize && !empty($_POST['reindex']);
+			$existing = [];
+
+			foreach ($engine->db->load_all(
+				'SELECT c.relname AS name FROM pg_catalog.pg_class c '
+					. 'JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace '
+					. "WHERE c.relkind IN ('r', 'p') AND n.nspname = current_schema()"
+			) as $row)
+			{
+				$existing[] = (string) $row['name'];
+			}
+
+			echo '<ol>';
+
+			foreach ($tables as $table)
+			{
+				$name = $table['name'];
+
+				if (!in_array($name, $existing, true))
+				{
+					continue;
+				}
+
+				$quoted = admin_postgresql_identifier($name);
+
+				if ($reindex)
+				{
+					$engine->db->sql_query('REINDEX TABLE ' . $quoted);
+					echo '<li>PostgreSQL rebuilt the indexes of <code>' . $name . '</code> (REINDEX).</li>';
+				}
+
+				$engine->db->sql_query('ANALYZE ' . $quoted);
+				echo '<li>PostgreSQL updated the planner statistics of <code>' . $name . '</code> (ANALYZE).</li>';
+			}
+
+			echo '</ol><br><p>PostgreSQL maintenance complete. No MySQL table-repair operation was performed.</p>';
+		}
+		else
+		{
+			echo '<h2>PostgreSQL maintenance</h2>';
+			echo '<p>ANALYZE updates the planner statistics. REINDEX optionally rebuilds indexes; neither operation claims MySQL table-repair semantics.</p>';
+
+			echo $engine->form_open('repair');
+			?>
+			<br>
+			<input type="hidden" name="action" value="1">
+			<button type="submit" name="repair" id="submit">ANALYZE</button>
+			<?php echo $engine->form_close(); ?>
+			<br>
+			<?php
+			echo $engine->form_open('optimize_repair');
+			?>
+			<input type="hidden" name="action" value="2">
+			<label><input type="checkbox" name="reindex" value="1"> REINDEX TABLE before ANALYZE</label><br><br>
+			<button type="submit" name="repair" id="submit">ANALYZE (optional REINDEX)</button>
+			<?php echo $engine->form_close();
+		}
+	}
+	else if (admin_database_is_mysql($engine))
 	{
 		if (isset($_POST['repair']))
 		{
@@ -264,5 +330,9 @@ function admin_db_repair(Wacko $engine, string $module, array $tables = []): voi
 			<button type="submit" name="repair" id="submit"><?php echo $engine->_t('DbOptimizeRepair');?></button>
 			<?php	echo $engine->form_close();
 		}
+	}
+	else
+	{
+		throw new RuntimeException('The database engine is not supported by the maintenance module.');
 	}
 }

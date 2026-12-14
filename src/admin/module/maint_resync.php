@@ -38,9 +38,9 @@ function admin_maint_resync(Wacko $engine, string $module): void
 						total_revisions	= 0,
 						total_pages		= 0';
 
-			if ($engine->db->is_sqlite)
+			if ($engine->db->is_sqlite || admin_database_is_postgresql($engine))
 			{
-				// SQLite >= 3.33: UPDATE ... SET ... FROM (derived table)
+				// SQLite >= 3.33 and PostgreSQL: UPDATE ... SET ... FROM (derived table)
 				// (SQLite has no MySQL-style "UPDATE t1, (SELECT ...) s SET ..." syntax)
 
 				// set total comments posted
@@ -81,7 +81,7 @@ function admin_maint_resync(Wacko $engine, string $module): void
 							GROUP BY f.user_id) AS s
 						WHERE u.user_id = s.user_id';
 			}
-			else
+			else if (admin_database_is_mysql($engine))
 			{
 				// set total comments posted
 				$sql[] = 'UPDATE ' . $prefix . 'user u,
@@ -133,6 +133,10 @@ function admin_maint_resync(Wacko $engine, string $module): void
 							u.total_uploads = s.n
 						WHERE u.user_id = s.user_id";
 			}
+			else
+			{
+				throw new RuntimeException('The database engine is not supported by the user statistics resynchronization.');
+			}
 
 			foreach ($sql as $query)
 			{
@@ -150,9 +154,9 @@ function admin_maint_resync(Wacko $engine, string $module): void
 						files		= 0,
 						revisions	= 0';
 
-			if ($engine->db->is_sqlite)
+			if ($engine->db->is_sqlite || admin_database_is_postgresql($engine))
 			{
-				// SQLite >= 3.33: UPDATE ... SET ... FROM (derived table)
+				// SQLite >= 3.33 and PostgreSQL: UPDATE ... SET ... FROM (derived table)
 				// (SQLite has no MySQL-style "UPDATE t1, (SELECT ...) s SET ..." syntax)
 
 				// set comments
@@ -185,7 +189,7 @@ function admin_maint_resync(Wacko $engine, string $module): void
 							GROUP BY r.page_id) AS s
 						WHERE p.page_id = s.page_id';
 			}
-			else
+			else if (admin_database_is_mysql($engine))
 			{
 				// set comments
 				$sql[] = 'UPDATE ' . $prefix . 'page p,
@@ -218,6 +222,10 @@ function admin_maint_resync(Wacko $engine, string $module): void
 						SET
 							p.revisions = r.revisions
 						WHERE p.page_id = r.page_id';
+			}
+			else
+			{
+				throw new RuntimeException('The database engine is not supported by the page statistics resynchronization.');
 			}
 
 			foreach ($sql as $query)
@@ -355,12 +363,27 @@ function admin_maint_resync(Wacko $engine, string $module): void
 				$engine->sess->resync_links			= '';
 				$engine->sess->resync_counter		= 0;
 
-				$sql_truncate = ($engine->db->is_sqlite
-					? 'DELETE FROM '
-					: 'TRUNCATE ');
-
-				$engine->db->sql_query($sql_truncate . $prefix . 'page_link');
-				$engine->db->sql_query($sql_truncate . $prefix . 'file_link');
+				foreach ([$prefix . 'page_link', $prefix . 'file_link'] as $link_table)
+				{
+					if ($engine->db->is_sqlite)
+					{
+						$engine->db->sql_query('DELETE FROM ' . $link_table);
+					}
+					else if (admin_database_is_postgresql($engine))
+					{
+						// These tables are caches: rebuilding them starts their
+						// identity sequences again as the panel promises.
+						$engine->db->sql_query('TRUNCATE TABLE ' . $link_table . ' RESTART IDENTITY');
+					}
+					else if (admin_database_is_mysql($engine))
+					{
+						$engine->db->sql_query('TRUNCATE ' . $link_table);
+					}
+					else
+					{
+						throw new RuntimeException('The database engine is not supported by the link cache purge.');
+					}
+				}
 
 				// purge body_r and body_toc field to enforce page re-compiling
 				if ($recompile)
