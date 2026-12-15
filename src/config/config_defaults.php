@@ -77,6 +77,8 @@ $wacko_config_defaults = [
 	'email_subject_prefix'			=> '',	// uses site_name if not defined
 	'enable_email'					=> 1,
 	'enable_email_notification'		=> 1,
+	'mail_queue_enabled'			=> 0,
+	'mail_queue_max_age_days'		=> 7,
 
 	// the addresses of the wiki, the installer fills them in
 	'admin_name'					=> '',	// the name of the administrator of the wiki

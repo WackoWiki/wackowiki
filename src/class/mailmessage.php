@@ -74,6 +74,60 @@ final readonly class MailMessage
 	}
 
 	/**
+	 * Return the same message with explicit delivery and expiry times.
+	 */
+	public function with_delivery_times(?int $available_at, ?int $expires_at): self
+	{
+		return new self(
+			kind: $this->kind,
+			email_to: $this->email_to,
+			name_to: $this->name_to,
+			subject: $this->subject,
+			body: $this->body,
+			headers: $this->headers,
+			email_from: $this->email_from,
+			name_from: $this->name_from,
+			recipient_user_id: $this->recipient_user_id,
+			page_id: $this->page_id,
+			object_id: $this->object_id,
+			revision_id: $this->revision_id,
+			locale: $this->locale,
+			dedupe_key: $this->dedupe_key,
+			digest_key: $this->digest_key,
+			available_at: $available_at,
+			expires_at: $expires_at,
+			context: $this->context,
+		);
+	}
+
+	/**
+	 * Return the same message for the recipient's current account address.
+	 */
+	public function with_recipient(string $email_to, string $name_to): self
+	{
+		return new self(
+			kind: $this->kind,
+			email_to: $email_to,
+			name_to: $name_to,
+			subject: $this->subject,
+			body: $this->body,
+			headers: $this->headers,
+			email_from: $this->email_from,
+			name_from: $this->name_from,
+			recipient_user_id: $this->recipient_user_id,
+			page_id: $this->page_id,
+			object_id: $this->object_id,
+			revision_id: $this->revision_id,
+			locale: $this->locale,
+			dedupe_key: $this->dedupe_key,
+			digest_key: $this->digest_key,
+			available_at: $this->available_at,
+			expires_at: $this->expires_at,
+			context: $this->context,
+		);
+	}
+
+	/**
 	 * Lower values are dispatched first.
 	 */
 	public function priority(): int

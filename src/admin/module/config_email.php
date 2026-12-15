@@ -54,7 +54,9 @@ function admin_config_email(Wacko $engine, string $module): void
 		$subject	= $engine->_t('TestEmailSubject');
 		$body		= $engine->_t('TestEmailBody');
 
-		$engine->send_user_email('System', $subject, $body);
+		$engine->send_user_message('System', $subject, $body, [], MailKind::TEST, [
+			'context' => ['producer' => 'admin_test_email'],
+		]);
 
 		$engine->set_message($engine->_t('TestEmailMessage'), 'success');
 		$engine->http->redirect($engine->href());

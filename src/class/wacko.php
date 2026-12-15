@@ -4103,6 +4103,22 @@ class Wacko
 	// user email wrapper
 	function send_user_email(array|string $user, string $subject, string $body, array $xtra_headers = []): void
 	{
+		$this->send_user_message($user, $subject, $body, $xtra_headers, MailKind::GENERIC);
+	}
+
+	/**
+	 * Build and dispatch a mail with its producer and dispatch-time metadata.
+	 * Existing callers of send_user_email() use the generic kind.
+	 *
+	 * @param array<string, mixed>|string	$user			The row of the recipient, 'System' for the administrator.
+	 * @param string						$subject		The subject of the mail.
+	 * @param string						$body			The text of the mail.
+	 * @param array<string, mixed>			$xtra_headers	The other headers of the mail.
+	 * @param MailKind						$kind			The producer's delivery policy.
+	 * @param array<string, mixed>			$metadata		Recipient, object, dedupe, schedule and token context.
+	 */
+	function send_user_message(array|string $user, string $subject, string $body, array $xtra_headers, MailKind $kind, array $metadata = []): void
+	{
 		// The wiki does not send a mail when the mail of the wiki is off.
 		if (!$this->db->enable_email)
 		{
@@ -4146,7 +4162,73 @@ class Wacko
 			return;
 		}
 
-		$this->deliver_mail($email_to, $name_to, $subject, $body, $xtra_headers);
+		$context = $metadata['context'] ?? [];
+
+		if (!is_array($context))
+		{
+			throw new InvalidArgumentException('The mail context must be an array.');
+		}
+
+		$message = new MailMessage(
+			kind: $kind,
+			email_to: $email_to,
+			name_to: $name_to,
+			subject: $subject,
+			body: $body,
+			headers: $xtra_headers,
+			email_from: isset($metadata['email_from']) ? (string) $metadata['email_from'] : null,
+			name_from: isset($metadata['name_from']) ? (string) $metadata['name_from'] : null,
+			recipient_user_id: isset($metadata['recipient_user_id'])
+				? (int) $metadata['recipient_user_id']
+				: (isset($profile['user_id']) ? (int) $profile['user_id'] : null),
+			page_id: (int) ($metadata['page_id'] ?? 0),
+			object_id: (int) ($metadata['object_id'] ?? 0),
+			revision_id: (int) ($metadata['revision_id'] ?? 0),
+			locale: (string) ($profile['user_lang'] ?? $this->db->language),
+			dedupe_key: isset($metadata['dedupe_key']) ? (string) $metadata['dedupe_key'] : null,
+			digest_key: isset($metadata['digest_key']) ? (string) $metadata['digest_key'] : null,
+			available_at: isset($metadata['available_at']) ? (int) $metadata['available_at'] : null,
+			expires_at: isset($metadata['expires_at']) ? (int) $metadata['expires_at'] : null,
+			context: $context,
+		);
+
+		$this->send_mail_message($message);
+	}
+
+	/**
+	 * Dispatch an immutable message without changing its content. Queue mode
+	 * never constructs the synchronous mailer and never falls back to SMTP on
+	 * an enqueue failure.
+	 */
+	function send_mail_message(MailMessage $message): void
+	{
+		if (!$this->db->enable_email)
+		{
+			return;
+		}
+
+		if ($this->db->get_int('mail_queue_enabled'))
+		{
+			$this->mail_dispatcher()->enqueue($message);
+			return;
+		}
+
+		$this->deliver_mail(
+			$message->email_to,
+			$message->name_to,
+			$message->subject,
+			$message->body,
+			$message->headers
+		);
+	}
+
+	/**
+	 * The queue dispatcher of the request. Tests replace its clock, production
+	 * uses the current time and the configured general queue lifetime.
+	 */
+	protected function mail_dispatcher(): MailDispatcher
+	{
+		return new MailDispatcher($this->db, null, $this->db->get_int('mail_queue_max_age_days', 7));
 	}
 
 	/**
@@ -4181,7 +4263,10 @@ class Wacko
 		$body		=	Ut::perc_replace($this->_t('UserApprovedInfo'), $this->db->site_name) . "\n\n" .
 						$this->_t('EmailRegisteredLogin') . "\n\n";
 
-		$this->send_user_email($user, $subject, $body);
+		$this->send_user_message($user, $subject, $body, [], MailKind::ACCOUNT, [
+			'dedupe_key' => 'account:approved:' . (int) $user['user_id'],
+			'context' => ['producer' => 'notify_approved_account'],
+		]);
 		$this->set_language($save, true);
 	}
 
@@ -4208,7 +4293,10 @@ class Wacko
 			$body .= Ut::perc_replace($this->_t('UserRequiresApproval'), $this->db->site_name);
 		}
 
-		$this->send_user_email('System', $subject, $body);
+		$this->send_user_message('System', $subject, $body, [], MailKind::ACCOUNT, [
+			'dedupe_key' => 'account:new:' . (int) $user['user_id'],
+			'context' => ['producer' => 'notify_new_account'],
+		]);
 		$this->set_language($save, true);
 	}
 
@@ -4227,7 +4315,10 @@ class Wacko
 						$user['owned_page'] . "\n" .
 						$this->_t('PageOwnershipInfo') . "\n";
 
-		$this->send_user_email($user, $subject, $body);
+		$this->send_user_message($user, $subject, $body, [], MailKind::ACCOUNT, [
+			'dedupe_key' => 'account:owner:' . (int) $user['user_id'] . ':' . hash('sha256', (string) $user['owned_page']),
+			'context' => ['producer' => 'notify_new_owner'],
+		]);
 		$this->set_language($save, true);
 	}
 
@@ -4242,18 +4333,37 @@ class Wacko
 		$save		= $this->set_language($user['user_lang'], true, true);
 
 		$subject	=	$this->_t('EmailWelcome') . ' ' . $this->db->base_url; // TODO: customize!
+		$confirmation_url = $verify ? $this->user_email_confirm($user['user_id']) : '';
+		$confirmation_hash = '';
+
+		if ($verify)
+		{
+			$confirmation = $this->db->load_single(
+				'SELECT email_confirm FROM ' . $this->prefix . 'user WHERE user_id = ' . (int) $user['user_id'] . ' LIMIT 1'
+			);
+			$confirmation_hash = (string) ($confirmation['email_confirm'] ?? '');
+		}
+
 		$body		=	Ut::perc_replace(
 							$this->_t('EmailRegistered'),
 							$this->db->site_name, $user['user_name']) .
 						($verify
-							? Ut::perc_replace($this->_t('EmailVerify'), $this->user_email_confirm($user['user_id']))
+							? Ut::perc_replace($this->_t('EmailVerify'), $confirmation_url)
 							: '') . "\n\n" .
 						($this->db->approve_new_user
 							? $this->_t('UserWaitingApproval')
 							: $this->_t('EmailRegisteredLogin') ) . "\n\n" .
 						$this->_t('EmailRegisteredIgnore') . "\n\n";
 
-		$this->send_user_email($user, $subject, $body);
+		$this->send_user_message($user, $subject, $body, [], $verify ? MailKind::EMAIL_CONFIRMATION : MailKind::ACCOUNT, [
+			'dedupe_key' => $verify
+				? 'email_confirmation:' . (int) $user['user_id'] . ':' . $confirmation_hash
+				: 'account:signup:' . (int) $user['user_id'],
+			'context' => [
+				'producer' => 'notify_user_signup',
+				'email_confirmation_hash' => $confirmation_hash,
+			],
+		]);
 		$this->set_language($save, true);
 	}
 
@@ -4273,7 +4383,14 @@ class Wacko
 							$user['user_name'],
 							$this->href('', '', ['secret_code' => $code], false, '', true, true)) . "\n\n";
 
-		$this->send_user_email($user, $subject, $body);
+		$token_hash = hash_hmac('sha256', $code, $this->db->system_seed_hash);
+		$this->send_user_message($user, $subject, $body, [], MailKind::PASSWORD_RESET, [
+			'dedupe_key' => 'password_reset:' . (int) $user['user_id'] . ':' . $token_hash,
+			'context' => [
+				'producer' => 'notify_password_reset',
+				'password_reset_hash' => $token_hash,
+			],
+		]);
 		$this->set_language($save, true);
 	}
 
@@ -4304,7 +4421,10 @@ class Wacko
 							'#'			=> 'contacts'],
 							false, '', false, true, true)) . "\n\n";
 
-		$this->send_user_email($user, $subject, $body, $header);
+		$this->send_user_message($user, $subject, $body, $header, MailKind::PRIVATE_MESSAGE, [
+			'dedupe_key' => 'private_message:' . $msg_id,
+			'context' => ['producer' => 'notify_pm', 'message_id' => $msg_id],
+		]);
 		$this->set_language($save, true);
 	}
 
@@ -4336,7 +4456,10 @@ class Wacko
 							'#'			=> 'contacts'],
 							false, '', false, true, true)) . "\n\n";
 
-		$this->send_user_email($user, $subject, $body, $header);
+		$this->send_user_message($user, $subject, $body, $header, MailKind::PRIVATE_MESSAGE, [
+			'dedupe_key' => 'private_message_cc:' . $msg_id,
+			'context' => ['producer' => 'notify_pm_cc', 'message_id' => $msg_id],
+		]);
 		$this->set_language($save, true);
 	}
 
@@ -4350,7 +4473,11 @@ class Wacko
 		$body[]		= $title;
 		$body[]		= $this->href('', $tag, null, false, '', true, true);
 
-		$this->notify_moderator($page_id, $user_id, $subject, $body);
+		$this->notify_moderator($page_id, $user_id, $subject, $body, [
+			'object_id' => $page_id,
+			'dedupe_key' => 'moderator:new-page:' . $page_id,
+			'context' => ['producer' => 'notify_new_page', 'object_type' => 'page'],
+		]);
 	}
 
 	function notify_upload(int $page_id, int $file_id, string $tag, string $file_name, int $user_id, string $user_name, bool $replace): void
@@ -4370,7 +4497,11 @@ class Wacko
 		$body[]		= $file_name . "\n" . ($page_id ? $tag : $this->_t('UploadGlobal'));
 		$body[]		= $this->href('filemeta', '', ['m' => 'show', 'file_id' => (int) $file_id], false, '', true, true);
 
-		$this->notify_moderator($page_id, $user_id, $subject, $body);
+		$this->notify_moderator($page_id, $user_id, $subject, $body, [
+			'object_id' => $file_id,
+			'dedupe_key' => 'moderator:upload:' . $file_id,
+			'context' => ['producer' => 'notify_upload', 'object_type' => 'file'],
+		]);
 	}
 
 	/**
@@ -4381,9 +4512,17 @@ class Wacko
 	 * @param list<string>	$subject	The subject of the notification: the name of
 	 * 													message and the name of the page.
 	 * @param list<string>	$body		The text of the notification.
+	 * @param array<string, mixed>	$mail_metadata	The object and dedupe context of the notification.
 	 */
-	function notify_moderator(int $page_id, int $user_id, array $subject, array $body): void
+	function notify_moderator(int $page_id, int $user_id, array $subject, array $body, array $mail_metadata = []): void
 	{
+		$mail_metadata += [
+			'page_id' => $page_id,
+			'object_id' => $page_id,
+			'dedupe_key' => 'moderator:' . hash('sha256', $page_id . "\0" . implode("\0", $subject) . "\0" . implode("\0", $body)),
+			'context' => ['producer' => 'notify_moderator', 'object_type' => 'page'],
+		];
+
 		// subscribe & notify moderators
 		if (isset($this->db->groups['Moderator']))
 		{
@@ -4409,7 +4548,7 @@ class Wacko
 										"'" . $body[2] . "'" . "\n" .
 										$body[3] . "\n\n";
 
-						$this->send_user_email($user, $_subject, $_body);
+						$this->send_user_message($user, $_subject, $_body, [], MailKind::MODERATOR, $mail_metadata);
 
 						$this->set_language($save, true);
 
@@ -4481,6 +4620,22 @@ class Wacko
 				$this->hide_revisions = $current_hide;
 			}
 		}
+
+		$event_page = $this->db->load_single(
+			'SELECT version_id FROM ' . $this->prefix . 'page WHERE page_id = ' . (int) $page_id . ' LIMIT 1'
+		);
+		$revision_id = (int) ($event_page['version_id'] ?? 0);
+		$mail_metadata = [
+			'page_id' => $object_id,
+			'object_id' => $page_id,
+			'revision_id' => $revision_id,
+			'dedupe_key' => 'watch:' . $object_id . ':' . $page_id . ':' . $revision_id,
+			'context' => [
+				'producer' => 'notify_watcher',
+				'object_type' => 'page',
+				'event' => $comment_on_id ? 'comment' : 'page',
+			],
+		];
 
 		// get watchers
 		$watchers	= $this->db->load_all(
@@ -4604,7 +4759,7 @@ class Wacko
 					}
 				}
 
-				$this->send_user_email($user, $subject, $body);
+				$this->send_user_message($user, $subject, $body, [], MailKind::WATCH, $mail_metadata);
 				$this->set_language($save, true);
 			}
 		}
@@ -4624,12 +4779,23 @@ class Wacko
 			{
 				$save		=	$this->set_language($user['user_lang'], true);
 				$subject	=	$this->_t('EmailConfirm');
+				$confirmation_url = $this->user_email_confirm($user['user_id']);
+				$confirmation = $this->db->load_single(
+					'SELECT email_confirm FROM ' . $this->prefix . 'user WHERE user_id = ' . (int) $user['user_id'] . ' LIMIT 1'
+				);
+				$confirmation_hash = (string) ($confirmation['email_confirm'] ?? '');
 				$body		=	Ut::perc_replace($this->_t('EmailReverify'),
 									$this->db->site_name,
 									$user['user_name'],
-									$this->user_email_confirm($user['user_id'])) . "\n\n";
+									$confirmation_url) . "\n\n";
 
-				$this->send_user_email($user, $subject, $body);
+				$this->send_user_message($user, $subject, $body, [], MailKind::EMAIL_CONFIRMATION, [
+					'dedupe_key' => 'email_confirmation:' . (int) $user['user_id'] . ':' . $confirmation_hash,
+					'context' => [
+						'producer' => 'notify_email_confirm',
+						'email_confirmation_hash' => $confirmation_hash,
+					],
+				]);
 				$this->set_language($save, true);
 
 				$message	= $this->_t('EmailConfirmResent');

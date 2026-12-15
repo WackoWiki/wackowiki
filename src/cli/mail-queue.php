@@ -52,7 +52,7 @@ try
 	$db = new Settings();
 	$queue = new MailQueue($db);
 	$transport = new EmailTransport($db);
-	$policy = new NullMailDispatchPolicy();
+	$policy = new WackoMailDispatchPolicy($db);
 	$worker = new MailWorker($queue, $transport, $policy);
 	$owner = (gethostname() ?: 'unknown') . ':' . getmypid();
 	$application = new MailQueueApplication($worker, $owner, time());

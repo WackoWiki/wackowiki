@@ -3,8 +3,11 @@
 /**
  * The configuration the mailer needs, without an engine or visitor session.
  *
+ * @property array<string, string> $aliases
  * @property string $base_url
+ * @property string $default_read_acl
  * @property int $enable_email
+ * @property array<string, list<int>> $groups
  * @property string $language
  */
 interface MailConfiguration

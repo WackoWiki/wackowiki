@@ -60,6 +60,11 @@ final class MailWorker
 					continue;
 				}
 
+				if ($this->policy instanceof MailRecipientPolicy)
+				{
+					$message = $this->policy->resolve($message, $now);
+				}
+
 				$result = $this->transport->send($message);
 			}
 			catch (Throwable $error)

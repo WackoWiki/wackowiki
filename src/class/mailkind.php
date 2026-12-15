@@ -53,4 +53,38 @@ enum MailKind: string
 			default => false,
 		};
 	}
+
+	/**
+	 * Whether dispatch must use the recipient's current account and address.
+	 */
+	public function requires_current_recipient(): bool
+	{
+		return match ($this)
+		{
+			self::WATCH, self::MODERATOR, self::MASS_MAIL => true,
+			default => false,
+		};
+	}
+
+	/**
+	 * Whether this message carries a revocable account credential.
+	 */
+	public function credential(): bool
+	{
+		return match ($this)
+		{
+			self::PASSWORD_RESET, self::EMAIL_CONFIRMATION => true,
+			default => false,
+		};
+	}
+
+	/**
+	 * Default lifetime in seconds when the producer supplies no expiry.
+	 */
+	public function default_ttl(int $max_age_days): int
+	{
+		$general = $max_age_days * DAYSECS;
+
+		return $this->credential() ? min(3600, $general) : $general;
+	}
 }

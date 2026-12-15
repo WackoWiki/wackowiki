@@ -11,6 +11,14 @@ interface MailDispatchPolicy
 }
 
 /**
+ * A policy that can also replace a stale recipient with the current account.
+ */
+interface MailRecipientPolicy extends MailDispatchPolicy
+{
+	public function resolve(MailMessage $message, int $now): MailMessage;
+}
+
+/**
  * The default policy for account and integration messages without a page ACL.
  */
 final class NullMailDispatchPolicy implements MailDispatchPolicy

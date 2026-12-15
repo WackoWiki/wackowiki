@@ -44,8 +44,18 @@ if ($this->has_access('write'))
 							$this->db->site_name . "\n" .
 							$this->db->base_url;
 
-			$email = new Email($this);
-			$email->send_mail($email_to, $email_to, $subject, $message);
+			$mail = new MailMessage(
+				kind: MailKind::GENERIC,
+				email_to: $email_to,
+				name_to: $email_to,
+				subject: $subject,
+				body: $message,
+				page_id: (int) $this->page['page_id'],
+				object_id: (int) $this->page['page_id'],
+				revision_id: (int) $this->page['version_id'],
+				context: ['producer' => 'community_sendpage'],
+			);
+			$this->send_mail_message($mail);
 
 			$this->set_message($this->_t('SendPage'));
 

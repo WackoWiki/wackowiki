@@ -117,6 +117,8 @@ function admin_massemail(Wacko $engine, string $module): void
 
 		if ($members)
 		{
+			$campaign_id = hash('sha256', $mail_subject . "\0" . $mail_body);
+
 			foreach ($members as $user)
 			{
 				if ($engine->db->enable_email
@@ -128,7 +130,10 @@ function admin_massemail(Wacko $engine, string $module): void
 					$subject	= $mail_subject;
 					$body		= $mail_body . "\n";
 
-					$engine->send_user_email($user, $subject, $body);
+					$engine->send_user_message($user, $subject, $body, [], MailKind::MASS_MAIL, [
+						'dedupe_key' => 'massemail:' . $campaign_id,
+						'context' => ['producer' => 'admin_massemail', 'campaign_id' => $campaign_id],
+					]);
 				}
 			}
 
