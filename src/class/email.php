@@ -16,9 +16,14 @@ class Email
 	// VARIABLES
 
 	/**
-	 * The engine of the wiki.
+	 * The engine of the wiki, when the mailer runs inside a web request.
 	 */
-	public Wacko $engine;
+	public ?Wacko $engine = null;
+
+	/**
+	 * The configuration of the mailer. A CLI worker has no engine or session.
+	 */
+	private MailConfiguration $settings;
 
 	/**
 	 * The time in seconds that the mail server has to answer.
@@ -33,12 +38,20 @@ class Email
 	// CONSTRUCTOR
 
 	/**
-	 * @param Wacko	$engine	The engine of the wiki.
+	 * @param Wacko|Settings	$engine	The engine of the wiki or its configuration.
 	 */
-	function __construct(Wacko &$engine)
+	function __construct(Wacko|Settings &$engine)
 	{
-		$this->engine = & $engine;
-		$this->engine->load_translation($this->engine->db->language);
+		if ($engine instanceof Wacko)
+		{
+			$this->engine = & $engine;
+			$this->settings = & $engine->db;
+			$this->engine->load_translation($this->settings->language);
+		}
+		else
+		{
+			$this->settings = & $engine;
+		}
 	}
 
 	// MAILER
@@ -61,17 +74,17 @@ class Email
 	 */
 	function send_mail(string $email_to, string $name_to, string $subject, string $body, ?string $email_from = '', array $xtra_headers = []): void
 	{
-		if (!$this->engine->db->enable_email || ( !$email_to || !$subject || !$body) )
+		if (!$this->settings->enable_email || ( !$email_to || !$subject || !$body) )
 		{
 			return;
 		}
 
 		if (!$email_from)
 		{
-			$email_from = $this->engine->db->get_string('noreply_email');
+			$email_from = $this->settings->get_string('noreply_email');
 		}
 
-		$name_from		= $this->engine->db->get_string('email_from');
+		$name_from		= $this->settings->get_string('email_from');
 
 		// use PHPMailer class
 		$this->php_mailer($email_to, $name_to, $email_from, $name_from, $subject, $body, $xtra_headers);
@@ -84,10 +97,10 @@ class Email
 	 */
 	protected function setup_mailer(PHPMailer $mail): void
 	{
-		$mail->setLanguage($this->engine->db->language, 'language/');
+		$mail->setLanguage($this->settings->language, 'language/');
 
 		// Select the method to send mail
-		switch ($this->engine->db->get_string('phpmailer_method'))
+		switch ($this->settings->get_string('phpmailer_method'))
 		{
 			case 'mail':
 				$mail->isMail();
@@ -115,30 +128,30 @@ class Email
 				// page of the visitor.
 				$mail->Timeout = $this->timeout;
 
-				$smtp_username = $this->engine->db->get_string('smtp_username');
+				$smtp_username = $this->settings->get_string('smtp_username');
 
 				if (!Ut::is_blank($smtp_username))
 				{
 					// Use SMTP Authentication
 					$mail->SMTPAuth = true;
 					$mail->Username = $smtp_username;
-					$mail->Password = $this->engine->db->get_string('smtp_password');
+					$mail->Password = $this->settings->get_string('smtp_password');
 				}
 
-				$smtp_connection_mode = $this->engine->db->get_string('smtp_connection_mode');
+				$smtp_connection_mode = $this->settings->get_string('smtp_connection_mode');
 
 				if (!Ut::is_blank($smtp_connection_mode))
 				{
 					$mail->SMTPSecure = $smtp_connection_mode;
 				}
 
-				if ($this->engine->db->get_int('smtp_auto_tls'))
+				if ($this->settings->get_int('smtp_auto_tls'))
 				{
 					$mail->SMTPAutoTLS = true;
 				}
 
-				$mail->Port = $this->engine->db->get_int('smtp_port');
-				$mail->Host = $this->engine->db->get_string('smtp_host');		// SMTP server
+				$mail->Port = $this->settings->get_int('smtp_port');
+				$mail->Host = $this->settings->get_string('smtp_host');		// SMTP server
 
 				break;
 		}
@@ -176,11 +189,11 @@ class Email
 
 		try
 		{
-			$mail->addCustomHeader('X-Wacko: ' . $this->engine->db->base_url);
+			$mail->addCustomHeader('X-Wacko: ' . $this->settings->base_url);
 			$mail->addCustomHeader('Auto-Submitted: auto-generated');	// RFC3834
 			$mail->addCustomHeader('X-Auto-Response-Suppress: All');	// Microsoft Exchange
 
-			$abuse_email = $this->engine->db->get_string('abuse_email');
+			$abuse_email = $this->settings->get_string('abuse_email');
 
 			if (!empty($abuse_email))
 			{
@@ -195,7 +208,7 @@ class Email
 			$mail->isHTML(false);										// set email format to plain
 			$mail->ContentType	= 'text/plain';
 			$mail->WordWrap		= 80;
-			$mail->Priority		= $this->engine->db->get_int('email_priority');	// Urgent = 1, Not Urgent = 5, Disable = 0
+			$mail->Priority		= $this->settings->get_int('email_priority');	// Urgent = 1, Not Urgent = 5, Disable = 0
 			$mail->CharSet		= 'utf-8';
 
 			$mail->Subject		= $subject;

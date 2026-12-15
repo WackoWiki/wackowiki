@@ -1,0 +1,69 @@
+#!/usr/bin/env php
+<?php
+
+if (PHP_SAPI !== 'cli')
+{
+	exit(1);
+}
+
+$source_directory = dirname(__DIR__);
+
+require_once $source_directory . '/class/cli_bootstrap.php';
+
+try
+{
+	CliBootstrap::initialize($source_directory);
+
+	$argv = $_SERVER['argv'] ?? [];
+
+	if (!is_array($argv))
+	{
+		throw new RuntimeException('The command-line arguments are not available.');
+	}
+
+	$arguments = [];
+
+	foreach (array_slice($argv, 1) as $argument)
+	{
+		if (!is_string($argument))
+		{
+			throw new RuntimeException('The command-line arguments are not readable.');
+		}
+
+		$arguments[] = $argument;
+	}
+
+	try
+	{
+		$options = MailQueueApplication::options($arguments);
+	}
+	catch (InvalidArgumentException $error)
+	{
+		fwrite(STDERR, $error->getMessage() . "\n" . MailQueueApplication::usage());
+		exit(2);
+	}
+
+	if ($options['help'])
+	{
+		echo MailQueueApplication::usage();
+		exit(0);
+	}
+
+	$db = new Settings();
+	$queue = new MailQueue($db);
+	$transport = new EmailTransport($db);
+	$policy = new NullMailDispatchPolicy();
+	$worker = new MailWorker($queue, $transport, $policy);
+	$owner = (gethostname() ?: 'unknown') . ':' . getmypid();
+	$application = new MailQueueApplication($worker, $owner, time());
+	$result = $application->run($options);
+
+	echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
+	exit(0);
+}
+catch (Throwable $error)
+{
+	error_log('[Mail queue] ' . $error->getMessage());
+	fwrite(STDERR, "The mail queue command failed; see the server error log.\n");
+	exit(1);
+}

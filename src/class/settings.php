@@ -5,6 +5,8 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+require_once __DIR__ . '/mailconfiguration.php';
+
 /**
  * The configuration of the wiki.
  *
@@ -301,7 +303,7 @@ if (!defined('IN_WACKO'))
  * @property mixed	$wacko_patchlevel              The value of the configuration.
  * @implements ArrayAccess<string, mixed>
  */
-class Settings extends Dbal implements ArrayAccess
+class Settings extends Dbal implements ArrayAccess, MailConfiguration
 {
 	/**
 	 * The keys of the configuration that the wiki has changed.

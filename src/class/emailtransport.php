@@ -8,21 +8,23 @@ require_once __DIR__ . '/mailtransport.php';
  */
 final class EmailTransport implements MailTransport
 {
-	public function __construct(private Wacko $engine)
+	public function __construct(private Wacko|Settings $engine)
 	{
 	}
 
 	public function send(MailMessage $message): MailTransportResult
 	{
-		$mail = new Email($this->engine);
+		$engine = $this->engine;
+		$settings = $engine instanceof Wacko ? $engine->db : $engine;
+		$mail = new Email($engine);
 
 		try
 		{
 			$ok = $mail->php_mailer(
 				$message->email_to,
 				$message->name_to,
-				$message->email_from ?? $this->engine->db->get_string('noreply_email'),
-				$message->name_from ?? $this->engine->db->get_string('email_from'),
+				$message->email_from ?? $settings->get_string('noreply_email'),
+				$message->name_from ?? $settings->get_string('email_from'),
 				$message->subject,
 				$message->body,
 				$message->headers

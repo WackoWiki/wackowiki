@@ -37,58 +37,6 @@ ob_start();
 // don't let cookies ever interfere with request vars
 $_REQUEST = array_merge($_GET, $_POST);
 
-// install php class autoloader
-$autoload_map = null;
-
-spl_autoload_register(function(string $name) use (&$autoload_map)
-{
-	// Composer Autoloader
-	if (file_exists(__DIR__ . '/../vendor/autoload.php'))
-	{
-		require_once __DIR__ . '/../vendor/autoload.php';
-	}
-
-	if ($autoload_map === null)
-	{
-		$autoload_map = [];
-
-		$autoload = file(CONFIG_DIR . '/autoload.conf');
-
-		// The wiki has no map of the classes: the classes of the wiki
-		// cannot be loaded.
-		if ($autoload === false)
-		{
-			return;
-		}
-
-		foreach ($autoload as $line)
-		{
-			if (($line = trim($line)) && ctype_alpha($line[0]))
-			{
-				$parts = preg_split('/\s+/', $line);
-
-				if ($parts === false)
-				{
-					continue;
-				}
-
-				$file = array_shift($parts);
-
-				if (!file_exists($file))
-				{
-					continue;
-				}
-
-				foreach ($parts as $class)
-				{
-					$autoload_map[$class] = $file;
-				}
-			}
-		}
-	}
-
-	if (array_key_exists($name, $autoload_map))
-	{
-		require_once $autoload_map[$name];
-	}
-});
+// install the class loader shared with the command-line tools
+require_once __DIR__ . '/autoloader.php';
+Autoloader::register(dirname(__DIR__), CONFIG_DIR);
