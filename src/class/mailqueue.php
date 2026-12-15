@@ -3,10 +3,8 @@
 require_once __DIR__ . '/mailmessage.php';
 
 /**
- * Durable storage and enqueue deduplication for the mail queue.
- *
- * Worker leasing and transport delivery are deliberately outside this class:
- * Q1 owns the schema, idempotent enqueue and due-candidate reads only.
+ * Durable storage, enqueue deduplication, worker leases and terminal
+ * transitions for the mail queue. Transport delivery lives in MailWorker.
  */
 final class MailQueue
 {
@@ -16,8 +14,15 @@ final class MailQueue
 	public const DEAD = 3;
 	public const EXPIRED = 4;
 	public const SUPPRESSED = 5;
-	public function __construct(private MailQueueDatabase $db)
+	public const SENT = 6;
+	public const EXPIRY_ERROR = 'Message expired before delivery';
+
+	/** @var callable(): string */
+	private $uuid_factory;
+
+	public function __construct(private MailQueueDatabase $db, ?callable $uuid_factory = null)
 	{
+		$this->uuid_factory = $uuid_factory ?? fn (): string => $this->random_uuid();
 	}
 
 	/**
@@ -91,6 +96,156 @@ final class MailQueue
 			: $this->find_by_uuid($message_uuid);
 
 		return $row ?? throw new RuntimeException('The queued message could not be read back.');
+	}
+
+	/**
+	 * Claim one due row atomically. An unexpired lease owned by another worker
+	 * cannot be claimed; an expired lease can be reclaimed safely.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	public function claim(int $queue_id, string $lease_owner, int $now, int $lease_seconds = 120): ?array
+	{
+		$lease_token = $this->uuid();
+		$this->db->sql_query(
+			'UPDATE ' . $this->table() . ' SET ' .
+				'status = ' . self::LEASED . ', ' .
+				'lease_token = ' . $this->db->q($lease_token) . ', ' .
+				'lease_owner = ' . $this->db->q($lease_owner) . ', ' .
+				'lease_expires = ' . $this->db->q($this->db->date($now + $lease_seconds)) . ', ' .
+				'attempts = attempts + 1 ' .
+			'WHERE queue_id = ' . $queue_id . ' ' .
+				'AND status IN (' . self::PENDING . ', ' . self::RETRY . ', ' . self::LEASED . ') ' .
+				'AND available_at <= ' . $this->db->q($this->db->date($now)) . ' ' .
+				'AND (lease_expires IS NULL OR lease_expires <= ' . $this->db->q($this->db->date($now)) . ') ' .
+				'AND (expires_at IS NULL OR expires_at > ' . $this->db->q($this->db->date($now)) . ')'
+		);
+
+		if ($this->db->last_affected_rows() !== 1)
+		{
+			return null;
+		}
+
+		return $this->db->load_single(
+			'SELECT * FROM ' . $this->table() . ' WHERE queue_id = ' . $queue_id .
+				' AND lease_token = ' . $this->db->q($lease_token) . ' LIMIT 1'
+		);
+	}
+
+	/**
+	 * Claim the next due row, skipping candidates another worker claimed first.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	public function claim_next(string $lease_owner, int $now, int $lease_seconds = 120, int $limit = 50): ?array
+	{
+		foreach ($this->due($now, $limit) as $candidate)
+		{
+			$claimed = $this->claim((int) $candidate['queue_id'], $lease_owner, $now, $lease_seconds);
+
+			if ($claimed !== null)
+			{
+				return $claimed;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Complete a leased attempt only when its lease token still matches.
+	 */
+	public function complete(int $queue_id, string $lease_token, int $status, ?string $error, ?string $error_class, int $now, ?int $next_attempt_at = null): bool
+	{
+		if (!in_array($status, [self::SENT, self::RETRY, self::DEAD, self::EXPIRED, self::SUPPRESSED], true))
+		{
+			throw new InvalidArgumentException('The queue completion status is invalid.');
+		}
+
+		$guard = 'queue_id = ' . $queue_id . ' AND lease_token = ' . $this->db->q($lease_token);
+
+		if ($status === self::SENT)
+		{
+			$this->db->sql_query('DELETE FROM ' . $this->table() . ' WHERE ' . $guard);
+
+			return $this->db->last_affected_rows() === 1;
+		}
+
+		$error = $error !== null && $error !== '' ? mb_substr($error, 0, 2000) : null;
+		$lease_reset = 'lease_token = NULL, lease_owner = NULL, lease_expires = NULL, last_attempt_at = ' . $this->db->q($this->db->date($now));
+
+		if ($status === self::RETRY)
+		{
+			$this->db->sql_query(
+				'UPDATE ' . $this->table() . ' SET ' .
+					'status = ' . self::RETRY . ', ' .
+					'available_at = ' . $this->db->q($this->db->date($next_attempt_at ?? $now)) . ', ' .
+					'last_error = ' . $this->value($error) . ', ' .
+					'last_error_class = ' . $this->value($error_class) . ', ' .
+					$lease_reset . ' WHERE ' . $guard
+			);
+		}
+		else
+		{
+			// Terminal rows retain only non-sensitive audit metadata.
+			$this->db->sql_query(
+				'UPDATE ' . $this->table() . ' SET ' .
+					'status = ' . $status . ', ' .
+					'recipient_email = \'\', recipient_name = \'\', ' .
+					'sender_email = NULL, sender_name = NULL, ' .
+					'subject = \'\', body = \'\', headers_json = \'[]\', context_json = \'{}\', ' .
+					'last_error = ' . $this->value($error) . ', ' .
+					'last_error_class = ' . $this->value($error_class) . ', ' .
+					$lease_reset . ' WHERE ' . $guard
+			);
+		}
+
+		return $this->db->last_affected_rows() === 1;
+	}
+
+	/**
+	 * Expire a bounded set of rows whose delivery deadline has passed. An
+	 * active lease is left alone; an abandoned lease can be expired safely.
+	 * Every transition is conditional, so a concurrent claim cannot be stolen.
+	 *
+	 * @return list<int> The ids of the rows this call expired.
+	 */
+	public function expire_due(int $now, int $limit = 50): array
+	{
+		$limit = max(1, min(100, $limit));
+		$date = $this->db->q($this->db->date($now));
+		$eligible = '(status IN (' . self::PENDING . ', ' . self::RETRY . ') OR ' .
+			'(status = ' . self::LEASED . ' AND (lease_expires IS NULL OR lease_expires <= ' . $date . ')))';
+		$candidates = $this->db->load_all(
+			'SELECT queue_id FROM ' . $this->table() . ' ' .
+			'WHERE expires_at <= ' . $date . ' AND ' . $eligible . ' ' .
+			'ORDER BY priority ASC, created ASC, queue_id ASC LIMIT ' . $limit
+		);
+		$expired = [];
+
+		foreach ($candidates as $candidate)
+		{
+			$queue_id = (int) $candidate['queue_id'];
+			$this->db->sql_query(
+				'UPDATE ' . $this->table() . ' SET ' .
+					'status = ' . self::EXPIRED . ', ' .
+					'recipient_email = \'\', recipient_name = \'\', ' .
+					'sender_email = NULL, sender_name = NULL, ' .
+					'subject = \'\', body = \'\', headers_json = \'[]\', context_json = \'{}\', ' .
+					'last_error = ' . $this->db->q(self::EXPIRY_ERROR) . ', ' .
+					'last_error_class = \'expiry\', ' .
+					'lease_token = NULL, lease_owner = NULL, lease_expires = NULL, ' .
+					'last_attempt_at = ' . $date . ' ' .
+				'WHERE queue_id = ' . $queue_id . ' AND expires_at <= ' . $date . ' AND ' . $eligible
+			);
+
+			if ($this->db->last_affected_rows() === 1)
+			{
+				$expired[] = $queue_id;
+			}
+		}
+
+		return $expired;
 	}
 
 	/**
@@ -168,6 +323,11 @@ final class MailQueue
 	}
 
 	private function uuid(): string
+	{
+		return ($this->uuid_factory)();
+	}
+
+	private function random_uuid(): string
 	{
 		$bytes = Ut::random_bytes(16);
 		$bytes[6] = chr((ord($bytes[6]) & 0x0f) | 0x40);

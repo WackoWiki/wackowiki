@@ -1,0 +1,172 @@
+<?php
+
+require_once __DIR__ . '/mailqueue.php';
+require_once __DIR__ . '/mailtransport.php';
+require_once __DIR__ . '/maildispatchpolicy.php';
+
+/**
+ * Claim and deliver queued messages with at-least-once semantics.
+ */
+final class MailWorker
+{
+	public function __construct(
+		private MailQueue $queue,
+		private MailTransport $transport,
+		private MailDispatchPolicy $policy,
+		private int $max_attempts = 8,
+		private int $lease_seconds = 120,
+	) {
+		if ($max_attempts < 1 || $lease_seconds < 1)
+		{
+			throw new InvalidArgumentException('The worker limits must be positive.');
+		}
+	}
+
+	/**
+	 * Process one bounded batch and return the outcome of every claim.
+	 *
+	 * @return list<array{queue_id: int, status: string, error: string|null}>
+	 */
+	public function run_once(string $owner, int $now, int $limit = 50): array
+	{
+		$limit = max(1, min(100, $limit));
+		$outcomes = [];
+
+		foreach ($this->queue->expire_due($now, $limit) as $queue_id)
+		{
+			$outcomes[] = [
+				'queue_id' => $queue_id,
+				'status' => 'expired',
+				'error' => MailQueue::EXPIRY_ERROR,
+			];
+		}
+
+		for ($i = count($outcomes); $i < $limit; $i++)
+		{
+			$row = $this->queue->claim_next($owner, $now, $this->lease_seconds);
+
+			if ($row === null)
+			{
+				break;
+			}
+
+			try
+			{
+				$message = $this->message($row);
+
+				if (!$this->policy->allows($message, $now))
+				{
+					$outcomes[] = $this->finish($row, MailQueue::SUPPRESSED, 'Dispatch policy suppressed the message', 'policy', $now);
+					continue;
+				}
+
+				$result = $this->transport->send($message);
+			}
+			catch (Throwable $error)
+			{
+				$result = MailTransportResult::retry($error->getMessage(), $error::class);
+			}
+
+			if ($result->status === MailTransportResult::SENT)
+			{
+				$outcomes[] = $this->finish($row, MailQueue::SENT, null, null, $now);
+				continue;
+			}
+
+			$status = $result->status === MailTransportResult::DEAD || $row['attempts'] >= $this->max_attempts
+				? MailQueue::DEAD
+				: MailQueue::RETRY;
+			$outcomes[] = $this->finish($row, $status, $result->error, $result->error_class, $now);
+		}
+
+		return $outcomes;
+	}
+
+	/**
+	 * Backoff in seconds, capped at one day.
+	 */
+	public static function retry_delay(int $attempts): int
+	{
+		$delays = [60, 300, 900, 3600, 14400, 43200, 86400];
+		$index = max(0, min(count($delays) - 1, $attempts - 1));
+
+		return $delays[$index];
+	}
+
+	/**
+	 * @param array<string, mixed> $row
+	 * @return array{queue_id: int, status: string, error: string|null}
+	 */
+	private function finish(array $row, int $status, ?string $error, ?string $error_class, int $now): array
+	{
+		$next_attempt_at = $status === MailQueue::RETRY
+			? $now + self::retry_delay((int) $row['attempts'])
+			: null;
+		$complete = $this->queue->complete(
+			(int) $row['queue_id'],
+			(string) $row['lease_token'],
+			$status,
+			$error,
+			$error_class,
+			$now,
+			$next_attempt_at
+		);
+		$names = [
+			MailQueue::SENT => 'sent',
+			MailQueue::RETRY => 'retry',
+			MailQueue::DEAD => 'dead',
+			MailQueue::EXPIRED => 'expired',
+			MailQueue::SUPPRESSED => 'suppressed',
+		];
+
+		return [
+			'queue_id' => (int) $row['queue_id'],
+			'status' => $complete ? $names[$status] : 'stale',
+			'error' => $error,
+		];
+	}
+
+	/**
+	 * @param array<string, mixed> $row
+	 */
+	private function message(array $row): MailMessage
+	{
+		return new MailMessage(
+			kind: MailKind::from($row['kind']),
+			email_to: $row['recipient_email'],
+			name_to: $row['recipient_name'],
+			subject: $row['subject'],
+			body: $row['body'],
+			headers: json_decode($row['headers_json'], true, 512, JSON_THROW_ON_ERROR),
+			email_from: $row['sender_email'],
+			name_from: $row['sender_name'],
+			recipient_user_id: (int) $row['recipient_user_id'] ?: null,
+			page_id: (int) $row['page_id'],
+			object_id: (int) $row['object_id'],
+			revision_id: (int) $row['revision_id'],
+			locale: $row['locale'],
+			dedupe_key: $row['dedupe_hash'],
+			digest_key: $row['digest_key'],
+			available_at: $this->timestamp($row['available_at']),
+			expires_at: $this->timestamp($row['expires_at']),
+			context: json_decode($row['context_json'], true, 512, JSON_THROW_ON_ERROR),
+		);
+	}
+
+	private function timestamp(?string $value): ?int
+	{
+		if ($value === null)
+		{
+			return null;
+		}
+
+		$timestamp = strtotime($value . ' UTC');
+
+		if ($timestamp === false)
+		{
+			throw new RuntimeException('The queue holds an invalid timestamp.');
+		}
+
+		return $timestamp;
+	}
+}

@@ -141,6 +141,11 @@ abstract class Dbal implements MailQueueDatabase // need to be extended by Setti
 		return $this->table_prefix;
 	}
 
+	public function last_affected_rows(): int
+	{
+		return $this->affected_rows;
+	}
+
 	/**
 	 * The driver of the database.
 	 *
