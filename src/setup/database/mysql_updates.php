@@ -4,6 +4,7 @@
  * it includes.
  *
  * @var array<string, mixed>	$config
+ * @var string	$tbl_mail_queue
  */
 
 /*
@@ -105,6 +106,12 @@ $create_index_page_parent_id_r6_3_10 = "CREATE INDEX idx_parent_id ON {$pref}pag
 
 // WATCH
 
+// The durable mail queue. The statement is derived from the production schema
+// so the new installation and the upgrade cannot drift apart. The update file
+// is also loaded on its own by the schema checks and by upgrade tooling.
+require __DIR__ . '/mysql.php';
+
+$create_mail_queue_r6_3_3 = str_replace('CREATE TABLE', 'CREATE TABLE IF NOT EXISTS', $tbl_mail_queue);
 
 // WORD
 

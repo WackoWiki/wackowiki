@@ -82,6 +82,12 @@ if (!isset($tables, $directories))
 			'order'	=> 'log_time',
 			'limit'	=> 1000
 		],
+		$prefix . 'mail_queue' => [
+			'name'	=> $prefix . 'mail_queue',
+			'where'	=> false,
+			'order'	=> 'queue_id',
+			'limit'	=> 1000
+		],
 		$prefix . 'menu' => [
 			'name'	=> $prefix . 'menu',
 			'where'	=> false,

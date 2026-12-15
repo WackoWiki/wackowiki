@@ -151,6 +151,48 @@ $tbl_log =
 		KEY idx_time (log_time)
 	) {$engine} COMMENT='' {$charset} {$collation}";
 
+$tbl_mail_queue =
+	"CREATE TABLE {$pref}mail_queue (
+		queue_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+		message_uuid CHAR(36) NOT NULL,
+		dedupe_hash CHAR(64) NULL,
+		kind VARCHAR(40) NOT NULL,
+		priority INTEGER NOT NULL DEFAULT 50,
+		status SMALLINT(6) NOT NULL DEFAULT 0,
+		digest_key VARCHAR(255) NULL,
+		recipient_email VARCHAR(254) NOT NULL,
+		recipient_name VARCHAR(255) NOT NULL DEFAULT '',
+		recipient_user_id INT(10) UNSIGNED NOT NULL DEFAULT 0,
+		sender_email VARCHAR(254) NULL,
+		sender_name VARCHAR(255) NULL,
+		subject TEXT NOT NULL,
+		body MEDIUMTEXT NOT NULL,
+		headers_json TEXT NOT NULL,
+		context_json TEXT NOT NULL,
+		locale VARCHAR(5) NULL,
+		page_id INT(10) UNSIGNED NOT NULL DEFAULT 0,
+		object_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+		revision_id BIGINT UNSIGNED NOT NULL DEFAULT 0,
+		created DATETIME NULL DEFAULT NULL,
+		available_at DATETIME NULL DEFAULT NULL,
+		expires_at DATETIME NULL DEFAULT NULL,
+		sent_at DATETIME NULL DEFAULT NULL,
+		lease_token CHAR(64) NULL,
+		lease_owner VARCHAR(100) NULL,
+		lease_expires DATETIME NULL DEFAULT NULL,
+		attempts SMALLINT(6) NOT NULL DEFAULT 0,
+		last_error TEXT NULL,
+		last_error_class VARCHAR(100) NULL,
+		last_attempt_at DATETIME NULL DEFAULT NULL,
+		PRIMARY KEY (queue_id),
+		UNIQUE KEY idx_message_uuid (message_uuid),
+		UNIQUE KEY idx_dedupe_hash (dedupe_hash),
+		KEY idx_due (status, available_at, priority, created),
+		KEY idx_lease (status, lease_expires),
+		KEY idx_recipient_user (recipient_user_id),
+		KEY idx_page (page_id)
+	) {$engine} COMMENT='' {$charset} {$collation}";
+
 $tbl_menu =
 	"CREATE TABLE {$pref}menu (
 		menu_id INT(10) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -440,6 +482,7 @@ $tbl_external_link_drop			= "DROP TABLE IF EXISTS {$pref}external_link";
 $tbl_file_drop					= "DROP TABLE IF EXISTS {$pref}file";
 $tbl_file_link_drop				= "DROP TABLE IF EXISTS {$pref}file_link";
 $tbl_log_drop					= "DROP TABLE IF EXISTS {$pref}log";
+$tbl_mail_queue_drop			= "DROP TABLE IF EXISTS {$pref}mail_queue";
 $tbl_page_drop					= "DROP TABLE IF EXISTS {$pref}page";
 $tbl_page_fts_drop				= "DROP TABLE IF EXISTS {$pref}page_fts"; // dummy SQLite only
 $tbl_page_link_drop				= "DROP TABLE IF EXISTS {$pref}page_link";

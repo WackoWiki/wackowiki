@@ -5,6 +5,8 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+require_once __DIR__ . '/mailqueuedatabase.php';
+
 /**
  * The data layer of the wiki.
  *
@@ -30,7 +32,7 @@ if (!defined('IN_WACKO'))
  * @property string	$db_charset		The character set of the database.
  * @property string	$table_prefix	The prefix of the tables of the database.
  */
-abstract class Dbal // need to be extended by Settings to be usable
+abstract class Dbal implements MailQueueDatabase // need to be extended by Settings to be usable
 {
 	const SQL_DATE_FORMAT = 'Y-m-d H:i:s';
 	const SQL_DATE_NULL = '0000-00-00 00:00:00';
@@ -122,6 +124,21 @@ abstract class Dbal // need to be extended by Settings to be usable
 	{
 		// Missing config keys must not raise a notice (see e.g. 'csp_nonce')
 		return $this->config[$name] ?? null;
+	}
+
+	public function driver_name(): string
+	{
+		return $this->db_driver;
+	}
+
+	public function is_sqlite(): bool
+	{
+		return $this->is_sqlite;
+	}
+
+	public function table_prefix(): string
+	{
+		return $this->table_prefix;
 	}
 
 	/**

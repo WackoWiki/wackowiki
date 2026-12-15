@@ -149,6 +149,48 @@ $tbl_log = <<<STR
 	CREATE INDEX "log_idx_user_id" ON "{$pref}log" ("user_id");
 	STR;
 
+$tbl_mail_queue = <<<STR
+	CREATE TABLE "{$pref}mail_queue" (
+		"queue_id" INTEGER PRIMARY KEY AUTOINCREMENT,
+		"message_uuid" CHAR(36) NOT NULL,
+		"dedupe_hash" CHAR(64) NULL,
+		"kind" VARCHAR(40) NOT NULL,
+		"priority" INTEGER NOT NULL DEFAULT 50,
+		"status" SMALLINT NOT NULL DEFAULT 0,
+		"digest_key" VARCHAR(255) NULL,
+		"recipient_email" VARCHAR(254) NOT NULL,
+		"recipient_name" VARCHAR(255) NOT NULL DEFAULT '',
+		"recipient_user_id" INTEGER NOT NULL DEFAULT 0,
+		"sender_email" VARCHAR(254) NULL,
+		"sender_name" VARCHAR(255) NULL,
+		"subject" TEXT NOT NULL,
+		"body" TEXT NOT NULL,
+		"headers_json" TEXT NOT NULL,
+		"context_json" TEXT NOT NULL,
+		"locale" VARCHAR(5) NULL,
+		"page_id" INTEGER NOT NULL DEFAULT 0,
+		"object_id" INTEGER NOT NULL DEFAULT 0,
+		"revision_id" INTEGER NOT NULL DEFAULT 0,
+		"created" DATETIME NULL,
+		"available_at" DATETIME NULL,
+		"expires_at" DATETIME NULL,
+		"sent_at" DATETIME NULL,
+		"lease_token" CHAR(64) NULL,
+		"lease_owner" VARCHAR(100) NULL,
+		"lease_expires" DATETIME NULL,
+		"attempts" SMALLINT NOT NULL DEFAULT 0,
+		"last_error" TEXT NULL,
+		"last_error_class" VARCHAR(100) NULL,
+		"last_attempt_at" DATETIME NULL
+	);
+	CREATE UNIQUE INDEX "mail_queue_idx_message_uuid" ON "{$pref}mail_queue" ("message_uuid");
+	CREATE UNIQUE INDEX "mail_queue_idx_dedupe_hash" ON "{$pref}mail_queue" ("dedupe_hash");
+	CREATE INDEX "mail_queue_idx_due" ON "{$pref}mail_queue" ("status", "available_at", "priority", "created");
+	CREATE INDEX "mail_queue_idx_lease" ON "{$pref}mail_queue" ("status", "lease_expires");
+	CREATE INDEX "mail_queue_idx_recipient_user" ON "{$pref}mail_queue" ("recipient_user_id");
+	CREATE INDEX "mail_queue_idx_page" ON "{$pref}mail_queue" ("page_id");
+	STR;
+
 $tbl_menu = <<<STR
 	CREATE TABLE "{$pref}menu" (
 		"menu_id" INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -470,6 +512,7 @@ $tbl_external_link_drop			= "DROP TABLE IF EXISTS {$pref}external_link";
 $tbl_file_drop					= "DROP TABLE IF EXISTS {$pref}file";
 $tbl_file_link_drop				= "DROP TABLE IF EXISTS {$pref}file_link";
 $tbl_log_drop					= "DROP TABLE IF EXISTS {$pref}log";
+$tbl_mail_queue_drop			= "DROP TABLE IF EXISTS {$pref}mail_queue";
 $tbl_page_drop					= "DROP TABLE IF EXISTS {$pref}page";
 $tbl_page_fts_drop				= "DROP TABLE IF EXISTS {$pref}page_fts";
 $tbl_page_link_drop				= "DROP TABLE IF EXISTS {$pref}page_link";
