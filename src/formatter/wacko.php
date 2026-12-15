@@ -31,7 +31,9 @@ for ($i = 2; $i < count($texts); $i = $i + 2)
 }
 
 $wtext	= preg_replace_callback($parser->MIDDLE_REGEX, [&$parser, 'wacko_middleprocess'], $wtext) ?? $wtext;
+$wtext	= $parser->prepare_blockquotes($wtext);
 $wtext	= preg_replace_callback($parser->LONG_REGEX,   [&$parser, 'wacko_callback'],      $wtext) ?? $wtext;
+$wtext	= $parser->normalize_blockquotes($wtext);
 $wtexts	= explode("\u{00FE}\u{00A6}", $wtext);
 $text	= '';
 

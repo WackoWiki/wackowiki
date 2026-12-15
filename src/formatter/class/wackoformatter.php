@@ -59,6 +59,25 @@ class WackoFormatter
 	private string|int|null $tdold_indent_type = null;
 	private string|int|null $old_indent_type = null;
 
+	/**
+	 * The rendering state of the quotations that are open.
+	 *
+	 * @var list<array{
+	 *	closers: list<string>,
+	 *	level: int,
+	 *	type: string|int|null,
+	 *	td_closers: list<string>,
+	 *	td_level: int,
+	 *	td_type: string|int|null,
+	 *	br: bool
+	 * }>
+	 */
+	private array $blockquote_stack = [];
+
+	private const MAX_BLOCKQUOTE_DEPTH = 16;
+	private const BLOCKQUOTE_OPEN = '<!--blockquote:open-->';
+	private const BLOCKQUOTE_CLOSE = '<!--blockquote:close-->';
+
 	/** Block-level HTML tags used to classify <# #> content. */
 	private const BLOCK_TAGS =
 		'div|table|pre|p|ul|ol|dl|form|section|article|blockquote|h[1-6]|fieldset|figure|details|summary|nav|main|aside|header|footer';
@@ -133,8 +152,8 @@ class WackoFormatter
 				  "\(\((\S+?)([ \t]+([^\n]+?))?\)\)|") .
 			// citated  > ... or  >> ...
 			"\n[ \t]*>+[^\n]*|" .
-			// cite text <[...]>
-			"<\[.*?\]>|" .
+			// blockquote delimiters (balanced by prepare_blockquotes())
+			"<\[|\]>|" .
 			// small text ++...++
 			"\+\+\S\+\+|" .
 			"\+\+(\S[^\n]*?\S)\+\+|" .
@@ -766,56 +785,13 @@ class WackoFormatter
 				'</div>';
 		}
 		// blockquote
-		else if (preg_match('/^<\[(.*)\]>$/us', $thing, $matches))
+		else if ($thing === '<[')
 		{
-			// A blockquote is a nested formatting scope. Newlines and forced
-			// breaks inside it must not close indents opened by the caller.
-			$state = [
-				'closers'		=> $this->indent_closers,
-				'level'			=> $this->old_indent_level,
-				'type'			=> $this->old_indent_type,
-				'td_closers'	=> $this->tdindent_closers,
-				'td_level'		=> $this->tdold_indent_level,
-				'td_type'		=> $this->tdold_indent_type,
-				'br'			=> $this->br,
-			];
-
-			$this->indent_closers		= [];
-			$this->old_indent_level		= 0;
-			$this->old_indent_type		= null;
-			$this->tdindent_closers		= [];
-			$this->tdold_indent_level	= 0;
-			$this->tdold_indent_type	= null;
-
-			try
-			{
-				// Parse only the body. The outer wrappers are added after the
-				// inner formatting scope has been closed.
-				$result = preg_replace_callback(
-					$this->LONG_REGEX,
-					$callback,
-					$matches[1]
-					);
-
-				// Close containers opened inside the quotation, while its
-				// private indentation state is still active.
-				$result .= $this->indent_close();
-
-				$result = (string) preg_replace('/^(?:<br>\s*)+/i', '', $result);
-				$result = (string) preg_replace('/(?:<br>\s*)+$/i', '', $result);
-			}
-			finally
-			{
-				$this->indent_closers		= $state['closers'];
-				$this->old_indent_level		= $state['level'];
-				$this->old_indent_type		= $state['type'];
-				$this->tdindent_closers		= $state['td_closers'];
-				$this->tdold_indent_level	= $state['td_level'];
-				$this->tdold_indent_type	= $state['td_type'];
-				$this->br					= $state['br'];
-			}
-
-			return '<blockquote>' . $result . '</blockquote>';
+			return $this->open_blockquote();
+		}
+		else if ($thing === ']>')
+		{
+			return $this->close_blockquote();
 		}
 		// super
 		else if (preg_match('/^\^\^(.*)\^\^$/u', $thing, $matches))
@@ -1207,6 +1183,139 @@ class WackoFormatter
 
 		// if we reach this point, it must have been an accident.
 		return Ut::html($thing);
+	}
+
+	/**
+	 * Mark the balanced quotation delimiters and escape every other one.
+	 *
+	 * The formatter recognizes `<[` and `]>` as separate tokens. This scan
+	 * decides which of them form a bounded pair before the callback pass runs.
+	 * Protected code regions have already left the text at this point, so quote
+	 * delimiters inside code cannot affect the stack.
+	 */
+	public function prepare_blockquotes(string $text): string
+	{
+		if (!str_contains($text, '<[') && !str_contains($text, ']>'))
+		{
+			return $text;
+		}
+
+		preg_match_all('/<\[|\]>/', $text, $matches, PREG_OFFSET_CAPTURE);
+
+		/** @var list<array{delimiter: string, position: int, valid: bool}> $events */
+		$events = [];
+		/** @var list<int> $stack */
+		$stack = [];
+
+		foreach ($matches[0] as $match)
+		{
+			$delimiter = $match[0];
+			$position = $match[1];
+			$valid = false;
+
+			if ($delimiter === '<[')
+			{
+				$valid = count($stack) < self::MAX_BLOCKQUOTE_DEPTH
+					&& ($stack === [] || $events[$stack[count($stack) - 1]]['valid']);
+				$stack[] = count($events);
+			}
+			else if ($stack)
+			{
+				$open = array_pop($stack);
+				$valid = $events[$open]['valid'];
+			}
+
+			$events[] = [
+				'delimiter'	=> $delimiter,
+				'position'	=> $position,
+				'valid'		=> $valid,
+			];
+		}
+
+		// An opening delimiter without its closing delimiter is ordinary text.
+		$unclosed = $stack;
+		$output = '';
+		$offset = 0;
+
+		foreach ($events as $index => $event)
+		{
+			$valid = $event['valid'] && !in_array($index, $unclosed, true);
+			$output .= substr($text, $offset, $event['position'] - $offset);
+			$output .= $valid
+				? $event['delimiter']
+				: ($event['delimiter'] === '<[' ? '&lt;[' : ']&gt;');
+			$offset = $event['position'] + strlen($event['delimiter']);
+		}
+
+		return $output . substr($text, $offset);
+	}
+
+	/**
+	 * Trim boundary breaks from generated quotations and remove their markers.
+	 */
+	public function normalize_blockquotes(string $text): string
+	{
+		$text = preg_replace(
+			'/' . self::BLOCKQUOTE_OPEN . '<blockquote>(?:<br>\s*)+/i',
+			self::BLOCKQUOTE_OPEN . '<blockquote>',
+			$text
+		) ?? $text;
+		$text = preg_replace(
+			'/(?:<br>\s*)+<\/blockquote>' . self::BLOCKQUOTE_CLOSE . '/i',
+			'</blockquote>' . self::BLOCKQUOTE_CLOSE,
+			$text
+		) ?? $text;
+
+		return str_replace([self::BLOCKQUOTE_OPEN, self::BLOCKQUOTE_CLOSE], '', $text);
+	}
+
+	/**
+	 * Open a quotation with an independent indentation scope.
+	 */
+	private function open_blockquote(): string
+	{
+		$this->blockquote_stack[] = [
+			'closers'		=> $this->indent_closers,
+			'level'			=> $this->old_indent_level,
+			'type'			=> $this->old_indent_type,
+			'td_closers'	=> $this->tdindent_closers,
+			'td_level'		=> $this->tdold_indent_level,
+			'td_type'		=> $this->tdold_indent_type,
+			'br'			=> $this->br,
+		];
+
+		$this->indent_closers = [];
+		$this->old_indent_level = 0;
+		$this->old_indent_type = null;
+		$this->tdindent_closers = [];
+		$this->tdold_indent_level = 0;
+		$this->tdold_indent_type = null;
+
+		return self::BLOCKQUOTE_OPEN . '<blockquote>';
+	}
+
+	/**
+	 * Close the innermost quotation and restore its caller's scope.
+	 */
+	private function close_blockquote(): string
+	{
+		if ($this->blockquote_stack === [])
+		{
+			return ']&gt;';
+		}
+
+		$result = $this->indent_close();
+		$state = array_pop($this->blockquote_stack);
+
+		$this->indent_closers = $state['closers'];
+		$this->old_indent_level = $state['level'];
+		$this->old_indent_type = $state['type'];
+		$this->tdindent_closers = $state['td_closers'];
+		$this->tdold_indent_level = $state['td_level'];
+		$this->tdold_indent_type = $state['td_type'];
+		$this->br = $state['br'];
+
+		return $result . '</blockquote>' . self::BLOCKQUOTE_CLOSE;
 	}
 
 	/**
