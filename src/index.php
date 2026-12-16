@@ -67,7 +67,9 @@ switch ($route['route'])
 		// NEVER BEEN HERE
 
 	case 'static':
-		$http->sendfile($route['static'], null, $route['age']);
+		// A static path comes from the request. It may only be read below
+		// the public directory declared by the matching router rule.
+		$http->sendfile($route['static'], null, $route['age'], $route['static_dir'] ?? '');
 		$http->terminate();
 
 	case 'freecap':

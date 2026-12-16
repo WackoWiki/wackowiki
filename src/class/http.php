@@ -1774,11 +1774,13 @@ class Http implements ResponseLayer
 	 * The path of the file can also be the code of an error: the answer of
 	 * the wiki is then the file of the error.
 	 *
-	 * @param int|string|false  $path     The path of the file or the code of the error.
-	 * @param string|null       $filename The name of the file in the answer.
-	 * @param int|null          $age      The lifetime of the file in the cache of the browser.
+	 * @param int|string|false  $path      The path of the file or the code of the error.
+	 * @param string|null       $filename  The name of the file in the answer.
+	 * @param int|null          $age       The lifetime of the file in the cache of the browser.
+	 * @param string|null       $directory The public directory that the file must stay in.
+	 *                                     Required for a path that comes from the request.
 	 */
-	public function sendfile(int|string|false $path, ?string $filename = null, ?int $age = null): void
+	public function sendfile(int|string|false $path, ?string $filename = null, ?int $age = null, ?string $directory = null): void
 	{
 		// Static responses replace the regular response headers, but session
 		// cookies must survive header_remove().
@@ -1803,7 +1805,7 @@ class Http implements ResponseLayer
 		isset($this->sess)  &&  $this->sess->write_close();
 
 		// allow to be called sendfile(404)
-		$code = defined('HTTP_' . $path)? (int) $path : $this->sendfile0((string) $path, $filename, $age);
+		$code = defined('HTTP_' . $path)? (int) $path : $this->sendfile0((string) $path, $filename, $age, $directory);
 
 		if ($code)
 		{
@@ -1821,20 +1823,47 @@ class Http implements ResponseLayer
 	/**
 	 * Send a file of the wiki to the visitor.
 	 *
-	 * @param string        $path     The path of the file.
-	 * @param string|null   $filename The name of the file in the answer.
-	 * @param int|null      $age      The lifetime of the file in the cache of the browser.
+	 * @param string        $path      The path of the file.
+	 * @param string|null   $filename  The name of the file in the answer.
+	 * @param int|null      $age       The lifetime of the file in the cache of the browser.
+	 * @param string|null   $directory The public directory that the file must stay in.
 	 *
 	 * @return int|null     The code of the error, null when the file was sent.
 	 */
-	private function sendfile0(string $path, ?string $filename = null, ?int $age = 31): ?int
+	private function sendfile0(string $path, ?string $filename = null, ?int $age = 31, ?string $directory = null): ?int
 	{
+		// A path that comes from the request must name its public directory.
+		// Reject dot segments before the filesystem canonicalizes them away.
+		// Both separators are rejected so the check behaves the same on every OS.
+		if ($directory !== null
+			&& ($directory === '' || preg_match('`(?:^|[\\\\/])\.\.?(?:[\\\\/]|$)`', $path)))
+		{
+			return 404;
+		}
+
 		clearstatcache();
 		$real_path = realpath($path);
 
 		if ($real_path === false || !@file_exists($real_path))
 		{
 			return 404;
+		}
+
+		if ($directory !== null)
+		{
+			$real_directory = realpath($directory);
+			$prefix = $real_directory === false
+				? ''
+				: rtrim($real_directory, '/\\\\') . DIRECTORY_SEPARATOR;
+
+			// realpath() also resolves symbolic links. The separator at the end
+			// of the prefix keeps /public from accepting /public-private.
+			if ($real_directory === false
+				|| !is_dir($real_directory)
+				|| !str_starts_with($real_path, $prefix))
+			{
+				return 404;
+			}
 		}
 
 		$path = $real_path;
