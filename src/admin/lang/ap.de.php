@@ -1795,4 +1795,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Alle im Log anzeigen',
 	'BbAllowedHintVerbose' => 'Erlaubten Verkehr wird nur protokolliert, wenn das ausführliche Logging aktiviert ist. Umschalten Sie logging_mode=verbose in den Einstellungen, um zu sehen, was durchläuft.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'E-Mail-Warteschlange',
+		'title' => 'Zustand der E-Mail-Warteschlange',
+	],
+	'MailQueueCliHint' => 'Führe %1 über cron oder systemd aus, um die Warteschlange abzuarbeiten. Deaktiviere das Einreihen neuer Nachrichten und verarbeite den Rückstand, bevor du zur synchronen Zustellung zurückkehrst.',
+	'MailQueueAsync' => 'Asynchrone Zustellung:',
+	'MailQueueOldest' => 'Älteste wartende Nachricht (UTC):',
+	'MailQueueWorkers' => 'Arbeitsprozesse',
+	'MailQueueNoWorkers' => 'Kein Arbeitsprozess hat bisher einen Lauf gemeldet. Die Tiefe der Warteschlange allein beweist nicht, dass die Zustellung funktioniert.',
+	'MailQueueWorker' => 'Arbeitsprozess',
+	'MailQueueStopped' => 'Angehalten (UTC)',
+	'MailQueueLastResult' => 'Letztes Ergebnis',
+	'MailQueueRecent' => 'Letzte Nachrichten',
+	'MailQueueEmpty' => 'Die Warteschlange ist leer.',
+	'MailQueueAttempts' => 'Versuche',
+	'MailQueueErrorClass' => 'Fehlerklasse',
+	'MailQueueRetryNow' => 'Erneut einreihen',
+	'MailQueueRetryDone' => 'Die Nachricht wurde erneut in die Warteschlange eingereiht. Es wurde keine E-Mail aus dem Administrationsbereich gesendet.',
+	'MailQueueDeleteDone' => 'Die Metadaten der Nachricht im Endzustand wurden gelöscht.',
+	'MailQueueActionFailed' => 'Die Aktion der Warteschlange ist fehlgeschlagen, weil sich der Status der Nachricht geändert hat oder die Aktion nicht zulässig ist.',
+	'MailQueueEnable' => 'Ausgehende E-Mails in Warteschlange einreihen:',
+	'MailQueueEnableInfo' => 'Speichere ausgehende E-Mails für den CLI-Arbeitsprozess, anstatt sie während der Anfrage des Besuchers zu senden. Führe den Arbeitsprozess aus, bevor du diese Option aktivierst.',
+	'TestEmailQueued' => 'Die Test-E-Mail wurde in die Warteschlange eingereiht.<br>Führe den Arbeitsprozess der E-Mail-Warteschlange aus, um sie zuzustellen.',
+	'MassemailQueued' => 'Rundmail in Warteschlange eingereiht',
 ];

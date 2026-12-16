@@ -1443,4 +1443,10 @@ $wacko_translation = [
 									' يبدو أن الخادم الخاص بك يعمل <strong>' . PHP_VERSION . '</strong>.' .
 									'  يجب عليك الترقية إلى إصدار PHP أحدث لكي يعمل WackoWiki بشكل صحيح. ',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'تم وضع تعليمات استرداد كلمة المرور في قائمة الانتظار لتسليمها عبر البريد الإلكتروني.',
+	'EmailConfirmQueued' => 'تم وضع رمز تأكيد البريد الإلكتروني في قائمة الانتظار لتسليمه إلى عنوانك.',
+
+// Notification digests
 ];

@@ -1443,4 +1443,10 @@ $wacko_translation = [
 									' palvelimesi näyttää olevan käynnissä <strong>' . PHP_VERSION . '</strong>.' .
 									'  Sinun pitäisi päivittää uusimpaan PHP versio WackoWiki toimimaan oikein.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Salasanan palautusohje laitettiin jonoon sähköpostitse toimitettavaksi.',
+	'EmailConfirmQueued' => 'Sähköpostin vahvistuskoodi laitettiin jonoon toimitettavaksi osoitteeseesi.',
+
+// Notification digests
 ];

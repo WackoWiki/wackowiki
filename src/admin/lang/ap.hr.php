@@ -1774,4 +1774,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Prikaži sve u dnevniku',
 	'BbAllowedHintVerbose' => 'Dopušteni promet zapisuje se samo kada je uključeno detaljno zapisivanje. U postavkama uključite logging_mode=verbose da biste vidjeli što prolazi.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Red e-pošte',
+		'title' => 'Stanje reda e-pošte',
+	],
+	'MailQueueCliHint' => 'Pokrenite %1 putem cron ili systemd da biste obradili red. Onemogućite dodavanje novih poruka u red i obradite nakupnjene poruke prije povratka na sinkronu isporuku.',
+	'MailQueueAsync' => 'Asinkrona isporuka:',
+	'MailQueueOldest' => 'Najstarija poruka na čekanju (UTC):',
+	'MailQueueWorkers' => 'Radni procesi',
+	'MailQueueNoWorkers' => 'Nijedan radni proces još nije prijavio izvođenje. Sam broj poruka u redu ne dokazuje da isporuka ispravno radi.',
+	'MailQueueWorker' => 'Radni proces',
+	'MailQueueStopped' => 'Zaustavljeno (UTC)',
+	'MailQueueLastResult' => 'Posljednji rezultat',
+	'MailQueueRecent' => 'Nedavne poruke',
+	'MailQueueEmpty' => 'Red je prazan.',
+	'MailQueueAttempts' => 'Pokušaji',
+	'MailQueueErrorClass' => 'Klasa pogreške',
+	'MailQueueRetryNow' => 'Vrati u red',
+	'MailQueueRetryDone' => 'Poruka je vraćena u red. Nijedna e-pošta nije poslana iz administracijskog panela.',
+	'MailQueueDeleteDone' => 'Metapodaci poruke u završnom stanju trajno su izbrisani.',
+	'MailQueueActionFailed' => 'Radnja nad redom nije uspjela jer se stanje poruke promijenilo ili radnja nije dopuštena.',
+	'MailQueueEnable' => 'Stavljaj odlaznu e-poštu u red:',
+	'MailQueueEnableInfo' => 'Pohranite odlaznu e-poštu za CLI radni proces umjesto slanja tijekom zahtjeva posjetitelja. Pokrenite radni proces prije omogućavanja ove mogućnosti.',
+	'TestEmailQueued' => 'Testna e-pošta stavljena je u red.<br>Pokrenite radni proces reda e-pošte da biste je isporučili.',
+	'MassemailQueued' => 'Masovna e-pošta stavljena u red',
 ];

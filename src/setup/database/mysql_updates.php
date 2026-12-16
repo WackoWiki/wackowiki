@@ -5,6 +5,7 @@
  *
  * @var array<string, mixed>	$config
  * @var string	$tbl_mail_queue
+ * @var string	$tbl_mail_worker
  */
 
 /*
@@ -112,6 +113,7 @@ $create_index_page_parent_id_r6_3_10 = "CREATE INDEX idx_parent_id ON {$pref}pag
 require __DIR__ . '/mysql.php';
 
 $create_mail_queue_r6_3_3 = str_replace('CREATE TABLE', 'CREATE TABLE IF NOT EXISTS', $tbl_mail_queue);
+$create_mail_worker_r6_3_3 = str_replace('CREATE TABLE', 'CREATE TABLE IF NOT EXISTS', $tbl_mail_worker);
 
 // WORD
 

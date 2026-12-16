@@ -1791,4 +1791,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Tout afficher dans le journal',
 	'BbAllowedHintVerbose' => 'Le trafic autorisé n\'est enregistré que lorsque la journalisation est activée. Activer/désactiver logging_mode=verbose dans Paramètres pour voir ce qui passe.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'File d’attente des courriels',
+		'title' => 'État de la file d’attente des courriels',
+	],
+	'MailQueueCliHint' => 'Exécutez %1 via cron ou systemd pour vider la file d’attente. Désactivez l’ajout de nouveaux messages et traitez les messages en souffrance avant de revenir à la remise synchrone.',
+	'MailQueueAsync' => 'Remise asynchrone :',
+	'MailQueueOldest' => 'Plus ancien message en attente (UTC) :',
+	'MailQueueWorkers' => 'Processus de traitement',
+	'MailQueueNoWorkers' => 'Aucun processus de traitement n’a encore signalé d’exécution. La profondeur de la file d’attente ne prouve pas à elle seule que la remise fonctionne correctement.',
+	'MailQueueWorker' => 'Processus de traitement',
+	'MailQueueStopped' => 'Arrêté (UTC)',
+	'MailQueueLastResult' => 'Dernier résultat',
+	'MailQueueRecent' => 'Messages récents',
+	'MailQueueEmpty' => 'La file d’attente est vide.',
+	'MailQueueAttempts' => 'Tentatives',
+	'MailQueueErrorClass' => 'Classe d’erreur',
+	'MailQueueRetryNow' => 'Remettre en file d’attente',
+	'MailQueueRetryDone' => 'Le message a été remis en file d’attente. Aucun courriel n’a été envoyé depuis le panneau d’administration.',
+	'MailQueueDeleteDone' => 'Les métadonnées du message dans un état final ont été purgées.',
+	'MailQueueActionFailed' => 'L’action sur la file d’attente a échoué, car l’état du message a changé ou l’action n’est pas autorisée.',
+	'MailQueueEnable' => 'Mettre les courriels sortants en file d’attente :',
+	'MailQueueEnableInfo' => 'Conservez les courriels sortants pour le processus de traitement CLI au lieu de les envoyer pendant la requête du visiteur. Exécutez le processus de traitement avant d’activer cette option.',
+	'TestEmailQueued' => 'Le courriel de test a été mis en file d’attente.<br>Exécutez le processus de traitement de la file d’attente des courriels pour le remettre.',
+	'MassemailQueued' => 'Courriel de masse mis en file d’attente',
 ];

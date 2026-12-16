@@ -1437,4 +1437,10 @@ $wacko_translation = [
 
 	'ErrorMinPHPVersion'		=> 'Ny version-n\'ny PHP dia tsy maintsy mihoatra ny <strong>8.4</strong>, ny serverinao dia toa mampiasa <strong>8.5.8</strong>. Tokony hanampy ny version-n\'ny PHP vaovao kely vao ho mety ny WackoWiki.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Natao tao amin\'ny lahara ny torolàlana fanavaozana ny password mba halefa mailaka.',
+	'EmailConfirmQueued' => 'Natao tao amin\'ny lahara ny kaody fanamarinana ny mailaka mba halefa any amin\'ny adiresinao.',
+
+// Notification digests
 ];

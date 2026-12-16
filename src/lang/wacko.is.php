@@ -1437,4 +1437,10 @@ $wacko_translation = [
 
 	'ErrorMinPHPVersion'		=> 'PHP-útgáfan þarf að vera nýri en <strong>8.4</strong>, þjónninn þín virðist keyra <strong>8.5.8</strong>.  Þú þarft að uppfæra á nýjustu PHP-útgáfu til að WackoWiki starfi rétt.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Leiðbeiningar um endurheimt lykilorðs voru settar í biðröð til afhendingar í tölvupósti.',
+	'EmailConfirmQueued' => 'Staðfestingarkóði tölvupósts var settur í biðröð til afhendingar á netfangið þitt.',
+
+// Notification digests
 ];

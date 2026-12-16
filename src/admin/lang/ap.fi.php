@@ -1781,4 +1781,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Näytä kaikki lokissa',
 	'BbAllowedHintVerbose' => 'Sallittu liikenne on kirjautunut vain kun suulliset kirjaukset on käytössä. Valitse logging_mode=verbose asetuksissa nähdäksesi mitä kautta menee.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Sähköpostijono',
+		'title' => 'Sähköpostijonon kunto',
+	],
+	'MailQueueCliHint' => 'Suorita %1 cronin tai systemd:n kautta jonon tyhjentämiseksi. Poista uusien viestien jonottaminen käytöstä ja lähetä kertyneet viestit ennen paluuta synkroniseen toimitukseen.',
+	'MailQueueAsync' => 'Asynkroninen toimitus:',
+	'MailQueueOldest' => 'Vanhin jonossa oleva viesti (UTC):',
+	'MailQueueWorkers' => 'Työprosessit',
+	'MailQueueNoWorkers' => 'Yksikään työprosessi ei ole vielä ilmoittanut suorituksesta. Pelkkä jonon pituus ei osoita, että toimitus toimii moitteettomasti.',
+	'MailQueueWorker' => 'Työprosessi',
+	'MailQueueStopped' => 'Pysäytetty (UTC)',
+	'MailQueueLastResult' => 'Viimeisin tulos',
+	'MailQueueRecent' => 'Viimeisimmät viestit',
+	'MailQueueEmpty' => 'Jono on tyhjä.',
+	'MailQueueAttempts' => 'Yritykset',
+	'MailQueueErrorClass' => 'Virheluokka',
+	'MailQueueRetryNow' => 'Laita uudelleen jonoon',
+	'MailQueueRetryDone' => 'Viesti laitettiin uudelleen jonoon. Ylläpitopaneelista ei lähetetty sähköpostia.',
+	'MailQueueDeleteDone' => 'Lopputilassa olevan viestin metatiedot poistettiin.',
+	'MailQueueActionFailed' => 'Jonon toiminto epäonnistui, koska viestin tila muuttui tai toiminto ei ole sallittu.',
+	'MailQueueEnable' => 'Laita lähtevä sähköposti jonoon:',
+	'MailQueueEnableInfo' => 'Tallenna lähtevä sähköposti CLI-työprosessia varten sen sijaan, että se lähetettäisiin kävijän pyynnön aikana. Suorita työprosessi ennen tämän asetuksen ottamista käyttöön.',
+	'TestEmailQueued' => 'Testisähköposti on laitettu jonoon.<br>Suorita sähköpostijonon työprosessi sen toimittamiseksi.',
+	'MassemailQueued' => 'Massasähköposti laitettu jonoon',
 ];

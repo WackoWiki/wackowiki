@@ -1443,4 +1443,10 @@ $wacko_translation = [
 	' teie serveril näib olevat <strong>' . PHP_VERSION . '</strong>.' .
 	'  WackoWiki korrektseks toimimiseks peaksite uuema PHP-versiooni peale uuendama.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Parooli taastamise juhised pandi järjekorda e-posti teel kohale toimetamiseks.',
+	'EmailConfirmQueued' => 'E-posti kinnituskood pandi järjekorda sinu aadressile toimetamiseks.',
+
+// Notification digests
 ];

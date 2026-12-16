@@ -1781,4 +1781,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Zobrazit vše v logu',
 	'BbAllowedHintVerbose' => 'Povolené přenosy jsou zaznamenány pouze pokud je zapnuto podrobné zaznamenávání. Zapněte logging_mode=podrobněji v nastavení a zjistěte, co prochází.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Fronta pošty',
+		'title' => 'Stav fronty pošty',
+	],
+	'MailQueueCliHint' => 'Spusťte %1 pomocí cronu nebo systemd, aby se fronta zpracovala. Před návratem k synchronnímu doručování zakažte zařazování nových zpráv a zpracujte nevyřízenou poštu.',
+	'MailQueueAsync' => 'Asynchronní doručování:',
+	'MailQueueOldest' => 'Nejstarší čekající zpráva (UTC):',
+	'MailQueueWorkers' => 'Pracovní procesy',
+	'MailQueueNoWorkers' => 'Žádný pracovní proces zatím neohlásil spuštění. Samotný počet zpráv ve frontě nedokazuje, že doručování funguje správně.',
+	'MailQueueWorker' => 'Pracovní proces',
+	'MailQueueStopped' => 'Zastaveno (UTC)',
+	'MailQueueLastResult' => 'Poslední výsledek',
+	'MailQueueRecent' => 'Nedávné zprávy',
+	'MailQueueEmpty' => 'Fronta je prázdná.',
+	'MailQueueAttempts' => 'Pokusy',
+	'MailQueueErrorClass' => 'Třída chyby',
+	'MailQueueRetryNow' => 'Vrátit do fronty',
+	'MailQueueRetryDone' => 'Zpráva byla vrácena do fronty. Z administračního panelu nebyla odeslána žádná pošta.',
+	'MailQueueDeleteDone' => 'Metadata zprávy v koncovém stavu byla vymazána.',
+	'MailQueueActionFailed' => 'Akce fronty se nezdařila, protože se změnil stav zprávy nebo akce není povolena.',
+	'MailQueueEnable' => 'Zařazovat odchozí poštu do fronty:',
+	'MailQueueEnableInfo' => 'Ukládejte odchozí poštu pro pracovní proces CLI místo jejího odesílání během požadavku návštěvníka. Před povolením této možnosti spusťte pracovní proces.',
+	'TestEmailQueued' => 'Testovací e-mail byl zařazen do fronty.<br>Pro jeho doručení spusťte pracovní proces fronty pošty.',
+	'MassemailQueued' => 'Hromadný e-mail zařazen do fronty',
 ];

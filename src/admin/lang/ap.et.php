@@ -1781,4 +1781,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Vaata kõiki logis',
 	'BbAllowedHintVerbose' => 'Lubatud liiklus logitakse ainult siis, kui üksikasjalik logimine on lubatud. Lülita seadetes logging_mode=verbose, et näha, mis läbib süsteemi.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Postijärjekord',
+		'title' => 'Postijärjekorra seisund',
+	],
+	'MailQueueCliHint' => 'Käivita %1 cron-i või systemd kaudu, et järjekord tühjaks töödelda. Enne sünkroonse kohaletoimetamise juurde naasmist keela uute sõnumite järjekorda lisamine ja töötle kogunenud sõnumid.',
+	'MailQueueAsync' => 'Asünkroonne kohaletoimetamine:',
+	'MailQueueOldest' => 'Vanim ootel sõnum (UTC):',
+	'MailQueueWorkers' => 'Tööprotsessid',
+	'MailQueueNoWorkers' => 'Ükski tööprotsess pole veel käivitumisest teatanud. Järjekorra pikkus üksi ei tõesta, et kohaletoimetamine töötab korralikult.',
+	'MailQueueWorker' => 'Tööprotsess',
+	'MailQueueStopped' => 'Peatatud (UTC)',
+	'MailQueueLastResult' => 'Viimane tulemus',
+	'MailQueueRecent' => 'Hiljutised sõnumid',
+	'MailQueueEmpty' => 'Järjekord on tühi.',
+	'MailQueueAttempts' => 'Katsed',
+	'MailQueueErrorClass' => 'Veaklass',
+	'MailQueueRetryNow' => 'Tagasi järjekorda',
+	'MailQueueRetryDone' => 'Sõnum pandi tagasi järjekorda. Halduspaneelist ei saadetud ühtki e-kirja.',
+	'MailQueueDeleteDone' => 'Lõppolekus oleva sõnumi metaandmed kustutati.',
+	'MailQueueActionFailed' => 'Järjekorra toiming ebaõnnestus, kuna sõnumi olek muutus või toiming pole lubatud.',
+	'MailQueueEnable' => 'Pane väljaminev post järjekorda:',
+	'MailQueueEnableInfo' => 'Salvesta väljaminev post CLI tööprotsessi jaoks, selle asemel et saata see külastaja päringu ajal. Käivita tööprotsess enne selle valiku lubamist.',
+	'TestEmailQueued' => 'Testkiri pandi järjekorda.<br>Selle kohaletoimetamiseks käivita postijärjekorra tööprotsess.',
+	'MassemailQueued' => 'Masskiri pandi järjekorda',
 ];

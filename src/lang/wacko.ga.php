@@ -1445,4 +1445,10 @@ $wacko_translation = [
 	' is cosúil go bhfuil do fhreastalaí ag rith <strong>' . PHP_VERSION . '</strong>.' .
 	'  Ba cheart duat leagan PHP níos nua-áiríte a chosú chun go n-oibreoidh WackoWiki i gceart.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Cuireadh treoir aisghabhála an fhocail faire sa chiú lena seachadadh trí ríomhphost.',
+	'EmailConfirmQueued' => 'Cuireadh cód deimhnithe an ríomhphoist sa chiú lena sheachadadh chuig do sheoladh.',
+
+// Notification digests
 ];

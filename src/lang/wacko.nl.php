@@ -1443,4 +1443,10 @@ $wacko_translation = [
 									' uw server lijkt een <strong>' . PHP_VERSION . '</strong> te draaien.' .
 									'  U moet upgraden naar een recentere PHP-versie om WackoWiki correct te laten werken.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'De instructies voor wachtwoordherstel zijn in de wachtrij geplaatst voor aflevering per e-mail.',
+	'EmailConfirmQueued' => 'De e-mailbevestigingscode is in de wachtrij geplaatst voor aflevering op jouw adres.',
+
+// Notification digests
 ];

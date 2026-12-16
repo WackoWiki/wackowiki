@@ -1777,4 +1777,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => '於日誌中檢視全部',
 	'BbAllowedHintVerbose' => '只有啟用詳細記錄時，才會記錄已允許的流量。若要查看通過的內容，請在設定中將 logging_mode 切換為 verbose。',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => '郵件佇列',
+		'title' => '郵件佇列健全狀態',
+	],
+	'MailQueueCliHint' => '透過 cron 或 systemd 執行 %1 以清空佇列。恢復同步遞送前，請停用新郵件加入佇列，並處理積壓的郵件。',
+	'MailQueueAsync' => '非同步遞送：',
+	'MailQueueOldest' => '最舊的待處理郵件（UTC）：',
+	'MailQueueWorkers' => '工作處理程序',
+	'MailQueueNoWorkers' => '尚無工作處理程序回報執行紀錄。僅憑佇列深度無法證明遞送運作正常。',
+	'MailQueueWorker' => '工作處理程序',
+	'MailQueueStopped' => '已停止（UTC）',
+	'MailQueueLastResult' => '上次結果',
+	'MailQueueRecent' => '最近郵件',
+	'MailQueueEmpty' => '佇列是空的。',
+	'MailQueueAttempts' => '嘗試次數',
+	'MailQueueErrorClass' => '錯誤類別',
+	'MailQueueRetryNow' => '重新加入佇列',
+	'MailQueueRetryDone' => '郵件已重新加入佇列。管理面板未傳送任何郵件。',
+	'MailQueueDeleteDone' => '已清除處於終態的郵件中繼資料。',
+	'MailQueueActionFailed' => '由於郵件狀態已變更或該操作不被允許，佇列操作失敗。',
+	'MailQueueEnable' => '將外寄郵件加入佇列：',
+	'MailQueueEnableInfo' => '將外寄郵件儲存給 CLI 工作處理程序處理，而非在訪客請求期間傳送。啟用此選項前，請先執行工作處理程序。',
+	'TestEmailQueued' => '測試郵件已加入佇列。<br>請執行郵件佇列工作處理程序進行遞送。',
+	'MassemailQueued' => '群發郵件已加入佇列',
 	];

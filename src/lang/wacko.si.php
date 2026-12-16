@@ -1437,4 +1437,10 @@ $wacko_translation = [
 
 	'ErrorMinPHPVersion'		=> 'PHP අනුවාදය <strong>8.4</strong> ට වඩා විශාල විය යුතුය, ඔබගේ සේවාදායකය <strong>8.5.8</strong> ධාවනය කරන බව පෙනේ.  WackoWiki නිවැරදිය ක්‍රියා කිරීමට ඔබ තවත් නව PHP අනුවාදයකට යාවත්කාලීන විය යුතුය.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'මුරපද ප්‍රතිසාධන උපදෙස් විද්‍යුත් තැපෑලෙන් බෙදාහැරීම සඳහා පෝලිමට දමන ලදී.',
+	'EmailConfirmQueued' => 'විද්‍යුත් තැපැල් තහවුරු කිරීමේ කේතය ඔබගේ ලිපිනයට බෙදාහැරීම සඳහා පෝලිමට දමන ලදී.',
+
+// Notification digests
 ];

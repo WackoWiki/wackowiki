@@ -233,6 +233,12 @@ $ap_translation = [
 		'title'		=> 'Bad Behaviour',
 	],
 
+	// Mail queue module
+	'tool_mailqueue'		=> [
+		'name'		=> 'Mail queue',
+		'title'		=> 'Mail queue health',
+	],
+
 	// Registration Approval module
 	'user_approve'		=> [
 		'name'		=> 'Approve',
@@ -896,6 +902,8 @@ $ap_translation = [
 
 	'EnableEmail'				=> 'Enable emails:',
 	'EnableEmailInfo'			=> 'Enable sending of emails.',
+	'MailQueueEnable'			=> 'Queue outgoing mail:',
+	'MailQueueEnableInfo'		=> 'Store outgoing mail for the CLI worker instead of sending it during the visitor request. Run the worker before enabling this option.',
 
 	'EmailIdentitySettings'		=> 'Website Email Identities',
 	'FromEmailName'				=> 'From name:',
@@ -915,6 +923,7 @@ $ap_translation = [
 	'TestEmailSubject'			=> 'Your Wiki is correctly configured to send emails',
 	'TestEmailBody'				=> 'If you received this email, your Wiki is correctly configured to send emails.',
 	'TestEmailMessage'			=> 'The test email has been sent.<br>If you don\'t receive it, please check your email configuration settings.',
+	'TestEmailQueued'			=> 'The test email has been queued.<br>Run the mail queue worker to deliver it.',
 
 	'SmtpSettings'				=> 'SMTP Settings',
 	'SmtpAutoTls'				=> 'Opportunistic TLS:',
@@ -1057,6 +1066,7 @@ $ap_translation = [
 	'MassemailInfo'				=> 'Here you can email a message to either (1) all of your users or (2) all users of a specific group who have enabled receiving of mass emails. An email will be sent out to the administrative email address supplied, with a blind carbon copy (BCC) sent to all recipients. The default setting is to include a maximum of 20 recipients in such an email. If there are more than 20 recipients, additional emails will be sent. If you are emailing a large group of people, please be patient after submitting and do not stop the page halfway through. It is normal for a mass emailing to take a long time. You will be notified when the script has completed.',
 	'LogMassemail'				=> 'Mass email send %1 to group / user ',
 	'MassemailSend'				=> 'Mass email send',
+	'MassemailQueued'			=> 'Mass email queued',
 
 	'NoEmailMessage'			=> 'You must enter a message.',
 	'NoEmailSubject'			=> 'You must specify a subject for your message.',
@@ -1779,5 +1789,23 @@ $ap_translation = [
 	'BbBreakdownAllowed'   => 'Allowed',
 	'BbViewAllInLog'       => 'View all in log',
 	'BbAllowedHintVerbose' => 'Allowed traffic is only logged when verbose logging is enabled. Toggle logging_mode=verbose in Settings to see what passes through.',
+
+	// Mail queue health
+	'MailQueueCliHint' => 'Run %1 from cron or systemd to drain the queue. Disable new enqueueing and drain the backlog before returning to synchronous delivery.',
+	'MailQueueAsync' => 'Asynchronous delivery:',
+	'MailQueueOldest' => 'Oldest pending message (UTC):',
+	'MailQueueWorkers' => 'Workers',
+	'MailQueueNoWorkers' => 'No worker has reported a run yet. Queue depth alone does not prove that delivery is healthy.',
+	'MailQueueWorker' => 'Worker',
+	'MailQueueStopped' => 'Stopped (UTC)',
+	'MailQueueLastResult' => 'Last result',
+	'MailQueueRecent' => 'Recent messages',
+	'MailQueueEmpty' => 'The queue is empty.',
+	'MailQueueAttempts' => 'Attempts',
+	'MailQueueErrorClass' => 'Error class',
+	'MailQueueRetryNow' => 'Requeue',
+	'MailQueueRetryDone' => 'The message was requeued. No mail was sent from the administration panel.',
+	'MailQueueDeleteDone' => 'The terminal message metadata was purged.',
+	'MailQueueActionFailed' => 'The queue action failed because the message state changed or the action is not allowed.',
 
 ];

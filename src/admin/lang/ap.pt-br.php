@@ -1779,4 +1779,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Ver todos no log',
 	'BbAllowedHintVerbose' => 'O tráfego permitido só é registrado quando o registro detalhado estiver ativado. Alterne o logging_mode=verbose nas configurações para ver o que passa.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Fila de e-mails',
+		'title' => 'Integridade da fila de e-mails',
+	],
+	'MailQueueCliHint' => 'Execute %1 pelo cron ou systemd para esvaziar a fila. Desative a inclusão de novas mensagens na fila e envie as mensagens acumuladas antes de voltar à entrega síncrona.',
+	'MailQueueAsync' => 'Entrega assíncrona:',
+	'MailQueueOldest' => 'Mensagem pendente mais antiga (UTC):',
+	'MailQueueWorkers' => 'Processos de trabalho',
+	'MailQueueNoWorkers' => 'Nenhum processo de trabalho relatou uma execução ainda. A profundidade da fila, por si só, não comprova que a entrega está funcionando corretamente.',
+	'MailQueueWorker' => 'Processo de trabalho',
+	'MailQueueStopped' => 'Parado (UTC)',
+	'MailQueueLastResult' => 'Último resultado',
+	'MailQueueRecent' => 'Mensagens recentes',
+	'MailQueueEmpty' => 'A fila está vazia.',
+	'MailQueueAttempts' => 'Tentativas',
+	'MailQueueErrorClass' => 'Classe de erro',
+	'MailQueueRetryNow' => 'Colocar novamente na fila',
+	'MailQueueRetryDone' => 'A mensagem foi recolocada na fila. Nenhum e-mail foi enviado pelo painel de administração.',
+	'MailQueueDeleteDone' => 'Os metadados da mensagem no estado final foram apagados.',
+	'MailQueueActionFailed' => 'A ação da fila falhou porque o estado da mensagem mudou ou a ação não é permitida.',
+	'MailQueueEnable' => 'Colocar e-mails de saída na fila:',
+	'MailQueueEnableInfo' => 'Armazene os e-mails de saída para o processo de trabalho CLI em vez de enviá-los durante a solicitação do visitante. Execute o processo de trabalho antes de ativar esta opção.',
+	'TestEmailQueued' => 'O e-mail de teste foi colocado na fila.<br>Execute o processo de trabalho da fila de e-mails para entregá-lo.',
+	'MassemailQueued' => 'E-mail em massa colocado na fila',
 ];

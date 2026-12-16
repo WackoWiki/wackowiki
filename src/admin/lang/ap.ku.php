@@ -1754,4 +1754,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Hemû li logê bibîne',
 	'BbAllowedHintVerbose' => 'Rêbasê destûbarkirî tenê dema ku tomarkirina hestdar vekirî be tê tomar kirin. Di Sazkamê de logging_mode=verbose were bilêz da hûn bibînin çi derbas dibe.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Rêza e-nameyan',
+		'title' => 'Tenduristiya rêza e-nameyan',
+	],
+	'MailQueueCliHint' => '%1 bi cron an systemd bixebitîne da ku rêzê vala bike. Berî ku vegere şandina hevdem, zêdekirina peyamên nû rawestîne û peyamên kom bûne bişîne.',
+	'MailQueueAsync' => 'Şandina nehevdem:',
+	'MailQueueOldest' => 'Peyama herî kevn a li bendê (UTC):',
+	'MailQueueWorkers' => 'Karker',
+	'MailQueueNoWorkers' => 'Tu karker hîn rapor neda ku xebitiye. Tenê kûrahiya rêzê nîşan nade ku şandin bi awayekî baş dimeşe.',
+	'MailQueueWorker' => 'Karker',
+	'MailQueueStopped' => 'Rawestiyayî (UTC)',
+	'MailQueueLastResult' => 'Encama dawî',
+	'MailQueueRecent' => 'Peyamên dawî',
+	'MailQueueEmpty' => 'Rêz vala ye.',
+	'MailQueueAttempts' => 'Hewldan',
+	'MailQueueErrorClass' => 'Çînê çewtiyê',
+	'MailQueueRetryNow' => 'Veguheztina rêzê',
+	'MailQueueRetryDone' => 'Peyam vegeriya rêzê. Ji panela rêveberiyê tu e-name nehat şandin.',
+	'MailQueueDeleteDone' => 'Daneyên meta yên peyamê yên di rewşa dawî de hatin paqijkirin.',
+	'MailQueueActionFailed' => 'Kiryara rêzê bi ser neket ji ber ku rewşa peyamê guherî an kiryar ne destûrkirî ye.',
+	'MailQueueEnable' => 'E-nameyên derketî bixe rêzê:',
+	'MailQueueEnableInfo' => 'Di şûna şandina wan di dema daxwaza mêvan de, e-nameyên derketî ji bo karkerê CLI tomar bike. Berî ku vê vebijarkê çalak bike, karker bixebitîne.',
+	'TestEmailQueued' => 'E-nameya testê hate dan rêzê.<br>Ji bo radestkirina wê karkerê rêza e-nameyan bixebitîne.',
+	'MassemailQueued' => 'E-nameya giştî hate dan rêzê',
 ];

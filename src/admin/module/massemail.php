@@ -138,7 +138,7 @@ function admin_massemail(Wacko $engine, string $module): void
 			}
 
 			$engine->log(2, 'Massemail send: ' . $mail_subject . ' to group / user ' . $group_id);
-			$engine->set_message($engine->_t('MassemailSend') . ': ' . $mail_subject, 'success');
+			$engine->set_message($engine->_t($engine->db->mail_queue_enabled ? 'MassemailQueued' : 'MassemailSend') . ': ' . $mail_subject, 'success');
 
 			$engine->http->redirect($engine->href());
 		}

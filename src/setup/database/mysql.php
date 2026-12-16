@@ -193,6 +193,19 @@ $tbl_mail_queue =
 		KEY idx_page (page_id)
 	) {$engine} COMMENT='' {$charset} {$collation}";
 
+$tbl_mail_worker =
+	"CREATE TABLE {$pref}mail_worker (
+		worker_id VARCHAR(128) NOT NULL,
+		host VARCHAR(255) NOT NULL DEFAULT '',
+		pid INT(10) UNSIGNED NOT NULL DEFAULT 0,
+		started DATETIME NULL DEFAULT NULL,
+		heartbeat DATETIME NULL DEFAULT NULL,
+		stopped DATETIME NULL DEFAULT NULL,
+		last_result TEXT NOT NULL,
+		PRIMARY KEY (worker_id),
+		KEY idx_heartbeat (heartbeat)
+	) {$engine} COMMENT='' {$charset} {$collation}";
+
 $tbl_menu =
 	"CREATE TABLE {$pref}menu (
 		menu_id INT(10) UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -483,6 +496,7 @@ $tbl_file_drop					= "DROP TABLE IF EXISTS {$pref}file";
 $tbl_file_link_drop				= "DROP TABLE IF EXISTS {$pref}file_link";
 $tbl_log_drop					= "DROP TABLE IF EXISTS {$pref}log";
 $tbl_mail_queue_drop			= "DROP TABLE IF EXISTS {$pref}mail_queue";
+$tbl_mail_worker_drop			= "DROP TABLE IF EXISTS {$pref}mail_worker";
 $tbl_page_drop					= "DROP TABLE IF EXISTS {$pref}page";
 $tbl_page_fts_drop				= "DROP TABLE IF EXISTS {$pref}page_fts"; // dummy SQLite only
 $tbl_page_link_drop				= "DROP TABLE IF EXISTS {$pref}page_link";

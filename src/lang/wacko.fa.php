@@ -1475,4 +1475,10 @@ recovery_password
 									' به نظر می رسد سرور شما یک <strong>' . PHP_VERSION . '</strong> را اجرا می کند.' .
 									'  برای اینکه WackoWiki به درستی کار کند، باید به نسخه جدیدتر PHP ارتقا دهید.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'دستورالعمل بازیابی رمز عبور برای تحویل از طریق ایمیل در صف قرار گرفت.',
+	'EmailConfirmQueued' => 'کد تأیید ایمیل برای تحویل به نشانی شما در صف قرار گرفت.',
+
+// Notification digests
 ];

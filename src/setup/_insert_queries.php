@@ -14,6 +14,7 @@
  * @var string	$tbl_file_link_drop
  * @var string	$tbl_log_drop
  * @var string	$tbl_mail_queue_drop
+ * @var string	$tbl_mail_worker_drop
  * @var string	$tbl_menu_drop
  * @var string	$tbl_page_drop
  * @var string	$tbl_page_fts_drop
@@ -37,6 +38,7 @@
  * @var string	$tbl_file_link
  * @var string	$tbl_log
  * @var string	$tbl_mail_queue
+ * @var string	$tbl_mail_worker
  * @var string	$tbl_menu
  * @var string	$tbl_page
  * @var string	$tbl_page_link
@@ -81,6 +83,7 @@
  * @var string	$create_index_page_parent_id_r6_3_10
  * @var string	$create_index_page_fts_r6_3_10
  * @var string	$create_mail_queue_r6_3_3
+ * @var string	$create_mail_worker_r6_3_3
  */
 
 // Install Query Arrays
@@ -101,6 +104,7 @@ $delete_table[]			= ['file',					$tbl_file_drop];
 $delete_table[]			= ['file_link',				$tbl_file_link_drop];
 $delete_table[]			= ['log',					$tbl_log_drop];
 $delete_table[]			= ['mail_queue',			$tbl_mail_queue_drop];
+$delete_table[]			= ['mail_worker',			$tbl_mail_worker_drop];
 $delete_table[]			= ['menu',					$tbl_menu_drop];
 $delete_table[]			= ['page',					$tbl_page_drop];
 $delete_table[]			= ['page_fts',				$tbl_page_fts_drop];
@@ -129,6 +133,7 @@ $create_table[]			= ['file',					$tbl_file];
 $create_table[]			= ['file_link',				$tbl_file_link];
 $create_table[]			= ['log',					$tbl_log];
 $create_table[]			= ['mail_queue',			$tbl_mail_queue];
+$create_table[]			= ['mail_worker',			$tbl_mail_worker];
 $create_table[]			= ['menu',					$tbl_menu];
 $create_table[]			= ['page',					$tbl_page];
 $create_table[]			= ['page_link',				$tbl_page_link];
@@ -185,6 +190,7 @@ $upgrade['6.3.0'][]	= ['update',	'config',			$update_config_r6_3_0];
 
 // mail queue
 $upgrade['6.3.3'][]		= ['create',	'mail_queue',		$create_mail_queue_r6_3_3];
+$upgrade['6.3.3'][]		= ['create',	'mail_worker',		$create_mail_worker_r6_3_3];
 
 // menu
 

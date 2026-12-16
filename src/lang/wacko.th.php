@@ -1445,4 +1445,10 @@ $wacko_translation = [
 									' เซิร์ฟเวอร์ของคุณกำลังรัน <strong>' . PHP_VERSION . '</strong>.' .
 									'  คุณควรอัปเกรดเป็นเวอร์ชัน PHP ที่ใหม่กว่าเพื่อให้ WackoWiki ทำงานได้อย่างถูกต้อง.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'คำแนะนำการกู้คืนรหัสผ่านถูกนำเข้าคิวเพื่อส่งทางอีเมล',
+	'EmailConfirmQueued' => 'รหัสยืนยันอีเมลถูกนำเข้าคิวเพื่อส่งไปยังที่อยู่ของคุณ',
+
+// Notification digests
 ];

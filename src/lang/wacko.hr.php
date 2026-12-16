@@ -1445,4 +1445,10 @@ $wacko_translation = [
 									' vaš poslužitelj izgleda da koristi <strong>' . PHP_VERSION . '</strong>.' .
 									' Trebali biste nadograditi na noviju verziju PHP-a kako bi WackoWiki ispravno radio.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Upute za oporavak lozinke stavljene su u red za isporuku e-poštom.',
+	'EmailConfirmQueued' => 'Kod za potvrdu e-pošte stavljen je u red za isporuku na vašu adresu.',
+
+// Notification digests
 ];

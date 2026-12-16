@@ -1443,4 +1443,10 @@ $wacko_translation = [
 									' det ser ut til at serveren din kjører <strong>' . PHP_VERSION . '</strong>.' .
 									'  Du bør oppgradere til en nyere PHP-versjon for at WackoWiki skal fungere riktig.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Instruksjonen for passordgjenoppretting er lagt i kø for levering via e-post.',
+	'EmailConfirmQueued' => 'Bekreftelseskoden for e-post er lagt i kø for levering til adressen din.',
+
+// Notification digests
 ];

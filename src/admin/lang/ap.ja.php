@@ -1772,4 +1772,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'すべてのログを表示',
 	'BbAllowedHintVerbose' => '冗長ロギングが有効な場合にのみ許可されるトラフィックが記録されます。設定で logging_mode=verbose を切り替えて、何が通過するかを確認します。',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'メールキュー',
+		'title' => 'メールキューの正常性',
+	],
+	'MailQueueCliHint' => 'キューを処理するには、cron または systemd から %1 を実行してください。同期配信に戻す前に、新しいメッセージのキューへの追加を無効にし、滞留しているメッセージを処理してください。',
+	'MailQueueAsync' => '非同期配信:',
+	'MailQueueOldest' => '最も古い保留中のメッセージ (UTC):',
+	'MailQueueWorkers' => 'ワーカー',
+	'MailQueueNoWorkers' => 'まだ実行を報告したワーカーはありません。キューの深さだけでは、配信が正常に機能していることは証明できません。',
+	'MailQueueWorker' => 'ワーカー',
+	'MailQueueStopped' => '停止日時 (UTC)',
+	'MailQueueLastResult' => '最新の結果',
+	'MailQueueRecent' => '最近のメッセージ',
+	'MailQueueEmpty' => 'キューは空です。',
+	'MailQueueAttempts' => '試行回数',
+	'MailQueueErrorClass' => 'エラークラス',
+	'MailQueueRetryNow' => 'キューに戻す',
+	'MailQueueRetryDone' => 'メッセージをキューに戻しました。管理パネルからはメールを送信していません。',
+	'MailQueueDeleteDone' => '終了状態のメッセージのメタデータを削除しました。',
+	'MailQueueActionFailed' => 'メッセージの状態が変更されたか、操作が許可されていないため、キューの操作に失敗しました。',
+	'MailQueueEnable' => '送信メールをキューに追加:',
+	'MailQueueEnableInfo' => '訪問者のリクエスト中に送信する代わりに、送信メールを CLI ワーカー用に保存します。このオプションを有効にする前にワーカーを実行してください。',
+	'TestEmailQueued' => 'テストメールをキューに追加しました。<br>配信するにはメールキューワーカーを実行してください。',
+	'MassemailQueued' => '一括メールをキューに追加しました',
 ];

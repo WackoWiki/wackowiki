@@ -1445,4 +1445,10 @@ $wacko_translation = [
 								' sunucunuzda görünüşe göre <strong>' . PHP_VERSION . '</strong> çalışıyor.' .
 								' WackoWiki\'nin düzgün çalışması için daha güncel bir PHP sürümüne yükseltmelisiniz.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Parola kurtarma talimatı e-posta ile teslim edilmek üzere kuyruğa alındı.',
+	'EmailConfirmQueued' => 'E-posta doğrulama kodu adresinize teslim edilmek üzere kuyruğa alındı.',
+
+// Notification digests
 ];

@@ -1754,4 +1754,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Rodyti visus žurnale',
 	'BbAllowedHintVerbose' => 'Leidžiamas srautas registruojamas tik įjungus išsamų registravimą. Norėdami matyti, kas praeina, nustatymuose perjunkite logging_mode=verbose.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Pašto eilė',
+		'title' => 'Pašto eilės būklė',
+	],
+	'MailQueueCliHint' => 'Paleiskite %1 per cron arba systemd, kad eilė būtų apdorota. Prieš grįždami prie sinchroninio pristatymo išjunkite naujų pranešimų dėlimą į eilę ir išsiųskite sukauptus pranešimus.',
+	'MailQueueAsync' => 'Asinchroninis pristatymas:',
+	'MailQueueOldest' => 'Seniausias laukiantis pranešimas (UTC):',
+	'MailQueueWorkers' => 'Darbo procesai',
+	'MailQueueNoWorkers' => 'Nė vienas darbo procesas dar nepranešė apie vykdymą. Vien eilės gylis neįrodo, kad pristatymas veikia tinkamai.',
+	'MailQueueWorker' => 'Darbo procesas',
+	'MailQueueStopped' => 'Sustabdyta (UTC)',
+	'MailQueueLastResult' => 'Paskutinis rezultatas',
+	'MailQueueRecent' => 'Naujausi pranešimai',
+	'MailQueueEmpty' => 'Eilė tuščia.',
+	'MailQueueAttempts' => 'Bandymai',
+	'MailQueueErrorClass' => 'Klaidos klasė',
+	'MailQueueRetryNow' => 'Grąžinti į eilę',
+	'MailQueueRetryDone' => 'Pranešimas grąžintas į eilę. Iš administravimo skydelio paštas nebuvo siųstas.',
+	'MailQueueDeleteDone' => 'Galutinės būsenos pranešimo metaduomenys ištrinti.',
+	'MailQueueActionFailed' => 'Eilės veiksmas nepavyko, nes pasikeitė pranešimo būsena arba veiksmas neleidžiamas.',
+	'MailQueueEnable' => 'Dėti išsiunčiamą paštą į eilę:',
+	'MailQueueEnableInfo' => 'Saugokite išsiunčiamą paštą CLI darbo procesui, užuot jį siuntę lankytojo užklausos metu. Prieš įjungdami šią parinktį paleiskite darbo procesą.',
+	'TestEmailQueued' => 'Bandomasis laiškas įdėtas į eilę.<br>Norėdami jį pristatyti, paleiskite pašto eilės darbo procesą.',
+	'MassemailQueued' => 'Masinis laiškas įdėtas į eilę',
 ];

@@ -1773,4 +1773,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Günlükte hepsini gör',
 	'BbAllowedHintVerbose' => 'İzin verilen trafik yalnızca ayrıntılı günlük kaydı etkinken kaydedilir. Neyin geçtiğini görmek için Ayarlar bölümünde logging_mode=verbose seçeneğini açın.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Posta kuyruğu',
+		'title' => 'Posta kuyruğu durumu',
+	],
+	'MailQueueCliHint' => 'Kuyruğu boşaltmak için %1 komutunu cron veya systemd üzerinden çalıştırın. Eşzamanlı teslimata dönmeden önce yeni iletilerin kuyruğa eklenmesini devre dışı bırakın ve birikmiş iletileri gönderin.',
+	'MailQueueAsync' => 'Eşzamansız teslimat:',
+	'MailQueueOldest' => 'En eski bekleyen ileti (UTC):',
+	'MailQueueWorkers' => 'İşçi süreçler',
+	'MailQueueNoWorkers' => 'Henüz hiçbir işçi süreç bir çalıştırma bildirmedi. Kuyruk derinliği tek başına teslimatın sağlıklı olduğunu kanıtlamaz.',
+	'MailQueueWorker' => 'İşçi süreç',
+	'MailQueueStopped' => 'Durduruldu (UTC)',
+	'MailQueueLastResult' => 'Son sonuç',
+	'MailQueueRecent' => 'Son iletiler',
+	'MailQueueEmpty' => 'Kuyruk boş.',
+	'MailQueueAttempts' => 'Denemeler',
+	'MailQueueErrorClass' => 'Hata sınıfı',
+	'MailQueueRetryNow' => 'Yeniden kuyruğa al',
+	'MailQueueRetryDone' => 'İleti yeniden kuyruğa alındı. Yönetim panelinden hiçbir posta gönderilmedi.',
+	'MailQueueDeleteDone' => 'Nihai durumdaki iletinin üst verileri temizlendi.',
+	'MailQueueActionFailed' => 'İletinin durumu değiştiği veya eyleme izin verilmediği için kuyruk eylemi başarısız oldu.',
+	'MailQueueEnable' => 'Giden postayı kuyruğa al:',
+	'MailQueueEnableInfo' => 'Giden postayı ziyaretçi isteği sırasında göndermek yerine CLI işçi süreci için saklayın. Bu seçeneği etkinleştirmeden önce işçi süreci çalıştırın.',
+	'TestEmailQueued' => 'Test e-postası kuyruğa alındı.<br>Teslim etmek için posta kuyruğu işçi sürecini çalıştırın.',
+	'MassemailQueued' => 'Toplu e-posta kuyruğa alındı',
 ];

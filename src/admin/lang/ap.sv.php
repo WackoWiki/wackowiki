@@ -1781,4 +1781,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Visa alla i loggen',
 	'BbAllowedHintVerbose' => 'Tillåten trafik loggas bara när verbose loggning är aktiverad. Växla logging_mode=verbose i Inställningar för att se vad som går igenom.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'E-postkö',
+		'title' => 'Hälsa för e-postkö',
+	],
+	'MailQueueCliHint' => 'Kör %1 från cron eller systemd för att tömma kön. Stoppa nya köposter och töm backloggen innan återgång till synkron leverans.',
+	'MailQueueAsync' => 'Asynkron leverans:',
+	'MailQueueOldest' => 'Äldsta väntande meddelande (UTC):',
+	'MailQueueWorkers' => 'Arbetare',
+	'MailQueueNoWorkers' => 'Ingen arbetare har rapporterat en körning ännu. Ködjupet bevisar inte att leveransen är hälsosam.',
+	'MailQueueWorker' => 'Arbetare',
+	'MailQueueStopped' => 'Stoppad (UTC)',
+	'MailQueueLastResult' => 'Senaste resultat',
+	'MailQueueRecent' => 'Senaste meddelanden',
+	'MailQueueEmpty' => 'Kön är tom.',
+	'MailQueueAttempts' => 'Försök',
+	'MailQueueErrorClass' => 'Felklass',
+	'MailQueueRetryNow' => 'Köa om',
+	'MailQueueRetryDone' => 'Meddelandet köades om. Inget e-postmeddelande skickades från administrationspanelen.',
+	'MailQueueDeleteDone' => 'Metadata för det avslutade meddelandet rensades.',
+	'MailQueueActionFailed' => 'Köåtgärden misslyckades eftersom meddelandets tillstånd ändrades eller åtgärden inte är tillåten.',
+	'MailQueueEnable' => 'Köa utgående e-post:',
+	'MailQueueEnableInfo' => 'Lagra utgående e-post för CLI-arbetaren i stället för att skicka den under besökarens begäran. Kör arbetaren innan du aktiverar det här alternativet.',
+	'TestEmailQueued' => 'Testmeddelandet har köats.<br>Kör e-postköns arbetare för att leverera det.',
+	'MassemailQueued' => 'Massutskick av e-post har köats',
 ];

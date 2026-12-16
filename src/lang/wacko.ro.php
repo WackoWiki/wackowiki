@@ -1443,4 +1443,10 @@ $wacko_translation = [
 									' Serverul tău pare să ruleze <strong>' . PHP_VERSION . '</strong>.' .
 									'  Ar trebui să faceți upgrade la o versiune mai recentă de PHP pentru WackoWiki pentru a funcționa corect.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Instrucțiunea de recuperare a parolei a fost introdusă în coadă pentru livrare prin e-mail.',
+	'EmailConfirmQueued' => 'Codul de confirmare a e-mailului a fost introdus în coadă pentru livrare la adresa dvs.',
+
+// Notification digests
 ];

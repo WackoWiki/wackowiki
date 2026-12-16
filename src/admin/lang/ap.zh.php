@@ -1771,4 +1771,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => '查看所有日志',
 	'BbAllowedHintVerbose' => '允许的流量只在启用详细记录时才会被记录。在设置中切换日志记录模式=verbose以查看通过什么。',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => '邮件队列',
+		'title' => '邮件队列健康状况',
+	],
+	'MailQueueCliHint' => '通过 cron 或 systemd 运行 %1 以清空队列。停止新邮件入队并清空积压后，再恢复同步投递。',
+	'MailQueueAsync' => '异步投递：',
+	'MailQueueOldest' => '最早的待处理邮件（UTC）：',
+	'MailQueueWorkers' => '工作进程',
+	'MailQueueNoWorkers' => '尚无工作进程报告运行。仅凭队列深度不能证明投递运行正常。',
+	'MailQueueWorker' => '工作进程',
+	'MailQueueStopped' => '已停止（UTC）',
+	'MailQueueLastResult' => '最近结果',
+	'MailQueueRecent' => '最近邮件',
+	'MailQueueEmpty' => '队列为空。',
+	'MailQueueAttempts' => '尝试次数',
+	'MailQueueErrorClass' => '错误类别',
+	'MailQueueRetryNow' => '重新入队',
+	'MailQueueRetryDone' => '邮件已重新入队。管理面板未发送任何邮件。',
+	'MailQueueDeleteDone' => '终态邮件的元数据已清除。',
+	'MailQueueActionFailed' => '邮件状态已改变或该操作不允许，因此队列操作失败。',
+	'MailQueueEnable' => '将外发邮件加入队列：',
+	'MailQueueEnableInfo' => '将外发邮件保存给 CLI 工作进程，而不是在访客请求期间发送。启用此选项前请先运行工作进程。',
+	'TestEmailQueued' => '测试邮件已加入队列。<br>请运行邮件队列工作进程进行投递。',
+	'MassemailQueued' => '群发邮件已加入队列',
 ];

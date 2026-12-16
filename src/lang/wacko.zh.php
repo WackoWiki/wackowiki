@@ -1443,4 +1443,10 @@ $wacko_translation = [
 									' 你的服务器似乎在运行一个 <strong>' . PHP_VERSION . '</strong>。' .
 									'  为了使WackoWiki能够正常工作，你应该升级到一个较新的PHP版本。',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => '密码恢复说明已加入队列，等待通过电子邮件投递。',
+	'EmailConfirmQueued' => '电子邮件确认码已加入队列，等待投递到您的地址。',
+
+// Notification digests
 ];

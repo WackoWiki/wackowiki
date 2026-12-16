@@ -53,9 +53,32 @@ try
 	$queue = new MailQueue($db);
 	$transport = new EmailTransport($db);
 	$policy = new WackoMailDispatchPolicy($db);
-	$worker = new MailWorker($queue, $transport, $policy);
-	$owner = (gethostname() ?: 'unknown') . ':' . getmypid();
-	$application = new MailQueueApplication($worker, $owner, time());
+	$worker = new MailWorker(
+		$queue,
+		$transport,
+		$policy,
+		$db->get_int('mail_queue_max_attempts', 8),
+		$db->get_int('mail_queue_lease_seconds', 120)
+	);
+	$host = gethostname() ?: 'unknown';
+	$pid = getmypid();
+
+	if ($pid === false)
+	{
+		throw new RuntimeException('The worker process id is not available.');
+	}
+
+	$owner = $host . ':' . $pid;
+	$application = new MailQueueApplication(
+		$worker,
+		$owner,
+		time(),
+		$queue,
+		$host,
+		$pid,
+		$db->get_int('mail_queue_batch_size', 50),
+		$db->get_int('mail_queue_retention_days', 30)
+	);
 	$result = $application->run($options);
 
 	echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";

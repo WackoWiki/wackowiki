@@ -295,6 +295,13 @@ require_once __DIR__ . '/mailconfiguration.php';
  * @property int	$xml_sitemap_update            The value of the configuration.
  * @property array<string, string>	$aliases                       The aliases of the groups of the wiki: the name of the group and the names of its members.
  * @property array<string, list<int>>	$groups                        The groups of the wiki: the name of the group and the ids of its members.
+ * @property int	$mail_queue_enabled             Whether outgoing mail is queued for the CLI worker.
+ * @property int	$mail_queue_batch_size          The default size of a worker batch.
+ * @property int	$mail_queue_lease_seconds       The duration of a worker lease.
+ * @property int	$mail_queue_max_attempts        The maximum delivery attempts of a message.
+ * @property int	$mail_queue_max_age_days        The general queue lifetime in days.
+ * @property int	$mail_queue_retention_days      The retention of terminal metadata in days.
+ * @property int	$mail_queue_digest_interval     The optional watcher digest interval in seconds, zero for immediate delivery.
  * @property list<string>	$mime_type_exclusions          The value of the configuration.
  * @property bool	$ap_mode                       The administration panel of the wiki is in use.
  * @property bool	$canonical                     The addresses of the wiki are the canonical ones.

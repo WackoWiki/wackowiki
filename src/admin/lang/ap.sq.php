@@ -1754,4 +1754,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Shfaqni të gjitha në log',
 	'BbAllowedHintVerbose' => 'Trafiku i lejuar regjistrohet vetëm kur regjistrimi i detajuar është aktiv. Ndërtoni logging_mode=verbose te Cilësimet për të parë çfarë kalon.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Radha e postës',
+		'title' => 'Gjendja e radhës së postës',
+	],
+	'MailQueueCliHint' => 'Ekzekuto %1 nga cron ose systemd për të zbrazur radhën. Çaktivizo shtimin e mesazheve të reja në radhë dhe dërgo mesazhet e grumbulluara para se të kthehesh te dërgimi sinkron.',
+	'MailQueueAsync' => 'Dërgim asinkron:',
+	'MailQueueOldest' => 'Mesazhi më i vjetër në pritje (UTC):',
+	'MailQueueWorkers' => 'Procese punëtore',
+	'MailQueueNoWorkers' => 'Asnjë proces punëtor nuk ka raportuar ende një ekzekutim. Thellësia e radhës më vete nuk vërteton se dërgimi funksionon si duhet.',
+	'MailQueueWorker' => 'Proces punëtor',
+	'MailQueueStopped' => 'Ndalur (UTC)',
+	'MailQueueLastResult' => 'Rezultati i fundit',
+	'MailQueueRecent' => 'Mesazhet e fundit',
+	'MailQueueEmpty' => 'Radha është bosh.',
+	'MailQueueAttempts' => 'Përpjekjet',
+	'MailQueueErrorClass' => 'Klasa e gabimit',
+	'MailQueueRetryNow' => 'Rivendos në radhë',
+	'MailQueueRetryDone' => 'Mesazhi u rivendos në radhë. Nuk u dërgua asnjë postë nga paneli i administrimit.',
+	'MailQueueDeleteDone' => 'Metadatat e mesazhit në gjendje përfundimtare u fshinë.',
+	'MailQueueActionFailed' => 'Veprimi i radhës dështoi sepse gjendja e mesazhit ndryshoi ose veprimi nuk lejohet.',
+	'MailQueueEnable' => 'Vendos postën dalëse në radhë:',
+	'MailQueueEnableInfo' => 'Ruaj postën dalëse për procesin punëtor CLI në vend që ta dërgosh atë gjatë kërkesës së vizitorit. Ekzekuto procesin punëtor para se të aktivizosh këtë mundësi.',
+	'TestEmailQueued' => 'Posta testuese u vendos në radhë.<br>Ekzekuto procesin punëtor të radhës së postës për ta dërguar atë.',
+	'MassemailQueued' => 'Posta masive u vendos në radhë',
 ];

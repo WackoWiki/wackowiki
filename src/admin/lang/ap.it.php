@@ -1787,4 +1787,30 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'BbViewAllInLog'       => 'Visualizza tutto nel log',
 	'BbAllowedHintVerbose' => 'Il traffico consentito è registrato solo quando la registrazione dettagliata è abilitata. Attiva/disattiva loging_mode=verbose in Impostazioni per vedere cosa passa.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Coda di posta',
+		'title' => 'Stato della coda di posta',
+	],
+	'MailQueueCliHint' => 'Esegui %1 tramite cron o systemd per smaltire la coda. Disattiva l’accodamento di nuovi messaggi e smaltisci quelli accumulati prima di tornare alla consegna sincrona.',
+	'MailQueueAsync' => 'Consegna asincrona:',
+	'MailQueueOldest' => 'Messaggio in attesa più vecchio (UTC):',
+	'MailQueueWorkers' => 'Processi di elaborazione',
+	'MailQueueNoWorkers' => 'Nessun processo di elaborazione ha ancora segnalato un’esecuzione. La profondità della coda da sola non dimostra che la consegna funzioni correttamente.',
+	'MailQueueWorker' => 'Processo di elaborazione',
+	'MailQueueStopped' => 'Arrestato (UTC)',
+	'MailQueueLastResult' => 'Ultimo risultato',
+	'MailQueueRecent' => 'Messaggi recenti',
+	'MailQueueEmpty' => 'La coda è vuota.',
+	'MailQueueAttempts' => 'Tentativi',
+	'MailQueueErrorClass' => 'Classe di errore',
+	'MailQueueRetryNow' => 'Rimetti in coda',
+	'MailQueueRetryDone' => 'Il messaggio è stato rimesso in coda. Nessuna email è stata inviata dal pannello di amministrazione.',
+	'MailQueueDeleteDone' => 'I metadati del messaggio in stato finale sono stati eliminati.',
+	'MailQueueActionFailed' => 'L’azione sulla coda non è riuscita perché lo stato del messaggio è cambiato o l’azione non è consentita.',
+	'MailQueueEnable' => 'Metti in coda la posta in uscita:',
+	'MailQueueEnableInfo' => 'Conserva la posta in uscita per il processo di elaborazione CLI invece di inviarla durante la richiesta del visitatore. Esegui il processo di elaborazione prima di attivare questa opzione.',
+	'TestEmailQueued' => 'L’email di prova è stata messa in coda.<br>Esegui il processo di elaborazione della coda di posta per consegnarla.',
+	'MassemailQueued' => 'Email di massa messa in coda',
 ];

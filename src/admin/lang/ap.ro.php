@@ -1781,4 +1781,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Vezi toate în jurnal',
 	'BbAllowedHintVerbose' => 'Traficul permis este înregistrat doar atunci când este activată logarea verbose. Comută loging_mode=verbose în setări pentru a vedea ce trece de ea.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Coadă de e-mailuri',
+		'title' => 'Starea cozii de e-mailuri',
+	],
+	'MailQueueCliHint' => 'Rulați %1 din cron sau systemd pentru a goli coada. Dezactivați adăugarea de mesaje noi în coadă și trimiteți mesajele acumulate înainte de a reveni la livrarea sincronă.',
+	'MailQueueAsync' => 'Livrare asincronă:',
+	'MailQueueOldest' => 'Cel mai vechi mesaj în așteptare (UTC):',
+	'MailQueueWorkers' => 'Procese de lucru',
+	'MailQueueNoWorkers' => 'Niciun proces de lucru nu a raportat încă o rulare. Adâncimea cozii, singură, nu dovedește că livrarea funcționează corect.',
+	'MailQueueWorker' => 'Proces de lucru',
+	'MailQueueStopped' => 'Oprit (UTC)',
+	'MailQueueLastResult' => 'Ultimul rezultat',
+	'MailQueueRecent' => 'Mesaje recente',
+	'MailQueueEmpty' => 'Coada este goală.',
+	'MailQueueAttempts' => 'Încercări',
+	'MailQueueErrorClass' => 'Clasa erorii',
+	'MailQueueRetryNow' => 'Reintrodu în coadă',
+	'MailQueueRetryDone' => 'Mesajul a fost reintrodus în coadă. Nu a fost trimis niciun e-mail din panoul de administrare.',
+	'MailQueueDeleteDone' => 'Metadatele mesajului aflat în starea finală au fost șterse.',
+	'MailQueueActionFailed' => 'Acțiunea asupra cozii a eșuat deoarece starea mesajului s-a schimbat sau acțiunea nu este permisă.',
+	'MailQueueEnable' => 'Introdu e-mailurile de ieșire în coadă:',
+	'MailQueueEnableInfo' => 'Stocați e-mailurile de ieșire pentru procesul de lucru CLI în loc să le trimiteți în timpul cererii vizitatorului. Rulați procesul de lucru înainte de a activa această opțiune.',
+	'TestEmailQueued' => 'E-mailul de test a fost introdus în coadă.<br>Rulați procesul de lucru al cozii de e-mailuri pentru a-l livra.',
+	'MassemailQueued' => 'E-mail în masă introdus în coadă',
 ];

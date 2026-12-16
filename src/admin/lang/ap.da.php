@@ -1790,4 +1790,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Vis alle i log',
 	'BbAllowedHintVerbose' => 'Tilladt trafik er kun logget når verbose logning er aktiveret. Skifte logging_mode=verbose i Indstillinger for at se, hvad der går igennem.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Mailkø',
+		'title' => 'Mailkøens tilstand',
+	],
+	'MailQueueCliHint' => 'Kør %1 fra cron eller systemd for at tømme køen. Deaktiver tilføjelse af nye beskeder, og afsend de ophobede beskeder, før du vender tilbage til synkron levering.',
+	'MailQueueAsync' => 'Asynkron levering:',
+	'MailQueueOldest' => 'Ældste ventende besked (UTC):',
+	'MailQueueWorkers' => 'Arbejdsprocesser',
+	'MailQueueNoWorkers' => 'Ingen arbejdsproces har endnu rapporteret en kørsel. Køens dybde alene beviser ikke, at leveringen fungerer.',
+	'MailQueueWorker' => 'Arbejdsproces',
+	'MailQueueStopped' => 'Stoppet (UTC)',
+	'MailQueueLastResult' => 'Seneste resultat',
+	'MailQueueRecent' => 'Seneste beskeder',
+	'MailQueueEmpty' => 'Køen er tom.',
+	'MailQueueAttempts' => 'Forsøg',
+	'MailQueueErrorClass' => 'Fejlklasse',
+	'MailQueueRetryNow' => 'Sæt i kø igen',
+	'MailQueueRetryDone' => 'Beskeden blev sat i kø igen. Der blev ikke sendt mail fra administrationspanelet.',
+	'MailQueueDeleteDone' => 'Metadata for beskeden i sluttilstand blev slettet.',
+	'MailQueueActionFailed' => 'Køhandlingen mislykkedes, fordi beskedens tilstand ændrede sig, eller handlingen ikke er tilladt.',
+	'MailQueueEnable' => 'Sæt udgående mail i kø:',
+	'MailQueueEnableInfo' => 'Gem udgående mail til CLI-arbejdsprocessen i stedet for at sende den under besøgendes forespørgsel. Kør arbejdsprocessen, før du aktiverer denne indstilling.',
+	'TestEmailQueued' => 'Testmailen er sat i kø.<br>Kør mailkøens arbejdsproces for at levere den.',
+	'MassemailQueued' => 'Masse-mail sat i kø',
 ];

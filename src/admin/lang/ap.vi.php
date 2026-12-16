@@ -1774,4 +1774,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Xem tất cả trong nhật ký',
 	'BbAllowedHintVerbose' => 'Lưu lượng được phép chỉ được ghi lại khi bật chế độ ghi chi tiết. Bật logging_mode=verbose trong Cài đặt để xem những gì được cho qua.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Hàng đợi thư',
+		'title' => 'Tình trạng hàng đợi thư',
+	],
+	'MailQueueCliHint' => 'Chạy %1 bằng cron hoặc systemd để xử lý hàng đợi. Dừng việc xếp thư mới vào hàng đợi và xử lý hết trước khi quay lại gửi đồng bộ.',
+	'MailQueueAsync' => 'Gửi không đồng bộ:',
+	'MailQueueOldest' => 'Thư chờ lâu nhất (UTC):',
+	'MailQueueWorkers' => 'Tiến trình xử lý',
+	'MailQueueNoWorkers' => 'Chưa có tiến trình xử lý nào báo cáo lần chạy. Độ dài hàng đợi không chứng minh việc gửi thư đang hoạt động tốt.',
+	'MailQueueWorker' => 'Tiến trình xử lý',
+	'MailQueueStopped' => 'Đã dừng (UTC)',
+	'MailQueueLastResult' => 'Kết quả gần nhất',
+	'MailQueueRecent' => 'Thư gần đây',
+	'MailQueueEmpty' => 'Hàng đợi trống.',
+	'MailQueueAttempts' => 'Lần thử',
+	'MailQueueErrorClass' => 'Loại lỗi',
+	'MailQueueRetryNow' => 'Xếp lại vào hàng đợi',
+	'MailQueueRetryDone' => 'Thư đã được xếp lại vào hàng đợi. Không có thư nào được gửi từ bảng quản trị.',
+	'MailQueueDeleteDone' => 'Siêu dữ liệu của thư kết thúc đã bị xóa.',
+	'MailQueueActionFailed' => 'Thao tác hàng đợi thất bại vì trạng thái thư đã thay đổi hoặc thao tác không được phép.',
+	'MailQueueEnable' => 'Xếp thư gửi đi vào hàng đợi:',
+	'MailQueueEnableInfo' => 'Lưu thư gửi đi cho tiến trình CLI thay vì gửi trong yêu cầu của khách. Hãy chạy tiến trình xử lý trước khi bật tùy chọn này.',
+	'TestEmailQueued' => 'Thư thử đã được xếp vào hàng đợi.<br>Chạy tiến trình xử lý hàng đợi thư để gửi nó.',
+	'MassemailQueued' => 'Thư hàng loạt đã được xếp vào hàng đợi',
 ];

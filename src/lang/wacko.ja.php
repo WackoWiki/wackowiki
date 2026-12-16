@@ -1443,4 +1443,10 @@ $wacko_translation = [
 									' あなたのサーバーでは、<strong>' . PHP_VERSION . '</strong>が使用されているようです。' .
 									'  WackoWiki を正しく動作させるには、PHP を最新のバージョンにアップグレードする必要があります。',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'パスワード復旧の手順をメールで配信するためにキューに追加しました。',
+	'EmailConfirmQueued' => 'メール確認コードをお客様のアドレスに配信するためにキューに追加しました。',
+
+// Notification digests
 ];

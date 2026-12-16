@@ -1437,4 +1437,10 @@ $wacko_translation = [
 
 	'ErrorMinPHPVersion'		=> 'PHP versiyasi <strong>8.4</strong> dan katta boʻlishi kerak, serveringizda esa <strong>8.5.8</strong> ishlatilmoqda. WackoWiki toʻgʻri ishlashi uchun PHP ning yangiroq versiyasiga oʻtishingiz kerak.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Parolni tiklash yo‘riqnomasi elektron pochta orqali yetkazish uchun navbatga qo‘yildi.',
+	'EmailConfirmQueued' => 'Elektron pochta tasdiqlash kodi manzilingizga yetkazish uchun navbatga qo‘yildi.',
+
+// Notification digests
 ];

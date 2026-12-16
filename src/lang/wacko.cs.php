@@ -1443,4 +1443,10 @@ $wacko_translation = [
 									' zdá se, že váš server běží <strong>' . PHP_VERSION . '</strong>.' .
 									'  Pro správné fungování WackoWiki byste měli aktualizovat na novější verzi PHP.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Návod k obnovení hesla byl zařazen do fronty k doručení e-mailem.',
+	'EmailConfirmQueued' => 'Potvrzovací kód e-mailu byl zařazen do fronty k doručení na vaši adresu.',
+
+// Notification digests
 ];

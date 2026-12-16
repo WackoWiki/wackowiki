@@ -1443,4 +1443,10 @@ $wacko_translation = [
 									' Wygląda na to, że na Twoim serwerze jest uruchomiona wersja <strong>' . PHP_VERSION . '</strong>.' .
 									'  Aby WackoWiki działało poprawnie, należy zaktualizować go do nowszej wersji PHP.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Instrukcja odzyskiwania hasła została dodana do kolejki w celu dostarczenia pocztą e-mail.',
+	'EmailConfirmQueued' => 'Kod potwierdzenia adresu e-mail został dodany do kolejki w celu dostarczenia na twój adres.',
+
+// Notification digests
 ];

@@ -1754,4 +1754,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Skoða allt í annál',
 	'BbAllowedHintVerbose' => 'Leyfð umferð er aðeins skráð í annál þegar nákvæm annálskráning er kveikt á. Settu logging_mode=verbose í Stillingar til að sjá hvað kemst í gegnum.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Tölvupóstbiðröð',
+		'title' => 'Ástand tölvupóstbiðraðar',
+	],
+	'MailQueueCliHint' => 'Keyrðu %1 með cron eða systemd til að tæma biðröðina. Slökktu á að nýjum skilaboðum sé bætt í biðröðina og sendu uppsöfnuð skilaboð áður en farið er aftur í samstillta afhendingu.',
+	'MailQueueAsync' => 'Ósamstillt afhending:',
+	'MailQueueOldest' => 'Elsta skilaboð í bið (UTC):',
+	'MailQueueWorkers' => 'Vinnsluferli',
+	'MailQueueNoWorkers' => 'Ekkert vinnsluferli hefur enn tilkynnt um keyrslu. Dýpt biðröðarinnar ein sannar ekki að afhending gangi rétt fyrir sig.',
+	'MailQueueWorker' => 'Vinnsluferli',
+	'MailQueueStopped' => 'Stöðvað (UTC)',
+	'MailQueueLastResult' => 'Síðasta niðurstaða',
+	'MailQueueRecent' => 'Nýleg skilaboð',
+	'MailQueueEmpty' => 'Biðröðin er tóm.',
+	'MailQueueAttempts' => 'Tilraunir',
+	'MailQueueErrorClass' => 'Villuflokkur',
+	'MailQueueRetryNow' => 'Setja aftur í biðröð',
+	'MailQueueRetryDone' => 'Skilaboðin voru sett aftur í biðröð. Enginn póstur var sendur frá stjórnborðinu.',
+	'MailQueueDeleteDone' => 'Lýsigögn skilaboða í lokastöðu voru hreinsuð.',
+	'MailQueueActionFailed' => 'Aðgerð biðraðar mistókst vegna þess að staða skilaboðanna breyttist eða aðgerðin er ekki leyfð.',
+	'MailQueueEnable' => 'Setja útgángandi póst í biðröð:',
+	'MailQueueEnableInfo' => 'Geymðu útgángandi póst fyrir CLI-vinnsluferlið í stað þess að senda hann við beiðni gesta. Keyrðu vinnsluferlið áður en þessi valkostur er virkjaður.',
+	'TestEmailQueued' => 'Prófunarpósturinn hefur verið settur í biðröð.<br>Keyrðu vinnsluferli tölvupóstbiðraðar til að afhenda hann.',
+	'MassemailQueued' => 'Hóppóstur settur í biðröð',
 ];

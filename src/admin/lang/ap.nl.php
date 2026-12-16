@@ -1791,4 +1791,30 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 	'BbViewAllInLog'       => 'Bekijk alles in het logboek',
 	'BbAllowedHintVerbose' => 'Toegestane verkeer is alleen aangemeld als uitgebreide logboekregistratie is ingeschakeld. Schakel logging_mode=verbose in Instellingen om te zien welke passes doorlopen.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Mailwachtrij',
+		'title' => 'Status van de mailwachtrij',
+	],
+	'MailQueueCliHint' => 'Voer %1 uit via cron of systemd om de wachtrij leeg te werken. Schakel het toevoegen van nieuwe berichten uit en verwerk de achterstand voordat je terugkeert naar synchrone aflevering.',
+	'MailQueueAsync' => 'Asynchrone aflevering:',
+	'MailQueueOldest' => 'Oudste wachtende bericht (UTC):',
+	'MailQueueWorkers' => 'Werkprocessen',
+	'MailQueueNoWorkers' => 'Geen enkel werkproces heeft nog een uitvoering gemeld. De diepte van de wachtrij alleen bewijst niet dat de aflevering goed werkt.',
+	'MailQueueWorker' => 'Werkproces',
+	'MailQueueStopped' => 'Gestopt (UTC)',
+	'MailQueueLastResult' => 'Laatste resultaat',
+	'MailQueueRecent' => 'Recente berichten',
+	'MailQueueEmpty' => 'De wachtrij is leeg.',
+	'MailQueueAttempts' => 'Pogingen',
+	'MailQueueErrorClass' => 'Foutklasse',
+	'MailQueueRetryNow' => 'Opnieuw in wachtrij plaatsen',
+	'MailQueueRetryDone' => 'Het bericht is opnieuw in de wachtrij geplaatst. Er is geen e-mail verzonden vanuit het beheerderspaneel.',
+	'MailQueueDeleteDone' => 'De metagegevens van het bericht in de eindstatus zijn verwijderd.',
+	'MailQueueActionFailed' => 'De wachtrijactie is mislukt omdat de status van het bericht is gewijzigd of de actie niet is toegestaan.',
+	'MailQueueEnable' => 'Uitgaande e-mail in wachtrij plaatsen:',
+	'MailQueueEnableInfo' => 'Bewaar uitgaande e-mail voor het CLI-werkproces in plaats van deze tijdens het verzoek van de bezoeker te verzenden. Voer het werkproces uit voordat je deze optie inschakelt.',
+	'TestEmailQueued' => 'De test-e-mail is in de wachtrij geplaatst.<br>Voer het werkproces van de mailwachtrij uit om de e-mail af te leveren.',
+	'MassemailQueued' => 'Massa-e-mail in wachtrij geplaatst',
 ];

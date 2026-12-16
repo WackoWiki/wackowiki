@@ -5,6 +5,7 @@
  *
  * @var array<string, mixed>	$config
  * @var string	$tbl_mail_queue
+ * @var string	$tbl_mail_worker
  */
 
 /*
@@ -112,6 +113,11 @@ $create_mail_queue_r6_3_3 = str_replace(
 	['CREATE TABLE', 'CREATE UNIQUE INDEX', 'CREATE INDEX'],
 	['CREATE TABLE IF NOT EXISTS', 'CREATE UNIQUE INDEX IF NOT EXISTS', 'CREATE INDEX IF NOT EXISTS'],
 	$tbl_mail_queue
+);
+$create_mail_worker_r6_3_3 = str_replace(
+	['CREATE TABLE', 'CREATE INDEX'],
+	['CREATE TABLE IF NOT EXISTS', 'CREATE INDEX IF NOT EXISTS'],
+	$tbl_mail_worker
 );
 
 // WORD

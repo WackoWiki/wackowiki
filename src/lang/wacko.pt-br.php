@@ -1443,4 +1443,10 @@ $wacko_translation = [
 									' seu servidor parece estar executando <strong>' . PHP_VERSION . '</strong>.' .
 									'  Você deve atualizar para uma versão mais recente do PHP para que o WackoWiki funcione corretamente.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'As instruções de recuperação de senha foram colocadas na fila para entrega por e-mail.',
+	'EmailConfirmQueued' => 'O código de confirmação de e-mail foi colocado na fila para entrega no seu endereço.',
+
+// Notification digests
 ];

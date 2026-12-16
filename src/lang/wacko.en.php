@@ -513,6 +513,7 @@ $wacko_translation = [
 
 	// user settings
 	'EmailConfirmResent'		=> 'Email confirmation code resent to your address.',
+	'EmailConfirmQueued'		=> 'Email confirmation code queued for delivery to your address.',
 	'EmailConfirmNotSent'		=> 'Unable to send the confirmation code: email is not specified!',
 	'Hello'						=> 'Hello',
 	'UserName'					=> 'User name',
@@ -724,6 +725,7 @@ $wacko_translation = [
 	'EmailForgotSubject'		=> 'Password renewal for ',
 	'EmailForgotMessage'		=> 'Someone (maybe you) forgot your password for %1.' . "\n" . 'Your login: %2'."\n\n" . 'Click the link or copy it to the browser address line to change your password.' . "\n" . '%3'."\n\n",
 	'CodeWasSent'				=> 'Password recovery instruction was sent to you by email.',
+	'CodeWasQueued'				=> 'Password recovery instruction was queued for delivery by email.',
 	'WrongCode'					=> 'Wrong code',
 	'ChangePasswordForUser'		=> '%1\'s password change',
 

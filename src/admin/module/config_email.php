@@ -58,7 +58,7 @@ function admin_config_email(Wacko $engine, string $module): void
 			'context' => ['producer' => 'admin_test_email'],
 		]);
 
-		$engine->set_message($engine->_t('TestEmailMessage'), 'success');
+		$engine->set_message($engine->_t($engine->db->mail_queue_enabled ? 'TestEmailQueued' : 'TestEmailMessage'), 'success');
 		$engine->http->redirect($engine->href());
 	}
 
@@ -66,6 +66,7 @@ function admin_config_email(Wacko $engine, string $module): void
 	if ($action == 'email')
 	{
 		$config['enable_email']					= (int) $_POST['enable_email'];
+		$config['mail_queue_enabled']			= (int) $_POST['mail_queue_enabled'];
 
 		if (in_array($_POST['phpmailer_method'], ['mail', 'sendmail', 'smtp']))
 		{
@@ -127,6 +128,19 @@ function admin_config_email(Wacko $engine, string $module): void
 				<td>
 					<input type="radio" id="enable_email_on" name="enable_email" value="1"<?php echo ($engine->db->enable_email == 1 ? ' checked' : '');?>><label for="enable_email_on"><?php echo $engine->_t('Enabled'); ?></label>
 					<input type="radio" id="enable_email_off" name="enable_email" value="0"<?php echo ($engine->db->enable_email == 0 ? ' checked' : '');?>><label for="enable_email_off"><?php echo $engine->_t('Disabled'); ?></label>
+				</td>
+			</tr>
+			<tr class="lined">
+				<td colspan="2"></td>
+			</tr>
+			<tr class="hl-setting">
+				<td class="label">
+					<label for="mail_queue_enabled"><strong><?php echo $engine->_t('MailQueueEnable'); ?></strong><br>
+					<small><?php echo $engine->_t('MailQueueEnableInfo'); ?></small></label>
+				</td>
+				<td>
+					<input type="radio" id="mail_queue_enabled_on" name="mail_queue_enabled" value="1"<?php echo ($engine->db->mail_queue_enabled == 1 ? ' checked' : '');?>><label for="mail_queue_enabled_on"><?php echo $engine->_t('Enabled'); ?></label>
+					<input type="radio" id="mail_queue_enabled_off" name="mail_queue_enabled" value="0"<?php echo ($engine->db->mail_queue_enabled == 0 ? ' checked' : '');?>><label for="mail_queue_enabled_off"><?php echo $engine->_t('Disabled'); ?></label>
 				</td>
 			</tr>
 			<tr class="lined">

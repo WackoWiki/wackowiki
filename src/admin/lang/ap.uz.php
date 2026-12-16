@@ -1754,4 +1754,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Jurnalda hammasini koʻrish',
 	'BbAllowedHintVerbose' => 'Ruxsat etilgan trafik faqat batafsil jurnal yoqilgan holatda qayd etiladi. Nima oʻtayotganini koʻrish uchun Sozlamalarda logging_mode=verbose ni yoqing.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Pochta navbati',
+		'title' => 'Pochta navbati salomatligi',
+	],
+	'MailQueueCliHint' => 'Navbatni bo‘shatish uchun %1 cron yoki systemd orqali ishga tushiring. Sinxron yetkazishga qaytishdan oldin yangi navbatga qo‘yishni to‘xtating va navbatni bo‘shating.',
+	'MailQueueAsync' => 'Asinxron yetkazish:',
+	'MailQueueOldest' => 'Eng eski kutilayotgan xabar (UTC):',
+	'MailQueueWorkers' => 'Ishchilar',
+	'MailQueueNoWorkers' => 'Hali hech bir ishchi ishga tushgani haqida xabar bermagan. Navbat chuqurligi yetkazish sog‘lig‘ini isbotlamaydi.',
+	'MailQueueWorker' => 'Ishchi',
+	'MailQueueStopped' => 'To‘xtatilgan (UTC)',
+	'MailQueueLastResult' => 'Oxirgi natija',
+	'MailQueueRecent' => 'So‘nggi xabarlar',
+	'MailQueueEmpty' => 'Navbat bo‘sh.',
+	'MailQueueAttempts' => 'Urinishlar',
+	'MailQueueErrorClass' => 'Xato turi',
+	'MailQueueRetryNow' => 'Qayta navbatga qo‘yish',
+	'MailQueueRetryDone' => 'Xabar qayta navbatga qo‘yildi. Ma’muriyat panelidan hech qanday xat yuborilmadi.',
+	'MailQueueDeleteDone' => 'Yakuniy xabar metama’lumotlari o‘chirildi.',
+	'MailQueueActionFailed' => 'Xabar holati o‘zgargan yoki amalga ruxsat yo‘q, shuning uchun navbat amali bajarilmadi.',
+	'MailQueueEnable' => 'Chiquvchi xatlarni navbatga qo‘yish:',
+	'MailQueueEnableInfo' => 'Chiquvchi xatlarni mehmon so‘rovi paytida yuborish o‘rniga CLI ishchisi uchun saqlang. Ushbu parametrni yoqishdan oldin ishchini ishga tushiring.',
+	'TestEmailQueued' => 'Sinov xati navbatga qo‘yildi.<br>Uni yetkazish uchun pochta navbati ishchisini ishga tushiring.',
+	'MassemailQueued' => 'Ommaviy xat navbatga qo‘yildi',
 ];

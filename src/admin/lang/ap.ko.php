@@ -1772,4 +1772,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => '로그에서 전체 보기',
 	'BbAllowedHintVerbose' => '허용된 트래픽은 상세 로깅을 활성화한 경우에만 기록됩니다. 설정에서 logging_mode=verbose로 전환하면 통과한 요청을 확인할 수 있습니다.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => '메일 큐',
+		'title' => '메일 큐 상태',
+	],
+	'MailQueueCliHint' => 'cron 또는 systemd를 통해 %1 명령을 실행하여 큐를 비우십시오. 동기 전송으로 되돌아가기 전에 새 메시지를 큐에 추가하는 기능을 끄고 쌓인 메시지를 모두 전송하십시오.',
+	'MailQueueAsync' => '비동기 전송:',
+	'MailQueueOldest' => '가장 오래된 대기 메시지 (UTC):',
+	'MailQueueWorkers' => '워커',
+	'MailQueueNoWorkers' => '아직 실행을 보고한 워커가 없습니다. 큐의 깊이만으로는 전송이 정상적으로 이루어지고 있음을 증명할 수 없습니다.',
+	'MailQueueWorker' => '워커',
+	'MailQueueStopped' => '중지됨 (UTC)',
+	'MailQueueLastResult' => '마지막 결과',
+	'MailQueueRecent' => '최근 메시지',
+	'MailQueueEmpty' => '큐가 비어 있습니다.',
+	'MailQueueAttempts' => '시도 횟수',
+	'MailQueueErrorClass' => '오류 클래스',
+	'MailQueueRetryNow' => '다시 큐에 넣기',
+	'MailQueueRetryDone' => '메시지를 다시 큐에 넣었습니다. 관리 패널에서는 메일을 전송하지 않았습니다.',
+	'MailQueueDeleteDone' => '최종 상태 메시지의 메타데이터를 삭제했습니다.',
+	'MailQueueActionFailed' => '메시지 상태가 변경되었거나 작업이 허용되지 않아 큐 작업에 실패했습니다.',
+	'MailQueueEnable' => '발신 메일을 큐에 넣기:',
+	'MailQueueEnableInfo' => '방문자 요청 중에 보내는 대신 발신 메일을 CLI 워커용으로 저장합니다. 이 옵션을 활성화하기 전에 워커를 실행하십시오.',
+	'TestEmailQueued' => '테스트 이메일이 큐에 추가되었습니다.<br>전송하려면 메일 큐 워커를 실행하십시오.',
+	'MassemailQueued' => '대량 이메일이 큐에 추가됨',
 ];

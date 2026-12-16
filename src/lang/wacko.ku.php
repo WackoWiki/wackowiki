@@ -1437,4 +1437,10 @@ $wacko_translation = [
 
 	'ErrorMinPHPVersion'		=> 'Versîyona PHP divê ji <strong>8.4</strong> mezin be, servera we yêske hatibî <strong>8.5.8</strong>.  Divê hûn PHP\'ê nûtir upgrade bike bo ku WackoWiki bi awayekî baş bihere.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Rêwerza vegerandina şîfreyê ji bo şandina bi e-nameyê hate dan rêzê.',
+	'EmailConfirmQueued' => 'Koda piştrastkirina e-nameyê ji bo radestkirina li navnîşana we hate dan rêzê.',
+
+// Notification digests
 ];

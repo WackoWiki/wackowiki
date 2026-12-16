@@ -1754,4 +1754,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Prikaži vse v dnevniku',
 	'BbAllowedHintVerbose' => 'Dovoljen promet se beleži le, ko je vklopljeno razhroščevalno beleženje. V nastavitvah preklopite logging_mode=verbose, da vidite, kaj gre mimo.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Čakalna vrsta e-pošte',
+		'title' => 'Stanje čakalne vrste e-pošte',
+	],
+	'MailQueueCliHint' => 'Zaženite %1 prek cron ali systemd, da obdelate čakalno vrsto. Pred vrnitvijo k sinhroni dostavi onemogočite dodajanje novih sporočil v vrsto in obdelajte nakopičena sporočila.',
+	'MailQueueAsync' => 'Asinhrona dostava:',
+	'MailQueueOldest' => 'Najstarejše čakajoče sporočilo (UTC):',
+	'MailQueueWorkers' => 'Delovni procesi',
+	'MailQueueNoWorkers' => 'Noben delovni proces še ni prijavil izvajanja. Samo število sporočil v vrsti ne dokazuje, da dostava deluje pravilno.',
+	'MailQueueWorker' => 'Delovni proces',
+	'MailQueueStopped' => 'Ustavljeno (UTC)',
+	'MailQueueLastResult' => 'Zadnji rezultat',
+	'MailQueueRecent' => 'Nedavna sporočila',
+	'MailQueueEmpty' => 'Čakalna vrsta je prazna.',
+	'MailQueueAttempts' => 'Poskusi',
+	'MailQueueErrorClass' => 'Razred napake',
+	'MailQueueRetryNow' => 'Vrni v vrsto',
+	'MailQueueRetryDone' => 'Sporočilo je bilo vrnjeno v vrsto. Iz skrbniške plošče ni bila poslana nobena e-pošta.',
+	'MailQueueDeleteDone' => 'Metapodatki sporočila v končnem stanju so bili izbrisani.',
+	'MailQueueActionFailed' => 'Dejanje čakalne vrste ni uspelo, ker se je stanje sporočila spremenilo ali dejanje ni dovoljeno.',
+	'MailQueueEnable' => 'Dodajaj odhodno e-pošto v vrsto:',
+	'MailQueueEnableInfo' => 'Shranjujte odhodno e-pošto za delovni proces CLI, namesto da jo pošiljate med zahtevo obiskovalca. Pred omogočanjem te možnosti zaženite delovni proces.',
+	'TestEmailQueued' => 'Testno e-poštno sporočilo je bilo dodano v vrsto.<br>Za dostavo zaženite delovni proces čakalne vrste e-pošte.',
+	'MassemailQueued' => 'Množično e-poštno sporočilo dodano v vrsto',
 ];

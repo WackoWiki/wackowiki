@@ -1755,4 +1755,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Lihat semua dalam log',
 	'BbAllowedHintVerbose' => 'Lalu lintas yang dibenarkan hanya dicatatkan apabila pencatatan terperinci didayakan. Togol logging_mode=verbose dalam Tetapan untuk melihat apa yang lalu.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Baris gilir mel',
+		'title' => 'Kesihatan baris gilir mel',
+	],
+	'MailQueueCliHint' => 'Jalankan %1 daripada cron atau systemd untuk mengosongkan baris gilir. Lumpuhkan penambahan mesej baharu ke baris gilir dan hantar mesej yang terkumpul sebelum kembali kepada penghantaran segerak.',
+	'MailQueueAsync' => 'Penghantaran tak segerak:',
+	'MailQueueOldest' => 'Mesej belum selesai tertua (UTC):',
+	'MailQueueWorkers' => 'Pekerja',
+	'MailQueueNoWorkers' => 'Belum ada pekerja yang melaporkan pelaksanaan. Kedalaman baris gilir sahaja tidak membuktikan bahawa penghantaran berfungsi dengan baik.',
+	'MailQueueWorker' => 'Pekerja',
+	'MailQueueStopped' => 'Dihentikan (UTC)',
+	'MailQueueLastResult' => 'Hasil terakhir',
+	'MailQueueRecent' => 'Mesej terkini',
+	'MailQueueEmpty' => 'Baris gilir kosong.',
+	'MailQueueAttempts' => 'Percubaan',
+	'MailQueueErrorClass' => 'Kelas ralat',
+	'MailQueueRetryNow' => 'Masukkan semula ke baris gilir',
+	'MailQueueRetryDone' => 'Mesej telah dimasukkan semula ke baris gilir. Tiada mel dihantar daripada panel pentadbiran.',
+	'MailQueueDeleteDone' => 'Metadata mesej dalam keadaan akhir telah dihapuskan.',
+	'MailQueueActionFailed' => 'Tindakan baris gilir gagal kerana keadaan mesej berubah atau tindakan itu tidak dibenarkan.',
+	'MailQueueEnable' => 'Masukkan mel keluar ke baris gilir:',
+	'MailQueueEnableInfo' => 'Simpan mel keluar untuk pekerja CLI dan bukannya menghantarnya semasa permintaan pelawat. Jalankan pekerja sebelum mendayakan pilihan ini.',
+	'TestEmailQueued' => 'E-mel ujian telah dimasukkan ke baris gilir.<br>Jalankan pekerja baris gilir mel untuk menghantarnya.',
+	'MassemailQueued' => 'E-mel pukal dimasukkan ke baris gilir',
 ];

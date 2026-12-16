@@ -1437,4 +1437,10 @@ $wacko_translation = [
 
 	'ErrorMinPHPVersion'		=> 'Верзијата на PHP мора да биде поголема од <strong>8.4</strong>, а вашиот сервер се изгледа дека работи со <strong>8.5.8</strong>.  Треба да надградите на поточна верзија на PHP за WackoWiki да работи правилно.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Упатството за обновување на лозинката е ставено во редот за испорака по е-пошта.',
+	'EmailConfirmQueued' => 'Кодот за потврда на е-поштата е ставен во редот за испорака на вашата адреса.',
+
+// Notification digests
 ];

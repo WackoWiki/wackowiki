@@ -1445,4 +1445,10 @@ $wacko_translation = [
 	' seva yako inaonekana kuendeshwa <strong>' . PHP_VERSION . '</strong>.' .
 	' Unapaswa kusasisha kwenye toleo jipya la PHP ili WackoWiki ifanye kazi vizuri.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Maagizo ya kurejesha nenosiri yamewekwa foleni kwa utoaji wa barua.',
+	'EmailConfirmQueued' => 'Nambari ya uthibitisho wa barua imewekwa foleni kwa utoaji kwa anwani yako.',
+
+// Notification digests
 ];

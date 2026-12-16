@@ -39,6 +39,12 @@ final class MailQueue
 		$dedupe_hash = $message->dedupe_key !== null
 			? hash('sha256', $message->email_to . "\0" . $message->dedupe_key)
 			: null;
+		$context = $message->context;
+
+		if ($message->event !== null)
+		{
+			$context['event_data'] = $message->event->to_array();
+		}
 
 		$values = [
 			'message_uuid' => $message_uuid,
@@ -55,7 +61,7 @@ final class MailQueue
 			'subject' => $message->subject,
 			'body' => $message->body,
 			'headers_json' => json_encode($message->headers, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
-			'context_json' => json_encode($message->context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
+			'context_json' => json_encode($context, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
 			'locale' => $message->locale,
 			'page_id' => $message->page_id,
 			'object_id' => $message->object_id,
@@ -290,6 +296,163 @@ final class MailQueue
 		}
 
 		return $counts;
+	}
+
+	/**
+	 * Record the start of a worker run without keeping a transaction open.
+	 */
+	public function start_worker(string $worker_id, string $host, int $pid, int $now): void
+	{
+		$worker_id = mb_substr($worker_id, 0, 128);
+		$host = mb_substr($host, 0, 255);
+		$values = [
+			'worker_id' => $this->db->q($worker_id),
+			'host' => $this->db->q($host),
+			'pid' => max(0, $pid),
+			'started' => $this->db->q($this->db->date($now)),
+			'heartbeat' => $this->db->q($this->db->date($now)),
+			'stopped' => 'NULL',
+			'last_result' => $this->db->q('{}'),
+		];
+		$sql = 'INSERT INTO ' . $this->db->table_prefix() . 'mail_worker (' . implode(', ', array_keys($values)) . ') VALUES (' .
+			implode(', ', $values) . ')';
+
+		if ($this->db->driver_name() === 'pgsql' || $this->db->is_sqlite())
+		{
+			$sql .= ' ON CONFLICT (worker_id) DO UPDATE SET ' .
+				'host = EXCLUDED.host, pid = EXCLUDED.pid, started = EXCLUDED.started, ' .
+				'heartbeat = EXCLUDED.heartbeat, stopped = NULL, last_result = EXCLUDED.last_result';
+		}
+		else
+		{
+			$sql .= ' ON DUPLICATE KEY UPDATE ' .
+				'host = VALUES(host), pid = VALUES(pid), started = VALUES(started), ' .
+				'heartbeat = VALUES(heartbeat), stopped = NULL, last_result = VALUES(last_result)';
+		}
+
+		$this->db->sql_query($sql);
+	}
+
+	/**
+	 * @param array<string, mixed> $result
+	 */
+	public function finish_worker(string $worker_id, int $now, array $result): void
+	{
+		$this->db->sql_query(
+			'UPDATE ' . $this->db->table_prefix() . 'mail_worker SET ' .
+				'heartbeat = ' . $this->db->q($this->db->date($now)) . ', ' .
+				'stopped = ' . $this->db->q($this->db->date($now)) . ', ' .
+				'last_result = ' . $this->db->q(json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)) . ' ' .
+			'WHERE worker_id = ' . $this->db->q(mb_substr($worker_id, 0, 128))
+		);
+	}
+
+	/**
+	 * Classify a worker against the current time and lease duration.
+	 *
+	 * @param array<string, mixed> $worker
+	 */
+	public static function worker_state(array $worker, int $now, int $lease_seconds): string
+	{
+		if ($worker['stopped'] !== null)
+		{
+			return 'stopped';
+		}
+
+		$heartbeat = isset($worker['heartbeat']) ? strtotime($worker['heartbeat'] . ' UTC') : false;
+
+		if ($heartbeat === false || $heartbeat <= $now - max(1, $lease_seconds) * 2)
+		{
+			return 'stale';
+		}
+
+		return 'running';
+	}
+
+	/**
+	 * @return list<array<string, mixed>>
+	 */
+	public function workers(): array
+	{
+		return $this->db->load_all(
+			'SELECT * FROM ' . $this->db->table_prefix() . 'mail_worker ORDER BY heartbeat DESC, worker_id ASC LIMIT 100'
+		);
+	}
+
+	/**
+	 * Return a bounded, non-sensitive administration view of the queue.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	public function recent(int $limit = 100): array
+	{
+		$limit = max(1, min(100, $limit));
+
+		return $this->db->load_all(
+			'SELECT queue_id, kind, status, attempts, last_error_class, available_at, last_attempt_at ' .
+			'FROM ' . $this->table() . ' ORDER BY status ASC, available_at ASC, queue_id ASC LIMIT ' . $limit
+		);
+	}
+
+	/**
+	 * @return array{counts: array<int, int>, oldest_pending: string|null, workers: list<array<string, mixed>>}
+	 */
+	public function metrics(): array
+	{
+		$oldest = $this->db->load_single(
+			'SELECT MIN(available_at) AS oldest FROM ' . $this->table() . ' ' .
+			'WHERE status IN (' . self::PENDING . ', ' . self::RETRY . ')'
+		);
+
+		return [
+			'counts' => $this->count_by_status(),
+			'oldest_pending' => $oldest['oldest'] ?? null,
+			'workers' => $this->workers(),
+		];
+	}
+
+	/**
+	 * Requeue a retry row whose payload is still intact. Terminal rows have
+	 * already been scrubbed and deliberately cannot be resurrected.
+	 */
+	public function retry(int $queue_id, int $now): bool
+	{
+		$this->db->sql_query(
+			'UPDATE ' . $this->table() . ' SET ' .
+				'status = ' . self::PENDING . ', ' .
+				'available_at = ' . $this->db->q($this->db->date($now)) . ', ' .
+				'attempts = 0, last_error = NULL, last_error_class = NULL, last_attempt_at = NULL, ' .
+				'lease_token = NULL, lease_owner = NULL, lease_expires = NULL ' .
+			'WHERE queue_id = ' . $queue_id . ' AND status = ' . self::RETRY
+		);
+
+		return $this->db->last_affected_rows() === 1;
+	}
+
+	public function delete_terminal(int $queue_id): bool
+	{
+		$this->db->sql_query(
+			'DELETE FROM ' . $this->table() . ' WHERE queue_id = ' . $queue_id .
+				' AND status IN (' . self::DEAD . ', ' . self::EXPIRED . ', ' . self::SUPPRESSED . ')'
+		);
+
+		return $this->db->last_affected_rows() === 1;
+	}
+
+	public function purge_terminal(int $now, int $retention_days): int
+	{
+		if ($retention_days < 1)
+		{
+			throw new InvalidArgumentException('The terminal retention must be positive.');
+		}
+
+		$cutoff = $this->db->q($this->db->date($now - $retention_days * DAYSECS));
+		$this->db->sql_query(
+			'DELETE FROM ' . $this->table() . ' WHERE last_attempt_at <= ' . $cutoff .
+				' AND status IN (' . self::DEAD . ', ' . self::EXPIRED . ', ' . self::SUPPRESSED . ')'
+		);
+
+		return $this->db->last_affected_rows();
 	}
 
 	/**

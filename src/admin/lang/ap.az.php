@@ -1754,4 +1754,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Jurnalda hamısını göstər',
 	'BbAllowedHintVerbose' => 'İcazə verilən trafik yalnız ətraflı jurnal aktiv olduqda qeydə alınır. Nəticələri görmək üçün Ayarlarda logging_mode=verbose seçimini dəyişin.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Poçt növbəsi',
+		'title' => 'Poçt növbəsinin sağlamlığı',
+	],
+	'MailQueueCliHint' => 'Növbəni boşaltmaq üçün %1 əmrini cron və ya systemd ilə işə salın. Sinxron çatdırılmaya qayıtmazdan əvvəl yeni məktubların növbəyə əlavə edilməsini söndürün və yığılıb qalan məktubları çatdırın.',
+	'MailQueueAsync' => 'Asinxron çatdırılma:',
+	'MailQueueOldest' => 'Ən köhnə gözləyən mesaj (UTC):',
+	'MailQueueWorkers' => 'İşçi proseslər',
+	'MailQueueNoWorkers' => 'Heç bir işçi proses hələ işə düşməsi barədə məlumat verməyib. Yalnız növbənin dərinliyi çatdırılmanın sağlam olduğunu sübut etmir.',
+	'MailQueueWorker' => 'İşçi proses',
+	'MailQueueStopped' => 'Dayandı (UTC)',
+	'MailQueueLastResult' => 'Son nəticə',
+	'MailQueueRecent' => 'Son mesajlar',
+	'MailQueueEmpty' => 'Növbə boşdur.',
+	'MailQueueAttempts' => 'Cəhdlər',
+	'MailQueueErrorClass' => 'Xəta sinfi',
+	'MailQueueRetryNow' => 'Növbəyə qaytar',
+	'MailQueueRetryDone' => 'Mesaj növbəyə qaytarıldı. İdarəetmə panelindən heç bir poçt göndərilmədi.',
+	'MailQueueDeleteDone' => 'Yekun vəziyyətdəki mesajın metaməlumatları silindi.',
+	'MailQueueActionFailed' => 'Mesajın vəziyyəti dəyişdiyi və ya əməliyyata icazə verilmədiyi üçün növbə əməliyyatı uğursuz oldu.',
+	'MailQueueEnable' => 'Gedən poçtu növbəyə yerləşdir:',
+	'MailQueueEnableInfo' => 'Gedən poçtu ziyarətçinin sorğusu zamanı göndərmək əvəzinə CLI işçi prosesi üçün saxlayın. Bu seçimi aktivləşdirməzdən əvvəl işçi prosesi işə salın.',
+	'TestEmailQueued' => 'Sınaq e-poçtu növbəyə yerləşdirildi.<br>Onu çatdırmaq üçün poçt növbəsinin işçi prosesini işə salın.',
+	'MassemailQueued' => 'Kütləvi e-poçt növbəyə yerləşdirildi',
 ];

@@ -1754,4 +1754,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Ver todo no rexistro',
 	'BbAllowedHintVerbose' => 'O tráfico permitido só se rexistra cando o rexistro detallado está activado. Cambie logging_mode=verbose nos Axustes para ver o que pasa.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Cola de correo',
+		'title' => 'Estado da cola de correo',
+	],
+	'MailQueueCliHint' => 'Execute %1 desde cron ou systemd para baleirar a cola. Desactive a incorporación de mensaxes novas e procese as mensaxes acumuladas antes de volver á entrega síncrona.',
+	'MailQueueAsync' => 'Entrega asíncrona:',
+	'MailQueueOldest' => 'Mensaxe pendente máis antiga (UTC):',
+	'MailQueueWorkers' => 'Procesos de traballo',
+	'MailQueueNoWorkers' => 'Ningún proceso de traballo informou aínda dunha execución. A profundidade da cola por si soa non demostra que a entrega funcione correctamente.',
+	'MailQueueWorker' => 'Proceso de traballo',
+	'MailQueueStopped' => 'Detido (UTC)',
+	'MailQueueLastResult' => 'Último resultado',
+	'MailQueueRecent' => 'Mensaxes recentes',
+	'MailQueueEmpty' => 'A cola está baleira.',
+	'MailQueueAttempts' => 'Intentos',
+	'MailQueueErrorClass' => 'Clase de erro',
+	'MailQueueRetryNow' => 'Volver poñer na cola',
+	'MailQueueRetryDone' => 'A mensaxe volveu poñerse na cola. Non se enviou correo ningún desde o panel de administración.',
+	'MailQueueDeleteDone' => 'Purgáronse os metadatos da mensaxe en estado final.',
+	'MailQueueActionFailed' => 'A acción da cola fallou porque cambiou o estado da mensaxe ou porque a acción non está permitida.',
+	'MailQueueEnable' => 'Poñer o correo saínte na cola:',
+	'MailQueueEnableInfo' => 'Garda o correo saínte para o proceso de traballo CLI en lugar de envialo durante a solicitude do visitante. Execute o proceso de traballo antes de activar esta opción.',
+	'TestEmailQueued' => 'O correo de proba púxose na cola.<br>Execute o proceso de traballo da cola de correo para entregalo.',
+	'MassemailQueued' => 'Correo masivo posto na cola',
 ];

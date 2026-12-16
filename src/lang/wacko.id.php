@@ -1455,4 +1455,10 @@ Sebagai tindakan pencegahan, masalah telah dipertahankan dalam bentuk aslinya.',
 									' server Anda saat ini menjalankan ' . PHP_VERSION . '.' .
 									' Anda harus meningkatkan ke versi PHP yang lebih baru agar WackoWiki dapat bekerja dengan benar.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Instruksi pemulihan kata sandi telah dimasukkan ke antrean untuk dikirim melalui email.',
+	'EmailConfirmQueued' => 'Kode konfirmasi email telah dimasukkan ke antrean untuk dikirim ke alamat Anda.',
+
+// Notification digests
 ];

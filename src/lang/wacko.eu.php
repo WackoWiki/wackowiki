@@ -1437,4 +1437,10 @@ $wacko_translation = [
 
 	'ErrorMinPHPVersion'		=> 'PHPren bertsioa <strong>8.4</strong> baino handiagoa izan behar da, zuen zerbitzariak <strong>8.5.8</strong> exekutatzen duela diruditu. WackoWikiak zuzen funtzionatzeko PHPren bertsio berriago batera eguneratu behar duzue.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Pasahitza berreskuratzeko argibideak ilaran jarri dira mezu elektroniko bidez entregatzeko.',
+	'EmailConfirmQueued' => 'E-postaren berrespen-kodea ilaran jarri da zure helbidera entregatzeko.',
+
+// Notification digests
 ];

@@ -1755,4 +1755,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Jereo ny rehetra ao amin\'ny jurnal',
 	'BbAllowedHintVerbose' => 'Ny fifandraisana azo alaina dia manoratra ao amin\'ny jurnal ihany raha alefa ny manoratra verbose. Ovay ny logging_mode=verbose ao amin\'ny Safidy mba hahita izay mandalo.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'name',
+		'title' => 'title',
+	],
+	'MailQueueCliHint' => 'Mandehana %1 amin\'ny cron na systemd mba hamadika ny lahara. Tsarovy ny fandefasana vaovao ary ario ny lahara alohan\'ny hiverina amin\'ny fandefasana mivantana.',
+	'MailQueueAsync' => 'Fandefasana tsy mivantana:',
+	'MailQueueOldest' => 'Hafatra antitra indrindra miandry (UTC):',
+	'MailQueueWorkers' => 'Mpandeha',
+	'MailQueueNoWorkers' => 'Tsy mbola nisy mpandeha nilaza ny fandrosoany. Ny haben\'ny lahara dia tsy ampio porofo fa salama ny fandefasana.',
+	'MailQueueWorker' => 'Mpandeha',
+	'MailQueueStopped' => 'Nijanona (UTC)',
+	'MailQueueLastResult' => 'Vokatra farany',
+	'MailQueueRecent' => 'Hafatra farany',
+	'MailQueueEmpty' => 'Tsy misy zavatra ao amin\'ny lahara.',
+	'MailQueueAttempts' => 'Andrana',
+	'MailQueueErrorClass' => 'Karazana diso',
+	'MailQueueRetryNow' => 'Alefa indray',
+	'MailQueueRetryDone' => 'Naverina tao amin\'ny lahara ny hafatra. Tsy nisy mailaka nalefa tao amin\'ny panelan\'ny fitantanana.',
+	'MailQueueDeleteDone' => 'Voadio ny metadata farany ny hafatra.',
+	'MailQueueActionFailed' => 'Tsy nahomby ny asa lahara satria niova ny sata na tsy azo atao ilay asa.',
+	'MailQueueEnable' => 'Avelao ny fandefasana mailaka amin\'ny lahara:',
+	'MailQueueEnableInfo' => 'Tevio ao amin\'ny lahara ny mailaka halefan\'ny mpandeha CLI fa tsy alefa mandritra ny fangatahana. Mandehana ny mpandeha alohan\'ny hampiditra io safidy io.',
+	'TestEmailQueued' => 'Natao tao amin\'ny lahara ny mailaka fanandramana.<br>Mandehana ny mpandeha laharan\'ny mailaka mba handefasana azy.',
+	'MassemailQueued' => 'Natao tao amin\'ny lahara ny massa mailaka',
 ];

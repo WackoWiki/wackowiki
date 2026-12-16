@@ -1440,4 +1440,10 @@ $wacko_translation = [
 									' 您的服務器似乎正在運行' . PHP_VERSION . '</strong>。' .
 									'  您應該升級到更新的 PHP 版本以使 WackoWiki 正常工作。',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => '密碼重設說明已加入佇列，等待透過電子郵件寄送。',
+	'EmailConfirmQueued' => '電子郵件確認碼已加入佇列，等待寄送至您的地址。',
+
+// Notification digests
 ];

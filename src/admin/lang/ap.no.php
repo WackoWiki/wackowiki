@@ -1780,4 +1780,30 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'BbViewAllInLog'       => 'Se alle i loggen',
 	'BbAllowedHintVerbose' => 'Tillatt trafikk er bare logget på når verbose logging er aktivert. Skru av/på logging_mode=verbose i innstillingene for å se hva som passerer gjennom.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'E-postkø',
+		'title' => 'Tilstanden til e-postkøen',
+	],
+	'MailQueueCliHint' => 'Kjør %1 fra cron eller systemd for å tømme køen. Deaktiver tilføying av nye meldinger i køen, og tøm etterslepet før du går tilbake til synkron levering.',
+	'MailQueueAsync' => 'Asynkron levering:',
+	'MailQueueOldest' => 'Eldste ventende melding (UTC):',
+	'MailQueueWorkers' => 'Arbeidsprosesser',
+	'MailQueueNoWorkers' => 'Ingen arbeidsprosess har rapportert en kjøring ennå. Kødybden alene beviser ikke at leveringen fungerer som den skal.',
+	'MailQueueWorker' => 'Arbeidsprosess',
+	'MailQueueStopped' => 'Stoppet (UTC)',
+	'MailQueueLastResult' => 'Siste resultat',
+	'MailQueueRecent' => 'Nylige meldinger',
+	'MailQueueEmpty' => 'Køen er tom.',
+	'MailQueueAttempts' => 'Forsøk',
+	'MailQueueErrorClass' => 'Feilklasse',
+	'MailQueueRetryNow' => 'Legg i kø på nytt',
+	'MailQueueRetryDone' => 'Meldingen ble lagt i kø på nytt. Det ble ikke sendt e-post fra administrasjonspanelet.',
+	'MailQueueDeleteDone' => 'Metadataene for meldingen i sluttilstand ble slettet.',
+	'MailQueueActionFailed' => 'Køhandlingen mislyktes fordi meldingens tilstand endret seg, eller fordi handlingen ikke er tillatt.',
+	'MailQueueEnable' => 'Legg utgående e-post i kø:',
+	'MailQueueEnableInfo' => 'Lagre utgående e-post for CLI-arbeidsprosessen i stedet for å sende den under besøkendes forespørsel. Kjør arbeidsprosessen før du aktiverer dette alternativet.',
+	'TestEmailQueued' => 'Test-e-posten er lagt i kø.<br>Kjør arbeidsprosessen for e-postkøen for å levere den.',
+	'MassemailQueued' => 'Masse-e-post lagt i kø',
 ];

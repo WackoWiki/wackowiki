@@ -1754,4 +1754,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Veure-ho tot al registre',
 	'BbAllowedHintVerbose' => 'El trànsit permès només es registra quan el registre detallat està activat. Activeu logging_mode=verbose a Configuració per veure què hi passa.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Cua de correu',
+		'title' => 'Estat de la cua de correu',
+	],
+	'MailQueueCliHint' => 'Executeu %1 des de cron o systemd per buidar la cua. Desactiveu l’addició de missatges nous i trameteu la feina acumulada abans de tornar al lliurament síncron.',
+	'MailQueueAsync' => 'Lliurament asíncron:',
+	'MailQueueOldest' => 'Missatge pendent més antic (UTC):',
+	'MailQueueWorkers' => 'Treballadors',
+	'MailQueueNoWorkers' => 'Cap treballador no ha informat encara d’una execució. La fondària de la cua per si sola no demostra que el lliurament funcioni correctament.',
+	'MailQueueWorker' => 'Treballador',
+	'MailQueueStopped' => 'Aturat (UTC)',
+	'MailQueueLastResult' => 'Darrer resultat',
+	'MailQueueRecent' => 'Missatges recents',
+	'MailQueueEmpty' => 'La cua és buida.',
+	'MailQueueAttempts' => 'Intents',
+	'MailQueueErrorClass' => 'Classe d’error',
+	'MailQueueRetryNow' => 'Torna a posar a la cua',
+	'MailQueueRetryDone' => 'El missatge s’ha tornat a posar a la cua. No s’ha enviat cap correu des del tauler d’administració.',
+	'MailQueueDeleteDone' => 'S’han purgat les metadades del missatge en estat final.',
+	'MailQueueActionFailed' => 'L’acció de la cua ha fallat perquè l’estat del missatge ha canviat o l’acció no està permesa.',
+	'MailQueueEnable' => 'Posa el correu sortint a la cua:',
+	'MailQueueEnableInfo' => 'Desa el correu sortint per al treballador CLI en lloc d’enviar-lo durant la sol·licitud del visitant. Executeu el treballador abans d’activar aquesta opció.',
+	'TestEmailQueued' => 'El correu de prova s’ha posat a la cua.<br>Executeu el treballador de la cua de correu per lliurar-lo.',
+	'MassemailQueued' => 'Correu massiu posat a la cua',
 ];

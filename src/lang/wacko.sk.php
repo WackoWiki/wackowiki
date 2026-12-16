@@ -1435,4 +1435,10 @@ $wacko_translation = [
 
 	'ErrorMinPHPVersion'		=> 'Verzia PHP musí byť väčšia ako <strong>8.4</strong>, na vašom serveri zrejme beží <strong>8.5.8</strong>.  Aby WackoWiki fungovalo správne, mali by ste prejsť na novšiu verziu PHP.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Pokyny na obnovenie hesla boli zaradené do fronty na doručenie e-mailom.',
+	'EmailConfirmQueued' => 'Potvrdzovací kód e-mailu bol zaradený do fronty na doručenie na vašu adresu.',
+
+// Notification digests
 ];

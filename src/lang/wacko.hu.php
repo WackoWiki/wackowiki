@@ -1443,4 +1443,10 @@ $wacko_translation = [
 	' úgy tűnik, hogy a szerverén <strong>' . PHP_VERSION . '</strong> található.' .
 	'  A WackoWiki helyes működéséhez frissítenie kell egy újabb PHP verzióra.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'A jelszó-visszaállítási utasítás e-mailben történő kézbesítésre a várólistára került.',
+	'EmailConfirmQueued' => 'Az e-mail-megerősítő kód az Ön címére történő kézbesítésre a várólistára került.',
+
+// Notification digests
 ];

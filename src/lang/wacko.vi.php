@@ -1445,4 +1445,10 @@ $wacko_translation = [
 									' máy chủ của bạn dường như đang chạy <strong>' . PHP_VERSION . '</strong>.' .
 									' Bạn nên nâng cấp lên phiên bản PHP mới hơn để WackoWiki hoạt động chính xác.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Hướng dẫn khôi phục mật khẩu đã được xếp vào hàng đợi để gửi qua email.',
+	'EmailConfirmQueued' => 'Mã xác nhận email đã được xếp vào hàng đợi để gửi đến địa chỉ của bạn.',
+
+// Notification digests
 ];

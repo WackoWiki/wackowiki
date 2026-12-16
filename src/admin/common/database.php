@@ -88,6 +88,12 @@ if (!isset($tables, $directories))
 			'order'	=> 'queue_id',
 			'limit'	=> 1000
 		],
+		$prefix . 'mail_worker' => [
+			'name'	=> $prefix . 'mail_worker',
+			'where'	=> false,
+			'order'	=> 'worker_id',
+			'limit'	=> 1000
+		],
 		$prefix . 'menu' => [
 			'name'	=> $prefix . 'menu',
 			'where'	=> false,

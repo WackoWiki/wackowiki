@@ -1887,4 +1887,30 @@ INSERT IGNORE
 	'BbViewAllInLog'       => 'लॉग में सब देखें',
 	'BbAllowedHintVerbose' => 'अनुमत ट्रैफ़िक केवल तब दर्ज होता है जब वर्बोज़ लॉगिंग चालू हो। यह देखने के लिए सेटिंग्स में logging_mode=verbose चालू करें।',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'मेल कतार',
+		'title' => 'मेल कतार का स्वास्थ्य',
+	],
+	'MailQueueCliHint' => 'कतार खाली करने के लिए %1 को cron या systemd से चलाएँ। सिंक्रोनस डिलीवरी पर लौटने से पहले नए संदेशों को कतार में डालना बंद करें और जमा संदेशों को भेजें।',
+	'MailQueueAsync' => 'एसिंक्रोनस डिलीवरी:',
+	'MailQueueOldest' => 'सबसे पुराना लंबित संदेश (UTC):',
+	'MailQueueWorkers' => 'वर्कर',
+	'MailQueueNoWorkers' => 'किसी वर्कर ने अभी तक चलने की रिपोर्ट नहीं दी है। केवल कतार की गहराई यह साबित नहीं करती कि डिलीवरी ठीक से चल रही है।',
+	'MailQueueWorker' => 'वर्कर',
+	'MailQueueStopped' => 'रुका हुआ (UTC)',
+	'MailQueueLastResult' => 'अंतिम परिणाम',
+	'MailQueueRecent' => 'हालिया संदेश',
+	'MailQueueEmpty' => 'कतार खाली है।',
+	'MailQueueAttempts' => 'प्रयास',
+	'MailQueueErrorClass' => 'त्रुटि वर्ग',
+	'MailQueueRetryNow' => 'फिर से कतार में डालें',
+	'MailQueueRetryDone' => 'संदेश को फिर से कतार में डाल दिया गया। व्यवस्थापन पैनल से कोई मेल नहीं भेजा गया।',
+	'MailQueueDeleteDone' => 'अंतिम स्थिति वाले संदेश के मेटाडेटा को साफ़ कर दिया गया।',
+	'MailQueueActionFailed' => 'संदेश की स्थिति बदल जाने या क्रिया की अनुमति न होने के कारण कतार की क्रिया विफल हो गई।',
+	'MailQueueEnable' => 'बाहर जाने वाली मेल को कतार में डालें:',
+	'MailQueueEnableInfo' => 'आगंतुक के अनुरोध के दौरान भेजने के बजाय बाहर जाने वाली मेल को CLI वर्कर के लिए संग्रहीत करें। इस विकल्प को सक्षम करने से पहले वर्कर चलाएँ।',
+	'TestEmailQueued' => 'परीक्षण ईमेल कतार में डाल दिया गया है।<br>इसे वितरित करने के लिए मेल कतार वर्कर चलाएँ।',
+	'MassemailQueued' => 'सामूहिक ईमेल कतार में डाला गया',
 ];

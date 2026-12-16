@@ -1792,4 +1792,30 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'BbViewAllInLog'       => 'Zobacz wszystko w dzienniku',
 	'BbAllowedHintVerbose' => 'Dozwolony ruch jest rejestrowany tylko wtedy, gdy włącz rejestrowanie w wierzchołku. Przełącz logging_mode=w ustawieniach, aby zobaczyć, co przechodzi.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Kolejka poczty',
+		'title' => 'Stan kolejki poczty',
+	],
+	'MailQueueCliHint' => 'Uruchom %1 za pomocą cron lub systemd, aby opróżnić kolejkę. Wyłącz dodawanie nowych wiadomości do kolejki i obsłuż zaległe wiadomości przed powrotem do dostarczania synchronicznego.',
+	'MailQueueAsync' => 'Dostarczanie asynchroniczne:',
+	'MailQueueOldest' => 'Najstarsza oczekująca wiadomość (UTC):',
+	'MailQueueWorkers' => 'Procesy robocze',
+	'MailQueueNoWorkers' => 'Żaden proces roboczy nie zgłosił jeszcze uruchomienia. Sama liczba wiadomości w kolejce nie dowodzi, że dostarczanie działa prawidłowo.',
+	'MailQueueWorker' => 'Proces roboczy',
+	'MailQueueStopped' => 'Zatrzymano (UTC)',
+	'MailQueueLastResult' => 'Ostatni wynik',
+	'MailQueueRecent' => 'Ostatnie wiadomości',
+	'MailQueueEmpty' => 'Kolejka jest pusta.',
+	'MailQueueAttempts' => 'Próby',
+	'MailQueueErrorClass' => 'Klasa błędu',
+	'MailQueueRetryNow' => 'Dodaj ponownie do kolejki',
+	'MailQueueRetryDone' => 'Wiadomość została ponownie dodana do kolejki. Z panelu administracyjnego nie wysłano żadnej poczty.',
+	'MailQueueDeleteDone' => 'Metadane wiadomości w stanie końcowym zostały usunięte.',
+	'MailQueueActionFailed' => 'Działanie na kolejce nie powiodło się, ponieważ stan wiadomości uległ zmianie lub działanie jest niedozwolone.',
+	'MailQueueEnable' => 'Dodawaj pocztę wychodzącą do kolejki:',
+	'MailQueueEnableInfo' => 'Przechowuj pocztę wychodzącą dla procesu roboczego CLI zamiast wysyłać ją podczas żądania odwiedzającego. Uruchom proces roboczy przed włączeniem tej opcji.',
+	'TestEmailQueued' => 'Testowa wiadomość e-mail została dodana do kolejki.<br>Uruchom proces roboczy kolejki poczty, aby ją dostarczyć.',
+	'MassemailQueued' => 'Masowa wiadomość e-mail dodana do kolejki',
 ];

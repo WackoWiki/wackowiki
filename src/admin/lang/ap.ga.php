@@ -1783,4 +1783,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Féach gach rud sa log',
 	'BbAllowedHintVerbose' => 'Ní thaispeántar ach cuid trácht ag dul thar, agus sin nuair a bhfuil logáil mhionsonraithe cumraithe. Cuir logging_mode=verbose ar síneadh i Settings chun feiceáil cad a bheann trí.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Ciú ríomhphoist',
+		'title' => 'Sláinte chiú an ríomhphoist',
+	],
+	'MailQueueCliHint' => 'Rith %1 ó cron nó systemd chun an ciú a dholamh. Díchumasaigh cur teachtaireachtaí nua leis an gciú agus seol na teachtaireachtaí carntha sula fillfidh tú ar sheachadadh sioncrónach.',
+	'MailQueueAsync' => 'Seachadadh asioncrónach:',
+	'MailQueueOldest' => 'An teachtaireacht is sine atá ar feitheamh (UTC):',
+	'MailQueueWorkers' => 'Oibrithe',
+	'MailQueueNoWorkers' => 'Níor thuairiscigh aon oibrí rith fós. Ní chruthaíonn doimhneacht an chiu léi féin go bhfuil an seachadadh sláintiúil.',
+	'MailQueueWorker' => 'Oibrí',
+	'MailQueueStopped' => 'Stoptha (UTC)',
+	'MailQueueLastResult' => 'Toradh deireanach',
+	'MailQueueRecent' => 'Teachtaireachtaí le déanaí',
+	'MailQueueEmpty' => 'Tá an ciú folamh.',
+	'MailQueueAttempts' => 'Iarrachtaí',
+	'MailQueueErrorClass' => 'Aicme earráide',
+	'MailQueueRetryNow' => 'Cuir ar ais sa chiú',
+	'MailQueueRetryDone' => 'Cuireadh an teachtaireacht ar ais sa chiú. Níor seoladh aon ríomhphost ón bpainéal riaracháin.',
+	'MailQueueDeleteDone' => 'Glanadh meiteashonraí na teachtaireachta sa staid dheiridh go hiomlán.',
+	'MailQueueActionFailed' => 'Theip ar ghníomh an chiu toisc gur athraíodh staid na teachtaireachta nó nach bhfuil an gníomh ceadaithe.',
+	'MailQueueEnable' => 'Cuir ríomhphost amach sa chiú:',
+	'MailQueueEnableInfo' => 'Stóráil ríomhphost amach don oibrí CLI in ionad é a sheoladh le linn iarratais an chuairteora. Rith an t-oibrí sula gcumasaíonn tú an rogha seo.',
+	'TestEmailQueued' => 'Cuireadh an ríomhphost tástála sa chiú.<br>Rith oibrí an chiu ríomhphoist chun é a sheachadadh.',
+	'MassemailQueued' => 'Ríomhphost massach curtha sa chiú',
 ];

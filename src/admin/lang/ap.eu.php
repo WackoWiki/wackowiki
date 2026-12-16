@@ -1754,4 +1754,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Ikusi guztia erregistroan',
 	'BbAllowedHintVerbose' => 'Baimendutako trafikoa erregistratzen da bakarrik erregistratze xehatua gaituta dagoenean. Aldatu logging_mode=verbose ezarpenetan zer pasatzen den ikusteko.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Posta-ilara',
+		'title' => 'Posta-ilararen egoera',
+	],
+	'MailQueueCliHint' => 'Exekutatu %1 cron edo systemd bidez ilara husteko. Desgaitu mezu berriak ilaran jartzea eta bidali metatutako mezuak entrega sinkronikora itzuli aurretik.',
+	'MailQueueAsync' => 'Entrega asinkronikoa:',
+	'MailQueueOldest' => 'Zain dagoen mezurik zaharrena (UTC):',
+	'MailQueueWorkers' => 'Langile-prozesuak',
+	'MailQueueNoWorkers' => 'Langile-prozesu batek ere ez du oraindik exekuzio baten berri eman. Ilararen sakonerak bakarrik ez du frogatzen entrega ondo funtzionatzen duenik.',
+	'MailQueueWorker' => 'Langile-prozesua',
+	'MailQueueStopped' => 'Geldituta (UTC)',
+	'MailQueueLastResult' => 'Azken emaitza',
+	'MailQueueRecent' => 'Azken mezuak',
+	'MailQueueEmpty' => 'Ilara hutsik dago.',
+	'MailQueueAttempts' => 'Saiakerak',
+	'MailQueueErrorClass' => 'Errore-mota',
+	'MailQueueRetryNow' => 'Jarri berriro ilaran',
+	'MailQueueRetryDone' => 'Mezua berriro ilaran jarri da. Ez da postarik bidali administrazio-paneletik.',
+	'MailQueueDeleteDone' => 'Egoera finaleko mezuaren metadatuak ezabatu dira.',
+	'MailQueueActionFailed' => 'Ilararen ekintzak huts egin du mezuaren egoera aldatu delako edo ekintza ez dagoelako baimenduta.',
+	'MailQueueEnable' => 'Jarri irteerako posta ilaran:',
+	'MailQueueEnableInfo' => 'Gorde irteerako posta CLI langile-prozesuarentzat, bisitariaren eskaeran bidali beharrean. Exekutatu langile-prozesua aukera hau gaitu aurretik.',
+	'TestEmailQueued' => 'Proba-mezu elektronikoa ilaran jarri da.<br>Exekutatu posta-ilararen langile-prozesua entregatzeko.',
+	'MassemailQueued' => 'Posta masiboa ilaran jarri da',
 ];

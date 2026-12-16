@@ -1778,4 +1778,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Onyesha zote kwenye kumbukumbu',
 	'BbAllowedHintVerbose' => 'Traffic iliyoruhusiwa huandikwa tu logging ya verbose inapowezwa. Badilisha logging_mode=verbose katika Mipangilio ili kuona kinachopita.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Foleni ya barua',
+		'title' => 'Afya ya foleni ya barua',
+	],
+	'MailQueueCliHint' => 'Endesha %1 kutoka cron au systemd kupunguza foleni. Acha kuingiza barua mpya na punguza foleni kabla ya kurudi kwenye utoaji wa moja kwa moja.',
+	'MailQueueAsync' => 'Utoaji usio wa moja kwa moja:',
+	'MailQueueOldest' => 'Ujumbe wa zamu zaidi (UTC):',
+	'MailQueueWorkers' => 'Wafanyakazi',
+	'MailQueueNoWorkers' => 'Hakuna mfanyakazi aliyeripoti kazi bado. Idadi ya foleni pekee haitoshi kuthibitisha utoaji ni mzima.',
+	'MailQueueWorker' => 'Mfanyakazi',
+	'MailQueueStopped' => 'Imesimama (UTC)',
+	'MailQueueLastResult' => 'Matokeo ya mwisho',
+	'MailQueueRecent' => 'Ujumbe wa hivi karibuni',
+	'MailQueueEmpty' => 'Foleni ni tupu.',
+	'MailQueueAttempts' => 'Majaribio',
+	'MailQueueErrorClass' => 'Aina ya kosa',
+	'MailQueueRetryNow' => 'Weke tena foleni',
+	'MailQueueRetryDone' => 'Ujumbe umewekwa tena foleni. Hakuna barua iliyotumwa kutoka kwa paneli ya usimamizi.',
+	'MailQueueDeleteDone' => 'Metadata ya ujumbe wa mwisho imefutwa.',
+	'MailQueueActionFailed' => 'Kitendo cha foleni kimeshindwa kwa sababu hali ya ujumbe imebadilika au kitendo hakiruhusiwi.',
+	'MailQueueEnable' => 'Weka barua zinazotoka kwenye foleni:',
+	'MailQueueEnableInfo' => 'Hifadhi barua zinazotoka kwa mfanyakazi wa CLI badala ya kuzituma wakati wa ombi la mgeni. Endesha mfanyakazi kabla ya kuwezesha chaguo hili.',
+	'TestEmailQueued' => 'Barua ya majaribio imewekwa foleni.<br>Endesha mfanyakazi wa foleni ya barua kuifanya ifikishwe.',
+	'MassemailQueued' => 'Barua ya wingi imewekwa foleni',
 	];

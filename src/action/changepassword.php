@@ -147,7 +147,7 @@ if ($action === 'forgot_password')
 		// log event
 		$this->log(3, Ut::perc_replace($this->_t('LogUserPasswordReminded', SYSTEM_LANG), $user['user_name'], $user['email']));
 
-		$this->set_message($this->_t('CodeWasSent'), 'success');
+		$this->set_message($this->_t($this->db->mail_queue_enabled ? 'CodeWasQueued' : 'CodeWasSent'), 'success');
 		$this->login_page();
 		// NEVER BEEN HERE
 	}

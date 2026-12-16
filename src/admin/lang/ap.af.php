@@ -1754,4 +1754,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Bekyk alles in die logboek',
 	'BbAllowedHintVerbose' => 'Toegelate verkeer word slegs gelog wanneer uitvoerige logboek aan is. Skakel logging_mode=verbose in Instellings om te sien wat deurgaan.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'E-poswagtou',
+		'title' => 'Gesondheid van e-poswagtou',
+	],
+	'MailQueueCliHint' => 'Voer %1 vanaf cron of systemd uit om die wagtou leeg te maak. Deaktiveer die byvoeging van nuwe items en verwerk die agterstallige pos voordat u na sinchrone aflewering terugkeer.',
+	'MailQueueAsync' => 'Asinchrone aflewering:',
+	'MailQueueOldest' => 'Oudste hangende boodskap (UTC):',
+	'MailQueueWorkers' => 'Werkers',
+	'MailQueueNoWorkers' => 'Geen werker het nog ’n uitvoering gerapporteer nie. Die diepte van die wagtou alleen bewys nie dat aflewering gesond is nie.',
+	'MailQueueWorker' => 'Werker',
+	'MailQueueStopped' => 'Gestop (UTC)',
+	'MailQueueLastResult' => 'Laaste resultaat',
+	'MailQueueRecent' => 'Onlangse boodskappe',
+	'MailQueueEmpty' => 'Die wagtou is leeg.',
+	'MailQueueAttempts' => 'Pogings',
+	'MailQueueErrorClass' => 'Foutklas',
+	'MailQueueRetryNow' => 'Plaas terug in wagtou',
+	'MailQueueRetryDone' => 'Die boodskap is terug in die wagtou geplaas. Geen pos is vanuit die administrasiepaneel gestuur nie.',
+	'MailQueueDeleteDone' => 'Die metagegewens van die boodskap in ’n finale toestand is uitgesuiwer.',
+	'MailQueueActionFailed' => 'Die wagtou-aksie het misluk omdat die boodskap se toestand verander het of die aksie nie toegelaat word nie.',
+	'MailQueueEnable' => 'Plaas uitgaande pos in wagtou:',
+	'MailQueueEnableInfo' => 'Stoor uitgaande pos vir die CLI-werker in plaas daarvan om dit tydens die besoeker se versoek te stuur. Voer die werker uit voordat u hierdie opsie aktiveer.',
+	'TestEmailQueued' => 'Die toets-e-pos is in die wagtou geplaas.<br>Voer die e-poswagtou-werker uit om dit af te lewer.',
+	'MassemailQueued' => 'Massae-pos in wagtou geplaas',
 ];

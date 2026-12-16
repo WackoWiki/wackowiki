@@ -1789,4 +1789,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Ver todos en el registro',
 	'BbAllowedHintVerbose' => 'El tráfico permitido sólo se registra cuando el registro detallado está habilitado. Activa logging_mode=verbose en Ajustes para ver qué pasa a través.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Cola de correo',
+		'title' => 'Estado de la cola de correo',
+	],
+	'MailQueueCliHint' => 'Ejecuta %1 desde cron o systemd para vaciar la cola. Desactiva la incorporación de mensajes nuevos y procesa los mensajes acumulados antes de volver a la entrega síncrona.',
+	'MailQueueAsync' => 'Entrega asíncrona:',
+	'MailQueueOldest' => 'Mensaje pendiente más antiguo (UTC):',
+	'MailQueueWorkers' => 'Procesos de trabajo',
+	'MailQueueNoWorkers' => 'Ningún proceso de trabajo ha informado todavía de una ejecución. La profundidad de la cola por sí sola no demuestra que la entrega funcione correctamente.',
+	'MailQueueWorker' => 'Proceso de trabajo',
+	'MailQueueStopped' => 'Detenido (UTC)',
+	'MailQueueLastResult' => 'Último resultado',
+	'MailQueueRecent' => 'Mensajes recientes',
+	'MailQueueEmpty' => 'La cola está vacía.',
+	'MailQueueAttempts' => 'Intentos',
+	'MailQueueErrorClass' => 'Clase de error',
+	'MailQueueRetryNow' => 'Volver a poner en cola',
+	'MailQueueRetryDone' => 'El mensaje se volvió a poner en cola. No se envió ningún correo desde el panel de administración.',
+	'MailQueueDeleteDone' => 'Se purgaron los metadatos del mensaje en estado final.',
+	'MailQueueActionFailed' => 'La acción de la cola falló porque cambió el estado del mensaje o porque la acción no está permitida.',
+	'MailQueueEnable' => 'Poner el correo saliente en cola:',
+	'MailQueueEnableInfo' => 'Guarda el correo saliente para el proceso de trabajo CLI en lugar de enviarlo durante la solicitud del visitante. Ejecuta el proceso de trabajo antes de activar esta opción.',
+	'TestEmailQueued' => 'El correo electrónico de prueba se ha puesto en cola.<br>Ejecuta el proceso de trabajo de la cola de correo para entregarlo.',
+	'MassemailQueued' => 'Correo masivo puesto en cola',
 ];

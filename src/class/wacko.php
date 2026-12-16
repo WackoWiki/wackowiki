@@ -4228,7 +4228,15 @@ class Wacko
 	 */
 	protected function mail_dispatcher(): MailDispatcher
 	{
-		return new MailDispatcher($this->db, null, $this->db->get_int('mail_queue_max_age_days', 7));
+		return new MailDispatcher($this->db, fn (): int => $this->mail_time(), $this->db->get_int('mail_queue_max_age_days', 7));
+	}
+
+	/**
+	 * The clock of the mail subsystem. Tests replace it with a fixed value.
+	 */
+	function mail_time(): int
+	{
+		return time();
 	}
 
 	/**
@@ -4522,7 +4530,6 @@ class Wacko
 			'dedupe_key' => 'moderator:' . hash('sha256', $page_id . "\0" . implode("\0", $subject) . "\0" . implode("\0", $body)),
 			'context' => ['producer' => 'notify_moderator', 'object_type' => 'page'],
 		];
-
 		// subscribe & notify moderators
 		if (isset($this->db->groups['Moderator']))
 		{
@@ -4636,7 +4643,6 @@ class Wacko
 				'event' => $comment_on_id ? 'comment' : 'page',
 			],
 		];
-
 		// get watchers
 		$watchers	= $this->db->load_all(
 			'SELECT DISTINCT
@@ -4798,7 +4804,7 @@ class Wacko
 				]);
 				$this->set_language($save, true);
 
-				$message	= $this->_t('EmailConfirmResent');
+				$message	= $this->_t($this->db->mail_queue_enabled ? 'EmailConfirmQueued' : 'EmailConfirmResent');
 			}
 			else
 			{

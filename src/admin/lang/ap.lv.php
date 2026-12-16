@@ -1754,4 +1754,30 @@ $ap_translation = [
 	'BbViewAllInLog'       => 'Skatīt visu žurnālā',
 	'BbAllowedHintVerbose' => 'Atļautā datplūsma tiek žurnālēta tikai tad, ja ir ieslēgta detalizētā žurnālošana. Iestatījumos pārslēdziet logging_mode=verbose, lai redzētu, kas tiek caurlaists.',
 
+
+// Mail queue operational messages
+	'tool_mailqueue' => [
+		'name' => 'Pasta rinda',
+		'title' => 'Pasta rindas stāvoklis',
+	],
+	'MailQueueCliHint' => 'Palaidiet %1 ar cron vai systemd, lai apstrādātu rindu. Pirms atgriešanās pie sinhronās piegādes atspējojiet jaunu ziņojumu ievietošanu rindā un nosūtiet uzkrātos ziņojumus.',
+	'MailQueueAsync' => 'Asinhronā piegāde:',
+	'MailQueueOldest' => 'Vecākais gaidošais ziņojums (UTC):',
+	'MailQueueWorkers' => 'Darba procesi',
+	'MailQueueNoWorkers' => 'Neviens darba process vēl nav ziņojis par izpildi. Rindas dziļums viens pats nepierāda, ka piegāde darbojas pareizi.',
+	'MailQueueWorker' => 'Darba process',
+	'MailQueueStopped' => 'Apturēts (UTC)',
+	'MailQueueLastResult' => 'Pēdējais rezultāts',
+	'MailQueueRecent' => 'Jaunākie ziņojumi',
+	'MailQueueEmpty' => 'Rinda ir tukša.',
+	'MailQueueAttempts' => 'Mēģinājumi',
+	'MailQueueErrorClass' => 'Kļūdas klase',
+	'MailQueueRetryNow' => 'Ievietot rindā atkārtoti',
+	'MailQueueRetryDone' => 'Ziņojums tika atkārtoti ievietots rindā. No administrēšanas paneļa netika nosūtīts neviens e-pasts.',
+	'MailQueueDeleteDone' => 'Gala stāvoklī esošā ziņojuma metadati tika izdzēsti.',
+	'MailQueueActionFailed' => 'Rindas darbība neizdevās, jo ziņojuma stāvoklis mainījās vai darbība nav atļauta.',
+	'MailQueueEnable' => 'Ievietot izejošo pastu rindā:',
+	'MailQueueEnableInfo' => 'Saglabājiet izejošo pastu CLI darba procesam, nevis sūtiet to apmeklētāja pieprasījuma laikā. Pirms šīs opcijas ieslēgšanas palaidiet darba procesu.',
+	'TestEmailQueued' => 'Testa e-pasts ir ievietots rindā.<br>Lai to piegādātu, palaidiet pasta rindas darba procesu.',
+	'MassemailQueued' => 'Masveida e-pasts ievietots rindā',
 ];

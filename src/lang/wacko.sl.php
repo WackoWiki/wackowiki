@@ -1435,4 +1435,10 @@ $wacko_translation = [
 
 	'ErrorMinPHPVersion'		=> 'Različica PHP mora biti večja od <strong>8.4</strong>, vaš strežnik pa najverjetneje uporablja <strong>8.5.8</strong>. Za pravilno delovanje WackoWiki morate namestiti novejšo različico PHP.',
 
+
+// Queued mail delivery
+	'CodeWasQueued' => 'Navodila za obnovitev gesla so bila dodana v vrsto za dostavo po e-pošti.',
+	'EmailConfirmQueued' => 'Potrditvena koda e-pošte je bila dodana v vrsto za dostavo na vaš naslov.',
+
+// Notification digests
 ];
