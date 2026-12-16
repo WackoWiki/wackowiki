@@ -11,6 +11,7 @@ if (!isset($_GET['get']) || (!isset($_GET['global']) && !$this->page))
 }
 
 $file_path		= '';
+$directory		= '';
 $file_name		= $_GET['get'];
 $page_id		= isset($_GET['global'])? 0 : $this->page['page_id'];
 $thumbnail		= $_GET['tbn'] ?? '';
@@ -71,5 +72,5 @@ else
 }
 
 // 3. passthru
-$this->http->sendfile($file_path, $file_name, $age);
+$this->http->sendfile($file_path, $file_name, $age, $directory);
 $this->http->terminate();
