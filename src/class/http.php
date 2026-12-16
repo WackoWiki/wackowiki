@@ -835,14 +835,14 @@ class Http
 		return $types[$ext] ?? 'application/octet-stream';
 	}
 
-	public function sendfile($path, $filename = null, $age = null): void
+	public function sendfile($path, $filename = null, $age = null, $directory = null): void
 	{
 		header_remove();
 		set_time_limit(0);
 		isset($this->sess)  &&  $this->sess->write_close();
 
 		// allow to be called sendfile(404)
-		if ($code = (defined('HTTP_' . $path)? $path : $this->sendfile0($path, $filename, $age)))
+		if ($code = (defined('HTTP_' . $path)? $path : $this->sendfile0($path, $filename, $age, $directory)))
 		{
 			$this->status($code);
 
@@ -853,15 +853,43 @@ class Http
 		}
 	}
 
-	private function sendfile0($path, $filename = null, $age = 31)
+	private function sendfile0($path, $filename = null, $age = 31, $directory = null)
 	{
-		clearstatcache();
-		$path = realpath($path);
-
-		if (!@file_exists($path))
+		// A path that comes from the request must name its public directory.
+		// Reject dot segments before the filesystem canonicalizes them away.
+		// Both separators are rejected so the check behaves the same on every OS.
+		if ($directory !== null
+			&& ($directory === '' || preg_match('`(?:^|[\\\\/])\.\.?(?:[\\\\/]|$)`', $path)))
 		{
 			return 404;
 		}
+
+		clearstatcache();
+		$real_path = realpath($path);
+
+		if ($real_path === false || !@file_exists($real_path))
+		{
+			return 404;
+		}
+
+		if ($directory !== null)
+		{
+			$real_directory = realpath($directory);
+			$prefix = $real_directory === false
+				? ''
+				: rtrim($real_directory, '/\\\\') . DIRECTORY_SEPARATOR;
+
+			// realpath() also resolves symbolic links. The separator at the end
+			// of the prefix keeps /public from accepting /public-private.
+			if ($real_directory === false
+				|| !is_dir($real_directory)
+				|| strncmp($real_path, $prefix, strlen($prefix)) !== 0)
+			{
+				return 404;
+			}
+		}
+
+		$path = $real_path;
 
 		// A file of zero bytes is a file, it is not a file that is not
 		// allowed to be read.

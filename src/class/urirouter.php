@@ -11,7 +11,7 @@ use Hashids\Hashids;
 
 class UriRouter
 {
-	const CODE_VERSION	= 2; // to not read incompatible cached data
+	const CODE_VERSION	= 3; // to not read incompatible cached data
 	const GLOBALS		= ['G' => '_GET', 'P' => '_POST', 'S' => '_SERVER'];
 	private $config		= [];
 	private $db;
