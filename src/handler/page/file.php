@@ -11,6 +11,7 @@ if (!isset($_GET['get']) || (!isset($_GET['global']) && !$this->page))
 }
 
 $file_path		= '';
+$directory		= '';
 $file_name		= $_GET['get'];
 
 if (!preg_match('/^([' . self::PATTERN['ALPHANUM_P'] . '\.]+)$/u', $file_name))
@@ -43,8 +44,9 @@ if (   $this->is_admin()
 	|| ($this->has_access('read'))
 	|| ($file['user_id'] == $this->get_user_id()) )
 {
+	$directory = $page_id ? UPLOAD_PER_PAGE_DIR : UPLOAD_GLOBAL_DIR;
 	$file_path = Ut::join_path(
-		($page_id? UPLOAD_PER_PAGE_DIR : UPLOAD_GLOBAL_DIR),
+		$directory,
 		($page_id
 			? '@' . $this->page['page_id'] . '@'
 			: '') .
@@ -58,5 +60,5 @@ else
 }
 
 // 3. passthru
-$this->http->sendfile($file_path, $file['file_name']);
+$this->http->sendfile($file_path, $file['file_name'], null, $directory);
 $this->http->terminate();
