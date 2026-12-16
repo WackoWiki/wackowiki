@@ -1800,4 +1800,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Lưu thư gửi đi cho tiến trình CLI thay vì gửi trong yêu cầu của khách. Hãy chạy tiến trình xử lý trước khi bật tùy chọn này.',
 	'TestEmailQueued' => 'Thư thử đã được xếp vào hàng đợi.<br>Chạy tiến trình xử lý hàng đợi thư để gửi nó.',
 	'MassemailQueued' => 'Thư hàng loạt đã được xếp vào hàng đợi',
+	'MailQueueDigestInterval' => 'Khoảng thời gian tổng hợp theo dõi tính bằng giây (0 = gửi ngay):',
 ];

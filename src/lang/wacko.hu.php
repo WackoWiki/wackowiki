@@ -1449,4 +1449,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Az e-mail-megerősítő kód az Ön címére történő kézbesítésre a várólistára került.',
 
 // Notification digests
+	'DigestTitle' => 'Értesítések összefoglalója',
+	'DigestIntro' => 'Íme a legutóbbi változások az Ön által figyelt oldalakon:',
+	'DigestMoreEvents' => 'Még %1 esemény van. Lásd: %2',
 ];

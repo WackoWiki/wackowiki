@@ -1443,4 +1443,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'ಇಮೇಲ್ ದೃಢೀಕರಣ ಕೋಡ್ ಅನ್ನು ನಿಮ್ಮ ವಿಳಾಸಕ್ಕೆ ತಲುಪಿಸಲು ಸರದಿಗೆ ಸೇರಿಸಲಾಗಿದೆ.',
 
 // Notification digests
+	'DigestTitle' => 'ಅಧಿಸೂಚನೆಗಳ ಸಾರಾಂಶ',
+	'DigestIntro' => 'ನೀವು ಗಮನಿಸುತ್ತಿರುವ ಪುಟಗಳ ಇತ್ತೀಚಿನ ಬದಲಾವಣೆಗಳು ಇಲ್ಲಿವೆ:',
+	'DigestMoreEvents' => 'ಇನ್ನೂ %1 ಘಟನೆಗಳಿವೆ. %2 ಅನ್ನು ನೋಡಿ',
 ];

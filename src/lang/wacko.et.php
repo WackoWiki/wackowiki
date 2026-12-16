@@ -1449,4 +1449,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'E-posti kinnituskood pandi järjekorda sinu aadressile toimetamiseks.',
 
 // Notification digests
+	'DigestTitle' => 'Teadete kokkuvõte',
+	'DigestIntro' => 'Siin on viimased muudatused sinu jälgitud lehtedel:',
+	'DigestMoreEvents' => 'On %1 sündmust veel. Vaata %2',
 ];

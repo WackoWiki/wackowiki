@@ -1912,4 +1912,5 @@ További információkért látogasson el a %1 weboldalára.',
 	'MailQueueEnableInfo' => 'A látogató kérése során történő elküldés helyett mentse a kimenő e-maileket a CLI feldolgozó folyamat számára. A beállítás engedélyezése előtt futtassa a feldolgozó folyamatot.',
 	'TestEmailQueued' => 'A teszt e-mail a várólistára került.<br>A kézbesítéséhez futtassa az e-mail-várólista feldolgozó folyamatát.',
 	'MassemailQueued' => 'Csoportos e-mail várólistára helyezve',
+	'MailQueueDigestInterval' => 'A figyelési összefoglaló időköze másodpercben (0 = azonnali kézbesítés):',
 ];

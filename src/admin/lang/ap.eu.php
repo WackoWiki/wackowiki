@@ -1780,4 +1780,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Gorde irteerako posta CLI langile-prozesuarentzat, bisitariaren eskaeran bidali beharrean. Exekutatu langile-prozesua aukera hau gaitu aurretik.',
 	'TestEmailQueued' => 'Proba-mezu elektronikoa ilaran jarri da.<br>Exekutatu posta-ilararen langile-prozesua entregatzeko.',
 	'MassemailQueued' => 'Posta masiboa ilaran jarri da',
+	'MailQueueDigestInterval' => 'Jarraipen-laburpenaren tartea segundotan (0 = berehalako entrega):',
 ];

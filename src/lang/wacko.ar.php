@@ -1449,4 +1449,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'تم وضع رمز تأكيد البريد الإلكتروني في قائمة الانتظار لتسليمه إلى عنوانك.',
 
 // Notification digests
+	'DigestTitle' => 'ملخص الإشعارات',
+	'DigestIntro' => 'إليك أحدث التغييرات في الصفحات التي تتابعها:',
+	'DigestMoreEvents' => 'توجد %1 أحداث إضافية. اطّلع على %2',
 ];

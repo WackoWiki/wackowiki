@@ -1807,4 +1807,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Tallenna lähtevä sähköposti CLI-työprosessia varten sen sijaan, että se lähetettäisiin kävijän pyynnön aikana. Suorita työprosessi ennen tämän asetuksen ottamista käyttöön.',
 	'TestEmailQueued' => 'Testisähköposti on laitettu jonoon.<br>Suorita sähköpostijonon työprosessi sen toimittamiseksi.',
 	'MassemailQueued' => 'Massasähköposti laitettu jonoon',
+	'MailQueueDigestInterval' => 'Seurannan yhteenvetojen väli sekunteina (0 = välitön toimitus):',
 ];

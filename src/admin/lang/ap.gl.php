@@ -1780,4 +1780,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Garda o correo saínte para o proceso de traballo CLI en lugar de envialo durante a solicitude do visitante. Execute o proceso de traballo antes de activar esta opción.',
 	'TestEmailQueued' => 'O correo de proba púxose na cola.<br>Execute o proceso de traballo da cola de correo para entregalo.',
 	'MassemailQueued' => 'Correo masivo posto na cola',
+	'MailQueueDigestInterval' => 'Intervalo do resumo de seguimento en segundos (0 = entrega inmediata):',
 ];

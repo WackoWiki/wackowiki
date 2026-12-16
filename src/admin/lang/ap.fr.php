@@ -1817,4 +1817,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Conservez les courriels sortants pour le processus de traitement CLI au lieu de les envoyer pendant la requête du visiteur. Exécutez le processus de traitement avant d’activer cette option.',
 	'TestEmailQueued' => 'Le courriel de test a été mis en file d’attente.<br>Exécutez le processus de traitement de la file d’attente des courriels pour le remettre.',
 	'MassemailQueued' => 'Courriel de masse mis en file d’attente',
+	'MailQueueDigestInterval' => 'Intervalle du résumé des notifications en secondes (0 = remise immédiate) :',
 ];

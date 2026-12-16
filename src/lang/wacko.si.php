@@ -1443,4 +1443,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'විද්‍යුත් තැපැල් තහවුරු කිරීමේ කේතය ඔබගේ ලිපිනයට බෙදාහැරීම සඳහා පෝලිමට දමන ලදී.',
 
 // Notification digests
+	'DigestTitle' => 'දැනුම්දීම් සාරාංශය',
+	'DigestIntro' => 'ඔබ නිරීක්ෂණය කරන පිටුවල නවතම වෙනස්කම් මෙන්න:',
+	'DigestMoreEvents' => 'තවත් සිදුවීම් %1 ක් ඇත. %2 බලන්න',
 ];

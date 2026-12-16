@@ -1780,4 +1780,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Geymðu útgángandi póst fyrir CLI-vinnsluferlið í stað þess að senda hann við beiðni gesta. Keyrðu vinnsluferlið áður en þessi valkostur er virkjaður.',
 	'TestEmailQueued' => 'Prófunarpósturinn hefur verið settur í biðröð.<br>Keyrðu vinnsluferli tölvupóstbiðraðar til að afhenda hann.',
 	'MassemailQueued' => 'Hóppóstur settur í biðröð',
+	'MailQueueDigestInterval' => 'Millibil samantektar á tilkynningum fyrir fylgjendur í sekúndum (0 = tafarlaus afhending):',
 ];

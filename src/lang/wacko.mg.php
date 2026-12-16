@@ -1443,4 +1443,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Natao tao amin\'ny lahara ny kaody fanamarinana ny mailaka mba halefa any amin\'ny adiresinao.',
 
 // Notification digests
+	'DigestTitle' => 'Fanangonana fampandrenesana',
+	'DigestIntro' => 'Ireto ny fiovana farany amin\'ny pejy jereoinao:',
+	'DigestMoreEvents' => 'Misy hetsika %1 hafa. Jereo %2',
 ];

@@ -1443,4 +1443,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Kod pengesahan e-mel telah dimasukkan ke baris gilir untuk dihantar ke alamat anda.',
 
 // Notification digests
+	'DigestTitle' => 'Ringkasan notifikasi',
+	'DigestIntro' => 'Berikut ialah perubahan terkini pada halaman yang anda pantau:',
+	'DigestMoreEvents' => 'Terdapat %1 peristiwa lagi. Lihat %2',
 ];

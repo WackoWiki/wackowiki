@@ -1443,4 +1443,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Kodi i konfirmimit të postës elektronike u vendos në radhë për dërgim në adresën tënde.',
 
 // Notification digests
+	'DigestTitle' => 'Përmbledhje njoftimesh',
+	'DigestIntro' => 'Këtu janë ndryshimet më të fundit në faqet që po ndiqni:',
+	'DigestMoreEvents' => 'Ka %1 ngjarje të tjera. Shihni %2',
 ];

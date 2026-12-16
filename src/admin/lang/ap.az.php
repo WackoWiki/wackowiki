@@ -1780,4 +1780,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Gedən poçtu ziyarətçinin sorğusu zamanı göndərmək əvəzinə CLI işçi prosesi üçün saxlayın. Bu seçimi aktivləşdirməzdən əvvəl işçi prosesi işə salın.',
 	'TestEmailQueued' => 'Sınaq e-poçtu növbəyə yerləşdirildi.<br>Onu çatdırmaq üçün poçt növbəsinin işçi prosesini işə salın.',
 	'MassemailQueued' => 'Kütləvi e-poçt növbəyə yerləşdirildi',
+	'MailQueueDigestInterval' => 'İzləmə xülasası intervalidanın saniyələrlə müddəti (0 = dərhal çatdırılma):',
 ];

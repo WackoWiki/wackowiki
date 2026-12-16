@@ -1446,4 +1446,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => '이메일 확인 코드를 귀하의 주소로 전송하기 위해 큐에 추가했습니다.',
 
 // Notification digests
+	'DigestTitle' => '알림 요약',
+	'DigestIntro' => '관찰 중인 페이지의 최근 변경 사항은 다음과 같습니다:',
+	'DigestMoreEvents' => '이벤트가 %1개 더 있습니다. 자세한 내용은 %2에서 확인하십시오.',
 ];

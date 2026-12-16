@@ -1780,4 +1780,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Stoor uitgaande pos vir die CLI-werker in plaas daarvan om dit tydens die besoeker se versoek te stuur. Voer die werker uit voordat u hierdie opsie aktiveer.',
 	'TestEmailQueued' => 'Die toets-e-pos is in die wagtou geplaas.<br>Voer die e-poswagtou-werker uit om dit af te lewer.',
 	'MassemailQueued' => 'Massae-pos in wagtou geplaas',
+	'MailQueueDigestInterval' => 'Waarnemer-samevattinginterval in sekondes (0 = onmiddellike aflewering):',
 ];

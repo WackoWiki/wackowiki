@@ -58,7 +58,8 @@ try
 		$transport,
 		$policy,
 		$db->get_int('mail_queue_max_attempts', 8),
-		$db->get_int('mail_queue_lease_seconds', 120)
+		$db->get_int('mail_queue_lease_seconds', 120),
+		new MailDigestComposer($db)
 	);
 	$host = gethostname() ?: 'unknown';
 	$pid = getmypid();

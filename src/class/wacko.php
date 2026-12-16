@@ -4190,6 +4190,7 @@ class Wacko
 			available_at: isset($metadata['available_at']) ? (int) $metadata['available_at'] : null,
 			expires_at: isset($metadata['expires_at']) ? (int) $metadata['expires_at'] : null,
 			context: $context,
+			event: ($metadata['event'] ?? null) instanceof MailEvent ? $metadata['event'] : null,
 		);
 
 		$this->send_mail_message($message);
@@ -4228,7 +4229,12 @@ class Wacko
 	 */
 	protected function mail_dispatcher(): MailDispatcher
 	{
-		return new MailDispatcher($this->db, fn (): int => $this->mail_time(), $this->db->get_int('mail_queue_max_age_days', 7));
+		return new MailDispatcher(
+			$this->db,
+			fn (): int => $this->mail_time(),
+			$this->db->get_int('mail_queue_max_age_days', 7),
+			$this->db->get_int('mail_queue_digest_interval', 0)
+		);
 	}
 
 	/**
@@ -4530,6 +4536,13 @@ class Wacko
 			'dedupe_key' => 'moderator:' . hash('sha256', $page_id . "\0" . implode("\0", $subject) . "\0" . implode("\0", $body)),
 			'context' => ['producer' => 'notify_moderator', 'object_type' => 'page'],
 		];
+		$digest_interval = $this->db->get_int('mail_queue_digest_interval', 0);
+
+		if ($digest_interval > 0)
+		{
+			$mail_metadata['digest_key'] = 'moderator:' . intdiv($this->mail_time(), $digest_interval);
+		}
+
 		// subscribe & notify moderators
 		if (isset($this->db->groups['Moderator']))
 		{
@@ -4555,6 +4568,20 @@ class Wacko
 										"'" . $body[2] . "'" . "\n" .
 										$body[3] . "\n\n";
 
+						$mail_metadata['event'] = new MailEvent(
+							template: $body[0],
+							actor: $body[1] == GUEST ? $this->_t('Guest') : $body[1],
+							title: $body[2],
+							link: $body[3],
+							details: '',
+							occurred_at: $this->mail_time(),
+							page_id: (int) $mail_metadata['page_id'],
+							object_id: (int) $mail_metadata['object_id'],
+							revision_id: (int) ($mail_metadata['revision_id'] ?? 0),
+							arguments: in_array($body[0], ['NewPageCreatedBody', 'FileUploadedBody', 'FileReplacedBody'], true)
+								? [$body[1]]
+								: [],
+						);
 						$this->send_user_message($user, $_subject, $_body, [], MailKind::MODERATOR, $mail_metadata);
 
 						$this->set_language($save, true);
@@ -4643,6 +4670,13 @@ class Wacko
 				'event' => $comment_on_id ? 'comment' : 'page',
 			],
 		];
+		$digest_interval = $this->db->get_int('mail_queue_digest_interval', 0);
+
+		if ($digest_interval > 0)
+		{
+			$mail_metadata['digest_key'] = 'watch:' . intdiv($this->mail_time(), $digest_interval);
+		}
+
 		// get watchers
 		$watchers	= $this->db->load_all(
 			'SELECT DISTINCT
@@ -4765,6 +4799,19 @@ class Wacko
 					}
 				}
 
+				$mail_metadata['event'] = new MailEvent(
+					template: $comment_on_id ? 'SomeoneCommented' : 'SomeoneChangedThisPage',
+					actor: $user_name == GUEST ? $this->_t('Guest') : $user_name,
+					title: $comment_on_id ? $page_title : $title,
+					link: $comment_on_id
+						? $this->href('', $this->get_page_tag($comment_on_id), [], false, '', true, true, true)
+						: $this->href('diff', $tag, ['a' => (int) ($page['revision_id'] ?? 0), 'b' => '', 'diffmode' => $this->db->default_diff_mode], false, '', true, true),
+					details: $comment_on_id ? (string) $page_body : $diff,
+					occurred_at: $this->mail_time(),
+					page_id: $object_id,
+					object_id: $page_id,
+					revision_id: $revision_id,
+				);
 				$this->send_user_message($user, $subject, $body, [], MailKind::WATCH, $mail_metadata);
 				$this->set_language($save, true);
 			}

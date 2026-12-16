@@ -1443,4 +1443,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'E-postaren berrespen-kodea ilaran jarri da zure helbidera entregatzeko.',
 
 // Notification digests
+	'DigestTitle' => 'Jakinarazpen-laburpena',
+	'DigestIntro' => 'Hona hemen jarraitzen dituzun orrialdeetako azken aldaketak:',
+	'DigestMoreEvents' => 'Badaude %1 gertaera gehiago. Ikusi %2',
 ];

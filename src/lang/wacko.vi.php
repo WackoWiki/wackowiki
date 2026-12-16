@@ -1451,4 +1451,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Mã xác nhận email đã được xếp vào hàng đợi để gửi đến địa chỉ của bạn.',
 
 // Notification digests
+	'DigestTitle' => 'Bản tổng hợp thông báo',
+	'DigestIntro' => 'Đây là những thay đổi gần đây mà bạn đang theo dõi:',
+	'DigestMoreEvents' => 'Còn %1 sự kiện nữa. Xem %2',
 ];

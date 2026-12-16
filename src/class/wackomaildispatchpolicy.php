@@ -44,7 +44,7 @@ final class WackoMailDispatchPolicy implements MailRecipientPolicy
 
 		$user = $this->db->load_single(
 			'SELECT u.user_id, u.user_name, u.email, u.enabled, u.account_status, u.email_confirm, u.change_password, ' .
-				's.send_watchmail, s.allow_massemail ' .
+				's.user_lang, s.send_watchmail, s.allow_massemail ' .
 			'FROM ' . $this->db->table_prefix() . 'user u ' .
 				'LEFT JOIN ' . $this->db->table_prefix() . 'user_setting s ON (u.user_id = s.user_id) ' .
 			'WHERE u.user_id = ' . $message->recipient_user_id . ' AND u.account_type = 0 LIMIT 1'
@@ -76,7 +76,7 @@ final class WackoMailDispatchPolicy implements MailRecipientPolicy
 				return null;
 			}
 
-			$message = $message->with_recipient((string) $user['email'], (string) $user['user_name']);
+			$message = $message->with_recipient((string) $user['email'], (string) $user['user_name'], (string) ($user['user_lang'] ?? '') ?: null);
 		}
 
 		if (!$this->credential_valid($message, $user))

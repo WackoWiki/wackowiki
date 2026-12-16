@@ -1443,4 +1443,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'E-posbevestigingskode is in die wagtou geplaas vir aflewering aan u adres.',
 
 // Notification digests
+	'DigestTitle' => 'Kennisgewingsamevatting',
+	'DigestIntro' => 'Hier is die nuutste veranderinge op die bladsye wat u dophou:',
+	'DigestMoreEvents' => 'Daar is %1 verdere gebeurtenisse. Sien %2',
 ];

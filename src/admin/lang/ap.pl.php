@@ -1818,4 +1818,5 @@ lub <em>Przywróć</em> w odpowiednim wierszu. (Uwaga, nie jest wymagane potwier
 	'MailQueueEnableInfo' => 'Przechowuj pocztę wychodzącą dla procesu roboczego CLI zamiast wysyłać ją podczas żądania odwiedzającego. Uruchom proces roboczy przed włączeniem tej opcji.',
 	'TestEmailQueued' => 'Testowa wiadomość e-mail została dodana do kolejki.<br>Uruchom proces roboczy kolejki poczty, aby ją dostarczyć.',
 	'MassemailQueued' => 'Masowa wiadomość e-mail dodana do kolejki',
+	'MailQueueDigestInterval' => 'Interwał podsumowań dla obserwujących w sekundach (0 = natychmiastowe dostarczanie):',
 ];

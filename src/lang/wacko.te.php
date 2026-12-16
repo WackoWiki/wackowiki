@@ -1443,4 +1443,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'ఇమెయిల్ నిర్ధారణ కోడ్ మీ చిరునామాకు డెలివరీ కోసం క్యూలోకి వేయబడింది.',
 
 // Notification digests
+	'DigestTitle' => 'నోటిఫికేషన్ డైజెస్ట్',
+	'DigestIntro' => 'మీరు వాచ్ చేస్తున్న పేజీల తాజా మార్పులు ఇక్కడ ఉన్నాయి:',
+	'DigestMoreEvents' => 'మరో %1 సంఘటనలు ఉన్నాయి. %2 చూడండి',
 ];

@@ -1443,4 +1443,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Koda piştrastkirina e-nameyê ji bo radestkirina li navnîşana we hate dan rêzê.',
 
 // Notification digests
+	'DigestTitle' => 'Kurtenava agahîdanan',
+	'DigestIntro' => 'Guhêzandinên herî dawî yên rûpelên ku hûn lêdîn dikin ev in:',
+	'DigestMoreEvents' => '%1 bûyerên din hene. Binêre: %2',
 ];

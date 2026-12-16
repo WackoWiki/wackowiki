@@ -1780,4 +1780,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Saugokite išsiunčiamą paštą CLI darbo procesui, užuot jį siuntę lankytojo užklausos metu. Prieš įjungdami šią parinktį paleiskite darbo procesą.',
 	'TestEmailQueued' => 'Bandomasis laiškas įdėtas į eilę.<br>Norėdami jį pristatyti, paleiskite pašto eilės darbo procesą.',
 	'MassemailQueued' => 'Masinis laiškas įdėtas į eilę',
+	'MailQueueDigestInterval' => 'Stebėtojų santraukos intervalas sekundėmis (0 = pristatymas nedelsiant):',
 ];

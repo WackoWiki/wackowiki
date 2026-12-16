@@ -1780,4 +1780,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Desa el correu sortint per al treballador CLI en lloc d’enviar-lo durant la sol·licitud del visitant. Executeu el treballador abans d’activar aquesta opció.',
 	'TestEmailQueued' => 'El correu de prova s’ha posat a la cua.<br>Executeu el treballador de la cua de correu per lliurar-lo.',
 	'MassemailQueued' => 'Correu massiu posat a la cua',
+	'MailQueueDigestInterval' => 'Interval del resum de seguiment en segons (0 = lliurament immediat):',
 ];

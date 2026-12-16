@@ -1443,4 +1443,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Elektron pochta tasdiqlash kodi manzilingizga yetkazish uchun navbatga qo‘yildi.',
 
 // Notification digests
+	'DigestTitle' => 'Bildirishnomalar jamlanmasi',
+	'DigestIntro' => 'Kuzatayotgan so‘nggi o‘zgarishlaringiz:',
+	'DigestMoreEvents' => 'Yana %1 ta voqea bor. %2 ga qarang',
 ];

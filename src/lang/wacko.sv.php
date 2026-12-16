@@ -1449,4 +1449,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Bekräftelsekoden har köats för leverans till din adress.',
 
 // Notification digests
+	'DigestTitle' => 'Sammanfattning av aviseringar',
+	'DigestIntro' => 'Här är de senaste ändringarna som du bevakar:',
+	'DigestMoreEvents' => 'Det finns %1 fler händelser. Se %2',
 ];

@@ -1446,4 +1446,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => '電子郵件確認碼已加入佇列，等待寄送至您的地址。',
 
 // Notification digests
+	'DigestTitle' => '通知摘要',
+	'DigestIntro' => '以下是您追蹤頁面的最新變更：',
+	'DigestMoreEvents' => '另有 %1 個事件。請參閱 %2',
 ];

@@ -1443,4 +1443,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'ईमेल पुष्टी कोड तुमच्या पत्त्यावर पोहोचवण्यासाठी रांगेत टाकला गेला आहे.',
 
 // Notification digests
+	'DigestTitle' => 'सूचनांचा सारांश',
+	'DigestIntro' => 'तुम्ही नजर ठेवलेल्या पृष्ठांतील ताजे बदल येथे आहेत:',
+	'DigestMoreEvents' => 'आणखी %1 घटना आहेत. %2 पहा',
 ];

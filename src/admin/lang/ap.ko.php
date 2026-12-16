@@ -1798,4 +1798,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => '방문자 요청 중에 보내는 대신 발신 메일을 CLI 워커용으로 저장합니다. 이 옵션을 활성화하기 전에 워커를 실행하십시오.',
 	'TestEmailQueued' => '테스트 이메일이 큐에 추가되었습니다.<br>전송하려면 메일 큐 워커를 실행하십시오.',
 	'MassemailQueued' => '대량 이메일이 큐에 추가됨',
+	'MailQueueDigestInterval' => '페이지 관찰 알림 요약 간격(초)(0 = 즉시 전송):',
 ];

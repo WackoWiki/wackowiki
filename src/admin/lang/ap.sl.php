@@ -1780,4 +1780,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Shranjujte odhodno e-pošto za delovni proces CLI, namesto da jo pošiljate med zahtevo obiskovalca. Pred omogočanjem te možnosti zaženite delovni proces.',
 	'TestEmailQueued' => 'Testno e-poštno sporočilo je bilo dodano v vrsto.<br>Za dostavo zaženite delovni proces čakalne vrste e-pošte.',
 	'MassemailQueued' => 'Množično e-poštno sporočilo dodano v vrsto',
+	'MailQueueDigestInterval' => 'Interval povzetka za spremljevalce v sekundah (0 = takojšnja dostava):',
 ];

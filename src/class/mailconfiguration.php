@@ -6,9 +6,11 @@
  * @property array<string, string> $aliases
  * @property string $base_url
  * @property string $default_read_acl
+ * @property string $email_subject_prefix
  * @property int $enable_email
  * @property array<string, list<int>> $groups
  * @property string $language
+ * @property string $site_name
  */
 interface MailConfiguration
 {

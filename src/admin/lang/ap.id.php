@@ -1913,4 +1913,5 @@ Untuk informasi lebih lanjut, kunjungi halaman utama %1.',
 	'MailQueueEnableInfo' => 'Simpan email keluar untuk pekerja CLI alih-alih mengirimkannya selama permintaan pengunjung. Jalankan pekerja sebelum mengaktifkan opsi ini.',
 	'TestEmailQueued' => 'Email uji telah dimasukkan ke antrean.<br>Jalankan pekerja antrean email untuk mengirimkannya.',
 	'MassemailQueued' => 'Email massal dimasukkan ke antrean',
+	'MailQueueDigestInterval' => 'Interval ringkasan pengamatan dalam detik (0 = pengiriman segera):',
 ];

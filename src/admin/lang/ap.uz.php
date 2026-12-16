@@ -1780,4 +1780,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Chiquvchi xatlarni mehmon so‘rovi paytida yuborish o‘rniga CLI ishchisi uchun saqlang. Ushbu parametrni yoqishdan oldin ishchini ishga tushiring.',
 	'TestEmailQueued' => 'Sinov xati navbatga qo‘yildi.<br>Uni yetkazish uchun pochta navbati ishchisini ishga tushiring.',
 	'MassemailQueued' => 'Ommaviy xat navbatga qo‘yildi',
+	'MailQueueDigestInterval' => 'Kuzatuv jamlanma oralig‘i soniyalarda (0 = darhol yetkazish):',
 ];

@@ -1443,4 +1443,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'El codi de confirmació del correu electrònic s’ha posat a la cua per lliurar-lo a la vostra adreça.',
 
 // Notification digests
+	'DigestTitle' => 'Resum de notificacions',
+	'DigestIntro' => 'Aquests són els darrers canvis a les pàgines que seguiu:',
+	'DigestMoreEvents' => 'Hi ha %1 esdeveniments més. Vegeu %2',
 ];

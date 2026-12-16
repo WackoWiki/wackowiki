@@ -1780,4 +1780,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Di şûna şandina wan di dema daxwaza mêvan de, e-nameyên derketî ji bo karkerê CLI tomar bike. Berî ku vê vebijarkê çalak bike, karker bixebitîne.',
 	'TestEmailQueued' => 'E-nameya testê hate dan rêzê.<br>Ji bo radestkirina wê karkerê rêza e-nameyan bixebitîne.',
 	'MassemailQueued' => 'E-nameya giştî hate dan rêzê',
+	'MailQueueDigestInterval' => 'Navbera kurtenavê ya lêdîneran bi çirke (0 = radestkirina tavilê):',
 ];

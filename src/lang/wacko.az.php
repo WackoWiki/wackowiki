@@ -1443,4 +1443,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'E-poçt təsdiq kodu ünvanınıza çatdırılmaq üçün növbəyə yerləşdirildi.',
 
 // Notification digests
+	'DigestTitle' => 'Bildiriş xülasəsi',
+	'DigestIntro' => 'İzlədiyiniz səhifələrdəki ən son dəyişikliklər bunlardır:',
+	'DigestMoreEvents' => 'Daha %1 hadisə var. Baxın: %2',
 ];

@@ -1443,4 +1443,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'El. pašto patvirtinimo kodas įdėtas į eilę pristatymui į jūsų adresą.',
 
 // Notification digests
+	'DigestTitle' => 'Pranešimų santrauka',
+	'DigestIntro' => 'Štai naujausi Jūsų stebimų puslapių pakeitimai:',
+	'DigestMoreEvents' => 'Papildomų įvykių yra %1. Žr. %2',
 ];

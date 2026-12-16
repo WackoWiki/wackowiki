@@ -1449,4 +1449,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Le code de confirmation du courriel a été mis en file d’attente pour être envoyé à votre adresse.',
 
 // Notification digests
+	'DigestTitle' => 'Résumé des notifications',
+	'DigestIntro' => 'Voici les dernières modifications des pages que vous surveillez :',
+	'DigestMoreEvents' => 'Il y a %1 événements supplémentaires. Voir %2',
 ];

@@ -1449,4 +1449,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Der E-Mail-Bestätigungscode wurde zur Zustellung an deine Adresse in die Warteschlange eingereiht.',
 
 // Notification digests
+	'DigestTitle' => 'Gesammelte Mitteilungen',
+	'DigestIntro' => 'Hier sind die letzten Änderungen an den von dir beobachteten Seiten:',
+	'DigestMoreEvents' => 'Es gibt %1 weitere Ereignisse. Siehe %2',
 ];

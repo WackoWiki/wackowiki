@@ -1807,4 +1807,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Lagra utgående e-post för CLI-arbetaren i stället för att skicka den under besökarens begäran. Kör arbetaren innan du aktiverar det här alternativet.',
 	'TestEmailQueued' => 'Testmeddelandet har köats.<br>Kör e-postköns arbetare för att leverera det.',
 	'MassemailQueued' => 'Massutskick av e-post har köats',
+	'MailQueueDigestInterval' => 'Intervall för bevakningssammanfattning i sekunder (0 = omedelbar leverans):',
 ];

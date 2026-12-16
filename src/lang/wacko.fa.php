@@ -1481,4 +1481,7 @@ recovery_password
 	'EmailConfirmQueued' => 'کد تأیید ایمیل برای تحویل به نشانی شما در صف قرار گرفت.',
 
 // Notification digests
+	'DigestTitle' => 'خلاصه اطلاع‌رسانی‌ها',
+	'DigestIntro' => 'آخرین تغییرات صفحه‌هایی که دنبال می‌کنید در اینجا آمده است:',
+	'DigestMoreEvents' => '%1 رویداد دیگر وجود دارد. %2 را ببینید',
 ];

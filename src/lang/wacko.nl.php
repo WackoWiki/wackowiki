@@ -1449,4 +1449,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'De e-mailbevestigingscode is in de wachtrij geplaatst voor aflevering op jouw adres.',
 
 // Notification digests
+	'DigestTitle' => 'Samenvatting van meldingen',
+	'DigestIntro' => 'Dit zijn de laatste wijzigingen aan de pagina’s die je in de gaten houdt:',
+	'DigestMoreEvents' => 'Er zijn nog %1 gebeurtenissen. Zie %2',
 ];

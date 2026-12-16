@@ -159,6 +159,105 @@ final class MailQueue
 	}
 
 	/**
+	 * Claim the next bounded digest batch with one shared lease token.
+	 * A batch with an active lease, a future row or an expired row is skipped.
+	 * If a competing worker wins any row, this call releases its partial claim.
+	 *
+	 * @return list<array<string, mixed>>|null
+	 */
+	public function claim_next_digest(string $lease_owner, int $now, int $lease_seconds = 120): ?array
+	{
+		$rows = $this->db->load_all(
+			'SELECT * FROM ' . $this->table() . ' ' .
+			'WHERE digest_key IS NOT NULL AND status IN (' . self::PENDING . ', ' . self::RETRY . ', ' . self::LEASED . ') ' .
+			'ORDER BY priority ASC, created ASC, queue_id ASC LIMIT 200'
+		);
+		$groups = [];
+
+		foreach ($rows as $row)
+		{
+			$key = $row['recipient_email'] . "\0" . $row['digest_key'] . "\0" . $row['kind'] . "\0" . ($row['locale'] ?? '');
+
+			if (!isset($groups[$key]))
+			{
+				$groups[$key] = ['rows' => [], 'eligible' => true];
+			}
+
+			$position = count($groups[$key]['rows']);
+			$eligible = in_array((int) $row['status'], [self::PENDING, self::RETRY, self::LEASED], true)
+				&& $row['available_at'] <= $this->db->date($now)
+				&& ($row['lease_expires'] === null || $row['lease_expires'] <= $this->db->date($now))
+				&& ($row['expires_at'] === null || $row['expires_at'] > $this->db->date($now));
+			$groups[$key]['rows'][] = $row;
+
+			if ($position < 100)
+			{
+				$groups[$key]['eligible'] = $groups[$key]['eligible'] && $eligible;
+			}
+		}
+
+		foreach ($groups as $group)
+		{
+			if (!$group['eligible'])
+			{
+				continue;
+			}
+
+			$claimed = $this->claim_digest(array_slice($group['rows'], 0, 100), $lease_owner, $now, $lease_seconds);
+
+			if ($claimed !== null)
+			{
+				return $claimed;
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * @param list<array<string, mixed>> $rows
+	 * @return list<array<string, mixed>>|null
+	 */
+	public function claim_digest(array $rows, string $lease_owner, int $now, int $lease_seconds): ?array
+	{
+		$lease_token = $this->uuid();
+
+		foreach ($rows as $row)
+		{
+			$this->db->sql_query(
+				'UPDATE ' . $this->table() . ' SET ' .
+					'status = ' . self::LEASED . ', ' .
+					'lease_token = ' . $this->db->q($lease_token) . ', ' .
+					'lease_owner = ' . $this->db->q($lease_owner) . ', ' .
+					'lease_expires = ' . $this->db->q($this->db->date($now + $lease_seconds)) . ', ' .
+					'attempts = attempts + 1 ' .
+				'WHERE queue_id = ' . (int) $row['queue_id'] . ' ' .
+					'AND status IN (' . self::PENDING . ', ' . self::RETRY . ', ' . self::LEASED . ') ' .
+					'AND available_at <= ' . $this->db->q($this->db->date($now)) . ' ' .
+					'AND (lease_expires IS NULL OR lease_expires <= ' . $this->db->q($this->db->date($now)) . ') ' .
+					'AND (expires_at IS NULL OR expires_at > ' . $this->db->q($this->db->date($now)) . ')'
+			);
+
+			if ($this->db->last_affected_rows() !== 1)
+			{
+				$this->db->sql_query(
+					'UPDATE ' . $this->table() . ' SET ' .
+						'status = ' . self::RETRY . ', ' .
+						'available_at = ' . $this->db->q($this->db->date($now + 60)) . ', ' .
+						'lease_token = NULL, lease_owner = NULL, lease_expires = NULL, attempts = attempts - 1 ' .
+					'WHERE lease_token = ' . $this->db->q($lease_token)
+				);
+
+				return null;
+			}
+		}
+
+		return $this->db->load_all(
+			'SELECT * FROM ' . $this->table() . ' WHERE lease_token = ' . $this->db->q($lease_token) . ' ORDER BY queue_id ASC'
+		);
+	}
+
+	/**
 	 * Complete a leased attempt only when its lease token still matches.
 	 */
 	public function complete(int $queue_id, string $lease_token, int $status, ?string $error, ?string $error_class, int $now, ?int $next_attempt_at = null): bool
@@ -276,6 +375,7 @@ final class MailQueue
 		return $this->db->load_all(
 			'SELECT * FROM ' . $this->table() . ' ' .
 			'WHERE status IN (' . self::PENDING . ', ' . self::RETRY . ') ' .
+				'AND digest_key IS NULL ' .
 				'AND available_at <= ' . $this->db->q($this->db->date($now)) . ' ' .
 				'AND (expires_at IS NULL OR expires_at > ' . $this->db->q($this->db->date($now)) . ') ' .
 			'ORDER BY priority ASC, created ASC, queue_id ASC ' .

@@ -1449,4 +1449,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Код підтвердження електронної пошти поставлено в чергу для доставки на вашу адресу.',
 
 // Notification digests
+	'DigestTitle' => 'Дайджест сповіщень',
+	'DigestIntro' => 'Ось останні зміни, які ви відстежуєте:',
+	'DigestMoreEvents' => 'Є ще %1 подій. Див. %2',
 ];

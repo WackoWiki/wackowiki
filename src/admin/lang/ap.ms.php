@@ -1781,4 +1781,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Simpan mel keluar untuk pekerja CLI dan bukannya menghantarnya semasa permintaan pelawat. Jalankan pekerja sebelum mendayakan pilihan ini.',
 	'TestEmailQueued' => 'E-mel ujian telah dimasukkan ke baris gilir.<br>Jalankan pekerja baris gilir mel untuk menghantarnya.',
 	'MassemailQueued' => 'E-mel pukal dimasukkan ke baris gilir',
+	'MailQueueDigestInterval' => 'Selang ringkasan untuk pemerhati dalam saat (0 = penghantaran serta-merta):',
 ];

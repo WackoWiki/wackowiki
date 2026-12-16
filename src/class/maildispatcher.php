@@ -14,10 +14,11 @@ final class MailDispatcher
 		private MailQueueDatabase $db,
 		?callable $clock = null,
 		private int $max_age_days = 7,
+		private int $digest_interval = 0,
 	) {
-		if ($max_age_days < 1)
+		if ($max_age_days < 1 || $digest_interval < 0)
 		{
-			throw new InvalidArgumentException('The queue lifetime must be positive.');
+			throw new InvalidArgumentException('The queue lifetime or digest interval is invalid.');
 		}
 
 		$this->clock = $clock ?? static fn (): int => time();
@@ -29,7 +30,10 @@ final class MailDispatcher
 	public function enqueue(MailMessage $message): array
 	{
 		$now = ($this->clock)();
-		$available_at = $message->available_at ?? $now;
+		$digest = $message->digest_key !== null && $this->digest_interval > 0;
+		$available_at = $message->available_at ?? ($digest
+			? (intdiv($now, $this->digest_interval) + 1) * $this->digest_interval
+			: $now);
 		$expires_at = $message->expires_at ?? $available_at + $message->kind->default_ttl($this->max_age_days);
 		$message = $message->with_delivery_times($available_at, $expires_at);
 		$queue = new MailQueue($this->db);

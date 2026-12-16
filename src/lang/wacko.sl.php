@@ -1441,4 +1441,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Potrditvena koda e-pošte je bila dodana v vrsto za dostavo na vaš naslov.',
 
 // Notification digests
+	'DigestTitle' => 'Povzetek obvestil',
+	'DigestIntro' => 'Tukaj so najnovejše spremembe strani, ki jih spremljate:',
+	'DigestMoreEvents' => 'Na voljo je še %1 dogodkov. Oglejte si %2',
 ];

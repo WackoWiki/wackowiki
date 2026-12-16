@@ -83,6 +83,7 @@ $wacko_config_defaults = [
 	'mail_queue_lease_seconds'		=> 120,
 	'mail_queue_max_attempts'		=> 8,
 	'mail_queue_retention_days'		=> 30,
+	'mail_queue_digest_interval'	=> 0,
 
 	// the addresses of the wiki, the installer fills them in
 	'admin_name'					=> '',	// the name of the administrator of the wiki

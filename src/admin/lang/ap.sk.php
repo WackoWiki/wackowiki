@@ -1781,4 +1781,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Ukladajte odchádzajúcu poštu pre pracovný proces CLI namiesto jej odosielania počas požiadavky návštevníka. Pred povolením tejto možnosti spustite pracovný proces.',
 	'TestEmailQueued' => 'Testovací e-mail bol zaradený do fronty.<br>Na jeho doručenie spustite pracovný proces fronty pošty.',
 	'MassemailQueued' => 'Hromadný e-mail zaradený do fronty',
+	'MailQueueDigestInterval' => 'Interval súhrnu pre sledujúcich v sekundách (0 = okamžité doručenie):',
 ];

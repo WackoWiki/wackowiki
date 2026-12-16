@@ -1802,6 +1802,7 @@ $ap_translation = [
 	'MailQueueActionFailed' => 'Kitendo cha foleni kimeshindwa kwa sababu hali ya ujumbe imebadilika au kitendo hakiruhusiwi.',
 	'MailQueueEnable' => 'Weka barua zinazotoka kwenye foleni:',
 	'MailQueueEnableInfo' => 'Hifadhi barua zinazotoka kwa mfanyakazi wa CLI badala ya kuzituma wakati wa ombi la mgeni. Endesha mfanyakazi kabla ya kuwezesha chaguo hili.',
+	'MailQueueDigestInterval' => 'Muda wa muhtasari wa ufuatiliaji kwa sekunde (0 = utoaji wa haraka):',
 	'TestEmailQueued' => 'Barua ya majaribio imewekwa foleni.<br>Endesha mfanyakazi wa foleni ya barua kuifanya ifikishwe.',
 	'MassemailQueued' => 'Barua ya wingi imewekwa foleni',
 	];

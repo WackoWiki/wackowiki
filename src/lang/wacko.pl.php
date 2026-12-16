@@ -1449,4 +1449,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Kod potwierdzenia adresu e-mail został dodany do kolejki w celu dostarczenia na twój adres.',
 
 // Notification digests
+	'DigestTitle' => 'Podsumowanie powiadomień',
+	'DigestIntro' => 'Oto najnowsze zmiany na obserwowanych stronach:',
+	'DigestMoreEvents' => 'Jest jeszcze %1 zdarzeń. Zobacz %2',
 ];

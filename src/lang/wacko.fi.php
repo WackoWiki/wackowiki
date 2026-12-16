@@ -1449,4 +1449,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Sähköpostin vahvistuskoodi laitettiin jonoon toimitettavaksi osoitteeseesi.',
 
 // Notification digests
+	'DigestTitle' => 'Ilmoitusten yhteenveto',
+	'DigestIntro' => 'Tässä ovat uusimmat muutokset seuraamillasi sivuilla:',
+	'DigestMoreEvents' => 'Lisää tapahtumia on %1. Katso %2',
 ];

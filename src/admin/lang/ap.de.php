@@ -1821,4 +1821,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Speichere ausgehende E-Mails für den CLI-Arbeitsprozess, anstatt sie während der Anfrage des Besuchers zu senden. Führe den Arbeitsprozess aus, bevor du diese Option aktivierst.',
 	'TestEmailQueued' => 'Die Test-E-Mail wurde in die Warteschlange eingereiht.<br>Führe den Arbeitsprozess der E-Mail-Warteschlange aus, um sie zuzustellen.',
 	'MassemailQueued' => 'Rundmail in Warteschlange eingereiht',
+	'MailQueueDigestInterval' => 'Intervall für Benachrichtigungszusammenfassungen in Sekunden (0 = sofortige Zustellung):',
 ];

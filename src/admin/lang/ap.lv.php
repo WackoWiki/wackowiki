@@ -1780,4 +1780,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Saglabājiet izejošo pastu CLI darba procesam, nevis sūtiet to apmeklētāja pieprasījuma laikā. Pirms šīs opcijas ieslēgšanas palaidiet darba procesu.',
 	'TestEmailQueued' => 'Testa e-pasts ir ievietots rindā.<br>Lai to piegādātu, palaidiet pasta rindas darba procesu.',
 	'MassemailQueued' => 'Masveida e-pasts ievietots rindā',
+	'MailQueueDigestInterval' => 'Sekotāju apkopojuma intervāls sekundēs (0 = tūlītēja piegāde):',
 ];

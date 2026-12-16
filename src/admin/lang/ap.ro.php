@@ -1807,4 +1807,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Stocați e-mailurile de ieșire pentru procesul de lucru CLI în loc să le trimiteți în timpul cererii vizitatorului. Rulați procesul de lucru înainte de a activa această opțiune.',
 	'TestEmailQueued' => 'E-mailul de test a fost introdus în coadă.<br>Rulați procesul de lucru al cozii de e-mailuri pentru a-l livra.',
 	'MassemailQueued' => 'E-mail în masă introdus în coadă',
+	'MailQueueDigestInterval' => 'Intervalul rezumatului pentru observatori în secunde (0 = livrare imediată):',
 ];

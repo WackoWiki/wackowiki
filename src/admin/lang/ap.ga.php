@@ -1809,4 +1809,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Stóráil ríomhphost amach don oibrí CLI in ionad é a sheoladh le linn iarratais an chuairteora. Rith an t-oibrí sula gcumasaíonn tú an rogha seo.',
 	'TestEmailQueued' => 'Cuireadh an ríomhphost tástála sa chiú.<br>Rith oibrí an chiu ríomhphoist chun é a sheachadadh.',
 	'MassemailQueued' => 'Ríomhphost massach curtha sa chiú',
+	'MailQueueDigestInterval' => 'Eatramh an choimriú faire i soicindí (0 = seachadadh láithreach):',
 ];

@@ -1443,4 +1443,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Staðfestingarkóði tölvupósts var settur í biðröð til afhendingar á netfangið þitt.',
 
 // Notification digests
+	'DigestTitle' => 'Samantekt tilkynninga',
+	'DigestIntro' => 'Hér eru nýjustu breytingarnar á síðunum sem þú fylgir:',
+	'DigestMoreEvents' => 'Það eru %1 atburðir í viðbót. Sjá %2',
 ];

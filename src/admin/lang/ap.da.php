@@ -1816,4 +1816,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Gem udgående mail til CLI-arbejdsprocessen i stedet for at sende den under besøgendes forespørgsel. Kør arbejdsprocessen, før du aktiverer denne indstilling.',
 	'TestEmailQueued' => 'Testmailen er sat i kø.<br>Kør mailkøens arbejdsproces for at levere den.',
 	'MassemailQueued' => 'Masse-mail sat i kø',
+	'MailQueueDigestInterval' => 'Interval for overvågningsopsummering i sekunder (0 = øjeblikkelig levering):',
 ];

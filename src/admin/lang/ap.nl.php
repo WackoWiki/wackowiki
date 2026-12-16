@@ -1817,4 +1817,5 @@ of <em>Restore</em> in de overeenkomstige rij. (Let op, er wordt geen verwijderi
 	'MailQueueEnableInfo' => 'Bewaar uitgaande e-mail voor het CLI-werkproces in plaats van deze tijdens het verzoek van de bezoeker te verzenden. Voer het werkproces uit voordat je deze optie inschakelt.',
 	'TestEmailQueued' => 'De test-e-mail is in de wachtrij geplaatst.<br>Voer het werkproces van de mailwachtrij uit om de e-mail af te leveren.',
 	'MassemailQueued' => 'Massa-e-mail in wachtrij geplaatst',
+	'MailQueueDigestInterval' => 'Samenvattingsinterval voor volgers in seconden (0 = onmiddellijke aflevering):',
 ];

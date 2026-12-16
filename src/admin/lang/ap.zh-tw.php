@@ -1801,6 +1801,7 @@ $ap_translation = [
 	'MailQueueActionFailed' => '由於郵件狀態已變更或該操作不被允許，佇列操作失敗。',
 	'MailQueueEnable' => '將外寄郵件加入佇列：',
 	'MailQueueEnableInfo' => '將外寄郵件儲存給 CLI 工作處理程序處理，而非在訪客請求期間傳送。啟用此選項前，請先執行工作處理程序。',
+	'MailQueueDigestInterval' => '追蹤者摘要的傳送間隔（秒）（0 = 立即遞送）：',
 	'TestEmailQueued' => '測試郵件已加入佇列。<br>請執行郵件佇列工作處理程序進行遞送。',
 	'MassemailQueued' => '群發郵件已加入佇列',
 	];

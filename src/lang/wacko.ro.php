@@ -1449,4 +1449,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Codul de confirmare a e-mailului a fost introdus în coadă pentru livrare la adresa dvs.',
 
 // Notification digests
+	'DigestTitle' => 'Rezumatul notificărilor',
+	'DigestIntro' => 'Iată cele mai recente modificări ale paginilor pe care le urmăriți:',
+	'DigestMoreEvents' => 'Mai sunt %1 evenimente. Consultați %2',
 ];

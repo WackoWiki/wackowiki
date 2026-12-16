@@ -1800,4 +1800,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Pohranite odlaznu e-poštu za CLI radni proces umjesto slanja tijekom zahtjeva posjetitelja. Pokrenite radni proces prije omogućavanja ove mogućnosti.',
 	'TestEmailQueued' => 'Testna e-pošta stavljena je u red.<br>Pokrenite radni proces reda e-pošte da biste je isporučili.',
 	'MassemailQueued' => 'Masovna e-pošta stavljena u red',
+	'MailQueueDigestInterval' => 'Interval sažetka praćenja u sekundama (0 = trenutna dostava):',
 ];

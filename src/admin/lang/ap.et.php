@@ -1807,4 +1807,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Salvesta väljaminev post CLI tööprotsessi jaoks, selle asemel et saata see külastaja päringu ajal. Käivita tööprotsess enne selle valiku lubamist.',
 	'TestEmailQueued' => 'Testkiri pandi järjekorda.<br>Selle kohaletoimetamiseks käivita postijärjekorra tööprotsess.',
 	'MassemailQueued' => 'Masskiri pandi järjekorda',
+	'MailQueueDigestInterval' => 'Jälgimise kokkuvõtte intervall sekundites (0 = kohene kohaletoimetamine):',
 ];

@@ -1816,4 +1816,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Guarde o correio de saída para o processo de trabalho CLI em vez de o enviar durante o pedido do visitante. Execute o processo de trabalho antes de ativar esta opção.',
 	'TestEmailQueued' => 'O e-mail de teste foi colocado na fila.<br>Execute o processo de trabalho da fila de correio para o entregar.',
 	'MassemailQueued' => 'E-mail em massa colocado na fila',
+	'MailQueueDigestInterval' => 'Intervalo do resumo para quem acompanha páginas, em segundos (0 = entrega imediata):',
 ];

@@ -1443,4 +1443,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'E-pasta apstiprināšanas kods ievietots rindā piegādei uz jūsu adresi.',
 
 // Notification digests
+	'DigestTitle' => 'Paziņojumu apkopojums',
+	'DigestIntro' => 'Šeit ir jaunākās izmaiņas lapās, kuras sekojat:',
+	'DigestMoreEvents' => 'Ir %1 papildu notikumi. Skatīt %2',
 ];

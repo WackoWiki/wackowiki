@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/mailkind.php';
+require_once __DIR__ . '/mailevent.php';
 
 /**
  * An immutable mail message and its queue/dispatch metadata.
@@ -33,6 +34,7 @@ final readonly class MailMessage
 		public ?int $available_at = null,
 		public ?int $expires_at = null,
 		public array $context = [],
+		public ?MailEvent $event = null,
 	) {
 		if (trim($email_to) === '' || trim($subject) === '' || trim($body) === '')
 		{
@@ -97,13 +99,14 @@ final readonly class MailMessage
 			available_at: $available_at,
 			expires_at: $expires_at,
 			context: $this->context,
+			event: $this->event,
 		);
 	}
 
 	/**
 	 * Return the same message for the recipient's current account address.
 	 */
-	public function with_recipient(string $email_to, string $name_to): self
+	public function with_recipient(string $email_to, string $name_to, ?string $locale = null): self
 	{
 		return new self(
 			kind: $this->kind,
@@ -118,12 +121,13 @@ final readonly class MailMessage
 			page_id: $this->page_id,
 			object_id: $this->object_id,
 			revision_id: $this->revision_id,
-			locale: $this->locale,
+			locale: $locale ?? $this->locale,
 			dedupe_key: $this->dedupe_key,
 			digest_key: $this->digest_key,
 			available_at: $this->available_at,
 			expires_at: $this->expires_at,
 			context: $this->context,
+			event: $this->event,
 		);
 	}
 

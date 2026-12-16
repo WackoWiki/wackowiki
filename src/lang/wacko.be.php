@@ -1443,4 +1443,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Код пацверджэння электроннай пошты змешчаны ў чаргу для дастаўкі на ваш адрас.',
 
 // Notification digests
+	'DigestTitle' => 'Зводка паведамленняў',
+	'DigestIntro' => 'Вось апошнія змены на старонках, за якімі вы назіраеце:',
+	'DigestMoreEvents' => 'Яшчэ %1 падзей. Гл. %2',
 ];

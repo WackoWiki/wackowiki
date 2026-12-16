@@ -1451,4 +1451,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Cuireadh cód deimhnithe an ríomhphoist sa chiú lena sheachadadh chuig do sheoladh.',
 
 // Notification digests
+	'DigestTitle' => 'Achoimre ar fhógraí',
+	'DigestIntro' => 'Seo iad na hathruithe is déanaí ar na leathanaigh atá á leanúint agat:',
+	'DigestMoreEvents' => 'Tá %1 imeacht eile ann. Féach %2',
 ];

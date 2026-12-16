@@ -1449,4 +1449,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Il codice di conferma dell’email è stato messo in coda per la consegna al tuo indirizzo.',
 
 // Notification digests
+	'DigestTitle' => 'Riepilogo delle notifiche',
+	'DigestIntro' => 'Ecco le ultime modifiche alle pagine che segui:',
+	'DigestMoreEvents' => 'Ci sono altri %1 eventi. Vedi %2',
 ];

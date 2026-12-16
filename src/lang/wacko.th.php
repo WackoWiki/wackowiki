@@ -1451,4 +1451,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'รหัสยืนยันอีเมลถูกนำเข้าคิวเพื่อส่งไปยังที่อยู่ของคุณ',
 
 // Notification digests
+	'DigestTitle' => 'สรุปการแจ้งเตือน',
+	'DigestIntro' => 'นี่คือการเปลี่ยนแปลงล่าสุดในหน้าที่คุณเฝ้าดู:',
+	'DigestMoreEvents' => 'มีเหตุการณ์เพิ่มอีก %1 รายการ ดู %2',
 ];

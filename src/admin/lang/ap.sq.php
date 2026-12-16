@@ -1780,4 +1780,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Ruaj postën dalëse për procesin punëtor CLI në vend që ta dërgosh atë gjatë kërkesës së vizitorit. Ekzekuto procesin punëtor para se të aktivizosh këtë mundësi.',
 	'TestEmailQueued' => 'Posta testuese u vendos në radhë.<br>Ekzekuto procesin punëtor të radhës së postës për ta dërguar atë.',
 	'MassemailQueued' => 'Posta masive u vendos në radhë',
+	'MailQueueDigestInterval' => 'Intervali i përmbledhjes për vëzhguesit në sekonda (0 = dërgim i menjëhershëm):',
 ];

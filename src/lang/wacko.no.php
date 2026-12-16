@@ -1449,4 +1449,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Bekreftelseskoden for e-post er lagt i kø for levering til adressen din.',
 
 // Notification digests
+	'DigestTitle' => 'Oppsummering av varsler',
+	'DigestIntro' => 'Her er de siste endringene på sidene du følger:',
+	'DigestMoreEvents' => 'Det er %1 hendelser til. Se %2',
 ];

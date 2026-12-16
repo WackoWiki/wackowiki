@@ -1813,4 +1813,5 @@ questi, ovvero se la richiesta raggiunge il server web da uno dei tuoi proxy inv
 	'MailQueueEnableInfo' => 'Conserva la posta in uscita per il processo di elaborazione CLI invece di inviarla durante la richiesta del visitatore. Esegui il processo di elaborazione prima di attivare questa opzione.',
 	'TestEmailQueued' => 'L’email di prova è stata messa in coda.<br>Esegui il processo di elaborazione della coda di posta per consegnarla.',
 	'MassemailQueued' => 'Email di massa messa in coda',
+	'MailQueueDigestInterval' => 'Intervallo del riepilogo per chi segue le pagine, in secondi (0 = consegna immediata):',
 ];

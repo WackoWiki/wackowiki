@@ -1799,4 +1799,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Giden postayı ziyaretçi isteği sırasında göndermek yerine CLI işçi süreci için saklayın. Bu seçeneği etkinleştirmeden önce işçi süreci çalıştırın.',
 	'TestEmailQueued' => 'Test e-postası kuyruğa alındı.<br>Teslim etmek için posta kuyruğu işçi sürecini çalıştırın.',
 	'MassemailQueued' => 'Toplu e-posta kuyruğa alındı',
+	'MailQueueDigestInterval' => 'İzleyiciler için özet aralığı saniye cinsinden (0 = anında teslimat):',
 ];

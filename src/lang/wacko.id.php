@@ -1461,4 +1461,7 @@ Sebagai tindakan pencegahan, masalah telah dipertahankan dalam bentuk aslinya.',
 	'EmailConfirmQueued' => 'Kode konfirmasi email telah dimasukkan ke antrean untuk dikirim ke alamat Anda.',
 
 // Notification digests
+	'DigestTitle' => 'Rangkuman notifikasi',
+	'DigestIntro' => 'Berikut perubahan terbaru pada halaman yang Anda pantau:',
+	'DigestMoreEvents' => 'Ada %1 peristiwa lainnya. Lihat %2',
 ];

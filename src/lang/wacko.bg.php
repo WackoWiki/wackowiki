@@ -1478,4 +1478,7 @@ recovery_password
 	'EmailConfirmQueued' => 'Кодът за потвърждение на имейла е поставен в опашката за доставка на вашия адрес.',
 
 // Notification digests
+	'DigestTitle' => 'Сборно известие',
+	'DigestIntro' => 'Ето последните промени в страниците, които наблюдавате:',
+	'DigestMoreEvents' => 'Има още %1 събития. Вижте %2',
 ];

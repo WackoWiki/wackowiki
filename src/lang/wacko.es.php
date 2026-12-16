@@ -1449,4 +1449,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'El código de confirmación del correo electrónico se ha puesto en cola para su entrega en tu dirección.',
 
 // Notification digests
+	'DigestTitle' => 'Resumen de notificaciones',
+	'DigestIntro' => 'Aquí están los últimos cambios en las páginas que observas:',
+	'DigestMoreEvents' => 'Hay %1 eventos más. Consulta %2',
 ];

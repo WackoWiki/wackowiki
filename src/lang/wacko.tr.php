@@ -1451,4 +1451,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'E-posta doğrulama kodu adresinize teslim edilmek üzere kuyruğa alındı.',
 
 // Notification digests
+	'DigestTitle' => 'Bildirim özeti',
+	'DigestIntro' => 'İzlediğiniz sayfalardaki son değişiklikler şunlardır:',
+	'DigestMoreEvents' => 'Başka %1 olay var. Bkz. %2',
 ];

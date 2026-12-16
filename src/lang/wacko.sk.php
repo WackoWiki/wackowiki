@@ -1441,4 +1441,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Potvrdzovací kód e-mailu bol zaradený do fronty na doručenie na vašu adresu.',
 
 // Notification digests
+	'DigestTitle' => 'Súhrn oznámení',
+	'DigestIntro' => 'Tu sú posledné zmeny na stránkach, ktoré sledujete:',
+	'DigestMoreEvents' => 'Je tu ďalších %1 udalostí. Pozrite %2',
 ];

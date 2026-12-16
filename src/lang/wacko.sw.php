@@ -1451,4 +1451,7 @@ $wacko_translation = [
 	'EmailConfirmQueued' => 'Nambari ya uthibitisho wa barua imewekwa foleni kwa utoaji kwa anwani yako.',
 
 // Notification digests
+	'DigestTitle' => 'Muhtasari wa arifa',
+	'DigestIntro' => 'Hapa kuna mabadiliko ya hivi karibuni unayofuatilia:',
+	'DigestMoreEvents' => 'Kuna matukio %1 zaidi. Tazama %2',
 ];

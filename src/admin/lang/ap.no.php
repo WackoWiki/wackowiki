@@ -1806,4 +1806,5 @@ eller <em>Gjenopprett</em> i den tilsvarende raden. (Vær forsiktig, det blir ik
 	'MailQueueEnableInfo' => 'Lagre utgående e-post for CLI-arbeidsprosessen i stedet for å sende den under besøkendes forespørsel. Kjør arbeidsprosessen før du aktiverer dette alternativet.',
 	'TestEmailQueued' => 'Test-e-posten er lagt i kø.<br>Kjør arbeidsprosessen for e-postkøen for å levere den.',
 	'MassemailQueued' => 'Masse-e-post lagt i kø',
+	'MailQueueDigestInterval' => 'Oppsummeringsintervall for følgere i sekunder (0 = umiddelbar levering):',
 ];

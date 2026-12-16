@@ -3,6 +3,7 @@
 require_once __DIR__ . '/mailqueue.php';
 require_once __DIR__ . '/mailtransport.php';
 require_once __DIR__ . '/maildispatchpolicy.php';
+require_once __DIR__ . '/maildigestcomposer.php';
 
 /**
  * Claim and deliver queued messages with at-least-once semantics.
@@ -15,6 +16,7 @@ final class MailWorker
 		private MailDispatchPolicy $policy,
 		private int $max_attempts = 8,
 		private int $lease_seconds = 120,
+		private ?MailDigestComposer $composer = null,
 	) {
 		if ($max_attempts < 1 || $lease_seconds < 1)
 		{
@@ -47,7 +49,15 @@ final class MailWorker
 
 			if ($row === null)
 			{
-				break;
+				$group = $this->queue->claim_next_digest($owner, $now, $this->lease_seconds);
+
+				if ($group === null)
+				{
+					break;
+				}
+
+				$outcomes[] = $this->deliver_digest($group, $now);
+				continue;
 			}
 
 			try
@@ -99,6 +109,106 @@ final class MailWorker
 	}
 
 	/**
+	 * @param list<array<string, mixed>> $rows
+	 * @return array{queue_id: int, status: string, error: string|null}
+	 */
+	private function deliver_digest(array $rows, int $now): array
+	{
+		$allowed = [];
+		$recipient = null;
+
+		try
+		{
+			foreach ($rows as $row)
+			{
+				$message = $this->message($row);
+				$recipient ??= $message;
+
+				if ($this->policy->allows($message, $now))
+				{
+					$allowed[] = $message;
+				}
+			}
+
+			if ($allowed === [])
+			{
+				return $this->finish_digest($rows, MailQueue::SUPPRESSED, 'No eligible digest events', 'policy', $now);
+			}
+
+			if ($this->composer === null)
+			{
+				return $this->finish_digest($rows, MailQueue::DEAD, 'The digest composer is not configured', 'configuration', $now);
+			}
+
+			if ($this->policy instanceof MailRecipientPolicy)
+			{
+				$recipient = $this->policy->resolve($allowed[0], $now);
+			}
+			else
+			{
+				$recipient = $allowed[0];
+			}
+
+			$message = $this->composer->compose($allowed, $recipient);
+			$result = $this->transport->send($message);
+		}
+		catch (Throwable $error)
+		{
+			$result = MailTransportResult::retry($error->getMessage(), $error::class);
+		}
+
+		if ($result->status === MailTransportResult::SENT)
+		{
+			return $this->finish_digest($rows, MailQueue::SENT, null, null, $now);
+		}
+
+		$status = $result->status === MailTransportResult::DEAD || $rows[0]['attempts'] >= $this->max_attempts
+			? MailQueue::DEAD
+			: MailQueue::RETRY;
+
+		return $this->finish_digest($rows, $status, $result->error, $result->error_class, $now);
+	}
+
+	/**
+	 * @param list<array<string, mixed>> $rows
+	 * @return array{queue_id: int, status: string, error: string|null}
+	 */
+	private function finish_digest(array $rows, int $status, ?string $error, ?string $error_class, int $now): array
+	{
+		$complete = true;
+
+		foreach ($rows as $row)
+		{
+			$next_attempt_at = $status === MailQueue::RETRY
+				? $now + self::retry_delay((int) $row['attempts'])
+				: null;
+			$complete = $this->queue->complete(
+				(int) $row['queue_id'],
+				(string) $row['lease_token'],
+				$status,
+				$error,
+				$error_class,
+				$now,
+				$next_attempt_at
+			) && $complete;
+		}
+
+		$names = [
+			MailQueue::SENT => 'sent',
+			MailQueue::RETRY => 'retry',
+			MailQueue::DEAD => 'dead',
+			MailQueue::EXPIRED => 'expired',
+			MailQueue::SUPPRESSED => 'suppressed',
+		];
+
+		return [
+			'queue_id' => (int) $rows[0]['queue_id'],
+			'status' => $complete ? $names[$status] : 'stale',
+			'error' => $error,
+		];
+	}
+
+	/**
 	 * @param array<string, mixed> $row
 	 * @return array{queue_id: int, status: string, error: string|null}
 	 */
@@ -136,6 +246,12 @@ final class MailWorker
 	 */
 	private function message(array $row): MailMessage
 	{
+		$context = json_decode($row['context_json'], true, 512, JSON_THROW_ON_ERROR);
+		$event = isset($context['event_data']) && is_array($context['event_data'])
+			? MailEvent::from_array($context['event_data'])
+			: null;
+		unset($context['event_data']);
+
 		return new MailMessage(
 			kind: MailKind::from($row['kind']),
 			email_to: $row['recipient_email'],
@@ -154,7 +270,8 @@ final class MailWorker
 			digest_key: $row['digest_key'],
 			available_at: $this->timestamp($row['available_at']),
 			expires_at: $this->timestamp($row['expires_at']),
-			context: json_decode($row['context_json'], true, 512, JSON_THROW_ON_ERROR),
+			context: $context,
+			event: $event,
 		);
 	}
 

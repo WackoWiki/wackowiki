@@ -1797,4 +1797,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => '将外发邮件保存给 CLI 工作进程，而不是在访客请求期间发送。启用此选项前请先运行工作进程。',
 	'TestEmailQueued' => '测试邮件已加入队列。<br>请运行邮件队列工作进程进行投递。',
 	'MassemailQueued' => '群发邮件已加入队列',
+	'MailQueueDigestInterval' => '关注通知摘要间隔（秒，0 = 立即投递）：',
 ];

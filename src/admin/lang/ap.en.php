@@ -904,6 +904,7 @@ $ap_translation = [
 	'EnableEmailInfo'			=> 'Enable sending of emails.',
 	'MailQueueEnable'			=> 'Queue outgoing mail:',
 	'MailQueueEnableInfo'		=> 'Store outgoing mail for the CLI worker instead of sending it during the visitor request. Run the worker before enabling this option.',
+	'MailQueueDigestInterval'	=> 'Watcher digest interval in seconds (0 = immediate delivery):',
 
 	'EmailIdentitySettings'		=> 'Website Email Identities',
 	'FromEmailName'				=> 'From name:',

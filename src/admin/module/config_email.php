@@ -67,6 +67,7 @@ function admin_config_email(Wacko $engine, string $module): void
 	{
 		$config['enable_email']					= (int) $_POST['enable_email'];
 		$config['mail_queue_enabled']			= (int) $_POST['mail_queue_enabled'];
+		$config['mail_queue_digest_interval']	= max(0, min(31536000, (int) $_POST['mail_queue_digest_interval']));
 
 		if (in_array($_POST['phpmailer_method'], ['mail', 'sendmail', 'smtp']))
 		{
@@ -141,6 +142,17 @@ function admin_config_email(Wacko $engine, string $module): void
 				<td>
 					<input type="radio" id="mail_queue_enabled_on" name="mail_queue_enabled" value="1"<?php echo ($engine->db->mail_queue_enabled == 1 ? ' checked' : '');?>><label for="mail_queue_enabled_on"><?php echo $engine->_t('Enabled'); ?></label>
 					<input type="radio" id="mail_queue_enabled_off" name="mail_queue_enabled" value="0"<?php echo ($engine->db->mail_queue_enabled == 0 ? ' checked' : '');?>><label for="mail_queue_enabled_off"><?php echo $engine->_t('Disabled'); ?></label>
+				</td>
+			</tr>
+			<tr class="lined">
+				<td colspan="2"></td>
+			</tr>
+			<tr class="hl-setting">
+				<td class="label">
+					<label for="mail_queue_digest_interval"><strong><?php echo $engine->_t('MailQueueDigestInterval'); ?></strong></label>
+				</td>
+				<td>
+					<input type="number" min="0" max="31536000" id="mail_queue_digest_interval" name="mail_queue_digest_interval" value="<?php echo (int) $engine->db->mail_queue_digest_interval; ?>">
 				</td>
 			</tr>
 			<tr class="lined">

@@ -1781,4 +1781,5 @@ $ap_translation = [
 	'MailQueueEnableInfo' => 'Tevio ao amin\'ny lahara ny mailaka halefan\'ny mpandeha CLI fa tsy alefa mandritra ny fangatahana. Mandehana ny mpandeha alohan\'ny hampiditra io safidy io.',
 	'TestEmailQueued' => 'Natao tao amin\'ny lahara ny mailaka fanandramana.<br>Mandehana ny mpandeha laharan\'ny mailaka mba handefasana azy.',
 	'MassemailQueued' => 'Natao tao amin\'ny lahara ny massa mailaka',
+	'MailQueueDigestInterval' => 'Fotoan\'ny fanangonana fampandrenesana amin\'ny segondra (0 = fandefasana avy hatrany):',
 ];
