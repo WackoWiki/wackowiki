@@ -230,4 +230,6 @@ markup.
   — the engine of the templates of the wiki.
 * [The formatting workflow](../../docs/formatting-workflow.md) — the way of a
   page through the formatters.
+* [Markdown and WackoWiki syntax](../../docs/markdown-wacko-syntax.md) — the
+  semantic comparison required before Markdown conversion.
 * The user documentation of the wiki: <https://wackowiki.org/doc/Doc/English/Formatting>

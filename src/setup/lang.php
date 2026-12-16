@@ -69,7 +69,6 @@ echo '<br><ul class="checkbox_input column-4">' . "\n";
 
 // available languages
 $language_array = _t_set('LanguageArray');
-$language_array = _t_set('LanguageArray');
 
 foreach ($language_array as $key => $value)
 {

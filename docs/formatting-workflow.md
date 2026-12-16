@@ -4,22 +4,22 @@
 
 The WackoWiki text formatting system is a multi-stage pipeline that transforms raw wiki markup into rendered HTML. Understanding the order and purpose of each stage is critical to properly extending or debugging the formatter.
 
-The complete workflow consists of **6 primary stages**:
+The complete workflow consists of **5 primary stages**. Syntax highlighting is
+invoked for code containers while the Wacko stage protects them; it is not a
+separate pass over the completed document.
 
 ```
 User Input
     ↓
 [1] PRE_WACKO - Macro Resolution
     ↓
-[2] WACKO FORMATTER - Wiki Markup Parsing
+[2] WACKO FORMATTER - Wiki Markup Parsing (including code highlighters)
     ↓
 [3] TYPOGRAFICA - Typography Enhancement
     ↓
 [4] PARAGRAFICA - Paragraph Structuring
     ↓
-[5] HIGHLIGHTER - Syntax Highlighting (if applicable)
-    ↓
-[6] POST_WACKO - Link & Action Resolution
+[5] POST_WACKO - Link & Action Resolution
     ↓
 Final HTML Output
 ```
@@ -116,9 +116,9 @@ Intermediate HTML with:
 
 The `WackoFormatter` class is the most complex component. It:
 
-1. **Tokenizes** wiki markup syntax
-2. **Builds an AST** (Abstract Syntax Tree) of the document structure
-3. **Traverses the tree** to generate HTML
+1. **Recognizes tokens with regular expressions** and callback dispatch
+2. **Builds intermediate HTML and marker regions**, not a document AST
+3. **Maintains explicit rendering state** for lists, tables, quotations and footnotes
 4. **Handles nesting** of elements (lists within lists, emphasis within links, etc.)
 5. **Preserves marked sections** (formatter text, escaped text, code blocks)
 
@@ -361,26 +361,27 @@ $this->set_toc_array($para->toc);  // Store TOC for later
 
 ---
 
-## Stage 5: Highlighter (Syntax Highlighting)
+## Embedded stage: Highlighter (Syntax Highlighting)
 
-**File:** `src/formatter/class/highlighter.php` (if applicable based on configuration)  
-**Purpose:** Apply syntax highlighting to code blocks
+**Files:** `src/formatter/class/wackoformatter.php` and
+`src/formatter/highlight/`
 
-### Note
-The highlighter stage is optional and depends on:
-- Whether code blocks exist in the document
-- Configuration/enablement in system settings
-- Availability of highlighter library (e.g., Pygments integration)
+**Purpose:** Render the contents of a code container with the selected code
+formatter, highlighter and optional wrapper.
 
-### Input
-HTML with `<pre>` or `<code>` blocks marked for highlighting.
+This is not an independent pass over HTML produced by Paragrafica.
+`WackoFormatter::wacko_preprocess()` recognizes a fenced container and calls
+`Wacko::_format()` with `highlight/<formatter>` and, when requested,
+`highlight/wrapper_<name>`. The resulting HTML is protected as an escaped
+region before the main Wacko callback pass resumes.
 
-### Output
-HTML with syntax-highlighted code blocks (language-specific color and markup).
+The language and options come from the opening container, for example
+`%%(hl php wrapper=box) … %%`. Without a formatter name, `code` is used. The
+`disable_formatters` configuration disables recognition of these containers.
 
 ---
 
-## Stage 6: Post-Wacko (Link & Action Resolution)
+## Stage 5: Post-Wacko (Link & Action Resolution)
 
 **File:** `src/formatter/post_wacko.php`  
 **Class:** `src/formatter/class/post_wacko.php` → `PostWacko`
@@ -600,10 +601,14 @@ This is a <strong>bold</strong> paragraph with <!--link:begin-->a link==a link<!
 
 ### Adding a Custom Formatter Stage
 
-1. **Create a new class** following the pattern: `class MyFormatter { public function process(&$wacko, $text) {...} }`
-2. **Insert in the pipeline** after appropriate stage (consider data dependencies)
-3. **Handle markers** - respect existing formatter markers from previous stages
-4. **Add to handler** - modify the show handler or renderer to call your stage
+1. **Create a formatter script** in `src/formatter/` using the scope declaration
+   and return-value contract documented in `src/formatter/README.md`.
+2. **Call it through `Wacko::format()`** at the stage that owns the required
+   input; do not insert a second global pipeline.
+3. **Respect existing markers and literal regions** and return the result
+   instead of echoing it.
+4. **Add focused fixtures** for input, output, escaping and interactions with
+   the neighboring stages.
 
 ### Modifying Wiki Syntax
 
@@ -630,7 +635,9 @@ This is a <strong>bold</strong> paragraph with <!--link:begin-->a link==a link<!
 
 ## Debugging Tips
 
-1. **Enable Stage Output:** Echo output after each stage to see transformations
+1. **Inspect Returned Output:** Capture the string returned by each stage and
+   compare it with the input of the next stage; do not add echo output to a
+   formatter.
 2. **Check Marker Integrity:** Ensure markers remain balanced and properly nested
 3. **Test Individual Stages:** Create test input at each stage's interface
 4. **Review Regex:** Use online regex testers to verify complex patterns
@@ -646,5 +653,14 @@ This is a <strong>bold</strong> paragraph with <!--link:begin-->a link==a link<!
 | 2. Wacko | Text + markup | Intermediate HTML | Parse wiki syntax | `WackoFormatter` |
 | 3. Typografica | Intermediate HTML | Typographic HTML | Typography rules | `Typografica` |
 | 4. Paragrafica | Typographic HTML | Structured HTML | Add `<p>` tags + TOC | `Paragrafica` |
-| 5. Highlighter | Structured HTML | Highlighted HTML | Syntax highlighting | (Optional) |
-| 6. Post-Wacko | Marked HTML | Final HTML | Resolve links/actions | `PostWacko` |
+| (embedded in Wacko) | Code container | Protected highlighted HTML | Render code/highlighter/wrapper | `WackoFormatter` + `highlight/` |
+| 5. Post-Wacko | Marked HTML | Final HTML | Resolve links/actions | `PostWacko` |
+
+---
+
+## Syntax conversion
+
+The semantic differences between Wacko markup and CommonMark/GFM, including
+multiline emphasis, nested quotations and code containers, are documented in
+[Markdown and WackoWiki syntax](markdown-wacko-syntax.md). That comparison is
+the prerequisite for any server-side Markdown converter.
