@@ -38,16 +38,67 @@ $integer_option = static function (mixed $value, int $default, int $minimum, int
 	return $number >= $minimum && $number <= $maximum ? $number : false;
 };
 
+$flag = static fn (mixed $value): bool => $value === 1 || $value === '1';
 $exporter = new MachineExport($this);
-$cluster = ($_GET['cluster'] ?? null) === 1 || ($_GET['cluster'] ?? null) === '1';
+$cluster = $flag($_GET['cluster'] ?? null);
+$snapshot = $flag($_GET['snapshot'] ?? null);
+$sync = $flag($_GET['sync'] ?? null);
+$checkpoint = $flag($_GET['latest'] ?? null);
+$search = $_GET['search'] ?? null;
+$has_search = $search !== null;
+$modes = count(array_filter([$cluster, $snapshot, $sync, $has_search]));
 
-if ($cluster)
+if ($modes > 1 || ($checkpoint && !$sync))
+{
+	$result = MachineExport::failure(400, 'invalid_request');
+}
+else if ($sync)
+{
+	$limit = $integer_option($_GET['limit'] ?? null, 50, 1, 100);
+	$after = $integer_option($_GET['after'] ?? null, 0, 0, PHP_INT_MAX);
+	$stream = $_GET['stream'] ?? null;
+
+	if ($limit === false || $after === false)
+	{
+		$result = MachineExport::failure(400, 'invalid_pagination');
+	}
+	else if (!$checkpoint && (!is_string($stream) || !preg_match('/^[0-9a-f]{32}$/', $stream)))
+	{
+		$result = MachineExport::failure(400, 'invalid_cursor');
+	}
+	else
+	{
+		$result = $exporter->sync($after, $limit, $checkpoint, is_string($stream) ? $stream : null);
+	}
+}
+else if ($has_search)
+{
+	$limit = $integer_option($_GET['limit'] ?? null, 50, 1, 100);
+	$after = $integer_option($_GET['after'] ?? null, 0, 0, PHP_INT_MAX);
+	$scope = $_GET['scope'] ?? 'all';
+
+	if ($limit === false || $after === false)
+	{
+		$result = MachineExport::failure(400, 'invalid_pagination');
+	}
+	else if ((!is_string($search) && !is_int($search)) || !is_string($scope))
+	{
+		$result = MachineExport::failure(400, 'invalid_search');
+	}
+	else
+	{
+		$result = $exporter->search((string) $search, $scope, $this->tag, $limit, $after);
+	}
+}
+else if ($cluster || $snapshot)
 {
 	$limit = $integer_option($_GET['limit'] ?? null, 50, 1, 100);
 	$after = $integer_option($_GET['after'] ?? null, 0, 0, PHP_INT_MAX);
 	$result = $limit === false || $after === false
 		? MachineExport::failure(400, 'invalid_pagination')
-		: $exporter->cluster($this->tag, $limit, $after);
+		: ($snapshot
+			? $exporter->snapshot($limit, $after)
+			: $exporter->cluster($this->tag, $limit, $after));
 }
 else
 {

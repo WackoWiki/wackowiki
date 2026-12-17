@@ -13,6 +13,7 @@
  * @var string	$tbl_file_drop
  * @var string	$tbl_file_link_drop
  * @var string	$tbl_log_drop
+ * @var string	$tbl_machine_event_drop
  * @var string	$tbl_mail_queue_drop
  * @var string	$tbl_mail_worker_drop
  * @var string	$tbl_menu_drop
@@ -37,6 +38,7 @@
  * @var string	$tbl_file
  * @var string	$tbl_file_link
  * @var string	$tbl_log
+ * @var string	$tbl_machine_event
  * @var string	$tbl_mail_queue
  * @var string	$tbl_mail_worker
  * @var string	$tbl_menu
@@ -82,6 +84,10 @@
  * @var string	$alter_user_setting_r6_3_9
  * @var string	$create_index_page_parent_id_r6_3_10
  * @var string	$create_index_page_fts_r6_3_10
+ * @var string	$create_machine_event_r6_3_5
+ * @var string	$create_machine_sync_stream_r6_3_5
+ * @var array<string, string>	$machine_event_triggers
+ * @var array<string, string>	$machine_event_trigger_drops
  * @var string	$create_mail_queue_r6_3_3
  * @var string	$create_mail_worker_r6_3_3
  */
@@ -103,6 +109,7 @@ $delete_table[]			= ['external_link',			$tbl_external_link_drop];
 $delete_table[]			= ['file',					$tbl_file_drop];
 $delete_table[]			= ['file_link',				$tbl_file_link_drop];
 $delete_table[]			= ['log',					$tbl_log_drop];
+$delete_table[]			= ['machine_event',			$tbl_machine_event_drop];
 $delete_table[]			= ['mail_queue',			$tbl_mail_queue_drop];
 $delete_table[]			= ['mail_worker',			$tbl_mail_worker_drop];
 $delete_table[]			= ['menu',					$tbl_menu_drop];
@@ -132,6 +139,7 @@ $create_table[]			= ['external_link',			$tbl_external_link];
 $create_table[]			= ['file',					$tbl_file];
 $create_table[]			= ['file_link',				$tbl_file_link];
 $create_table[]			= ['log',					$tbl_log];
+$create_table[]			= ['machine_event',			$tbl_machine_event];
 $create_table[]			= ['mail_queue',			$tbl_mail_queue];
 $create_table[]			= ['mail_worker',			$tbl_mail_worker];
 $create_table[]			= ['menu',					$tbl_menu];
@@ -187,6 +195,25 @@ $upgrade['6.3.0'][]	= ['update',	'config',			$update_config_r6_3_0];
 
 
 // log
+
+// machine event ledger
+$upgrade['6.3.5'][]		= ['create',	'machine_event',	$create_machine_event_r6_3_5];
+$upgrade['6.3.5'][]		= ['update',	'config',			$create_machine_sync_stream_r6_3_5];
+
+// MySQL has no CREATE OR REPLACE TRIGGER form. Drop a partially installed
+// trigger before creating it again; SQLite and PostgreSQL are idempotent here.
+if (!in_array($config['db_driver'] ?? '', ['sqlite', 'sqlite_pdo', 'pgsql'], true))
+{
+	foreach ($machine_event_trigger_drops as $machine_trigger_name => $machine_trigger_drop)
+	{
+		$upgrade['6.3.5'][]	= ['delete',	$machine_trigger_name,	$machine_trigger_drop];
+	}
+}
+
+foreach ($machine_event_triggers as $machine_trigger_name => $machine_trigger_create)
+{
+	$upgrade['6.3.5'][]	= ['create',	$machine_trigger_name,	$machine_trigger_create];
+}
 
 // mail queue
 $upgrade['6.3.3'][]		= ['create',	'mail_queue',		$create_mail_queue_r6_3_3];

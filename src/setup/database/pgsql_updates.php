@@ -4,6 +4,7 @@
  * it includes.
  *
  * @var array<string, mixed>	$config
+ * @var string	$tbl_machine_event
  * @var string	$tbl_mail_queue
  * @var string	$tbl_mail_worker
  */
@@ -129,6 +130,16 @@ $alter_user_setting_r6_3_9 = "ALTER TABLE \"{$pref}user_setting\" ADD COLUMN IF 
 // so the new installation and the upgrade cannot drift apart. The update file
 // is also loaded on its own by the schema checks and by upgrade tooling.
 require __DIR__ . '/pgsql.php';
+
+$create_machine_event_r6_3_5 = str_replace(
+	['CREATE TABLE', 'CREATE INDEX'],
+	['CREATE TABLE IF NOT EXISTS', 'CREATE INDEX IF NOT EXISTS'],
+	$tbl_machine_event
+);
+$create_machine_sync_stream_r6_3_5 =
+	"INSERT INTO \"{$pref}config\" (config_name, config_value) " .
+	"SELECT 'machine_sync_stream', md5(random()::text || clock_timestamp()::text) " .
+	"WHERE NOT EXISTS (SELECT 1 FROM \"{$pref}config\" WHERE config_name = 'machine_sync_stream')";
 
 $create_mail_queue_r6_3_3 = str_replace(
 	['CREATE TABLE', 'CREATE UNIQUE INDEX', 'CREATE INDEX'],

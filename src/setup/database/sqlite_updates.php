@@ -4,6 +4,8 @@
  * it includes.
  *
  * @var array<string, mixed>	$config
+ * @var string	$tbl_machine_event
+ * @var array<string, string>	$machine_event_triggers
  * @var string	$tbl_mail_queue
  * @var string	$tbl_mail_worker
  */
@@ -108,6 +110,20 @@ $create_index_page_parent_id_r6_3_10 = "CREATE INDEX IF NOT EXISTS \"{$pref}page
 // so the new installation and the upgrade cannot drift apart. The update file
 // is also loaded on its own by the schema checks and by upgrade tooling.
 require __DIR__ . '/sqlite.php';
+
+$create_machine_event_r6_3_5 = str_replace(
+	['CREATE TABLE', 'CREATE INDEX'],
+	['CREATE TABLE IF NOT EXISTS', 'CREATE INDEX IF NOT EXISTS'],
+	$tbl_machine_event
+);
+$create_machine_sync_stream_r6_3_5 =
+	"INSERT INTO {$pref}config (config_name, config_value) " .
+	"SELECT 'machine_sync_stream', lower(hex(randomblob(16))) " .
+	"WHERE NOT EXISTS (SELECT 1 FROM {$pref}config WHERE config_name = 'machine_sync_stream')";
+$machine_event_triggers = array_map(
+	static fn (string $statement): string => str_replace('CREATE TRIGGER', 'CREATE TRIGGER IF NOT EXISTS', $statement),
+	$machine_event_triggers
+);
 
 $create_mail_queue_r6_3_3 = str_replace(
 	['CREATE TABLE', 'CREATE UNIQUE INDEX', 'CREATE INDEX'],

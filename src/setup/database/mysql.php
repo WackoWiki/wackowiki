@@ -151,6 +151,20 @@ $tbl_log =
 		KEY idx_time (log_time)
 	) {$engine} COMMENT='' {$charset} {$collation}";
 
+$tbl_machine_event =
+	"CREATE TABLE {$pref}machine_event (
+		event_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+		page_id INT(10) UNSIGNED NOT NULL DEFAULT 0,
+		kind VARCHAR(8) NOT NULL,
+		tag VARCHAR(255) BINARY NOT NULL DEFAULT '',
+		version_id INT(10) UNSIGNED NOT NULL DEFAULT 0,
+		comment_on_id INT(10) UNSIGNED NOT NULL DEFAULT 0,
+		created DATETIME NULL DEFAULT NULL,
+		PRIMARY KEY (event_id),
+		KEY idx_page (page_id),
+		KEY idx_created (created)
+	) {$engine} COMMENT='' {$charset} {$collation}";
+
 $tbl_mail_queue =
 	"CREATE TABLE {$pref}mail_queue (
 		queue_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -480,6 +494,13 @@ $tbl_word =
 		PRIMARY KEY (word_id)
 	) {$engine} COMMENT='' {$charset} {$collation}";
 
+// The machine stream captures row mutations in the same database statement.
+$config['db_driver'] ??= 'mysqli';
+$machine_event = require __DIR__ . '/machine_events.php';
+$machine_event_triggers = $machine_event['triggers'];
+$machine_event_trigger_drops = $machine_event['drops'];
+$create_trigger = $machine_event['create_trigger'];
+
 /*
  Wacko Wiki MySQL Table Deletion Script
 */
@@ -495,6 +516,7 @@ $tbl_external_link_drop			= "DROP TABLE IF EXISTS {$pref}external_link";
 $tbl_file_drop					= "DROP TABLE IF EXISTS {$pref}file";
 $tbl_file_link_drop				= "DROP TABLE IF EXISTS {$pref}file_link";
 $tbl_log_drop					= "DROP TABLE IF EXISTS {$pref}log";
+$tbl_machine_event_drop		= "DROP TABLE IF EXISTS {$pref}machine_event";
 $tbl_mail_queue_drop			= "DROP TABLE IF EXISTS {$pref}mail_queue";
 $tbl_mail_worker_drop			= "DROP TABLE IF EXISTS {$pref}mail_worker";
 $tbl_page_drop					= "DROP TABLE IF EXISTS {$pref}page";

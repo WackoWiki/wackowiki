@@ -303,6 +303,15 @@ switch ($config['db_driver'])
 					);
 				}
 
+				foreach ($create_trigger as $n => $value)
+				{
+					test_mysqli(
+						Ut::perc_replace(_t('CreatingTrigger'), '<code>' . $n . '</code>'),
+						$value,
+						Ut::perc_replace(_t('ErrorCreatingTrigger'), '<code>' . $n . '</code>')
+					);
+				}
+
 				foreach ($insert_records as $value)
 				{
 					test_mysqli(
@@ -858,15 +867,15 @@ switch ($config['db_driver'])
 				if ($config['db_driver'] == 'sqlite_pdo')
 				{
 					$dblink->query("PRAGMA journal_mode=WAL");
+				}
 
-					foreach ($create_trigger as $n => $value)
-					{
-						test_pdo(
-							Ut::perc_replace(_t('CreatingTrigger'), '<code>' . $n . '</code>'),
-							$value,
-							Ut::perc_replace(_t('ErrorCreatingTrigger'), '<code>' . $n . '</code>')
-						);
-					}
+				foreach ($create_trigger as $n => $value)
+				{
+					test_pdo(
+						Ut::perc_replace(_t('CreatingTrigger'), '<code>' . $n . '</code>'),
+						$value,
+						Ut::perc_replace(_t('ErrorCreatingTrigger'), '<code>' . $n . '</code>')
+					);
 				}
 
 				foreach ($insert_records as $value)

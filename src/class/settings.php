@@ -295,6 +295,7 @@ require_once __DIR__ . '/mailconfiguration.php';
  * @property int	$xml_sitemap_update            The value of the configuration.
  * @property array<string, string>	$aliases                       The aliases of the groups of the wiki: the name of the group and the names of its members.
  * @property array<string, list<int>>	$groups                        The groups of the wiki: the name of the group and the ids of its members.
+ * @property string	$machine_sync_stream            The generation of the machine synchronization stream.
  * @property int	$mail_queue_enabled             Whether outgoing mail is queued for the CLI worker.
  * @property int	$mail_queue_batch_size          The default size of a worker batch.
  * @property int	$mail_queue_lease_seconds       The duration of a worker lease.

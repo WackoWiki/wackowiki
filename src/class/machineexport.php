@@ -33,7 +33,7 @@ final class MachineExport
 
 		// A private page and a page that does not exist have the same answer:
 		// the export must not reveal the name of a page the visitor cannot read.
-		if (!$page || !$this->engine->has_access('read', (int) $page['page_id']))
+		if (!$page || !$this->page_available($page) || !$this->engine->has_access('read', (int) $page['page_id']))
 		{
 			return self::failure(404, 'not_found');
 		}
@@ -57,6 +57,205 @@ final class MachineExport
 	 */
 	public function cluster(string $tag, int $limit = 50, int $after = 0): array
 	{
+		return $this->listing($tag, false, $limit, $after);
+	}
+
+	/**
+	 * Take a full current-document snapshot, including readable comments.
+	 *
+	 * @return array{status: int, document: array<string, mixed>}
+	 */
+	public function snapshot(int $limit = 50, int $after = 0): array
+	{
+		return $this->listing(null, true, $limit, $after);
+	}
+
+	/**
+	 * Search current pages and comments with the wiki's native full-text dialect.
+	 * Results use stable page-id order rather than unstable relevance ordering.
+	 *
+	 * @return array{status: int, document: array<string, mixed>}
+	 */
+	public function search(string $query, string $scope, string $tag, int $limit = 50, int $after = 0): array
+	{
+		$query = trim($query);
+
+		if ($limit < 1 || $limit > 100 || $after < 0)
+		{
+			return self::failure(400, 'invalid_pagination');
+		}
+
+		if ($query === '' || mb_strlen($query) > 200 || !in_array($scope, ['all', 'cluster'], true))
+		{
+			return self::failure(400, 'invalid_search');
+		}
+
+		if (!$this->mode_allowed())
+		{
+			return self::failure(403, 'forbidden');
+		}
+
+		$prefix = $this->engine->prefix;
+		$fts_phrase = '"' . str_replace('"', '""', $query) . '"';
+		$is_pgsql = $this->engine->db->db_driver === 'pgsql';
+		$pg_vector = "to_tsvector('simple', coalesce(a.title, '') || ' ' || coalesce(a.body, ''))";
+		$pg_query = 'websearch_to_tsquery(\'simple\', ' . $this->engine->db->q($query) . ')';
+		$metadata =
+			'lower(a.title) LIKE lower(' . $this->engine->db->q('%' . $query . '%') . ') ' .
+			'OR lower(a.tag) LIKE lower(' . $this->engine->db->q('%' . $query . '%') . ') ' .
+			'OR lower(a.description) LIKE lower(' . $this->engine->db->q('%' . $query . '%') . ') ' .
+			'OR lower(a.keywords) LIKE lower(' . $this->engine->db->q('%' . $query . '%') . ')';
+		$match = $is_pgsql
+			? $pg_vector . ' @@ ' . $pg_query . ' OR ' . $metadata
+			: ($this->engine->db->is_sqlite
+				? $metadata . ' OR f.rowid IS NOT NULL'
+				: 'MATCH (a.body) AGAINST (' . $this->engine->db->q($query) . ' IN BOOLEAN MODE) OR ' . $metadata);
+		$selector =
+			'FROM ' . $prefix . 'page a ' .
+			'LEFT JOIN ' . $prefix . 'page b ON a.comment_on_id = b.page_id ' .
+			($this->engine->db->is_sqlite
+				? 'LEFT JOIN (SELECT rowid FROM ' . $prefix . 'page_fts WHERE ' . $prefix . 'page_fts MATCH ' .
+					$this->engine->db->q($fts_phrase) . ') f ON a.page_id = f.rowid '
+				: '') .
+			'WHERE (' . $match . ') ' .
+				'AND a.deleted <> 1 ' .
+				'AND (a.comment_on_id = 0 OR (b.page_id IS NOT NULL AND b.deleted <> 1)) ' .
+				($scope === 'cluster'
+					? 'AND (a.tag = ' . $this->engine->db->q($tag) . ' ' .
+						'OR a.tag LIKE ' . $this->engine->db->q($tag . '/%') . ' ' .
+						'OR b.tag = ' . $this->engine->db->q($tag) . ' ' .
+						'OR b.tag LIKE ' . $this->engine->db->q($tag . '/%') . ') '
+					: '') .
+				'AND a.page_id > ' . $after . ' ';
+		$rows = $this->engine->db->load_all(
+			'SELECT a.page_id ' . $selector . 'ORDER BY a.page_id ASC LIMIT ' . ($limit + 1)
+		);
+
+		return $this->collection($rows, $limit, $after, ['search' => $query, 'scope' => $scope]);
+	}
+
+	/**
+	 * Read the administrator-only update/deletion stream.
+	 *
+	 * @return array{status: int, document: array<string, mixed>}
+	 */
+	public function sync(int $after, int $limit, bool $checkpoint, ?string $stream): array
+	{
+		if ($limit < 1 || $limit > 100 || $after < 0)
+		{
+			return self::failure(400, 'invalid_pagination');
+		}
+
+		if (!$this->mode_allowed() || !$this->engine->is_admin())
+		{
+			return self::failure(403, 'forbidden');
+		}
+
+		$repository = new MachineSync($this->engine);
+		$state = $repository->state();
+
+		if ($state['stream'] === '')
+		{
+			return self::failure(503, 'sync_unavailable');
+		}
+
+		if ($checkpoint)
+		{
+			return [
+				'status' => 200,
+				'document' => [
+					'format_version' => self::FORMAT_VERSION,
+					'sync' => $state + ['latest' => $state['cursor']],
+					'events' => [],
+				],
+			];
+		}
+
+		if ($stream === null || !hash_equals($state['stream'], $stream) || $after > $state['cursor'])
+		{
+			return [
+				'status' => 409,
+				'document' => [
+					'format_version' => self::FORMAT_VERSION,
+					'error' => 'resync_required',
+					'sync' => $state + ['latest' => $state['cursor']],
+				],
+			];
+		}
+
+		$batch = $repository->events($after, $limit, $state['cursor']);
+		$rows = $batch['rows'];
+		$events = [];
+		$cursor = $after;
+
+		foreach ($rows as $row)
+		{
+			$cursor = (int) $row['event_id'];
+			$change = (string) $row['kind'];
+			$event = [
+				'event_id' => $cursor,
+				'change' => $change,
+				'page' => [
+					'page_id' => (int) $row['page_id'],
+					'tag' => (string) $row['tag'],
+					'version_id' => (int) $row['version_id'],
+					'comment_on_id' => (int) $row['comment_on_id'],
+				],
+				'created' => (string) $row['created'],
+				'superseded' => false,
+				'document' => null,
+			];
+
+			if ($change === 'upsert')
+			{
+				$result = $this->page('', (int) $row['page_id']);
+				$document = $result['status'] === 200 ? $result['document'] : null;
+				$event['superseded'] = true;
+
+				if ($document !== null
+					&& $document['page']['tag'] === (string) $row['tag']
+					&& $document['page']['version_id'] === (int) $row['version_id'])
+				{
+					$event['superseded'] = false;
+					$event['document'] = $document;
+				}
+			}
+
+			$events[] = $event;
+		}
+
+		$next_after = null;
+
+		if ($batch['has_more'] && $rows)
+		{
+			$next_after = (int) $rows[array_key_last($rows)]['event_id'];
+		}
+
+		return [
+			'status' => 200,
+			'document' => [
+				'format_version' => self::FORMAT_VERSION,
+				'sync' => [
+					'stream' => $state['stream'],
+					'cursor' => $cursor,
+					'latest' => $state['cursor'],
+				],
+				'pagination' => [
+					'limit' => $limit,
+					'after' => $after,
+					'returned' => count($events),
+					'next_after' => $next_after,
+				],
+				'events' => $events,
+			],
+		];
+	}
+
+	/**
+	 * @return array{status: int, document: array<string, mixed>}
+	 */
+	private function listing(?string $tag, bool $comments, int $limit, int $after): array
+	{
 		if ($limit < 1 || $limit > 100 || $after < 0)
 		{
 			return self::failure(400, 'invalid_pagination');
@@ -70,10 +269,27 @@ final class MachineExport
 		$prefix = $this->engine->prefix;
 		$rows = $this->engine->db->load_all(
 			'SELECT page_id FROM ' . $prefix . 'page ' .
-			'WHERE (tag = ' . $this->engine->db->q($tag) . ' OR tag LIKE ' . $this->engine->db->q($tag . '/%') . ') ' .
-				'AND comment_on_id = 0 AND deleted <> 1 AND page_id > ' . $after . ' ' .
+			'WHERE page_id > ' . $after . ' AND deleted <> 1 ' .
+				($comments ? '' : 'AND comment_on_id = 0 ') .
+				($tag !== null
+					? 'AND (tag = ' . $this->engine->db->q($tag) . ' OR tag LIKE ' . $this->engine->db->q($tag . '/%') . ') '
+					: '') .
 			'ORDER BY page_id ASC LIMIT ' . ($limit + 1)
 		);
+
+		return $this->collection($rows, $limit, $after);
+	}
+
+	/**
+	 * Convert one bounded row slice into documents without exposing a count of
+	 * inaccessible rows. The continuation follows scanned ids, not visible ones.
+	 *
+	 * @param list<array<string, mixed>> $rows
+	 * @param array<string, mixed> $metadata
+	 * @return array{status: int, document: array<string, mixed>}
+	 */
+	private function collection(array $rows, int $limit, int $after, array $metadata = []): array
+	{
 		$has_more = count($rows) > $limit;
 		$rows = array_slice($rows, 0, $limit);
 		$items = [];
@@ -97,16 +313,19 @@ final class MachineExport
 
 		return [
 			'status' => 200,
-			'document' => [
-				'format_version' => self::FORMAT_VERSION,
-				'pagination' => [
-					'limit' => $limit,
-					'after' => $after,
-					'returned' => count($items),
-					'next_after' => $next_after,
-				],
-				'items' => $items,
-			],
+			'document' => array_merge(
+				['format_version' => self::FORMAT_VERSION],
+				$metadata,
+				[
+					'pagination' => [
+						'limit' => $limit,
+						'after' => $after,
+						'returned' => count($items),
+						'next_after' => $next_after,
+					],
+					'items' => $items,
+				]
+			),
 		];
 	}
 
@@ -204,6 +423,42 @@ final class MachineExport
 		}
 
 		return $attachments;
+	}
+
+	/**
+	 * A comment is unavailable when any page in its parent chain is missing,
+	 * deleted or cyclic. Read ACL inheritance alone cannot answer this after a
+	 * parent row has been removed.
+	 *
+	 * @param array<string, mixed> $page
+	 */
+	private function page_available(array $page): bool
+	{
+		$parent_id = (int) ($page['comment_on_id'] ?? 0);
+		$seen = [];
+
+		while ($parent_id > 0)
+		{
+			if (isset($seen[$parent_id]))
+			{
+				return false;
+			}
+
+			$seen[$parent_id] = true;
+			$parent = $this->engine->db->load_single(
+				'SELECT page_id, comment_on_id, deleted FROM ' . $this->engine->prefix . 'page ' .
+				'WHERE page_id = ' . $parent_id . ' LIMIT 1'
+			);
+
+			if (!$parent || (int) $parent['deleted'] === 1)
+			{
+				return false;
+			}
+
+			$parent_id = (int) $parent['comment_on_id'];
+		}
+
+		return true;
 	}
 
 	private function revision_allowed(int $page_id): bool

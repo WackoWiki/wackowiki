@@ -141,6 +141,7 @@ $wacko_config_defaults = [
 	'max_tag_length'				=> 400,
 	'max_tag_length_hard'			=> 800,
 	'max_url_reserve'				=> 400,
+	'machine_sync_stream'			=> '',
 
 	'edit_summary'					=> 0,
 	'minor_edit'					=> 0,

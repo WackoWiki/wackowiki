@@ -140,6 +140,7 @@ $config_db['max_tag_length']				= $config['max_tag_length'];
 $config_db['max_tag_length_hard']			= $config['max_tag_length_hard'];
 $config_db['max_thumb_width']				= $config['max_thumb_width'];
 $config_db['max_url_reserve']				= $config['max_url_reserve'];
+$config_db['machine_sync_stream']			= bin2hex(random_bytes(16));
 $config_db['menu_items']					= $config['menu_items'];
 $config_db['minor_edit']					= $config['minor_edit'];
 $config_db['multilanguage']					= $config['multilanguage'];

@@ -149,6 +149,20 @@ $tbl_log = <<<STR
 	CREATE INDEX "log_idx_user_id" ON "{$pref}log" ("user_id");
 	STR;
 
+$tbl_machine_event = <<<STR
+	CREATE TABLE "{$pref}machine_event" (
+		"event_id" INTEGER PRIMARY KEY AUTOINCREMENT,
+		"page_id" INTEGER NOT NULL DEFAULT '0',
+		"kind" VARCHAR(8) NOT NULL DEFAULT '',
+		"tag" VARCHAR(255) NOT NULL DEFAULT '',
+		"version_id" INTEGER NOT NULL DEFAULT '0',
+		"comment_on_id" INTEGER NOT NULL DEFAULT '0',
+		"created" DATETIME NULL
+	);
+	CREATE INDEX "machine_event_idx_page" ON "{$pref}machine_event" ("page_id");
+	CREATE INDEX "machine_event_idx_created" ON "{$pref}machine_event" ("created");
+	STR;
+
 $tbl_mail_queue = <<<STR
 	CREATE TABLE "{$pref}mail_queue" (
 		"queue_id" INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -511,6 +525,13 @@ $create_trigger['page_au'] = <<<STR
 	END;
 	STR;
 
+// The machine stream captures row mutations in the same database statement.
+$config['db_driver'] ??= 'sqlite';
+$machine_event = require __DIR__ . '/machine_events.php';
+$machine_event_triggers = $machine_event['triggers'];
+$machine_event_trigger_drops = $machine_event['drops'];
+$create_trigger = $machine_event['create_trigger'];
+
 /*
  Wacko Wiki SQLite Table Deletion Script
 */
@@ -526,6 +547,7 @@ $tbl_external_link_drop			= "DROP TABLE IF EXISTS {$pref}external_link";
 $tbl_file_drop					= "DROP TABLE IF EXISTS {$pref}file";
 $tbl_file_link_drop				= "DROP TABLE IF EXISTS {$pref}file_link";
 $tbl_log_drop					= "DROP TABLE IF EXISTS {$pref}log";
+$tbl_machine_event_drop		= "DROP TABLE IF EXISTS {$pref}machine_event";
 $tbl_mail_queue_drop			= "DROP TABLE IF EXISTS {$pref}mail_queue";
 $tbl_mail_worker_drop			= "DROP TABLE IF EXISTS {$pref}mail_worker";
 $tbl_page_drop					= "DROP TABLE IF EXISTS {$pref}page";

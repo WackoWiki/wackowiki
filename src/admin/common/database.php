@@ -82,6 +82,12 @@ if (!isset($tables, $directories))
 			'order'	=> 'log_time',
 			'limit'	=> 1000
 		],
+		$prefix . 'machine_event' => [
+			'name'	=> $prefix . 'machine_event',
+			'where'	=> false,
+			'order'	=> 'event_id',
+			'limit'	=> 1000
+		],
 		$prefix . 'mail_queue' => [
 			'name'	=> $prefix . 'mail_queue',
 			'where'	=> false,
@@ -510,6 +516,38 @@ function get_table(Wacko $engine, string $table, bool $drop = true): string
 		"COLLATE={$engine->db->db_collation};";
 
 	return $schema_create;
+}
+
+/**
+ * Rebuild the row triggers of the machine synchronization stream.
+ *
+ * Full database restores can drop and recreate the content tables. The backup
+ * formats restore their own schema; this final step guarantees that every
+ * dialect also has the current capture definitions.
+ */
+function admin_machine_event_restore_triggers(Wacko $engine): void
+{
+	$config = [
+		'table_prefix'	=> $engine->prefix,
+		'db_driver'		=> $engine->db->db_driver,
+		'db_charset'	=> $engine->db->db_charset,
+		'db_collation'	=> $engine->db->db_collation,
+		'db_engine'		=> $engine->db->db_engine,
+	];
+	$create_trigger = [];
+	$machine_event = require dirname(__DIR__, 2) . '/setup/database/machine_events.php';
+	$machine_event_triggers = $machine_event['triggers'];
+	$machine_event_trigger_drops = $machine_event['drops'];
+
+	foreach ($machine_event_trigger_drops as $statement)
+	{
+		$engine->db->sql_query($statement);
+	}
+
+	foreach ($machine_event_triggers as $statement)
+	{
+		$engine->db->sql_query($statement);
+	}
 }
 
 /**

@@ -397,6 +397,14 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 				throw new RuntimeException('The database engine is not supported by the restore module.');
 			}
 
+			if (empty($log['cluster']))
+			{
+				// A full restore replaces the history as well as the content.
+				// Rebuild capture and make every old machine cursor resynchronize.
+				admin_machine_event_restore_triggers($engine);
+				MachineSync::reset($engine);
+			}
+
 			// request files restore
 			$results .= date('H:i:s') . ' - ' . $engine->_t('RestoringFiles') . "\n" .
 				'––––––––––––––––––––––––––––––––––––––––––––––––' . "\n";
