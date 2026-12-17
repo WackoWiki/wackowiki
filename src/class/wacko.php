@@ -10969,8 +10969,9 @@ class Wacko
 				? preg_match('/' . $this->db->forum_cluster . '\/.+?\/.+/u', (string) $this->get_page_tag($this->page['comment_on_id']))
 				: ''));
 
-		// display page contents
-		if (str_ends_with($this->method, '.xml'))
+		// display page contents; machine representations publish their response
+		// directly instead of rendering the HTML theme around it
+		if (str_ends_with($this->method, '.xml') || $this->method === 'export.md')
 		{
 			echo $this->method($this->method);
 		}

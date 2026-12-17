@@ -268,7 +268,7 @@ $wacko_config_defaults = [
 	'username_chars_min'			=> 3,
 	'username_chars_max'			=> 20,
 
-	'standard_handlers'				=> 'addcomment|attachments|categories|claim|clone|csrf|diff|edit|export\.xml|filemeta|file|latex|moderate|new|permissions|purge|print|properties|referrers|referrers_sites|remove|rename|restore|review|revisions|revisions\.xml|show|source|upload|watch|watchers|wordprocessor',
+	'standard_handlers'				=> 'addcomment|attachments|categories|claim|clone|csrf|diff|edit|export\.md|export\.xml|filemeta|file|latex|moderate|new|permissions|purge|print|properties|referrers|referrers_sites|remove|rename|restore|review|revisions|revisions\.xml|show|source|upload|watch|watchers|wordprocessor',
 	'reserved_namespaces'			=> 'admin|file|image|js|robots\.txt|theme|xml',
 
 	'upload'						=> 'admins',
