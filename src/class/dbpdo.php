@@ -5,6 +5,8 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
+require_once __DIR__ . '/ut.php';
+
 /**
  * The driver of the wiki for the databases of PDO.
  */
