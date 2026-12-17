@@ -186,6 +186,86 @@ else
 		'common variables: already defined.');
 }
 
+/**
+ * Normalize one scalar request value for the system log.
+ *
+ * Non-scalar input has no scalar representation and is treated as absent.
+ */
+function admin_log_string_value(mixed $value): string
+{
+	if (is_string($value))
+	{
+		return $value;
+	}
+
+	if (is_int($value) || is_float($value) || is_bool($value))
+	{
+		return (string) $value;
+	}
+
+	return '';
+}
+
+/**
+ * Normalize one integer request value for the system log.
+ *
+ * Invalid values become zero, which never identifies a log row.
+ */
+function admin_log_int_value(mixed $value): int
+{
+	if (is_int($value))
+	{
+		return $value;
+	}
+
+	if (is_bool($value))
+	{
+		return $value ? 1 : 0;
+	}
+
+	if (is_float($value) && is_finite($value) && floor($value) === $value)
+	{
+		return (int) $value;
+	}
+
+	if (is_string($value) && preg_match('/^-?[0-9]+$/D', $value) === 1)
+	{
+		return (int) $value;
+	}
+
+	return 0;
+}
+
+/**
+ * Keep only scalar values of a system-log filter and normalize them to text.
+ *
+ * @param array<string, mixed> $input
+ * @return array<string, string>
+ */
+function admin_log_filter_input(array $input): array
+{
+	$filter = [];
+	$invalid = false;
+
+	foreach ($input as $key => $value)
+	{
+		if (is_string($key))
+		{
+			$filter[$key] = admin_log_string_value($value);
+			$invalid = $invalid || (!is_string($value) && !is_int($value) && !is_float($value) && !is_bool($value));
+		}
+	}
+
+	if ($invalid)
+	{
+		// An invalid filter must never broaden a filtered purge into a purge
+		// of every row. A private-use marker has no match in ordinary messages.
+		$filter['q'] = "\u{E000}";
+	}
+
+	return $filter;
+}
+
 function ensure_dir(string $dir): void
 {
 	if (!is_dir($dir))
