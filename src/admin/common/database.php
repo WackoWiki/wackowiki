@@ -599,6 +599,33 @@ function get_table(Wacko $engine, string $table, bool $drop = true): string
 }
 
 /**
+ * Create the trigger functions before a PostgreSQL archive is restored.
+ *
+ * Prefix-limited pg_dump archives contain the triggers of selected tables but
+ * not their functions. Creating the functions first lets pg_restore recreate
+ * those triggers even when the public schema was dropped beforehand.
+ */
+function admin_machine_event_restore_functions(Wacko $engine): void
+{
+	$config = [
+		'table_prefix'	=> $engine->prefix,
+		'db_driver'		=> 'pgsql',
+		'db_charset'	=> $engine->db->db_charset,
+		'db_collation'	=> $engine->db->db_collation,
+		'db_engine'		=> $engine->db->db_engine,
+	];
+	$create_trigger = [];
+	$machine_event = require dirname(__DIR__, 2) . '/setup/database/machine_events.php';
+	/** @var array{triggers: array<string, string>, drops: array<string, string>, create_trigger: array<string, string>} $machine_event */
+	$machine_event_triggers = $machine_event['triggers'];
+
+	foreach (['machine_page_function', 'machine_file_function'] as $name)
+	{
+		$engine->db->sql_query($machine_event_triggers[$name]);
+	}
+}
+
+/**
  * Rebuild the row triggers of the machine synchronization stream.
  *
  * Full database restores can drop and recreate the content tables. The backup
@@ -616,6 +643,7 @@ function admin_machine_event_restore_triggers(Wacko $engine): void
 	];
 	$create_trigger = [];
 	$machine_event = require dirname(__DIR__, 2) . '/setup/database/machine_events.php';
+	/** @var array{triggers: array<string, string>, drops: array<string, string>, create_trigger: array<string, string>} $machine_event */
 	$machine_event_triggers = $machine_event['triggers'];
 	$machine_event_trigger_drops = $machine_event['drops'];
 
@@ -1752,6 +1780,11 @@ function admin_postgresql_restore(Wacko $engine, string $pack, array $log, bool 
 		}
 
 		admin_postgresql_ensure_collation($engine);
+
+		if ($structure)
+		{
+			admin_machine_event_restore_functions($engine);
+		}
 
 		$jobs = [];
 		$combined = Ut::file_path($directory, 'backup.pg');

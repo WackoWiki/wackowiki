@@ -9,7 +9,13 @@
  * @var array<string, string>|null $create_trigger
  */
 
-$pref = $config['table_prefix'];
+$pref = $config['table_prefix'] ?? null;
+
+if (!is_string($pref))
+{
+	throw new RuntimeException('The machine event triggers need a string table prefix.');
+}
+
 $machine_event_triggers = [];
 $machine_event_trigger_drops = [];
 $page_changes = [
@@ -256,6 +262,13 @@ else
 
 $create_trigger = array_merge($create_trigger ?? [], $machine_event_triggers);
 
+/**
+ * @return array{
+ *	triggers: array<string, string>,
+ *	drops: array<string, string>,
+ *	create_trigger: array<string, string>
+ * }
+ */
 return [
 	'triggers' => $machine_event_triggers,
 	'drops' => $machine_event_trigger_drops,
