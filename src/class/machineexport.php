@@ -6,6 +6,7 @@
 final class MachineExport
 {
 	private const FORMAT_VERSION = '1.0';
+	private const COLLECTION_BYTE_BUDGET = 4 * 1024 * 1024;
 
 	/** @var array<string, string>|null */
 	private ?array $interwiki = null;
@@ -187,13 +188,15 @@ final class MachineExport
 		$rows = $batch['rows'];
 		$events = [];
 		$cursor = $after;
+		$bytes = 0;
+		$truncated = false;
 
 		foreach ($rows as $row)
 		{
-			$cursor = (int) $row['event_id'];
+			$event_id = (int) $row['event_id'];
 			$change = (string) $row['kind'];
 			$event = [
-				'event_id' => $cursor,
+				'event_id' => $event_id,
 				'change' => $change,
 				'page' => [
 					'page_id' => (int) $row['page_id'],
@@ -221,15 +224,26 @@ final class MachineExport
 				}
 			}
 
+			$size = $this->response_size($event);
+
+			if ($events && $bytes + $size > self::COLLECTION_BYTE_BUDGET)
+			{
+				$truncated = true;
+				break;
+			}
+
 			$events[] = $event;
+			$bytes += $size;
+			$cursor = $event_id;
+
+			if ($bytes > self::COLLECTION_BYTE_BUDGET)
+			{
+				$truncated = true;
+				break;
+			}
 		}
 
-		$next_after = null;
-
-		if ($batch['has_more'] && $rows)
-		{
-			$next_after = (int) $rows[array_key_last($rows)]['event_id'];
-		}
+		$next_after = ($truncated || $batch['has_more']) && $cursor > $after ? $cursor : null;
 
 		return [
 			'status' => 200,
@@ -293,23 +307,40 @@ final class MachineExport
 		$has_more = count($rows) > $limit;
 		$rows = array_slice($rows, 0, $limit);
 		$items = [];
+		$bytes = 0;
+		$cursor = $after;
+		$truncated = false;
 
 		foreach ($rows as $row)
 		{
 			$result = $this->page('', (int) $row['page_id']);
 
-			if ($result['status'] === 200)
+			if ($result['status'] !== 200)
 			{
-				$items[] = $result['document'];
+				$cursor = (int) $row['page_id'];
+				continue;
+			}
+
+			$size = $this->response_size($result['document']);
+
+			if ($items && $bytes + $size > self::COLLECTION_BYTE_BUDGET)
+			{
+				$truncated = true;
+				break;
+			}
+
+			$items[] = $result['document'];
+			$bytes += $size;
+			$cursor = (int) $row['page_id'];
+
+			if ($bytes > self::COLLECTION_BYTE_BUDGET)
+			{
+				$truncated = true;
+				break;
 			}
 		}
 
-		$next_after = null;
-
-		if ($has_more && $rows)
-		{
-			$next_after = (int) $rows[array_key_last($rows)]['page_id'];
-		}
+		$next_after = ($truncated || $has_more) && $cursor > $after ? $cursor : null;
 
 		return [
 			'status' => 200,
@@ -327,6 +358,19 @@ final class MachineExport
 				]
 			),
 		];
+	}
+
+	/**
+	 * Measure the JSON representation used by the HTTP response.
+	 *
+	 * @param array<string, mixed> $value
+	 */
+	private function response_size(array $value): int
+	{
+		return strlen(json_encode(
+			$value,
+			JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR
+		));
 	}
 
 	/**
