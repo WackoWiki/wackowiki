@@ -302,6 +302,7 @@ require_once __DIR__ . '/mailconfiguration.php';
  * @property int	$mail_queue_max_age_days        The general queue lifetime in days.
  * @property int	$mail_queue_retention_days      The retention of terminal metadata in days.
  * @property int	$mail_queue_digest_interval     The optional watcher digest interval in seconds, zero for immediate delivery.
+ * @property int	$mail_queue_loop_interval       The pause between supervised worker batches in seconds.
  * @property list<string>	$mime_type_exclusions          The value of the configuration.
  * @property bool	$ap_mode                       The administration panel of the wiki is in use.
  * @property bool	$canonical                     The addresses of the wiki are the canonical ones.

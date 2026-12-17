@@ -80,7 +80,20 @@ try
 		$db->get_int('mail_queue_batch_size', 50),
 		$db->get_int('mail_queue_retention_days', 30)
 	);
-	$result = $application->run($options);
+	if ($options['loop'])
+	{
+		if (!$options['explicit_interval'])
+		{
+			$options['interval'] = $db->get_int('mail_queue_loop_interval', 60);
+		}
+
+		$loop = new MailQueueLoop($application);
+		$result = $loop->run($options);
+	}
+	else
+	{
+		$result = $application->run($options);
+	}
 
 	echo json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
 	exit(0);

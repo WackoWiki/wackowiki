@@ -436,12 +436,13 @@ final class MailQueue
 	/**
 	 * @param array<string, mixed> $result
 	 */
-	public function finish_worker(string $worker_id, int $now, array $result): void
+	public function finish_worker(string $worker_id, int $now, array $result, bool $running = false): void
 	{
+		$stopped = $running ? 'stopped' : $this->db->q($this->db->date($now));
 		$this->db->sql_query(
 			'UPDATE ' . $this->db->table_prefix() . 'mail_worker SET ' .
 				'heartbeat = ' . $this->db->q($this->db->date($now)) . ', ' .
-				'stopped = ' . $this->db->q($this->db->date($now)) . ', ' .
+				'stopped = ' . $stopped . ', ' .
 				'last_result = ' . $this->db->q(json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)) . ' ' .
 			'WHERE worker_id = ' . $this->db->q(mb_substr($worker_id, 0, 128))
 		);
@@ -467,6 +468,17 @@ final class MailQueue
 		}
 
 		return 'running';
+	}
+
+	/**
+	 * Mark the supervised worker as stopped without changing its last result.
+	 */
+	public function stop_worker(string $worker_id, int $now): void
+	{
+		$this->db->sql_query(
+			'UPDATE ' . $this->db->table_prefix() . 'mail_worker SET stopped = ' . $this->db->q($this->db->date($now)) . ' ' .
+			'WHERE worker_id = ' . $this->db->q(mb_substr($worker_id, 0, 128))
+		);
 	}
 
 	/**

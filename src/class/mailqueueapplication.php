@@ -30,15 +30,18 @@ final class MailQueueApplication
 
 	/**
 	 * @param list<string> $arguments Arguments after the script name.
-	 * @return array{help: bool, once: bool, limit: int, explicit_limit: bool}
+	 * @return array{help: bool, once: bool, loop: bool, limit: int, explicit_limit: bool, interval: int, explicit_interval: bool}
 	 */
 	public static function options(array $arguments): array
 	{
 		$options = [
 			'help' => false,
 			'once' => false,
+			'loop' => false,
 			'limit' => 50,
 			'explicit_limit' => false,
+			'interval' => 60,
+			'explicit_interval' => false,
 		];
 
 		for ($i = 0; $i < count($arguments); $i++)
@@ -54,6 +57,33 @@ final class MailQueueApplication
 			if ($argument === '--once')
 			{
 				$options['once'] = true;
+				continue;
+			}
+
+			if ($argument === '--loop')
+			{
+				$options['loop'] = true;
+				continue;
+			}
+
+			if ($argument === '--interval')
+			{
+				$i++;
+
+				if (!array_key_exists($i, $arguments))
+				{
+					throw new InvalidArgumentException('The --interval option needs a number of seconds.');
+				}
+
+				$options['interval'] = self::interval($arguments[$i]);
+				$options['explicit_interval'] = true;
+				continue;
+			}
+
+			if (str_starts_with($argument, '--interval='))
+			{
+				$options['interval'] = self::interval(substr($argument, 11));
+				$options['explicit_interval'] = true;
 				continue;
 			}
 
@@ -81,9 +111,19 @@ final class MailQueueApplication
 			throw new InvalidArgumentException('Unknown option: ' . $argument);
 		}
 
-		if (!$options['help'] && !$options['once'])
+		if ($options['once'] && $options['loop'])
 		{
-			throw new InvalidArgumentException('Use --once; the supervised loop belongs to a later stage.');
+			throw new InvalidArgumentException('Use either --once or --loop, not both.');
+		}
+
+		if ($options['explicit_interval'] && !$options['loop'])
+		{
+			throw new InvalidArgumentException('The --interval option requires --loop.');
+		}
+
+		if (!$options['help'] && !$options['once'] && !$options['loop'])
+		{
+			throw new InvalidArgumentException('Use --once for one batch or --loop for supervised delivery.');
 		}
 
 		return $options;
@@ -92,13 +132,16 @@ final class MailQueueApplication
 	public static function usage(): string
 	{
 		return "Usage: php src/cli/mail-queue.php --once [--limit=50]\n" .
+			"       php src/cli/mail-queue.php --loop [--limit=50] [--interval=60]\n" .
 			"  --once       Process one bounded batch and exit.\n" .
-			"  --limit=N    Process at most N messages (1..100, default 50).\n" .
+			"  --loop       Process bounded batches until SIGTERM or SIGINT.\n" .
+			"  --limit=N    Process at most N messages per batch (1..100, default 50).\n" .
+			"  --interval=N Seconds between batches (1..86400, default 60).\n" .
 			"  --help, -h   Show this help without opening the database.\n";
 	}
 
 	/**
-	 * @param array{help: bool, once: bool, limit: int, explicit_limit: bool} $options
+	 * @param array{help: bool, once: bool, loop: bool, limit: int, explicit_limit: bool, interval: int, explicit_interval: bool} $options
 	 * @return array{
 	 *   worker: string,
 	 *   processed: int,
@@ -107,7 +150,7 @@ final class MailQueueApplication
 	 *   purged: int
 	 * }
 	 */
-	public function run(array $options): array
+	public function run(array $options, bool $running = false): array
 	{
 		if ($options['help'])
 		{
@@ -126,7 +169,7 @@ final class MailQueueApplication
 			}
 			catch (Throwable $error)
 			{
-				$this->queue?->finish_worker($this->owner, $this->now, ['error' => $error::class]);
+				$this->queue?->finish_worker($this->owner, $this->now, ['error' => $error::class], $running);
 				throw $error;
 			}
 		}
@@ -136,7 +179,7 @@ final class MailQueueApplication
 
 		if (!$options['help'])
 		{
-			$this->queue?->finish_worker($this->owner, $this->now, ['summary' => $summary, 'purged' => $purged]);
+			$this->queue?->finish_worker($this->owner, $this->now, ['summary' => $summary, 'purged' => $purged], $running);
 		}
 
 		return [
@@ -146,6 +189,26 @@ final class MailQueueApplication
 			'summary' => $summary,
 			'purged' => $purged,
 		];
+	}
+
+	public function owner(): string
+	{
+		return $this->owner;
+	}
+
+	public function stop(): void
+	{
+		$this->queue?->stop_worker($this->owner, $this->now);
+	}
+
+	private static function interval(string $value): int
+	{
+		if ($value === '' || !ctype_digit($value) || (int) $value < 1 || (int) $value > 86400)
+		{
+			throw new InvalidArgumentException('The --interval option must be an integer from 1 to 86400.');
+		}
+
+		return (int) $value;
 	}
 
 	private static function limit(string $value): int
