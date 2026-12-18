@@ -54,15 +54,68 @@ class Feed
 	/**
 	 * Write a feed into the directory of the feeds.
 	 *
+	 * A temporary file in the destination directory keeps the previous feed
+	 * intact until the complete new document can be published by one rename.
+	 *
 	 * @param string	$name	The name of the file of the feed.
 	 * @param string	$body	The text of the feed.
 	 */
 	function write_file(string $name, string $body): void
 	{
-		$file_name = Ut::file_path(XML_DIR, $name);
+		$file_name	= Ut::file_path(XML_DIR, $name);
+		$temp_name	= '';
+		$file		= null;
+		$published	= false;
 
-		@file_put_contents($file_name, $body);
-		@chmod($file_name, CHMOD_FILE);
+		try
+		{
+			$temp_name = $file_name . '.tmp.' . getmypid() . '.' . bin2hex(random_bytes(6));
+			$file = @fopen($temp_name, 'xb');
+
+			if ($file === false)
+			{
+				throw new RuntimeException('Unable to create a temporary feed');
+			}
+
+			$this->write_chunk($file, $body);
+
+			if (!fflush($file))
+			{
+				throw new RuntimeException('Unable to flush the temporary feed');
+			}
+
+			if (!fclose($file))
+			{
+				$file = null;
+				throw new RuntimeException('Unable to close the temporary feed');
+			}
+
+			$file = null;
+			@chmod($temp_name, CHMOD_FILE);
+
+			if (!@rename($temp_name, $file_name))
+			{
+				throw new RuntimeException('Unable to publish the feed');
+			}
+
+			$published = true;
+		}
+		catch (Throwable $e)
+		{
+			error_log('[Feed] Unable to publish ' . $name . ': ' . $e->getMessage());
+		}
+		finally
+		{
+			if (is_resource($file))
+			{
+				fclose($file);
+			}
+
+			if (!$published && $temp_name !== '')
+			{
+				@unlink($temp_name);
+			}
+		}
 	}
 
 	/**
@@ -71,7 +124,7 @@ class Feed
 	 * @param resource	$file	The file of the feed.
 	 * @param string		$data	The text of the chunk.
 	 */
-	private function write_chunk($file, string $data): void
+	protected function write_chunk($file, string $data): void
 	{
 		if ($data === '')
 		{
@@ -82,8 +135,60 @@ class Feed
 
 		if ($written !== strlen($data))
 		{
-			throw new RuntimeException('Unable to write the complete comment feed');
+			throw new RuntimeException('Unable to write the complete feed');
 		}
+	}
+
+	/**
+	 * Keep only characters that an XML 1.0 document may contain.
+	 */
+	private function xml_characters(string $text): string
+	{
+		$text = mb_scrub($text, 'UTF-8');
+
+		return preg_replace(
+			'/[^\x{9}\x{A}\x{D}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u',
+			'',
+			$text
+		) ?? '';
+	}
+
+	/**
+	 * Escape text for an XML text node. Existing entities are data, not markup.
+	 */
+	private function xml_text(string $text): string
+	{
+		return htmlspecialchars($this->xml_characters($text), ENT_XML1 | ENT_SUBSTITUTE, 'UTF-8');
+	}
+
+	/**
+	 * Escape text for a quoted XML attribute.
+	 */
+	private function xml_attribute(string $text): string
+	{
+		return htmlspecialchars($this->xml_characters($text), ENT_XML1 | ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+	}
+
+	/**
+	 * href() speaks HTML and therefore writes query separators as &amp;.
+	 * Convert those separators back before escaping the URL exactly once as XML.
+	 */
+	private function xml_url(string $url, bool $attribute = false): string
+	{
+		$url = str_replace('&amp;', '&', $url);
+
+		return $attribute
+			? $this->xml_attribute($url)
+			: $this->xml_text($url);
+	}
+
+	/**
+	 * Split a CDATA closing delimiter without changing the text that a reader
+	 * receives. Invalid Unicode and XML-forbidden controls cannot enter it.
+	 */
+	private function xml_cdata(string $text): string
+	{
+		return str_replace(']]>', ']]]]><![CDATA[>', $this->xml_characters($text));
 	}
 
 	/**
@@ -120,24 +225,24 @@ class Feed
 
 		return
 			'<?xml version="1.0" encoding="utf-8"?>' . "\n" .
-			'<?xml-stylesheet type="text/css" href="' . $this->engine->db->theme_url . 'css/wacko.css" media="screen"?>' . "\n" .
+			'<?xml-stylesheet type="text/css" href="' . $this->xml_url($this->engine->db->theme_url . 'css/wacko.css', true) . '" media="screen"?>' . "\n" .
 			'<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:slash="http://purl.org/rss/1.0/modules/slash/">' . "\n" .
 			'<channel>' . "\n" .
-				'<title>' . $this->engine->db->site_name . $this->engine->_t($title) . '</title>' . "\n" .
-				'<link>' . $link . '</link>' . "\n" .
-				'<description>' . $this->engine->_t($name) . $this->engine->db->site_name . '</description>' . "\n" .
+				'<title>' . $this->xml_text($this->engine->db->site_name . $this->engine->_t($title)) . '</title>' . "\n" .
+				'<link>' . $this->xml_url($link) . '</link>' . "\n" .
+				'<description>' . $this->xml_text($this->engine->_t($name) . $this->engine->db->site_name) . '</description>' . "\n" .
 				($this->engine->db->terms_page
-					? '<copyright>' . $this->engine->href('', $this->engine->db->terms_page) . '</copyright>' . "\n"
+					? '<copyright>' . $this->xml_url($this->engine->href('', $this->engine->db->terms_page)) . '</copyright>' . "\n"
 					: '') .
-				'<language>' . $this->lang . '</language>' . "\n" .
-				'<lastBuildDate>' . date('r') . '</lastBuildDate>' . "\n" .
+				'<language>' . $this->xml_text($this->lang) . '</language>' . "\n" .
+				'<lastBuildDate>' . $this->xml_text(date('r')) . '</lastBuildDate>' . "\n" .
 				($site_logo
 					?	'<image>' . "\n" .
-							'<title>' . $this->engine->db->site_name . $this->engine->_t($title) . '</title>' . "\n" .
-							'<link>' . $link . '</link>' . "\n" .
-							'<url>' . $this->engine->db->base_url . $logo_url . '</url>' . "\n" .
-							'<width>' . $logo_width . '</width>' . "\n" .
-							'<height>' . $logo_height . '</height>' . "\n" .
+							'<title>' . $this->xml_text($this->engine->db->site_name . $this->engine->_t($title)) . '</title>' . "\n" .
+							'<link>' . $this->xml_url($link) . '</link>' . "\n" .
+							'<url>' . $this->xml_url($this->engine->db->base_url . $logo_url) . '</url>' . "\n" .
+							'<width>' . $this->xml_text((string) $logo_width) . '</width>' . "\n" .
+							'<height>' . $this->xml_text((string) $logo_height) . '</height>' . "\n" .
 						'</image>' . "\n"
 					:	'');
 	}
@@ -148,55 +253,67 @@ class Feed
 		$name	= $this->xml_name('changes');
 		$count	= 0;
 
+		$reset_canonical = $this->engine->canonical;
 		$this->engine->canonical = true;
 
-		$xml = $this->feed_header('ChangesXML', 'ChangesXMLTitle');
-
-		[$pages, ] = $this->engine->load_changed();
-
-		foreach ($pages as $page)
+		try
 		{
-			if ($this->engine->db->hide_locked)
+			$xml = $this->feed_header('ChangesXML', 'ChangesXMLTitle');
+
+			[$pages, ] = $this->engine->load_changed();
+
+			foreach ($pages as $page)
 			{
-				$access = $this->engine->has_access('read', $page['page_id'], GUEST);
-			}
-			else
-			{
-				$access = true;
+				if ($this->engine->db->hide_locked)
+				{
+					$access = $this->engine->has_access('read', Ut::integer($page['page_id']), GUEST);
+				}
+				else
+				{
+					$access = true;
+				}
+
+				if ($access && ($count < $limit))
+				{
+					$changes_link = $this->engine->db->get_string('xml_changes_link');
+
+					$link = match ($changes_link) {
+						'1'			=> $this->engine->href('diff', Ut::nullable_text($page['tag']), ['a' => $page['revision_id'], 'b' => '', 'diffmode' => $this->engine->db->default_diff_mode]),
+						'2'			=> $this->engine->href('show', Ut::nullable_text($page['tag']), ['revision_id' => $page['revision_id']]),
+						'3'			=> $this->engine->href('revisions', Ut::nullable_text($page['tag'])),
+						default		=> $this->engine->href('', Ut::nullable_text($page['tag'])),
+					};
+
+					$description =
+						Ut::text($page['modified']) . ' ' . Ut::text($this->engine->_t('By')) . ' ' .
+						Ut::text($page['user_name'] ?: $this->engine->_t('Guest')) .
+						($page['edit_note'] ? ' [' . Ut::text($page['edit_note']) . ']' : '');
+
+					$count++;
+					$xml .=
+						'<item>' . "\n" .
+							'<title>' . $this->xml_text(Ut::text($page['tag'])) . '</title>' . "\n" .
+							'<link>' . $this->xml_url($link) . '</link>' . "\n" .
+							'<guid>' . $this->xml_url($this->engine->href('', Ut::nullable_text($page['tag']))) . '</guid>' . "\n" .
+							'<pubDate>' . $this->xml_text(date('r', $this->engine->sql2time(Ut::text($page['modified'])))) . '</pubDate>' . "\n" .
+							'<description>' . $this->xml_text($description) . '</description>' . "\n" .
+						'</item>' . "\n";
+				}
 			}
 
-			if ($access && ($count < $limit))
-			{
-				$changes_link = $this->engine->db->get_string('xml_changes_link');
+			$xml .= '</channel>' . "\n";
+			$xml .= '</rss>';
 
-				$link = match ($changes_link) {
-					'1'			=> $this->engine->href('diff', $page['tag'], ['a' => $page['revision_id'], 'b' => '', 'diffmode' => $this->engine->db->default_diff_mode]),
-					'2'			=> $this->engine->href('show', $page['tag'], ['revision_id' => $page['revision_id']]),
-					'3'			=> $this->engine->href('revisions', $page['tag']),
-					default		=> $this->engine->href('', $page['tag']),
-				};
-
-				$count++;
-				$xml .=
-					'<item>' . "\n" .
-						'<title>' . $page['tag'] . '</title>' . "\n" .
-						'<link>' . $link . '</link>' . "\n" .
-						'<guid>' . $this->engine->href('', $page['tag']) . '</guid>' . "\n" .
-						'<pubDate>' . date('r', strtotime($page['modified'])) . '</pubDate>' . "\n" .
-						'<description>' .
-							$page['modified'] . ' ' . $this->engine->_t('By') . ' ' .
-							($page['user_name'] ?: $this->engine->_t('Guest')) .
-							($page['edit_note'] ? ' [' . $page['edit_note'] . ']' : '') .
-						'</description>' . "\n" .
-					'</item>' . "\n";
-			}
+			$this->write_file($name, $xml);
 		}
-
-		$xml .= '</channel>' . "\n";
-		$xml .= '</rss>';
-
-		$this->write_file($name, $xml);
-		$this->engine->canonical = false;
+		catch (Throwable $e)
+		{
+			error_log('[Feed] Unable to publish the changes feed: ' . $e->getMessage());
+		}
+		finally
+		{
+			$this->engine->canonical = $reset_canonical;
+		}
 	}
 
 	/**
@@ -211,101 +328,121 @@ class Feed
 		$news_cluster	= empty($feed_cluster) ? $this->engine->db->news_cluster : $feed_cluster;
 		$news_levels	= $this->engine->db->get_string('news_levels');
 
+		$reset_canonical	= $this->engine->canonical;
+		$reset_static_feed	= $this->engine->static_feed;
+		$reset_context		= $this->engine->current_context;
+
 		$this->engine->canonical	= true;
 		$this->engine->static_feed	= true;
 
-		// collect data
-		$pages = $this->engine->db->load_all(
-			'SELECT p.page_id, p.tag, p.title, p.created, p.body, p.body_r, p.comments, p.page_lang ' .
-			"FROM {$this->prefix}page p, " .
-				"{$this->prefix}acl AS a " .
-			'WHERE p.page_id = a.page_id ' .
-				"AND a.privilege = 'read' AND a.list = '*' " .
-				'AND p.comment_on_id = 0 ' .
-				'AND p.noindex <> 1 ' .
-				'AND p.deleted <> 1 ' .
-				'AND ' . $this->engine->db->regexp('p.tag', '^' . $news_cluster . $news_levels . '$') . ' ' .
-			'ORDER BY p.created DESC ' .
-			'LIMIT ' . (int) $limit);
-
-		if ($pages)
+		try
 		{
-			// build an array
-			$object_ids = [];
+			// collect data
+			$pages = $this->engine->db->load_all(
+				'SELECT p.page_id, p.tag, p.title, p.created, p.body, p.body_r, p.comments, p.page_lang ' .
+				"FROM {$this->prefix}page p, " .
+					"{$this->prefix}acl AS a " .
+				'WHERE p.page_id = a.page_id ' .
+					"AND a.privilege = 'read' AND a.list = '*' " .
+					'AND p.comment_on_id = 0 ' .
+					'AND p.noindex <> 1 ' .
+					'AND p.deleted <> 1 ' .
+					'AND ' . $this->engine->db->regexp('p.tag', '^' . $news_cluster . $news_levels . '$') . ' ' .
+				'ORDER BY p.created DESC ' .
+				'LIMIT ' . (int) $limit);
 
-			foreach ($pages as $page)
+			if ($pages)
 			{
-				$object_ids[] = $page['page_id'];
+				// build an array
+				$object_ids = [];
+
+				foreach ($pages as $page)
+				{
+					$object_ids[] = Ut::integer($page['page_id']);
+				}
+
+				$this->engine->preload_categories($object_ids, OBJECT_PAGE);
+				$this->engine->preload_file_links($object_ids);
 			}
 
-			$this->engine->preload_categories($object_ids, OBJECT_PAGE);
-			$this->engine->preload_file_links($object_ids);
-		}
+			// build output
+			$xml = $this->feed_header('NewsXML', 'NewsXMLTitle', $this->engine->href('', $news_cluster));
 
-		// build output
-		$xml = $this->feed_header('NewsXML', 'NewsXMLTitle', $this->engine->href('', $news_cluster));
+			$i = 0;
 
-		$i = 0;
-
-		if ($pages)
-		{
-			foreach ($pages as $page)
+			if ($pages)
 			{
-				$i++;
-
-				$categories	= $this->engine->load_categories($page['page_id'], OBJECT_PAGE, false);
-
-				// this is a news article
-				$title	= $page['title'];
-				$link	= $this->engine->href('', $page['tag']);
-				$pdate	= date('r', strtotime($page['created']));
-				$coms	= $page['comments'];
-
-				// recompile if necessary
-				if ($page['body_r'] == '')
+				foreach ($pages as $page)
 				{
-					$page['body_r'] = $this->engine->compile_body($page['body'], $page['page_id'], true, true);
-				}
+					$i++;
 
-				// TODO: format -> add ['feed' => true]
-				$this->engine->context[++$this->engine->current_context] = $page['tag'];
-				$text	= $this->engine->format($page['body_r'], 'post_wacko', ['strip_marker' => true]);
-				$this->engine->current_context--;
+					$categories	= $this->engine->load_categories(Ut::integer($page['page_id']), OBJECT_PAGE, false);
 
-				$xml .=
-					'<item>' . "\n" .
-						'<title>' . $title . '</title>' . "\n" .
-						'<link>' . $link . '</link>' . "\n" .
-						'<guid isPermaLink="true">' . $link . '</guid>' . "\n" .
-						'<description><![CDATA[' . str_replace(']]>', ']]&gt;', $text) . ']]></description>' . "\n" .
-						'<pubDate>' . $pdate . '</pubDate>' . "\n";
+					// this is a news article
+					$title	= $page['title'];
+					$link	= $this->engine->href('', Ut::nullable_text($page['tag']));
+					$pdate	= date('r', $this->engine->sql2time(Ut::text($page['created'])));
+					$coms	= $page['comments'];
 
-				foreach ($categories as $category)
-				{
-					$xml .= '<category>' . $category['category'] . '</category>' . "\n";
-				}
+					// recompile if necessary
+					if ($page['body_r'] == '')
+					{
+						$page['body_r'] = $this->engine->compile_body(Ut::text($page['body']), Ut::integer($page['page_id']), true, true);
+					}
 
-				if ($coms)
-				{
-					$xml .=	'<comments>' . $this->engine->href('', $page['tag'], ['show_comments' => 1, '#' => 'header-comments']) . '</comments>' . "\n";
-					$xml .=	'<slash:comments>' . $page['comments'] . '</slash:comments>' . "\n";
-				}
+					// TODO: format -> add ['feed' => true]
+					$this->engine->context[++$this->engine->current_context] = Ut::text($page['tag']);
+					$text	= $this->engine->format(Ut::text($page['body_r']), 'post_wacko', ['strip_marker' => true]);
+					$this->engine->current_context--;
 
-				$xml .=  '</item>' . "\n";
+					$xml .=
+						'<item>' . "\n" .
+							'<title>' . $this->xml_text(Ut::text($title)) . '</title>' . "\n" .
+							'<link>' . $this->xml_url($link) . '</link>' . "\n" .
+							'<guid isPermaLink="true">' . $this->xml_url($link) . '</guid>' . "\n" .
+							'<description><![CDATA[' . $this->xml_cdata($text) . ']]></description>' . "\n" .
+							'<pubDate>' . $this->xml_text($pdate) . '</pubDate>' . "\n";
 
-				if ($i >= $limit)
-				{
-					break;
+					foreach ($categories as $category)
+					{
+						$xml .= '<category>' . $this->xml_text(Ut::text($category['category'])) . '</category>' . "\n";
+					}
+
+					if ($coms)
+					{
+						$xml .=	'<comments>' . $this->xml_url($this->engine->href('', Ut::nullable_text($page['tag']), ['show_comments' => 1, '#' => 'header-comments'])) . '</comments>' . "\n";
+						$xml .=	'<slash:comments>' . $this->xml_text(Ut::text($page['comments'])) . '</slash:comments>' . "\n";
+					}
+
+					$xml .=  '</item>' . "\n";
+
+					if ($i >= $limit)
+					{
+						break;
+					}
 				}
 			}
+
+			$xml .=		'</channel>' . "\n";
+			$xml .= '</rss>';
+
+			$this->write_file($name, $xml);
 		}
+		catch (Throwable $e)
+		{
+			error_log('[Feed] Unable to publish the news feed: ' . $e->getMessage());
+		}
+		finally
+		{
+			for ($i = $reset_context + 1; $i <= $this->engine->current_context; ++$i)
+			{
+				unset($this->engine->context[$i]);
+			}
 
-		$xml .=		'</channel>' . "\n";
-		$xml .= '</rss>';
-
-		$this->write_file($name, $xml);
-		$this->engine->canonical	= false;
-		$this->engine->static_feed	= false;
+			$this->engine->current_context	= $reset_context;
+			$this->engine->canonical	= $reset_canonical;
+			$this->engine->static_feed	= $reset_static_feed;
+		}
 	}
 
 	function comments(): void
@@ -315,6 +452,11 @@ class Feed
 		$count	= 0;
 		$attempts	= 0;
 
+		$reset_canonical	= $this->engine->canonical;
+		$reset_static_feed	= $this->engine->static_feed;
+		$reset_tag			= $this->engine->tag;
+		$reset_context		= $this->engine->current_context;
+
 		$this->engine->canonical	= true;
 		$this->engine->static_feed	= true;
 
@@ -322,8 +464,6 @@ class Feed
 		$temp_name	= '';
 		$file		= null;
 		$published	= false;
-		$reset_tag	= $this->engine->tag;
-		$reset_context	= $this->engine->current_context;
 
 		try {
 			// Write in the destination directory so that the final rename is
@@ -342,7 +482,7 @@ class Feed
 			{
 				foreach ($comments as $comment)
 				{
-					$access = $this->engine->has_access('read', $comment['comment_on_id'], GUEST);
+					$access = $this->engine->has_access('read', Ut::integer($comment['comment_on_id']), GUEST);
 
 					if (!$access)
 					{
@@ -360,7 +500,7 @@ class Feed
 
 					// Fetch the body only for an accessible comment that may be
 					// emitted. Candidate comments are intentionally metadata-only.
-					$body = $this->engine->load_comment_body($comment['page_id']);
+					$body = $this->engine->load_comment_body(Ut::integer($comment['page_id']));
 
 					if ($body === null)
 					{
@@ -380,29 +520,31 @@ class Feed
 					// recompile if necessary
 					if ($comment['body_r'] == '')
 					{
-						$comment['body_r'] = $this->engine->compile_body($comment['body'], $comment['page_id'], false, true);
+						$comment['body_r'] = $this->engine->compile_body(Ut::text($comment['body']), Ut::integer($comment['page_id']), false, true);
 					}
 
 					// set page context
-					$this->engine->tag = $comment['page_tag'];
-					$this->engine->context[++$this->engine->current_context] = $comment['page_tag'];
-					$text = $this->engine->format($comment['body_r'], 'post_wacko', ['strip_marker' => true]);
+					$this->engine->tag = Ut::text($comment['page_tag']);
+					$this->engine->context[++$this->engine->current_context] = Ut::text($comment['page_tag']);
+					$text = $this->engine->format(Ut::text($comment['body_r']), 'post_wacko', ['strip_marker' => true]);
 					$this->engine->current_context--;
+
+					$title =
+						Ut::text($comment['title']) . ' ' . Ut::text($this->engine->_t('From')) . ' ' .
+						Ut::text($comment['user_name'] ?: $this->engine->_t('Guest'));
 
 					$item =
 						'<item>' . "\n" .
-							'<title>' . Ut::html($comment['title']) . ' ' . $this->engine->_t('From') . ' ' .
-							($comment['user_name'] ?: $this->engine->_t('Guest')) .
-							'</title>' . "\n" .
-							'<link>' . $this->engine->href('', $comment['tag']) . '</link>' . "\n" .
-							'<guid>' . $this->engine->href('', $comment['tag']) . '</guid>' . "\n" .
-							'<pubDate>' . date('r', strtotime($comment['created'])) . '</pubDate>' . "\n" .
-							'<dc:creator>' . $comment['user_name'] . '</dc:creator>' . "\n" .
-							'<description><![CDATA[' . str_replace(']]>', ']]&gt;', $text) . ']]></description>' . "\n" .
+							'<title>' . $this->xml_text($title) . '</title>' . "\n" .
+							'<link>' . $this->xml_url($this->engine->href('', Ut::nullable_text($comment['tag']))) . '</link>' . "\n" .
+							'<guid>' . $this->xml_url($this->engine->href('', Ut::nullable_text($comment['tag']))) . '</guid>' . "\n" .
+							'<pubDate>' . $this->xml_text(date('r', $this->engine->sql2time(Ut::text($comment['created'])))) . '</pubDate>' . "\n" .
+							'<dc:creator>' . $this->xml_text(Ut::text($comment['user_name'])) . '</dc:creator>' . "\n" .
+							'<description><![CDATA[' . $this->xml_cdata($text) . ']]></description>' . "\n" .
 						'</item>' . "\n";
 
 					$this->write_chunk($file, $item);
-					unset($body, $comment['body'], $comment['body_r'], $text, $item);
+					unset($body, $comment['body'], $comment['body_r'], $title, $text, $item);
 				}
 			}
 
@@ -451,8 +593,8 @@ class Feed
 
 			$this->engine->current_context	= $reset_context;
 			$this->engine->tag			= $reset_tag;
-			$this->engine->canonical	= false;
-			$this->engine->static_feed	= false;
+			$this->engine->canonical	= $reset_canonical;
+			$this->engine->static_feed	= $reset_static_feed;
 		}
 	}
 
@@ -480,7 +622,7 @@ class Feed
 		$xml  = '<?xml version="1.0" encoding="utf-8"?>' . "\n";
 		$xml .= $sitemap_gz
 				? ''
-				: '<?xml-stylesheet type="text/xsl" href="' . $this->engine->db->base_path . $stylesheet . '"?>' . "\n";
+				: '<?xml-stylesheet type="text/xsl" href="' . $this->xml_url($this->engine->db->base_path . $stylesheet, true) . '"?>' . "\n";
 		$xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 
 		if ($pages)
@@ -491,7 +633,7 @@ class Feed
 				$this->engine->cache_page($page, true);
 
 				// days since last change
-				$days_last_change = (time() - strtotime($page['modified'])) / DAYSECS;
+				$days_last_change = (time() - $this->engine->sql2time(Ut::text($page['modified']))) / DAYSECS;
 
 				$freq = match (true) {
 					$days_last_change < 15	=> 'daily',
@@ -502,9 +644,9 @@ class Feed
 
 				$xml .=
 					'<url>' . "\n" .
-						'<loc>' . $this->engine->href('', $page['tag'], null, false, '', false, true) . '</loc>' . "\n" .
-						'<lastmod>' . substr($page['modified'], 0, 10)  . '</lastmod>' . "\n" .
-						'<changefreq>' . $freq . '</changefreq>' . "\n" .
+						'<loc>' . $this->xml_url($this->engine->href('', Ut::nullable_text($page['tag']), null, false, '', false, true)) . '</loc>' . "\n" .
+						'<lastmod>' . $this->xml_text(substr(Ut::text($page['modified']), 0, 10)) . '</lastmod>' . "\n" .
+						'<changefreq>' . $this->xml_text($freq) . '</changefreq>' . "\n" .
 					'</url>' . "\n";
 			}
 		}
@@ -534,20 +676,32 @@ class Feed
 	// OpenSearch XML description file
 	function open_search(): void
 	{
+		$reset_canonical = $this->engine->canonical;
 		$this->engine->canonical = true;
 
-		$xml =
-			'<?xml version="1.0"?>' . "\n" .
-			'<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">' . "\n" .
-				'<ShortName>' . $this->engine->db->site_name . '</ShortName>' . "\n" .
-				'<Description>' . $this->engine->db->site_name . '</Description>' . "\n" .
-				'<InputEncoding>UTF-8</InputEncoding>' . "\n" .
-				'<Image height="16" width="16" type="image/x-icon">' . $this->engine->get_favicon() . '</Image>' . "\n" .
-				'<Url type="text/html" method="get" template="' . $this->engine->href('', $this->engine->db->search_page) . '?phrase={searchTerms}" />' . "\n" .
-			'</OpenSearchDescription>';
+		try
+		{
+			$template = $this->engine->href('', $this->engine->db->search_page) . '?phrase={searchTerms}';
+			$xml =
+				'<?xml version="1.0"?>' . "\n" .
+				'<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">' . "\n" .
+					'<ShortName>' . $this->xml_text($this->engine->db->site_name) . '</ShortName>' . "\n" .
+					'<Description>' . $this->xml_text($this->engine->db->site_name) . '</Description>' . "\n" .
+					'<InputEncoding>UTF-8</InputEncoding>' . "\n" .
+					'<Image height="16" width="16" type="image/x-icon">' . $this->xml_url($this->engine->get_favicon()) . '</Image>' . "\n" .
+					'<Url type="text/html" method="get" template="' . $this->xml_url($template, true) . '" />' . "\n" .
+				'</OpenSearchDescription>';
 
-		$this->write_file('opensearch.xml', $xml);
-		$this->engine->canonical = false;
+			$this->write_file('opensearch.xml', $xml);
+		}
+		catch (Throwable $e)
+		{
+			error_log('[Feed] Unable to publish the OpenSearch description: ' . $e->getMessage());
+		}
+		finally
+		{
+			$this->engine->canonical = $reset_canonical;
+		}
 	}
 
 }
