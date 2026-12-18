@@ -532,8 +532,9 @@ class SessionFileStore extends Session
 				true
 			);
 
-			// was (!hash_equals($hmac, $hmacNew)) -- but we need no such strictness
-			if ($hmac !== $hmacNew)
+			// Compare the calculated authenticator with the supplied one in
+			// constant time. The calculated value is the known string.
+			if (!hash_equals($hmacNew, $hmac))
 			{
 				return false; // authentication failed
 			}
