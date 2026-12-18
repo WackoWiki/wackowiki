@@ -149,8 +149,6 @@ $generate_calendar = function ($year, $month, $days = [], $day_name_length = 3, 
 
 	$tpl->title		= ($month_href ? '<a href="' . Ut::html($month_href) . '">' . $title . '</a>' : $title);
 	$tpl->href		= $month_href;
-	$tpl->prev		= $prev;
-	$tpl->next		= $next;
 
 	if ($day_name_length)
 	{
