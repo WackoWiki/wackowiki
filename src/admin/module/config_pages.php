@@ -31,6 +31,7 @@ function admin_config_pages(Wacko $engine, string $module): void
 
 	$sanitize_tag = function ($tag) use ($engine)
 	{
+		$tag = Ut::text($tag);
 		$engine->sanitize_page_tag($tag);
 
 		return utf8_trim($tag, '/');
@@ -40,6 +41,7 @@ function admin_config_pages(Wacko $engine, string $module): void
 	// directly to the names of pages of news reports (e.g. [cluster]/[year]/[month] -> /.+/.+/.+).
 	$count_levels = function ($tag, $sub) use ($engine)
 	{
+		$tag = Ut::text($tag);
 		$engine->sanitize_page_tag($tag);
 		$levels = $engine->get_page_depth($tag . $sub);
 

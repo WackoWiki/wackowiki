@@ -368,6 +368,8 @@ $moderate_convert_to_page = function($comment_ids, $new_tag, $title = '', $reass
 	$page = $this->load_page('', $first_id) ?? [];
 
 	// sanitize and check new tag
+	$new_tag = Ut::text($new_tag);
+
 	if ($error = $this->sanitize_new_page_tag($new_tag)) {
 		$this->set_message($error, 'error');
 		return false;
