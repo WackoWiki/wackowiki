@@ -246,9 +246,9 @@ final class MailWorker
 	 */
 	private function message(array $row): MailMessage
 	{
-		$context = json_decode($row['context_json'], true, 512, JSON_THROW_ON_ERROR);
+		$context = Ut::array(json_decode($row['context_json'], true, 512, JSON_THROW_ON_ERROR);
 		$event = isset($context['event_data']) && is_array($context['event_data'])
-			? MailEvent::from_array($context['event_data'])
+			? MailEvent::from_array(Ut::array($context['event_data']))
 			: null;
 		unset($context['event_data']);
 
