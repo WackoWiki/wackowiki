@@ -62,6 +62,7 @@ $time			= time();
 $current_year	= date('Y', $time);
 $current_month	= date('n', $time);
 $current_day	= date('j', $time);
+$highlight = Ut::text($highlight);
 
 if (!$year)
 {
