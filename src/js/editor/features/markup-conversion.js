@@ -36,6 +36,14 @@
  *   The same rule applies to a pipe inside inline code (##…##) and inside
  *   literal text (""…"") of a table cell – otherwise the pipe would be
  *   mistaken for a cell separator.
+ *
+ * ── Block quotations (<[…]> / > …) ──────────────────────────────
+ *   - Wacko delimiters `<[` and `]>` are recognised separately and only
+ *     balanced pairs (bounded depth) are converted, matching the PHP
+ *     prepare_blockquotes() pass. Nested quotations map to nested `>`.
+ *   - Markdown consecutive `>` lines are merged into one `<[ … ]>` so
+ *     that fenced code blocks and other line-oriented syntax inside the
+ *     quotation survive the conversion.
  */
 
 // ── Syntax constants ───────────────────────────────────────────────
@@ -45,6 +53,9 @@ const BASE_LENGTH = 2;
 
 /** Characters that may be used as block level code fences. */
 const FENCE_CHARS = ['%', '`'];
+
+/** Maximum nesting depth for block quotations (matches PHP formatter). */
+const MAX_BLOCKQUOTE_DEPTH = 16;
 
 // ── Literal pipes inside tables ───────────────────────────────────
 //
@@ -639,6 +650,213 @@ function scanWackoDocument(text, placeholders) {
 }
 
 /**
+ * Convert balanced Wacko block quotations `<[ … ]>` to Markdown blockquotes.
+ *
+ * Delimiters are recognised separately (same idea as the PHP
+ * prepare_blockquotes() pass). Only balanced pairs up to
+ * MAX_BLOCKQUOTE_DEPTH are converted; unmatched delimiters stay literal.
+ * Nested quotations become nested `>` markers.
+ *
+ * Protected regions (code blocks, inline code, …) have already been
+ * replaced by placeholders, so delimiters inside them cannot affect the
+ * stack.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function wackoBlockquotesToMarkdown(text) {
+  if (text.indexOf('<[') === -1 && text.indexOf(']>') === -1) {
+    return text;
+  }
+
+  /** @type {Array<{delimiter: string, position: number, valid: boolean}>} */
+  const events = [];
+  /** @type {number[]} */
+  const stack = [];
+  const re = /<\[|\]>/g;
+  let m;
+
+  while ((m = re.exec(text)) !== null) {
+    const delimiter = m[0];
+    const position = m.index;
+    let valid = false;
+
+    if (delimiter === '<[') {
+      valid =
+        stack.length < MAX_BLOCKQUOTE_DEPTH &&
+        (stack.length === 0 || events[stack[stack.length - 1]].valid);
+      stack.push(events.length);
+    } else if (stack.length) {
+      const open = stack.pop();
+      valid = events[open].valid;
+    }
+
+    events.push({ delimiter, position, valid });
+  }
+
+  // Opening delimiters without a matching closer are ordinary text.
+  const unclosed = new Set(stack);
+  let out = '';
+  let offset = 0;
+  /** @type {number[]} open positions that were accepted */
+  const openStack = [];
+
+  for (let index = 0; index < events.length; index++) {
+    const event = events[index];
+    const valid = event.valid && !unclosed.has(index);
+    out += text.slice(offset, event.position);
+
+    if (!valid) {
+      // Leave the delimiter as literal text (escaped form is not needed
+      // for the Markdown side – the characters stay as written).
+      out += event.delimiter;
+    } else if (event.delimiter === '<[') {
+      openStack.push(out.length);
+      // Placeholder; content + closing will fill the prefix later.
+      out += '\u0002BQ_OPEN\u0002';
+    } else {
+      // Closing delimiter: rewrite the span from the matching open.
+      // Processing innermost-first means each close adds exactly one
+      // additional `>` level (lines that already start with `>` are
+      // nested one level deeper).
+      const openPos = openStack.pop();
+      if (openPos === undefined) {
+        out += event.delimiter;
+      } else {
+        const marker = '\u0002BQ_OPEN\u0002';
+        const before = out.slice(0, openPos);
+        // Drop the structural newlines that markdownBlockquotesToWacko
+        // inserts around multi-line bodies (`<[\n…\n]>`).
+        const inner = out
+          .slice(openPos + marker.length)
+          .replace(/^\n+/, '')
+          .replace(/\n+$/, '');
+        const quoted = inner
+          .split(/\r?\n/)
+          .map((line) => {
+            if (line.startsWith('>')) return '>' + line;
+            if (line === '') return '>';
+            return '> ' + line;
+          })
+          .join('\n');
+        out = before + quoted;
+      }
+    }
+
+    offset = event.position + event.delimiter.length;
+  }
+
+  out += text.slice(offset);
+  // Safety: any leftover markers (should not happen) become empty.
+  return out.replace(/\u0002BQ_OPEN\u0002/g, '');
+}
+
+/**
+ * Convert consecutive Markdown blockquote lines to a single Wacko
+ * `<[ … ]>` quotation (nested levels become nested delimiters).
+ *
+ * The markers are stripped so that fenced code blocks and other line-
+ * oriented syntax inside the quotation are recognised by later passes.
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function markdownBlockquotesToWacko(text) {
+  const lines = text.split(/\r?\n/);
+  const result = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const first = lines[i].match(/^(>+)(\s?)(.*)$/);
+    if (!first) {
+      result.push(lines[i]);
+      i++;
+      continue;
+    }
+
+    // Collect a run of consecutive blockquote lines (blank lines that
+    // still carry a > marker also belong to the run).
+    /** @type {Array<{level: number, content: string}>} */
+    const group = [];
+    while (i < lines.length) {
+      const qm = lines[i].match(/^(>+)(\s?)(.*)$/);
+      if (!qm) break;
+      group.push({ level: qm[1].length, content: qm[3] });
+      i++;
+    }
+
+    result.push(groupToWackoQuote(group));
+  }
+
+  return result.join('\n');
+}
+
+/**
+ * Build nested `<[ … ]>` markup from a run of Markdown quote lines.
+ *
+ * @param {Array<{level: number, content: string}>} group
+ * @returns {string}
+ */
+function groupToWackoQuote(group) {
+  if (!group.length) return '';
+
+  // Clamp levels and normalise so the outermost level is 1.
+  const minLevel = Math.min(...group.map((g) => g.level));
+  const items = group.map((g) => ({
+    level: Math.min(MAX_BLOCKQUOTE_DEPTH, Math.max(1, g.level - minLevel + 1)),
+    content: g.content
+  }));
+
+  /**
+   * Recursively emit a quotation whose body starts at `start` with the
+   * given nesting depth. Returns `{ text, next }`.
+   * @param {number} start
+   * @param {number} depth
+   */
+  function emit(start, depth) {
+    const parts = [];
+    let idx = start;
+
+    while (idx < items.length) {
+      const item = items[idx];
+      if (item.level < depth) break;
+
+      if (item.level === depth) {
+        parts.push(item.content);
+        idx++;
+      } else {
+        // Deeper nesting: open an inner quotation.
+        const inner = emit(idx, depth + 1);
+        parts.push(inner.text);
+        idx = inner.next;
+      }
+    }
+
+    // Multi-line bodies need the content on its own lines when the first
+    // or last line is a Markdown fence, otherwise scanMarkdownCodeBlocks
+    // would see `<[```lang` or ````]>` and miss the fence. Single-line
+    // quotations stay compact: <[text]>.
+    const body = parts.join('\n');
+    const multiline = body.indexOf('\n') !== -1;
+    if (!multiline) {
+      return { text: `<[${body}]>`, next: idx };
+    }
+    const firstLine = body.slice(0, body.indexOf('\n'));
+    const lastNl = body.lastIndexOf('\n');
+    const lastLine = body.slice(lastNl + 1);
+    const fenceRe = /^(?:`{3,}|~{3,})/;
+    const lead = fenceRe.test(firstLine) ? '\n' : '';
+    const trail = fenceRe.test(lastLine) ? '\n' : '';
+    return {
+      text: `<[${lead}${body}${trail}]>`,
+      next: idx
+    };
+  }
+
+  return emit(0, 1).text;
+}
+
+/**
  * Convert WackoWiki markup to Markdown (approximate).
  * @param {string} text - Wacko markup text
  * @returns {string} Markdown text
@@ -671,8 +889,8 @@ export function wackoToMarkdown(text) {
   md = md.replace(/!!(.*?)!!/g, '**\$1**');
   md = md.replace(/!!\([^)]+\)(.*?)!!/g, '$1');
 
-  // Quote: <[ text ]> → > text
-  md = md.replace(/<\[(.*?)\]>/gs, '> $1');
+  // Quote: balanced <[ … ]> → Markdown blockquote lines (supports nesting)
+  md = wackoBlockquotesToMarkdown(md);
 
   // Lists: leading * → -
   md = md.replace(/^(\s*)[*-]\s+/gm, '$1- ');
@@ -685,10 +903,24 @@ export function wackoToMarkdown(text) {
   // Horizontal rule: ---- → ---
   md = md.replace(/^----$/gm, '---');
 
-  // Restore placeholders in order
+  // Restore placeholders in order.
+  // Code blocks that sit inside a blockquote were a single-line placeholder
+  // when the `>` prefixes were applied; expand them so every line of the
+  // restored fence keeps the surrounding quote marker.
   md = md.replace(/§§TABLE(\d+)§§/g, (match, idx) => placeholders[Number(idx)]);
   md = md.replace(/§§INLINECODE(\d+)§§/g, (match, idx) => placeholders[Number(idx)]);
-  md = md.replace(/§§CODEBLOCK(\d+)§§/g, (match, idx) => placeholders[Number(idx)]);
+  md = md.replace(/^(>+\s*)?§§CODEBLOCK(\d+)§§/gm, (match, prefix, idx) => {
+    const block = placeholders[Number(idx)] ?? '';
+    if (!prefix) return block;
+    const lines = block.split(/\r?\n/);
+    return lines
+      .map((line, i) => {
+        // Preserve a trailing empty line without a dangling space.
+        if (i === lines.length - 1 && line === '') return prefix.replace(/\s+$/, '');
+        return prefix + line;
+      })
+      .join('\n');
+  });
   md = md.replace(/§§HEADING(\d+)§§/g, (match, idx) => placeholders[Number(idx)]);
   md = md.replace(/§§ESCAPED(\d+)§§/g, (match, idx) => placeholders[Number(idx)]);
 
@@ -1038,21 +1270,24 @@ export function markdownToWacko(text) {
   let w = text;
   const placeholders = [];
 
-  // 1. Fenced code blocks: ```lang … ``` → %%(hl lang) … %%
+  // 1. Blockquotes first: consecutive `>` lines are merged into one
+  //    balanced `<[ … ]>` (nested levels become nested delimiters).
+  //    Stripping the markers lets fenced code blocks inside the quotation
+  //    be recognised by the next pass.
+  w = markdownBlockquotesToWacko(w);
+
+  // 2. Fenced code blocks: ```lang … ``` → %%(hl lang) … %%
   //    The fence of the Wacko block is longer than any '%' run inside the
   //    content, so a '%%' inside the code stays content.
   w = scanMarkdownCodeBlocks(w, placeholders);
 
-  // 2. Inline code: `text` → ##text##
+  // 3. Inline code: `text` → ##text##
   //    The RAW content is stored, so that a table cell can convert a
   //    literal pipe inside the code span (see markdownTableToWacko).
   w = scanMarkdownInlineCode(w, placeholders);
 
-  // 3. Horizontal rules: ---, ***, ___ → ----
+  // 4. Horizontal rules: ---, ***, ___ → ----
   w = w.replace(/^(?:[-*_]){3,}[ \t]*$/gm, '----');
-
-  // 4. Blockquote: > text → <[text]>
-  w = w.replace(/^>\s+(.*)$/gm, '<[$1]>');
 
   // 5. Lists: normalize indentation to Wacko conventions
   w = w.replace(
