@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Formatter setting									##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['config_formatter'] = [
 		'order'	=> 205,
 		'cat'	=> 'preferences',
@@ -20,7 +25,7 @@ $module['config_formatter'] = [
 function admin_config_formatter(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title']); ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('FormatterSettingsInfo');?>
@@ -32,31 +37,31 @@ function admin_config_formatter(Wacko $engine, string $module): void
 	// update settings
 	if ($action == 'formatter')
 	{
-		$timezone = $engine->validate_timezone($_POST['timezone']);
+		$timezone = $engine->validate_timezone(Ut::text($_POST['timezone']));
 
-		$config['allow_x11colors']			= (int) ($_POST['allow_x11colors'] ?? 0);
-		$config['typografica']				= (int) ($_POST['typografica'] ?? 0);
-		$config['paragrafica']				= (int) ($_POST['paragrafica'] ?? 0);
-		$config['allow_rawhtml']			= (int) ($_POST['allow_rawhtml'] ?? 0);
-		$config['disable_safehtml']			= (int) $_POST['disable_safehtml'];
-		$config['disable_bracketslinks']	= (int) ($_POST['disable_bracketslinks'] ?? 0);
-		$config['disable_wikilinks']		= (int) ($_POST['disable_wikilinks'] ?? 0);
-		$config['disable_formatters']		= (int) ($_POST['disable_formatters'] ?? 0);
-		$config['legacy_inline_code']		= (int) ($_POST['legacy_inline_code'] ?? 0);
-		$config['date_format']				= (string) $_POST['date_format'];
-		$config['time_format']				= (string) $_POST['time_format'];
-		$config['time_format_seconds']		= (string) $_POST['time_format_seconds'];
-		$config['name_date_macro']			= (string) $_POST['name_date_macro'];
+		$config['allow_x11colors']			= Ut::integer(($_POST['allow_x11colors'] ?? 0));
+		$config['typografica']				= Ut::integer(($_POST['typografica'] ?? 0));
+		$config['paragrafica']				= Ut::integer(($_POST['paragrafica'] ?? 0));
+		$config['allow_rawhtml']			= Ut::integer(($_POST['allow_rawhtml'] ?? 0));
+		$config['disable_safehtml']			= Ut::integer($_POST['disable_safehtml']);
+		$config['disable_bracketslinks']	= Ut::integer(($_POST['disable_bracketslinks'] ?? 0));
+		$config['disable_wikilinks']		= Ut::integer(($_POST['disable_wikilinks'] ?? 0));
+		$config['disable_formatters']		= Ut::integer(($_POST['disable_formatters'] ?? 0));
+		$config['legacy_inline_code']		= Ut::integer(($_POST['legacy_inline_code'] ?? 0));
+		$config['date_format']				= Ut::text($_POST['date_format']);
+		$config['time_format']				= Ut::text($_POST['time_format']);
+		$config['time_format_seconds']		= Ut::text($_POST['time_format_seconds']);
+		$config['name_date_macro']			= Ut::text($_POST['name_date_macro']);
 		$config['timezone']					= (string) $timezone;
-		$config['american_date']				= (int) ($_POST['american_date'] ?? 0);
-		$config['link_target']				= (int) ($_POST['link_target'] ?? 0);
-		$config['noreferrer']				= (int) ($_POST['noreferrer'] ?? 0);
-		$config['nofollow']					= (int) ($_POST['nofollow'] ?? 0);
-		$config['urls_underscores']			= (int) ($_POST['urls_underscores'] ?? 0);
-		$config['show_spaces']				= (int) ($_POST['show_spaces'] ?? 0);
-		$config['youarehere_text']			= (string) $_POST['youarehere_text'];
-		$config['numerate_links']			= (int) ($_POST['numerate_links'] ?? 0);
-		$config['canonical']				= (int) ($_POST['canonical'] ?? 0);
+		$config['american_date']				= Ut::integer(($_POST['american_date'] ?? 0));
+		$config['link_target']				= Ut::integer(($_POST['link_target'] ?? 0));
+		$config['noreferrer']				= Ut::integer(($_POST['noreferrer'] ?? 0));
+		$config['nofollow']					= Ut::integer(($_POST['nofollow'] ?? 0));
+		$config['urls_underscores']			= Ut::integer(($_POST['urls_underscores'] ?? 0));
+		$config['show_spaces']				= Ut::integer(($_POST['show_spaces'] ?? 0));
+		$config['youarehere_text']			= Ut::text($_POST['youarehere_text']);
+		$config['numerate_links']			= Ut::integer(($_POST['numerate_links'] ?? 0));
+		$config['canonical']				= Ut::integer(($_POST['canonical'] ?? 0));
 
 		$engine->db->_set($config);
 

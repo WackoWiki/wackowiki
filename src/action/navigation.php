@@ -57,9 +57,9 @@ if ($help)
 }
 
 // resolve relative tag
-$_main	= $this->unwrap_link($main);
-$_next	= $this->unwrap_link($next);
-$_prev	= $this->unwrap_link($prev);
+$_main	= $this->unwrap_link(Ut::text($main));
+$_next	= $this->unwrap_link(Ut::text($next));
+$_prev	= $this->unwrap_link(Ut::text($prev));
 
 // preload link data
 $pages	= [$_prev, $_main, $_next];
@@ -86,9 +86,11 @@ $page_ids	= [];
 
 foreach ($pages as $page)
 {
+	$page_id = Ut::integer($page['page_id']);
+
 	$this->cache_page($page, true);
-	$page_ids[]	= $page['page_id'];
-	$this->page_id_cache[$page['tag']] = $page['page_id'];
+	$page_ids[]	= $page_id;
+	$this->page_id_cache[Ut::text($page['tag'])] = $page_id;
 
 	if ($page['tag'] == $_prev)
 	{
@@ -127,9 +129,9 @@ if (!$__next)
 }
 
 // link text
-$__main['text'] = '↑ ' .	($title ? $__main['title'] : $this->_t('Overview'));
-$__prev['text'] = '« ' .	($title ? $__prev['title'] : $this->_t('Back'));
-$__next['text'] =			($title ? $__next['title'] : $this->_t('Next'))		. ' »';
+$__main['text'] = '↑ ' .	(Ut::text($title ? $__main['title'] : $this->_t('Overview')));
+$__prev['text'] = '« ' .	(Ut::text($title ? $__prev['title'] : $this->_t('Back')));
+$__next['text'] =			(Ut::text($title ? $__next['title'] : $this->_t('Next')))		. ' »';
 
 $__main['title'] =			($title ? '' : $__main['title']);
 $__prev['title'] =			($title ? '' : $__prev['title']);
@@ -137,16 +139,16 @@ $__next['title'] =			($title ? '' : $__next['title']);
 
 // define navigation links
 $tpl->enter($table ? 'tbl_' : 'div_');
-$tpl->main_link			= $this->link('/' . $__main['tag'], '', $__main['text'], $__main['title'], $track, true, false);
+$tpl->main_link			= $this->link('/' . Ut::text($__main['tag']), '', $__main['text'], Ut::text($__main['title']), Ut::flag($track), true, false);
 
 if ($prev)
 {
-	$tpl->prev_link		= $this->link('/' . $__prev['tag'], '', $__prev['text'], $__prev['title'], $track, true, false);
+	$tpl->prev_link		= $this->link('/' . Ut::text($__prev['tag']), '', $__prev['text'], Ut::text($__prev['title']), Ut::flag($track), true, false);
 }
 
 if ($next)
 {
-	$tpl->next_link		= $this->link('/' . $__next['tag'], '', $__next['text'], $__next['title'], $track, true, false);
+	$tpl->next_link		= $this->link('/' . Ut::text($__next['tag']), '', $__next['text'], Ut::text($__next['title']), Ut::flag($track), true, false);
 }
 
 if ($prev && $next && !$table)
@@ -160,12 +162,12 @@ if ($head)
 {
 	if ($prev)
 	{
-		$this->add_html('header', '<link rel="prev" title="' . $__prev['title'] . '" href="' . $this->href('', $_prev) . '">');
+		$this->add_html('header', '<link rel="prev" title="' . Ut::text($__prev['title']) . '" href="' . Ut::text($this->href('', $_prev)) . '">');
 	}
 
 	if ($next)
 	{
-		$this->add_html('header', '<link rel="next" title="' . $__next['title'] . '" href="' . $this->href('', $_next) . '">');
+		$this->add_html('header', '<link rel="next" title="' . Ut::text($__next['title']) . '" href="' . Ut::text($this->href('', $_next)) . '">');
 	}
 }
 

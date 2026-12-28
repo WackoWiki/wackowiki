@@ -498,7 +498,7 @@ abstract class Dbal implements MailQueueDatabase // need to be extended by Setti
 					if (is_array($data))
 					{
 						// re @: if unserialize fails - it's OK and need not propagate further
-						$this->affected_rows = @$data['affected_rows'];
+						$this->affected_rows = Ut::integer($data['affected_rows'] ?? null);
 						unset($data['affected_rows']);
 
 						// The cache holds the rows that the wiki has written: the

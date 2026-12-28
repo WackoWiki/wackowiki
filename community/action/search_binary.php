@@ -36,11 +36,11 @@ EOD;
 // functions
 $search_text = function (string $target, string $tag, bool $use_regex, int $limit, array $filter = [], bool $deleted = false): array
 {
-	$category_ids	= $filter['category_ids'] ?? null;
-	$lang			= $filter['lang'] ?? null;
-	$comments		= $filter['comments'] ?? null;
-	$pages			= $filter['pages'] ?? null;
-	$titles			= $filter['titles'] ?? null;
+	$category_ids	= Ut::string_array($filter['category_ids'] ?? []);
+	$lang			= Ut::nullable_text($filter['lang'] ?? null);
+	$comments		= Ut::flag($filter['comments'] ?? false);
+	$pages			= Ut::flag($filter['pages'] ?? false);
+	$titles			= Ut::flag($filter['titles'] ?? false);
 	$prefix			= $this->prefix;
 	$match			= '';
 
@@ -97,7 +97,7 @@ $search_text = function (string $target, string $tag, bool $use_regex, int $limi
 				? 'AND a.page_id NOT IN (' . $this->ids_string($this->sess->replace_unset) . ') '
 				: '') .
 			($lang
-				? 'AND a.page_lang = ' . $this->db->q($lang) . ' '
+				? 'AND a.page_lang = ' . $this->db->q(Ut::nullable_text($lang)) . ' '
 				: '') .
 			($category_ids
 				? 'AND ca.category_id IN (' . $this->ids_string($category_ids) . ') ' .
@@ -115,7 +115,8 @@ $search_text = function (string $target, string $tag, bool $use_regex, int $limi
 		'FROM ' . $prefix . 'page a ' .
 		$selector, true) ?? [];
 
-	$pagination = $this->pagination($count['n'] ?? 0, $limit, 'p',
+	$tcount		= Ut::integer($count['n'] ?? 0);
+	$pagination = $this->pagination($tcount, $limit, 'p',
 		#							  ['target'			=> $target]
 		#+
 		  (!empty($lang)			? ['lang'			=> $lang]			: [])
@@ -142,7 +143,7 @@ $search_text = function (string $target, string $tag, bool $use_regex, int $limi
 	foreach ($results as $result)
 	{
 		$this->cache_page($result, true);
-		$page_ids[] = $result['page_id'];
+		$page_ids[] = Ut::integer($result['page_id'] ?? 0);
 	}
 
 	if (!empty($page_ids))
@@ -151,7 +152,7 @@ $search_text = function (string $target, string $tag, bool $use_regex, int $limi
 		$this->preload_categories($page_ids);
 	}
 
-	return [$results, $pagination, $count['n'] ?? 0];
+	return [$results, $pagination, $tcount];
 };
 
 $space_to_nbsp = function (string $message): string
@@ -321,7 +322,8 @@ $extract_context = function (string $text, string $target, bool $use_regex = fal
 
 $search_form = function (array $o) use ($tpl): void
 {
-	$category_ids		= $o['filter']['category_ids'];
+	$filter			= Ut::array($o['filter'] ?? []);
+	$category_ids	= array_values(array_map(Ut::integer(...), Ut::array($filter['category_ids'] ?? [])));
 
 	$tpl->enter('search_');
 
@@ -367,6 +369,9 @@ $search_form = function (array $o) use ($tpl): void
 
 $show_matches = function (array $pages, array $pagination, int $tcount, int $max, array $o) use ($tpl, $extract_context): void
 {
+	$offset			= Ut::integer($pagination['offset'] ?? 0);
+	$perpage		= Ut::integer($pagination['perpage'] ?? 0);
+
 	$tpl->enter('matches_');
 
 	if (count($pages) > 5)
@@ -374,7 +379,7 @@ $show_matches = function (array $pages, array $pagination, int $tcount, int $max
 		$tpl->invert	= true;
 	}
 
-	$tpl->offset			= $pagination['offset'] + 1;
+	$tpl->offset			= $offset + 1;
 	$tpl->pagination_text	= $pagination['text'];
 	$tpl->enter('l_');
 
@@ -383,32 +388,39 @@ $show_matches = function (array $pages, array $pagination, int $tcount, int $max
 
 	foreach ($pages as $p)
 	{
-		if (!$this->db->hide_locked || $this->has_access('read', $p['page_id']))
+		$p = Ut::array($p);
+		$page_id = Ut::integer($p['page_id'] ?? 0);
+
+		if (!$this->db->hide_locked || $this->has_access('read', $page_id))
 		{
 			$preview	= '';
 
 			// generate preview
-			if (($o['pages'] || $o['comments']) && $this->has_access('read', $p['page_id']))
+			if ((Ut::flag($o['pages'] ?? false) || Ut::flag($o['comments'] ?? false)) && $this->has_access('read', $page_id))
 			{
-				$preview	= $extract_context($p['body'], $o['target'], $o['use_regex'], $o['padding']);
+				$preview	= $extract_context(
+					Ut::text($p['body'] ?? ''),
+					Ut::text($o['target'] ?? ''),
+					Ut::flag($o['use_regex'] ?? false),
+					Ut::integer($o['padding'] ?? 0));
 			}
 
-			$replace_set[] = $p['page_id'];
+			$replace_set[] = $page_id;
 
 			$tpl->enter('l_');
 
 			$tpl->delim		= $n++;
-			$tpl->link		= $this->link('/' . $p['tag'], '', ($o['title'] ? $p['title'] : $p['tag']), '', false);
-			$tpl->userlink	= $this->user_link($p['user_name'], false, false);
+			$tpl->link		= $this->link('/' . Ut::text($p['tag']), '', Ut::text(($o['title'] ? $p['title'] : $p['tag'])), '', false);
+			$tpl->userlink	= $this->user_link(Ut::nullable_text($p['user_name']), false, false);
 			$tpl->mtime		= $p['modified'];
-			$tpl->psize		= $this->factor_multiples($p['page_size'], 'binary', true, true);
+			$tpl->psize		= $this->factor_multiples(Ut::text($p['page_size']), 'binary', true, true);
 
 			if ($this->db->multilanguage)
 			{
-				$tpl->lang	= '- ' . $p['page_lang'];
+				$tpl->lang	= '- ' . Ut::text($p['page_lang']);
 			}
 
-			$tpl->category	= $this->get_categories($p['page_id'], OBJECT_PAGE);
+			$tpl->category	= $this->get_categories($page_id, OBJECT_PAGE);
 			$tpl->preview	= $preview;
 
 			if ($p['comments'])
@@ -428,8 +440,8 @@ $show_matches = function (array $pages, array $pagination, int $tcount, int $max
 
 	if ($n)
 	{
-		$batch_count	= $tcount > $pagination['perpage']
-			? $pagination['perpage'] . ' / ' . $tcount
+		$batch_count	= $tcount > $perpage
+			? Ut::text($perpage . ' / ') . $tcount
 			: $tcount;
 
 		$tpl->mark_diag		= $this->_t('SearchResults');
@@ -464,12 +476,12 @@ if (!$this->get_user())
 	return;
 }
 
-$categories		= (string)	($_POST['categories']		?? ($_GET['categories']		?? ''));
+$categories		= Ut::text(($_POST['categories']		?? ($_GET['categories']		?? '')));
 $comments		= (bool)	($_POST['comments']			?? ($_GET['comments']		?? 0));
 $pages			= (bool)	($_POST['pages']			?? ($_GET['pages']			?? 0));
 $titles			= (bool)	($_POST['titles']			?? ($_GET['titles']			?? 0));
-$lang			= (string)	($_POST['lang']				?? ($_GET['lang']			?? $lang));
-$page			= (string)	($_POST['page']				?? ($_GET['page']			?? $page));
+$lang			= Ut::text(($_POST['lang']				?? ($_GET['lang']			?? $lang)));
+$page			= Ut::text(($_POST['page']				?? ($_GET['page']			?? $page)));
 
 $max				= is_numeric($max) ? (int) $max : 50;
 
@@ -529,7 +541,7 @@ $o = [
 	'lang'				=> $lang,
 	'msg_target'		=> $msg_target,
 	'options'			=> (bool) $options,
-	'padding'			=> (int) $padding,
+	'padding'			=> Ut::integer($padding),
 	'page'				=> $page,
 	'tag'				=> $tag,
 	'target'			=> $target,
@@ -555,11 +567,12 @@ if ($target)
 	else if (mb_strlen($target) >= 3)
 	{
 		// search for target matches
-		[$pages, $pagination, $tcount] = $search_text($target, $tag, $use_regex, $max, $o['filter']);
+		[$pages, $pagination, $tcount] = $search_text($target, $tag, $use_regex, Ut::integer($max), $o['filter']);
+		$tcount = Ut::integer($tcount);
 
 		if ($pages)
 		{
-			$show_matches($pages, $pagination, $tcount, $max, $o);
+			$show_matches($pages, $pagination, $tcount, Ut::integer($max), $o);
 		}
 		else
 		{

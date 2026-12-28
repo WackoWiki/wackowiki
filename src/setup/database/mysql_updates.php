@@ -15,10 +15,33 @@
 	These are all the updates that need to applied to earlier Wacko version to bring them up to 6.1 specs
 */
 
-$pref		= $config['table_prefix'];
-$charset	= 'DEFAULT CHARSET=' . $config['db_charset'];
-$collation	= 'COLLATE ' . $config['db_collation'];
-$engine		= 'ENGINE=' . $config['db_engine'];
+$mysql_table_prefix = $config['table_prefix'] ?? null;
+if (!is_string($mysql_table_prefix))
+{
+	throw new UnexpectedValueException('The MySQL table prefix must be a string.');
+}
+$pref = $mysql_table_prefix;
+
+$mysql_db_charset = $config['db_charset'] ?? null;
+if (!is_string($mysql_db_charset))
+{
+	throw new UnexpectedValueException('The MySQL database charset must be a string.');
+}
+$charset = 'DEFAULT CHARSET=' . $mysql_db_charset;
+
+$mysql_db_collation = $config['db_collation'] ?? null;
+if (!is_string($mysql_db_collation))
+{
+	throw new UnexpectedValueException('The MySQL database collation must be a string.');
+}
+$collation = 'COLLATE ' . $mysql_db_collation;
+
+$mysql_db_engine = $config['db_engine'] ?? null;
+if (!is_string($mysql_db_engine))
+{
+	throw new UnexpectedValueException('The MySQL database engine must be a string.');
+}
+$engine = 'ENGINE=' . $mysql_db_engine;
 
 // ACL
 

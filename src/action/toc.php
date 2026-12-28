@@ -44,6 +44,14 @@ $page		??= '';
 $start		??= 0;
 $to			??= '';
 
+$from		= Ut::text($from);
+$legend		= Ut::text($legend);
+$nomark		= Ut::flag($nomark);
+$numerate	= Ut::flag($numerate);
+$page		= Ut::text($page);
+$start		= Ut::integer($start);
+$to			= Ut::text($to);
+
 if ($help)
 {
 	$tpl->help	= $this->help($info, 'toc');
@@ -52,13 +60,13 @@ if ($help)
 
 if ($page)
 {
-	$tag		= $this->unwrap_link($page);
+	$tag		= $this->unwrap_link(Ut::text($page));
 	$ppage		= '/' . $tag;
 	$context	= $tag;
 	$_page		= $this->load_page($tag);
 
 	if (!$legend)	$legend = $tag;
-	if ($_page)		$link	= $this->href('', $_page['tag']);
+	if ($_page)		$link	= $this->href('', Ut::nullable_text($_page['tag']));
 }
 else if ($this->formatter_page_id)
 {
@@ -91,24 +99,24 @@ else
 	$link		= '';
 }
 
-if ($start)		$start	= (int) $start;
+if ($start)		$start	= Ut::integer($start);
 if (!$from)		$from	= 'h2';
 if (!$to)		$to		= 'h6';
 
-$start_depth	= (int) $from[1];
-$end_depth		= (int) $to[1];
+$start_depth	= Ut::integer(mb_substr($from, 1, 1));
+$end_depth		= Ut::integer(mb_substr($to, 1, 1));
 
 // 3. output
 if (!$nomark)
 {
 	$tpl->mark			= true;
-	$tpl->mark_cluster	= $this->link($ppage, '', $legend);
+	$tpl->mark_cluster	= $this->link($ppage, '', Ut::text($legend));
 	$tpl->emark			= true;
 }
 
 if ($_page)
 {
-	if (!$this->has_access('read', $_page['page_id']))
+	if (!$this->has_access('read', Ut::integer($_page['page_id'])))
 	{
 		$tpl->message = $this->_t('ReadAccessDenied');
 	}
@@ -125,26 +133,28 @@ if ($_page)
 			for ($i = 0; $i < $toc_len; $i++)
 			{
 				// neither '(p)' nor '(include)'
-				if ($toc[$i][2] < IS_HEADING)
+				$toc_level = Ut::integer($toc[$i][2]);
+
+				if ($toc_level < IS_HEADING)
 				{
 					// normalized depth immersion
-					$toc[$i][4] = $toc[$i][2] - $start_depth + 1;
+					$toc[$i][4] = $toc_level - $start_depth + 1;
 
 					if ($numerate)
 					{
-						$level = $toc[$i][2];
+						$level = $toc_level;
 
 						// if dive deeper, reset the meter for new depths
 						while ($level > $depth)
 						{
 							// uses $start for numbering
-							if ($start && $numbers[$level] == $numbers[1])
+							if ($start && $numbers[Ut::text($level)] == $numbers[1])
 							{
-								$numbers[$level] = $start - 1;
+								$numbers[Ut::text($level)] = $start - 1;
 							}
 							else
 							{
-								$numbers[$level] = 0;
+								$numbers[Ut::text($level)] = 0;
 							}
 
 							$level--;
@@ -189,7 +199,7 @@ if ($_page)
 						$toc[$i][5] = $num;						// toc number, e.g. 2.4.1
 						$toc[$i][6] = $toc[$i][1];				// toc title
 
-						$toc[$i][1] = $num . ' ' . $toc[$i][1];	// toc number + toc title
+						$toc[$i][1] = $num . ' ' . Ut::text($toc[$i][1]);	// toc number + toc title
 
 					}
 					else
@@ -223,7 +233,7 @@ if ($_page)
 			if (isset($toc_item[4]) && $toc_item[4])
 			{
 				// check page level
-				$cur_level = $toc_item[4];
+				$cur_level = Ut::integer($toc_item[4]);
 
 				// indents (sublevels)
 				// levels difference
@@ -289,8 +299,8 @@ if ($_page)
 
 				$tpl->enter('toc_');
 
-				$tpl->href		= $toc_item[3] . '#' . $toc_item[0];
-				$tpl->i_item	= strip_tags($toc_item[6]);
+				$tpl->href		= Ut::text($toc_item[3]) . '#' . Ut::text($toc_item[0]);
+				$tpl->i_item	= strip_tags(Ut::text($toc_item[6]));
 
 				if (!empty($numerate))
 				{
@@ -300,7 +310,7 @@ if ($_page)
 				$tpl->leave(); // toc_
 
 				// re-check page level
-				$prev_level = $toc_item[4];
+				$prev_level = Ut::integer($toc_item[4]);
 
 				$i++;
 			}

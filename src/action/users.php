@@ -34,9 +34,9 @@ if ($help)
 }
 
 // action args:
-$group_id	= (int) ($group_id ?? 0);
+$group_id	= Ut::integer(($group_id ?? 0));
 $logged_in	= $this->get_user();
-$max		= (int) ($max ?? 0);
+$max		= Ut::integer(($max ?? 0));
 $prefix		= $this->prefix;
 $tab_mode	= $_GET['mode'] ?? '';
 
@@ -47,7 +47,7 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 	$this->hide_article_header	= true;
 
 	// does requested user exists?
-	if (!($user = $this->load_user($profile)))
+	if (!($user = $this->load_user(Ut::text($profile))))
 	{
 		$tpl->not_found = Ut::perc_replace($this->_t('UsersNotFound'),
 			$this->href(),
@@ -167,7 +167,7 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 			{
 				// check for errors
 				$error		= '';
-				$pm_size	= strlen($_POST['mail_body']); // bytes!
+				$pm_size	= strlen(Ut::text($_POST['mail_body'])); // bytes!
 
 				// message is too long
 				if ($pm_size > INTERCOM_MAX_SIZE)
@@ -189,10 +189,10 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 				else
 				{
 					// compose message
-					$prefix		= utf8_rtrim(str_replace(['https://www.', 'https://', 'http://www.', 'http://'], '', $this->db->base_url), '/');
+					$prefix		= mb_rtrim(str_replace(['https://www.', 'https://', 'http://www.', 'http://'], '', $this->db->base_url), '/');
 					$msg_id		= date('ymdHi') . '.' . Ut::rand(100000, 999999) . '@' . $prefix;
-					$subject	= (string) ($_POST['mail_subject'] ?? '');
-					$body		= (string) ($_POST['mail_body'] ?? '');
+					$subject	= Ut::text(($_POST['mail_subject'] ?? ''));
+					$body		= Ut::text(($_POST['mail_body'] ?? ''));
 
 					if ($subject === '')
 					{
@@ -205,8 +205,8 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 
 					if ($ref = @$_POST['ref'])
 					{
-						$headers['In-Reply-To']	= '<' . $ref . '>';
-						$headers['References']	= '<' . $ref . '>';
+						$headers['In-Reply-To']	= '<' . Ut::text($ref) . '>';
+						$headers['References']	= '<' . Ut::text($ref) . '>';
 					}
 
 					// send notification
@@ -242,7 +242,7 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 				$tpl->last_last_visit = $user['last_visit'];
 			}
 
-			$tpl->userPage_text	= $home = $this->db->users_page . '/' . $user['user_name'];
+			$tpl->userPage_text	= $home = $this->db->users_page . '/' . Ut::text($user['user_name']);
 			$tpl->userPage_href	= $this->href('', $home);
 			$tpl->groupsPage	= $this->href('', $this->db->groups_page);
 
@@ -256,14 +256,14 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 				{
 					$tpl->enter('pm_');
 
-					$subject	= (string) ($_POST['mail_subject']	?? '');
-					$ref		= (string) ($_POST['ref']			?? '');
-					$body		= (string) ($_POST['mail_body']		?? '');
+					$subject	= Ut::text(($_POST['mail_subject']	?? ''));
+					$ref		= Ut::text(($_POST['ref']			?? ''));
+					$body		= Ut::text(($_POST['mail_body']		?? ''));
 
 					// decompose reply referrer
 					if ($ref0 = @$_GET['ref'])
 					{
-						$ref0 = @gzinflate((string) Ut::http64_decode($ref0)); // suppress ALL errors on parsing user supplied data!
+						$ref0 = @gzinflate((string) Ut::http64_decode(Ut::text($ref0))); // suppress ALL errors on parsing user supplied data!
 
 						if ($ref0 && str_contains($ref0, '@@'))
 						{
@@ -321,13 +321,13 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 			if ($user['total_pages'])
 			{
 				$sort_name	= (isset($_GET['sort']) && $_GET['sort'] == 'name');
-				$pagination	= $this->pagination($user['total_pages'], 10, 'd',
+				$pagination	= $this->pagination(Ut::integer($user['total_pages']), 10, 'd',
 					$profile + ['sort' => ($sort_name? 'name' : 'date'), '#' => 'pages']);
 
 				$pages = $this->db->load_all(
 					'SELECT page_id, owner_id, user_id, tag, title, created, page_lang ' .
 					'FROM ' . $prefix . 'page ' .
-					'WHERE owner_id = ' . (int) $user['user_id'] . ' ' .
+					'WHERE owner_id = ' . Ut::integer($user['user_id']) . ' ' .
 						'AND comment_on_id = 0 ' .
 						'AND deleted <> 1 ' .
 					'ORDER BY ' .
@@ -340,11 +340,12 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 
 				foreach ($pages as $page)
 				{
-					$page_ids[]	= $page['page_id'];
+					$page_id = Ut::integer($page['page_id']);
+					$page_ids[]	= $page_id;
 
 					$this->cache_page($page, true);
-					$this->page_id_cache[$page['tag']] = $page['page_id'];
-					$this->owner_id_cache[$page['page_id']] = $page['owner_id'];
+					$this->page_id_cache[Ut::text($page['tag'])] = $page_id;
+					$this->owner_id_cache[$page_id] = Ut::integer($page['owner_id']);
 				}
 
 				// cache acls
@@ -365,10 +366,10 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 				// pages list itself
 				foreach ($pages as $page)
 				{
-					if (!$this->db->hide_locked || $this->has_access('read', $page['page_id'], $this->get_user_name()))
+					if (!$this->db->hide_locked || $this->has_access('read', Ut::integer($page['page_id']), $this->get_user_name()))
 					{
 						$tpl->pages_li_created	= $page['created'];
-						$tpl->pages_li_link		= $this->link('/' . $page['tag'], '', $page['title'], '', false, true);
+						$tpl->pages_li_link		= $this->link('/' . Ut::text($page['tag']), '', Ut::text($page['title']), '', false, true);
 					}
 				}
 			}
@@ -381,13 +382,13 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 			if ($user['total_revisions'])
 			{
 				$sort_modified	= (isset($_GET['sort']) && $_GET['sort'] == 'modified');
-				$pagination		= $this->pagination($user['total_pages'], 10, 'e',
+				$pagination		= $this->pagination(Ut::integer($user['total_pages']), 10, 'e',
 					$profile + ['sort' => ($sort_modified? 'modified' : ''), '#' => 'changes']);
 
 				$pages = $this->db->load_all(
 					'SELECT page_id, owner_id, user_id, tag, title, modified, page_lang, edit_note ' .
 					'FROM ' . $prefix . 'page ' .
-					'WHERE user_id = ' . (int) $user['user_id'] . ' ' .
+					'WHERE user_id = ' . Ut::integer($user['user_id']) . ' ' .
 						'AND comment_on_id = 0 ' .
 						'AND deleted <> 1 ' .
 					'ORDER BY ' .
@@ -400,11 +401,12 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 
 				foreach ($pages as $page)
 				{
-					$page_ids[]	= $page['page_id'];
+					$page_id = Ut::integer($page['page_id']);
+					$page_ids[]	= $page_id;
 
 					$this->cache_page($page, true);
-					$this->page_id_cache[$page['tag']] = $page['page_id'];
-					$this->owner_id_cache[$page['page_id']] = $page['owner_id'];
+					$this->page_id_cache[Ut::text($page['tag'])] = $page_id;
+					$this->owner_id_cache[$page_id] = Ut::integer($page['owner_id']);
 				}
 
 				// cache acls
@@ -427,10 +429,10 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 				// pages list itself
 				foreach ($pages as $page)
 				{
-					if (!$this->db->hide_locked || $this->has_access('read', $page['page_id'], $this->get_user_name()))
+					if (!$this->db->hide_locked || $this->has_access('read', Ut::integer($page['page_id']), $this->get_user_name()))
 					{
 						$tpl->li_modified	= $page['modified'];
-						$tpl->li_link		= $this->link('/' . $page['tag'], '', $page['title'], '', false, true);
+						$tpl->li_link		= $this->link('/' . Ut::text($page['tag']), '', Ut::text($page['title']), '', false, true);
 
 						if ($page['edit_note'])
 						{
@@ -455,14 +457,14 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 
 				if ($user['total_comments'])
 				{
-					$pagination = $this->pagination($user['total_comments'], 10, 'c', $profile + ['#' => 'comments']);
+					$pagination = $this->pagination(Ut::integer($user['total_comments']), 10, 'c', $profile + ['#' => 'comments']);
 					$tpl->c_pagination_text = $pagination['text'];
 
 					$comments = $this->db->load_all(
 						'SELECT c.page_id, c.owner_id, c.user_id, c.tag, c.title, c.created, c.comment_on_id, c.page_lang, p.title AS page_title, p.tag AS page_tag, p.owner_id AS page_owner_id ' .
 						'FROM ' . $prefix . 'page c ' .
 							'LEFT JOIN ' . $prefix . 'page p ON (c.comment_on_id = p.page_id) ' .
-						'WHERE c.owner_id = ' . (int) $user['user_id'] . ' ' .
+						'WHERE c.owner_id = ' . Ut::integer($user['user_id']) . ' ' .
 							'AND c.comment_on_id <> 0 ' .
 							'AND c.deleted <> 1 ' .
 							'AND p.deleted <> 1 ' .
@@ -473,12 +475,14 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 
 					foreach ($comments as $comment)
 					{
-						$page_ids[]	= $comment['comment_on_id'];	// page
-						$page_ids[]	= $comment['page_id'];			// comment
+						$comment_on_id	= Ut::integer($comment['comment_on_id']);
+						$comment_id		= Ut::integer($comment['page_id']);
+						$page_ids[]	= $comment_on_id;	// page
+						$page_ids[]	= $comment_id;		// comment
 
 						$this->cache_page($comment, true);
-						$this->page_id_cache[$comment['tag']] = $comment['page_id'];
-						$this->owner_id_cache[$comment['comment_on_id']] = $comment['page_owner_id'];
+						$this->page_id_cache[Ut::text($comment['tag'])] = $comment_id;
+						$this->owner_id_cache[$comment_on_id] = Ut::integer($comment['page_owner_id']);
 					}
 
 					// cache acls
@@ -487,10 +491,10 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 					// comments list itself
 					foreach ($comments as $comment)
 					{
-						if (!$this->db->hide_locked || $this->has_access('read', $comment['comment_on_id'], $this->get_user_name()))
+						if (!$this->db->hide_locked || $this->has_access('read', Ut::integer($comment['comment_on_id']), $this->get_user_name()))
 						{
 							$tpl->c_li_created	= $comment['created'];
-							$tpl->c_li_link		= $this->link('/' . $comment['tag'], '', $comment['title'], $comment['page_tag'], false, true);
+							$tpl->c_li_link		= $this->link('/' . Ut::text($comment['tag']), '', Ut::text($comment['title']), Ut::text($comment['page_tag']), false, true);
 						}
 					}
 				}
@@ -518,7 +522,7 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 
 					if ($user['total_uploads'])
 					{
-						$pagination = $this->pagination($user['total_uploads'], 10, 'u', $profile + ['#' => 'uploads']);
+						$pagination = $this->pagination(Ut::integer($user['total_uploads']), 10, 'u', $profile + ['#' => 'uploads']);
 
 						$tpl->u_u2_pagination_text = $pagination['text'];
 
@@ -526,7 +530,7 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 							'SELECT f.file_id, f.page_id, f.user_id, f.file_name, f.file_description, f.created, f.file_size, f.file_lang, p.owner_id, p.tag file_on_page, p.title file_on_title ' .
 							'FROM ' . $prefix . 'file f ' .
 								'LEFT JOIN ' . $prefix . 'page p ON (f.page_id = p.page_id) ' .
-							'WHERE f.user_id = ' . (int) $user['user_id'] . ' ' .
+							'WHERE f.user_id = ' . Ut::integer($user['user_id']) . ' ' .
 								'AND f.deleted <> 1 ' .
 							// "AND p.deleted <> 1 " .
 							'ORDER BY f.created DESC ' .
@@ -536,13 +540,15 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 
 						foreach ($files as $file)
 						{
-							if ($file['page_id'] && ! in_array($file['page_id'], $page_ids))
+							$file_page_id = Ut::integer($file['page_id']);
+
+							if ($file_page_id && !in_array($file_page_id, $page_ids, true))
 							{
-								$page_ids[]	= $file['page_id'];
+								$page_ids[]	= $file_page_id;
 
 								#$this->cache_page($file, true);
-								$this->page_id_cache[$file['file_on_page']] = $file['page_id'];
-								$this->owner_id_cache[$file['page_id']] = $file['owner_id'];
+								$this->page_id_cache[Ut::text($file['file_on_page'])] = $file_page_id;
+								$this->owner_id_cache[$file_page_id] = Ut::integer($file['owner_id']);
 							}
 						}
 
@@ -554,22 +560,22 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 						{
 							if (!$this->db->hide_locked
 								|| !$file['page_id']
-								|| $this->has_access('read', $file['page_id']))
+								|| $this->has_access('read', Ut::integer($file['page_id'])))
 							{
 								if (($file_description = $file['file_description']) !== '')
 								{
-									$file_description = ' <span class="editnote">[' . $file_description . ']</span>';
+									$file_description = ' <span class="editnote">[' . Ut::text($file_description) . ']</span>';
 								}
 
-								preg_match('/^[^\/]+/u', ($file['file_on_page'] ?? ''), $sub_tag);
+								preg_match('/^[^\/]+/u', Ut::text(($file['file_on_page'] ?? '')), $sub_tag);
 
 								// TODO needs to be redone, moving to tpl
 								if ($file['page_id']) // !$global
 								{
-									$path2		= '_file:/' . $file['file_on_page'] . '/';
+									$path2		= '_file:/' . Ut::text($file['file_on_page']) . '/';
 									$on_tag		= $file['file_on_page'];
 									$on_page	= $this->_t('To') . ' ' .
-												  $this->link('/' . $file['file_on_page'], '', $file['file_on_title'], '', false, true) .
+												  $this->link('/' . Ut::text($file['file_on_page']), '', Ut::text($file['file_on_title']), '', false, true) .
 												  ' ' . NBSP . NBSP . '<span title="' . $this->_t('Cluster') . '">→ ' . ($sub_tag[0] ?? '');
 								}
 								else
@@ -581,7 +587,7 @@ if (!$group_id && ($profile = @$_REQUEST['profile'])) // not GET, so personal me
 
 								$tpl->u_u2_li_created	= $file['created'];
 								# $tpl->u_u2_li_link	= $this->link($path2 . $upload['file_name'], '', Ut::shorten_string($upload['file_name']), '', false, true);
-								$tpl->u_u2_li_link		= '<a href="' . $this->href('filemeta', $on_tag, ['m' => 'show', 'file_id' => (int) $file['file_id']]) . '">' . Ut::shorten_string($file['file_name']) . '</a>';
+								$tpl->u_u2_li_link		= '<a href="' . $this->href('filemeta', Ut::nullable_text($on_tag), ['m' => 'show', 'file_id' => Ut::integer($file['file_id'])]) . '">' . Ut::shorten_string(Ut::text($file['file_name'])) . '</a>';
 								$tpl->u_u2_li_onpage	= $on_page;
 								$tpl->u_u2_li_descr		= $file_description;
 							}
@@ -613,7 +619,7 @@ else
 	// $param is passed to the pagination links
 	$sql_where	= '';
 	$sql_order	= '';
-	$_user		= Ut::strip_spaces((string) @$_GET['user']);
+	$_user		= Ut::strip_spaces(Ut::text(@$_GET['user']));
 	$params		= [];
 
 	if ($_user !== '')
@@ -701,7 +707,7 @@ else
 		}
 	}
 
-	$pagination = $this->pagination($count['n'], $max, 'p', $params);
+	$pagination = $this->pagination(Ut::integer($count['n'] ?? 0), $max, 'p', $params);
 
 	// collect data
 	$users = $this->db->load_all(
@@ -717,7 +723,7 @@ else
 	// change sorting order navigation bar
 	$sort_link = function ($sort, $text) use ($params, &$tpl)
 	{
-		$tpl->s_what	= $this->_t($text);
+		$tpl->s_what	= $this->_t(Ut::text($text));
 		$order			= 'desc';
 
 		if (($params['sort'] ?? '') == $sort)
@@ -763,7 +769,7 @@ else
 		foreach ($users as $user)
 		{
 			$tpl->user = $user;
-			$tpl->link = $this->user_link($user['user_name'], true, false);
+			$tpl->link = $this->user_link(Ut::nullable_text($user['user_name']), true, false);
 
 			if ($logged_in)
 			{

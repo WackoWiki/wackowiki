@@ -237,7 +237,7 @@ require_once __DIR__ . '/mailconfiguration.php';
  * @property int	$pwd_char_classes              The value of the configuration.
  * @property int	$pwd_min_chars                 The value of the configuration.
  * @property int	$pwd_unlike_login              The value of the configuration.
- * @property int	$query_log                     The value of the configuration.
+ * @property list<array{string, float, int, string}>	$query_log	The trace of the queries of the request.
  * @property int	$referrer_policy               The value of the configuration.
  * @property int	$referrers_purge_time          The value of the configuration.
  * @property int	$registration_delay            The value of the configuration.
@@ -312,7 +312,7 @@ require_once __DIR__ . '/mailconfiguration.php';
  * @property mixed	$wacko_patchlevel              The value of the configuration.
  * @implements ArrayAccess<string, mixed>
  */
-class Settings extends Dbal implements ArrayAccess, MailConfiguration
+class Settings extends Dbal implements ArrayAccess, DiagnosticsConfiguration, MailConfiguration
 {
 	/**
 	 * The keys of the configuration that the wiki has changed.
@@ -345,7 +345,14 @@ class Settings extends Dbal implements ArrayAccess, MailConfiguration
 			&& ($text = file_get_contents($this->cachefile))
 			&& is_array($cached = Ut::unserialize($text)))
 		{
-			$this->config = $cached;
+			$config = [];
+
+			foreach ($cached as $name => $value)
+			{
+				$config[(string) $name] = $value;
+			}
+
+			$this->config = $config;
 		}
 		else
 		{
@@ -401,7 +408,12 @@ class Settings extends Dbal implements ArrayAccess, MailConfiguration
 
 				foreach ($result as $row)
 				{
-					$this->config[$row['config_name']] = $row['config_value'];
+					$name = Ut::text($row['config_name'] ?? null);
+
+					if ($name !== '')
+					{
+						$this->config[$name] = $row['config_value'] ?? null;
+					}
 				}
 
 				// retrieving system user ID from db
@@ -429,22 +441,33 @@ class Settings extends Dbal implements ArrayAccess, MailConfiguration
 
 				$this->groups	= [];
 				$ug				= [];
+				$groups			= [];
 
 				foreach ($result as $row)
 				{
-					// groups array
-					$this->config['groups'][$row['group_name']][] = $row['user_id'];
+					$group = Ut::text($row['group_name'] ?? null);
 
-					$ug[$row['group_name']][] = $row['user_name'];
+					if ($group === '')
+					{
+						continue;
+					}
+
+					$groups[$group][]	= Ut::integer($row['user_id'] ?? null);
+					$ug[$group][]		= Ut::text($row['user_name'] ?? null);
 				}
+
+				$this->config['groups'] = $groups;
 
 				// legacy for ACL list
 				$this->aliases = [];
+				$aliases = [];
 
 				foreach ($ug as $group => $members)
 				{
-					$this->config['aliases'][$group] = implode('\n', $members);
+					$aliases[$group] = implode('\n', $members);
 				}
+
+				$this->config['aliases'] = $aliases;
 
 				$prefix = '';
 
@@ -465,7 +488,7 @@ class Settings extends Dbal implements ArrayAccess, MailConfiguration
 				// cache to file
 				if ($this->wacko_version == WACKO_VERSION)
 				{
-					ksort($this->config, SORT_STRING);
+					uksort($this->config, static fn (string $left, string $right): int => strcmp($left, $right));
 					$text = Ut::serialize($this->config, JSON_PRETTY_PRINT);
 					// unable to write cache file considered are 'turn config caching off' feature
 					@file_put_contents($this->cachefile, $text);
@@ -495,6 +518,24 @@ class Settings extends Dbal implements ArrayAccess, MailConfiguration
 	public function steal_config(): array
 	{
 		return $this->config;
+	}
+
+	#[\Override]
+	public function diagnostic_query_time(): float
+	{
+		return $this->query_time;
+	}
+
+	#[\Override]
+	public function diagnostic_query_log(): array
+	{
+		return $this->query_log;
+	}
+
+	#[\Override]
+	public function clear_diagnostic_query_log(): void
+	{
+		$this->query_log = [];
 	}
 
 	public function rebase_url(): void
@@ -623,7 +664,7 @@ class Settings extends Dbal implements ArrayAccess, MailConfiguration
 				// The id of the row is given by the database. SQLite keeps
 				// the id that is written, a row of the configuration with
 				// the id 0 would break the next row with a new key.
-				$values[]				= "(" . $this->q($name) . ", " . $this->q((string) $value) . ")";
+				$values[]				= "(" . $this->q($name) . ", " . $this->q(Ut::text($value)) . ")";
 				$this->config[$name]	= $value;
 
 				unset($this->changed[$name]);
@@ -696,9 +737,9 @@ class Settings extends Dbal implements ArrayAccess, MailConfiguration
 		// The webserver of a wiki always has these values. The wiki runs
 		// outside a web request too (the tools of the administrator), the
 		// values are optional there.
-		$server_port	= (string) ($_SERVER['SERVER_PORT'] ?? '');
-		$server_name	= (string) ($_SERVER['SERVER_NAME'] ?? '');
-		$script_name	= (string) ($_SERVER['SCRIPT_NAME'] ?? '');
+		$server_port	= Ut::text($_SERVER['SERVER_PORT'] ?? null);
+		$server_name	= Ut::text($_SERVER['SERVER_NAME'] ?? null);
+		$script_name	= Ut::text($_SERVER['SCRIPT_NAME'] ?? null);
 
 		$base_url = ($server_port == 443
 				? 'https'

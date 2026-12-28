@@ -22,7 +22,7 @@ use Phiki\Phiki;
 use Phiki\Grammar\Grammar;
 use Phiki\Theme\Theme;
 
-$lang_input = strtolower(trim($options['_default'] ?? 'text'));
+$lang_input = strtolower(trim(Ut::text($options['_default'] ?? 'text')));
 
 // 1. Static common aliases (fast lookup)
 $grammar = match($lang_input) {
@@ -68,7 +68,7 @@ $grammar = match($lang_input) {
 };
 
 $line_numbers	= isset($options['numbers']);
-$start_line		= max(1, (int)($options['start'] ?? 1));
+$start_line		= max(1, Ut::integer($options['start'] ?? 1));
 
 try {
 	$phiki = new Phiki();

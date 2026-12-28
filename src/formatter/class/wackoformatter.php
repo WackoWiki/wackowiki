@@ -470,9 +470,11 @@ class WackoFormatter
 			$result = $wacko->_format($code, 'highlight/' . $formatter, $params);
 
 			// add wrapper
-			if (isset($params['wrapper']) && ($params['wrapper'] != 'none'))
+			$wrapper_name = Ut::text($params['wrapper'] ?? '');
+
+			if ($wrapper_name !== '' && $wrapper_name != 'none')
 			{
-				$wrapper			= 'wrapper_' . $params['wrapper'];
+				$wrapper			= 'wrapper_' . $wrapper_name;
 				$params['wrapper']	= ''; // no recursion
 				$result				= $wacko->_format(trim($result), 'highlight/' . $wrapper, $params);
 			}
@@ -551,7 +553,12 @@ class WackoFormatter
 		}
 		else if (isset($wacko->page['page_id']))
 		{
-			$this->page_id = $wacko->page['page_id'];
+			$page_id = $wacko->page['page_id'];
+
+			if (is_int($page_id) || (is_string($page_id) && ctype_digit($page_id)))
+			{
+				$this->page_id = $page_id;
+			}
 		}
 
 		if (!$this->page_id || $wacko->new_comment)
@@ -1733,10 +1740,10 @@ class WackoFormatter
 			&& (in_array($wacko->method, ['addcomment', 'edit', 'show']) || $wacko->db->ap_mode))
 		{
 			$wacko->section_count++;
-			$section_tag = $wacko->section_tag
+			$section_tag = Ut::text($wacko->section_tag
 							?? (isset($wacko->page['comment_on_id']) && $wacko->page['comment_on_id']
 								? $wacko->page['tag']
-								: '');
+								: ''));
 
 			// non-static section edit link via action
 			$section_edit =
@@ -1831,33 +1838,11 @@ class WackoFormatter
 	/**
 	 * Split an URL into its components.
 	 *
-	 * Uses the URI extension (PHP 8.5) when it is available, otherwise parse_url().
-	 *
 	 * @param string $url
 	 * @return array{scheme?: string, host?: string, port?: int}|null
 	 */
 	private function url_parts(string $url): ?array
 	{
-		// PHP 8.5 URI extension
-		if (class_exists('\Uri\WhatWg\Uri'))
-		{
-			try
-			{
-				$uri = \Uri\WhatWg\Uri::parse($url);
-
-				return [
-					'scheme'	=> $uri->getScheme(),
-					'host'		=> $uri->getHost(),
-					'port'		=> $uri->getPort(),
-				];
-			}
-			catch (\Throwable $e)
-			{
-				return null;
-			}
-		}
-
-		// fallback for PHP < 8.5
 		$parts = parse_url($url);
 
 		return $parts === false ? null : $parts;

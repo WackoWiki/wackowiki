@@ -30,6 +30,10 @@ $max		??= null;
 $profile	??= ''; // user action
 $title		??= 0;
 
+$max		= $max !== null ? Ut::integer($max) : null;
+$profile	= is_string($profile) ? $profile : '';
+$title		= Ut::integer($title);
+
 if ($help)
 {
 	$tpl->help	= $this->help($info, 'mychangeswatches');
@@ -60,7 +64,7 @@ if ($user_id = $this->get_user_id())
 
 	if (!$count) return;
 
-	$pagination = $this->pagination($count['n'], $max, 'p', $profile);
+	$pagination = $this->pagination(Ut::integer($count['n']), $max, 'p', $profile);
 
 	$pages = $this->db->load_all(
 		'SELECT p.page_id, p.tag, p.title, p.modified, p.edit_note, p.user_id, u.user_name ' .
@@ -76,7 +80,7 @@ if ($user_id = $this->get_user_id())
 			$this->db->sql_query(
 				'UPDATE ' . $prefix . 'watch SET ' .
 					'watch_time = ' . $this->db->utc_dt() . ' ' .
-				'WHERE page_id = ' . (int) $page['page_id'] . ' ' .
+				'WHERE page_id = ' . Ut::integer($page['page_id']) . ' ' .
 					'AND user_id = ' . (int) $user_id);
 		}
 
@@ -88,10 +92,12 @@ if ($user_id = $this->get_user_id())
 
 	if ($pages)
 	{
+		$page_ids = [];
+
 		foreach ($pages as $page)
 		{
 			$this->cache_page($page, true);
-			$page_ids[]	= $page['page_id'];
+			$page_ids[]	= Ut::integer($page['page_id']);
 		}
 
 		$this->preload_acl($page_ids);
@@ -101,21 +107,23 @@ if ($user_id = $this->get_user_id())
 
 		foreach ($pages as $page)
 		{
-			if (!$this->db->hide_locked || $this->has_access('read', $page['page_id']))
+			if (!$this->db->hide_locked || $this->has_access('read', Ut::integer($page['page_id'])))
 			{
 				$text = $title ? $page['title'] : $page['tag'];
 				$alt  = $title ? $page['tag'] : $page['title'];
 
-				$this->sql2datetime($page['modified'], $day, $time);
+				$day = '';
+				$time = '';
+				$this->sql2datetime(Ut::text($page['modified']), $day, $time);
 
 				if ($day != $cur_day)
 				{
 					$tpl->day = $cur_day = $day;
 				}
 
-				$tpl->l_link	= $this->compose_link_to_page($page['tag'], '', $text, $alt);
-				$tpl->l_user	= $this->user_link($page['user_name'], true, false);
-				$tpl->l_t_time	= $this->compose_link_to_page($page['tag'], 'revisions', $time, $this->_t('RevisionTip'));
+				$tpl->l_link	= $this->compose_link_to_page(Ut::nullable_text($page['tag']), '', Ut::text($text), Ut::text($alt));
+				$tpl->l_user	= $this->user_link(Ut::nullable_text($page['user_name']), true, false);
+				$tpl->l_t_time	= $this->compose_link_to_page(Ut::nullable_text($page['tag']), 'revisions', $time, $this->_t('RevisionTip'));
 
 				if ($page['edit_note'])
 				{

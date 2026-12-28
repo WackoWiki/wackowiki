@@ -16,7 +16,7 @@
 	interrupted request without applying the same schema change twice.
 */
 
-$pref = $config['table_prefix'];
+$pref = Ut::text($config['table_prefix'] ?? '');
 
 // ACL
 

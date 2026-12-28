@@ -31,7 +31,8 @@ if ($help)
 if ($this->get_user_name())
 {
 	$mode_selector	= 'mode';
-	$mode			= $_GET[$mode_selector] ?? '';
+	$requested_mode	= $_GET[$mode_selector] ?? '';
+	$mode			= is_string($requested_mode) ? $requested_mode : '';
 
 	// navigation
 	$tabs	= [

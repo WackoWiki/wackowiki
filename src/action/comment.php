@@ -35,6 +35,7 @@ if ($help)
 	return;
 }
 
+$page	= Ut::text($page);
 $tag	= $page ? $this->unwrap_link($page) : $this->tag;
 
 $tpl->href	= $this->href('', $tag, ['show_comments' => 1, '#' => 'header-comments']);

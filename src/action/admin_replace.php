@@ -10,6 +10,49 @@ if (!defined('IN_WACKO'))
  *
  * @var Wacko                      $this
  * @var \Templatest\TemplatestUser $tpl
+ *
+ * @phpstan-type ReplacePage array{
+ *     page_id: int,
+ *     owner_id: int,
+ *     user_id: int,
+ *     tag: string,
+ *     title: string,
+ *     created: string,
+ *     modified: string,
+ *     body: string,
+ *     comment_on_id: int,
+ *     page_lang: string,
+ *     page_size: int,
+ *     comments: int,
+ *     user_name: string|null,
+ *     owner_name: string|null
+ * }
+ * @phpstan-type ReplaceFilter array{
+ *     category_ids: list<int>,
+ *     comments: bool,
+ *     lang: string,
+ *     pages: bool,
+ *     titles: bool
+ * }
+ * @phpstan-type ReplaceOptions array{
+ *     edit_comments: bool,
+ *     edit_note: string,
+ *     edit_pages: bool,
+ *     edit_titles: bool,
+ *     filter: ReplaceFilter,
+ *     lang: string,
+ *     minor_edit: bool,
+ *     msg_replacement: string,
+ *     msg_target: string,
+ *     options: bool,
+ *     padding: int,
+ *     page: string,
+ *     replacement: string,
+ *     tag: string,
+ *     target: string,
+ *     title: bool,
+ *     use_regex: bool
+ * }
  */
 
 /*
@@ -38,17 +81,89 @@ Options:
 	[max=Number]
 EOD;
 
-// functions
-$search_text = function ($target, $tag, $use_regex, $limit, $filter = [], $deleted = false)
+/**
+ * @param array<string, mixed> $row
+ * @return ReplacePage
+ */
+$action_result_row = static function (array $row): array
 {
-	/**
-	 * @var array{category_ids?: list<string>, comments?: bool, lang?: string, pages?: bool, titles?: bool} $filter
-	 */
-	$category_ids	= $filter['category_ids'] ?? null;
-	$lang			= $filter['lang'] ?? null;
-	$comments		= $filter['comments'] ?? null;
-	$pages			= $filter['pages'] ?? null;
-	$titles			= $filter['titles'] ?? null;
+	return [
+		'page_id'		=> Ut::integer($row['page_id'] ?? null),
+		'owner_id'		=> Ut::integer($row['owner_id'] ?? null),
+		'user_id'		=> Ut::integer($row['user_id'] ?? null),
+		'tag'			=> Ut::text($row['tag'] ?? null),
+		'title'			=> Ut::text($row['title'] ?? null),
+		'created'		=> Ut::text($row['created'] ?? null),
+		'modified'		=> Ut::text($row['modified'] ?? null),
+		'body'			=> Ut::text($row['body'] ?? null),
+		'comment_on_id'	=> Ut::integer($row['comment_on_id'] ?? null),
+		'page_lang'		=> Ut::text($row['page_lang'] ?? null),
+		'page_size'		=> Ut::integer($row['page_size'] ?? null),
+		'comments'		=> Ut::integer($row['comments'] ?? null),
+		'user_name'		=> Ut::nullable_text($row['user_name'] ?? null),
+		'owner_name'		=> Ut::nullable_text($row['owner_name'] ?? null),
+	];
+};
+
+$normalize_filter = static function (array $filter): array
+{
+	$category_ids = [];
+
+	foreach (Ut::array($filter['category_ids'] ?? null) as $category_id)
+	{
+		$category_ids[] = Ut::integer($category_id);
+	}
+
+	return [
+		'category_ids'	=> $category_ids,
+		'comments'		=> Ut::flag($filter['comments'] ?? null),
+		'lang'			=> Ut::text($filter['lang'] ?? null),
+		'pages'			=> Ut::flag($filter['pages'] ?? null),
+		'titles'		=> Ut::flag($filter['titles'] ?? null),
+	];
+};
+
+$normalize_options = static function (array $options) use ($normalize_filter): array
+{
+	return [
+		'edit_comments'	=> Ut::flag($options['edit_comments'] ?? null),
+		'edit_note'		=> Ut::text($options['edit_note'] ?? null),
+		'edit_pages'		=> Ut::flag($options['edit_pages'] ?? null),
+		'edit_titles'	=> Ut::flag($options['edit_titles'] ?? null),
+		'filter'			=> $normalize_filter(Ut::array($options['filter'] ?? null)),
+		'lang'			=> Ut::text($options['lang'] ?? null),
+		'minor_edit'		=> Ut::flag($options['minor_edit'] ?? null),
+		'msg_replacement'	=> Ut::text($options['msg_replacement'] ?? null),
+		'msg_target'		=> Ut::text($options['msg_target'] ?? null),
+		'options'		=> Ut::flag($options['options'] ?? null),
+		'padding'		=> Ut::integer($options['padding'] ?? null),
+		'page'			=> Ut::text($options['page'] ?? null),
+		'replacement'	=> Ut::text($options['replacement'] ?? null),
+		'tag'			=> Ut::text($options['tag'] ?? null),
+		'target'		=> Ut::text($options['target'] ?? null),
+		'title'			=> Ut::flag($options['title'] ?? null),
+		'use_regex'		=> Ut::flag($options['use_regex'] ?? null),
+	];
+};
+
+/**
+ * @param string			$target
+ * @param string			$tag
+ * @param bool			$use_regex
+ * @param int				$limit
+ * @param ReplaceFilter	$filter
+ * @param bool			$deleted
+ *
+ * @return array{0: list<ReplacePage>, 1: array{offset: int, text: string|false, limit: string, perpage: int}, 2: int}
+ */
+$search_text = function (string $target, string $tag, bool $use_regex, int $limit, array $filter = [], bool $deleted = false) use ($action_result_row, $normalize_filter)
+{
+	$filter			= $normalize_filter($filter);
+	$category_ids	= $filter['category_ids'];
+	$lang			= $filter['lang'];
+	$comments		= $filter['comments'];
+	$pages			= $filter['pages'];
+	$titles			= $filter['titles'];
 	$prefix			= $this->prefix;
 	$match			= '';
 
@@ -118,15 +233,16 @@ $search_text = function ($target, $tag, $use_regex, $limit, $filter = [], $delet
 					: 'AND a.deleted <> 1 ')) .
 		' ';
 
-	$count = $this->db->load_single(
+	$count_row = $this->db->load_single(
 		'SELECT COUNT(a.page_id) AS n ' .
 		'FROM ' . $prefix . 'page a ' .
 		$selector, true) ?? [];
+	$count = Ut::integer($count_row['n'] ?? 0);
 
-	$pagination = $this->pagination($count['n'], $limit);
+	$pagination = $this->pagination($count, $limit);
 
 	// load search results
-	$results = $this->db->load_all(
+	$result_rows = $this->db->load_all(
 		'SELECT a.page_id, a.owner_id, a.user_id, a.tag, a.title, a.created, a.modified, a.body, a.comment_on_id, a.page_lang, a.page_size, a.comments,
 			u.user_name, o.user_name as owner_name ' .
 		'FROM ' . $prefix . 'page a ' .
@@ -135,12 +251,16 @@ $search_text = function ($target, $tag, $use_regex, $limit, $filter = [], $delet
 		$selector .
 		'ORDER BY a.tag ' .
 		$pagination['limit']);
+	$results = [];
+	$page_ids = [];
 
-	foreach ($results as $result)
+	foreach ($result_rows as $result)
 	{
-		$this->cache_page($result, true);
-		$page_ids[] = $result['page_id'];
-		$this->page_id_cache[$result['tag']] = $result['page_id'];
+		$page = $action_result_row($result);
+		$results[] = $page;
+		$this->cache_page($page, true);
+		$page_ids[] = $page['page_id'];
+		$this->page_id_cache[$page['tag']] = $page['page_id'];
 	}
 
 	if (!empty($page_ids))
@@ -149,10 +269,10 @@ $search_text = function ($target, $tag, $use_regex, $limit, $filter = [], $delet
 		$this->preload_categories($page_ids);
 	}
 
-	return [$results, $pagination, $count['n']];
+	return [$results, $pagination, $count];
 };
 
-$replace_text = function ($target, $replacement, $text, $use_regex)
+$replace_text = function (string $target, string $replacement, string $text, bool $use_regex): string|false
 {
 	if ($use_regex)
 	{
@@ -163,7 +283,7 @@ $replace_text = function ($target, $replacement, $text, $use_regex)
 		$new_text = str_replace($target, $replacement, $text, $num_matches);
 	}
 
-	if ($num_matches > 0)
+	if ($new_text !== null && $num_matches > 0)
 	{
 		return $new_text;
 	}
@@ -180,7 +300,7 @@ $replace_text = function ($target, $replacement, $text, $use_regex)
 	return false;
 };
 
-$space_to_nbsp = function ($message)
+$space_to_nbsp = function (string $message): string
 {
 	$msg = Ut::html($message);
 
@@ -195,7 +315,7 @@ $space_to_nbsp = function ($message)
  * Remove bytes that represent an incomplete Unicode character
  * at the end of string (e.g. bytes of the char are missing)
  */
-$remove_bad_char_last = function ($string)
+$remove_bad_char_last = function (string $string): string
 {
 	if ($string != '')
 	{
@@ -225,7 +345,7 @@ $remove_bad_char_last = function ($string)
  * Remove bytes that represent an incomplete Unicode character
  * at the start of string (e.g. bytes of the char are missing)
  */
-$remove_bad_char_first = function ($string)
+$remove_bad_char_first = function (string $string): string
 {
 	if ($string != '')
 	{
@@ -234,7 +354,7 @@ $remove_bad_char_first = function ($string)
 		if ($char >= 0x80 && $char < 0xc0)
 		{
 			// chopped in the middle of a character; remove the whole thing
-			$string = preg_replace('/^[\x80-\xbf]+/', '', $string);
+			$string = preg_replace('/^[\x80-\xbf]+/', '', $string) ?? $string;
 		}
 	}
 
@@ -245,7 +365,7 @@ $remove_bad_char_first = function ($string)
  * Truncate a string to a specified length in bytes, appending an optional
  * string (e.g. for ellipsis)
  */
-$truncate_string = function ($string, $length = 80, $ellipsis = '...') use ($remove_bad_char_first, $remove_bad_char_last)
+$truncate_string = function (string $string, int $length = 80, string $ellipsis = '...') use ($remove_bad_char_first, $remove_bad_char_last): string
 {
 	if (strlen($string) <= abs($length))
 	{
@@ -273,7 +393,7 @@ $truncate_string = function ($string, $length = 80, $ellipsis = '...') use ($rem
 	return $string;
 };
 
-$extract_context = function ($text, $target, $use_regex = false, $padding = 40) use ($space_to_nbsp, $truncate_string)
+$extract_context = function (string $text, string $target, bool $use_regex = false, int $padding = 40) use ($space_to_nbsp, $truncate_string): string
 {
 	// get all indexes
 	if ($use_regex)
@@ -345,8 +465,12 @@ $extract_context = function ($text, $target, $use_regex = false, $padding = 40) 
 	return $context;
 };
 
-$search_form = function (array $o) use ($tpl)
+/**
+ * @param ReplaceOptions $o
+ */
+$search_form = function (array $o) use ($tpl, $normalize_options)
 {
+	$o					= $normalize_options($o);
 	$category_ids		= $o['filter']['category_ids'];
 
 	$tpl->enter('search_');
@@ -404,8 +528,23 @@ $search_form = function (array $o) use ($tpl)
 	$tpl->leave(); // search_
 };
 
-$select_form = function ($pages, $pagination, $tcount, $max, array $o) use ($tpl, $search_text, $extract_context)
+/**
+ * @param list<ReplacePage> $pages
+ * @param array{offset: int, text: string|false, limit: string, perpage: int} $pagination
+ * @param int $tcount
+ * @param int $max
+ * @param ReplaceOptions $o
+ */
+$select_form = function (array $pages, array $pagination, int $tcount, int $max, array $o) use ($tpl, $search_text, $extract_context, $normalize_options, $action_result_row)
 {
+	$o					= $normalize_options($o);
+	$pagination			= [
+		'offset'	=> Ut::integer($pagination['offset'] ?? null),
+		'text'		=> Ut::nullable_text($pagination['text'] ?? null),
+		'limit'		=> Ut::text($pagination['limit'] ?? null),
+		'perpage'	=> Ut::integer($pagination['perpage'] ?? null),
+	];
+
 	$tpl->enter('select_');
 
 	$tpl->replace		= true;
@@ -459,8 +598,15 @@ $select_form = function ($pages, $pagination, $tcount, $max, array $o) use ($tpl
 
 	$n	= 0;
 
-	foreach ($pages as $n => $p)
+	foreach (Ut::array($pages) as $n => $raw_page)
 	{
+		if (!is_array($raw_page))
+		{
+			continue;
+		}
+
+		$p = $action_result_row(Ut::string_array($raw_page));
+
 		if (!$this->db->hide_locked || $this->has_access('read', $p['page_id']))
 		{
 			$tpl->delim = $n++;
@@ -473,6 +619,7 @@ $select_form = function ($pages, $pagination, $tcount, $max, array $o) use ($tpl
 				$preview	= $extract_context($p['body'], $o['target'], $o['use_regex'], $o['padding']);
 			}
 
+			$this->sess->replace_set ??= [];
 			$this->sess->replace_set[] = $p['page_id'];
 
 			$tpl->enter('l_');
@@ -524,13 +671,13 @@ $select_form = function ($pages, $pagination, $tcount, $max, array $o) use ($tpl
 
 // set defaults
 $help			??= 0;
-$lang			??= '';
-$max			??= 50;	// (10 ... 100)
-$options		??= 0;
-$padding		??= 40;
-$page			??= '/';
-$title			??= 1;
-$mute			??= 1;
+$lang			= Ut::text($lang ?? '');
+$max			= Ut::integer($max ?? 50);	// (10 ... 100)
+$options		= Ut::flag($options ?? 0);
+$padding		= Ut::integer($padding ?? 40);
+$page			= Ut::text($page ?? '/');
+$title			= Ut::flag($title ?? 1);
+$mute			= Ut::flag($mute ?? 1);
 
 if ($help)
 {
@@ -543,18 +690,18 @@ if (!$this->is_admin())
 	return;
 }
 
-$action			= (string)	($_POST['_action']			?? null);
-$categories		= (string)	($_POST['categories']		?? '');
-$edit_comments	= (bool)	($_POST['edit_comments']	?? 0);
-$edit_pages		= (bool)	($_POST['edit_pages']		?? 0);
-$edit_titles	= (bool)	($_POST['edit_titles']		?? 0);
-$lang			= (string)	($_POST['lang']				?? $lang);
-$page			= (string)	($_POST['page']				?? $page);
-$replacement	= (string)	trim(($_POST['replacement']	?? ''));
-$target			= (string)	trim(($_POST['target']		?? ''));
-$use_regex		= (bool)	($_POST['use_regex']		?? 0);
-$edit_note		= (string)	trim(($_POST['edit_note']	?? ''));
-$minor_edit		= (bool)	($_POST['minor_edit']		?? 0);
+$action			= Ut::text($_POST['_action'] ?? '');
+$categories		= Ut::text($_POST['categories'] ?? '');
+$edit_comments	= Ut::flag($_POST['edit_comments'] ?? 0);
+$edit_pages		= Ut::flag($_POST['edit_pages'] ?? 0);
+$edit_titles	= Ut::flag($_POST['edit_titles'] ?? 0);
+$lang			= Ut::text($_POST['lang'] ?? $lang);
+$page			= Ut::text($_POST['page'] ?? $page);
+$replacement	= trim(Ut::text($_POST['replacement'] ?? ''));
+$target			= trim(Ut::text($_POST['target'] ?? ''));
+$use_regex		= Ut::flag($_POST['use_regex'] ?? 0);
+$edit_note		= trim(Ut::text($_POST['edit_note'] ?? ''));
+$minor_edit		= Ut::flag($_POST['minor_edit'] ?? 0);
 
 $edit_note			= $this->sanitize_text_field($edit_note, true);
 $show_search_form	= false;
@@ -582,14 +729,14 @@ $category_ids	= [];
 
 if ($categories)
 {
-	$category_ids = explode(',', $categories);
+	$category_ids = array_map(static fn (string $id): int => Ut::integer($id), explode(',', $categories));
 }
 
 foreach ($_POST as $key => $val)
 {
 	if (preg_match('/^category(\d+)$/', $key, $ids) && $val == 'set')
 	{
-		$category_ids[] = $ids[1];
+		$category_ids[] = Ut::integer($ids[1]);
 	}
 }
 
@@ -645,27 +792,30 @@ if ($action == 'replace_text')
 		$set = [];
 
 		// keep currently selected list items
-		if (isset($_POST['id']))
+		$post_ids = $_POST['id'] ?? [];
+
+		if (is_array($post_ids))
 		{
-			foreach ($_POST['id'] as $key => $val)
+			foreach ($post_ids as $val)
 			{
-				if (!in_array($val, $set) && !empty($val))
+				$page_id = Ut::integer($val);
+
+				if (!in_array($page_id, $set, true) && $page_id !== 0)
 				{
-					$set[] = (int) $val;
+					$set[] = $page_id;
 				}
 			}
-
-			unset($key, $val);
 		}
 
 		// for next batch, keep excluded ids and ignore them (does not scale)
-		$this->sess->replace_unset	= array_values(array_unique(array_diff($this->sess->replace_set, $set)));
+		$replace_set = $this->sess->replace_set ?? [];
+		$this->sess->replace_unset	= array_values(array_unique(array_diff($replace_set, $set)));
 
 		if ($count = count($set))
 		{
 			foreach ($set as $page_id)
 			{
-				$p = $this->load_page('', $page_id) ?? [];
+				$p = $action_result_row($this->load_page('', $page_id) ?? []);
 
 				// TODO: add error message if replace_text returns false and continue if neighter page nor title is true, default
 				if ($edit_pages || $edit_comments)

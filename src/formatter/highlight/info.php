@@ -35,18 +35,22 @@ $options['style']	??= false;
 
 $options['tpl']		= true;
 
-if (in_array($options['type'], $types))
+$type	= Ut::text($options['type']);
+$title	= Ut::nullable_text($options['title'] ?? null);
+$icon	= Ut::flag($options['icon']);
+
+if (in_array($type, $types, true))
 {
 	// info type-* in wacko.css
-	$tpl->type = ' type-' . $options['type'];
+	$tpl->type = ' type-' . $type;
 }
 
-if ($options['icon'])
+if ($icon)
 {
 	$tpl->icon	= true;
 	$tpl->eicon	= true;
 }
 
 $tpl->style		= 'info';
-$tpl->t_title	= $options['title'] ?? null;
+$tpl->t_title	= $title;
 $tpl->include	= include Ut::file_path(FORMATTER_DIR, 'wiki.php');

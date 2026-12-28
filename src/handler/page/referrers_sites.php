@@ -64,7 +64,7 @@ else
 				: Ut::perc_replace($this->_t('LastDays'), $i))
 			),
 		$href);
-	$referrers = $this->load_referrers([$this->page['page_id']]);
+	$referrers = $this->load_referrers([Ut::integer($this->page['page_id'] ?? 0)]);
 }
 
 if ($referrers)
@@ -74,17 +74,18 @@ if ($referrers)
 
 	foreach ($referrers as $ref)
 	{
-		$url	= parse_url($ref['referrer']);
-		$host	= is_array($url)? (string) ($url['host'] ?? '') : '';
-		$url	= $host? strtolower((string) preg_replace('/^www\./Ui', '', $host)) : $unknown;
+		$url	= parse_url(Ut::text($ref['referrer'] ?? ''));
+		$host	= is_array($url) ? Ut::text($url['host'] ?? '') : '';
+		$url	= $host ? strtolower((string) preg_replace('/^www\./Ui', '', $host)) : $unknown;
+		$count	= Ut::integer($ref['num'] ?? 0);
 
 		if (isset($referrer_sites[$url]))
 		{
-			$referrer_sites[$url] += $ref['num'];
+			$referrer_sites[$url] += $count;
 		}
 		else
 		{
-			$referrer_sites[$url] = $ref['num'];
+			$referrer_sites[$url] = $count;
 		}
 	}
 

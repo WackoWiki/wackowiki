@@ -16,7 +16,12 @@
 	These are all the updates that need to applied to earlier Wacko version to bring them up to 6.1 specs
 */
 
-$pref		= $config['table_prefix'];
+$sqlite_table_prefix = $config['table_prefix'] ?? null;
+if (!is_string($sqlite_table_prefix))
+{
+	throw new UnexpectedValueException('The SQLite table prefix must be a string.');
+}
+$pref = $sqlite_table_prefix;
 
 
 // ACL

@@ -25,15 +25,15 @@ if (!$this->page['latest'])
 	$tpl->rev_text = Ut::perc_replace($this->_t('RevisionHint'),
 		$this->href(),
 		$this->tag,
-		$this->sql_time_format($this->page['modified']),
-		$this->user_link($this->page['user_name'], true, false));
+		$this->sql_time_format(Ut::text($this->page['modified'] ?? '')),
+		$this->user_link(Ut::nullable_text($this->page['user_name'] ?? null), true, false));
 }
 
 $tpl->title	= $this->page['title'];
 
 // build html body
 $this->context[++$this->current_context] = $this->tag;
-$data = $this->format($this->page['body'], 'wordprocessor');
+$data = $this->format(Ut::text($this->page['body'] ?? ''), 'wordprocessor');
 
 // display page
 $tpl->body	= $this->numerate_toc($data); //  numerate toc if needed
@@ -41,23 +41,25 @@ $tpl->body	= $this->numerate_toc($data); //  numerate toc if needed
 $this->current_context--;
 
 // display comments
-if (@$this->sess->show_comments[$this->page['page_id']] || $this->forum)
+$page_id = Ut::integer($this->page['page_id'] ?? 0);
+
+if (@$this->sess->show_comments[$page_id] || $this->forum)
 {
 	$tpl->enter('c_cmt_');
 
-	foreach ($this->load_comments($this->page['page_id']) ?? [] as $comment)
+	foreach ($this->load_comments($page_id) ?? [] as $comment)
 	{
 		if (!$comment['body_r'])
 		{
-			$comment['body_r'] = $this->format($comment['body']);
+			$comment['body_r'] = $this->format(Ut::text($comment['body'] ?? ''));
 		}
 
-		$tpl->user		= $this->user_link($comment['user_name']);
+		$tpl->user		= $this->user_link(Ut::nullable_text($comment['user_name'] ?? null));
 		$tpl->created	= $comment['created'];
 		$comment['modified'] == $comment['created'] || $tpl->edit_time = $comment['modified'];
 
-		$restore_page_id = $this->set_formatter_context($comment['page_id']);
-		$tpl->body		= $this->format($comment['body_r'], 'post_wacko');
+		$restore_page_id = $this->set_formatter_context(Ut::integer($comment['page_id'] ?? 0));
+		$tpl->body		= $this->format(Ut::text($comment['body_r']), 'post_wacko');
 		$this->reset_formatter_context($restore_page_id);
 	}
 

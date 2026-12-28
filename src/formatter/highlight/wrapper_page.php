@@ -27,15 +27,18 @@ if (!defined('IN_WACKO'))
 $options['wrapper_width']	??= '800px';
 $options['col']				??= false;
 
-if (!preg_match('/^(?:\d+|0\.\d+)(?:px|%|em|rem)$/', $options['wrapper_width']))
+$width	= Ut::text($options['wrapper_width']);
+$col	= Ut::integer($options['col']);
+
+if (!preg_match('/^(?:\d+|0\.\d+)(?:px|%|em|rem)$/', $width))
 {
 	// legacy fallback
-	$options['wrapper_width'] = (int) $options['wrapper_width'] . 'px';
+	$width = Ut::integer($width) . 'px';
 }
 
-$col_class	= $options['col'] ? 'wrapper-col' . (int) $options['col'] : '';
+$col_class	= $col ? 'wrapper-col' . $col : '';
 
 // output wrapper
-$tpl->width		= $options['wrapper_width'];
+$tpl->width		= $width;
 $tpl->class_col	= $col_class;
 $tpl->text		= $text;

@@ -29,9 +29,9 @@ if (!isset($_GET['q']) || !isset($_GET['ta_id']))
 
 // --- Autocomplete -------------------------------------------------------
 
-$q        = (string)$_GET['q'];
-$ta_id    = (string)$_GET['ta_id'];
-$limit    = max(1, min((int)($_GET['limit'] ?? 10), 50));
+$q        = Ut::text($_GET['q']);
+$ta_id    = Ut::text($_GET['ta_id']);
+$limit    = max(1, min(Ut::integer(($_GET['limit'] ?? 10)), 50));
 
 // Normalize query (strip leading slash for "unwrapped" variant)
 $q_trimmed = ltrim($q, '/');
@@ -68,8 +68,8 @@ $sql = '
 	else
 	{
 		// Context prefixes for relative link rendering
-		$local_tag     = $current_tag !== '' ? $current_tag . '/' : '';
-		$context_parts = $current_tag !== '' ? explode('/', $current_tag) : [];
+		$local_tag     = $current_tag !== '' ? Ut::text($current_tag) . '/' : '';
+		$context_parts = $current_tag !== '' ? explode('/', Ut::text($current_tag)) : [];
 		array_pop($context_parts);
 		$local_context = $context_parts ? implode('/', $context_parts) . '/' : '/';
 
@@ -79,8 +79,8 @@ $sql = '
 		foreach ($rows as $row)
 		{
 			$tag       = $row['tag'];
-			$page_id   = (int)$row['page_id'];
-			$is_local  = str_starts_with($tag, $local_tag);
+			$page_id   = Ut::integer($row['page_id']);
+			$is_local  = str_starts_with(Ut::text($tag), $local_tag);
 
 			// Access check – uses standard WackoWiki has_access() (handles ACL, groups, owner, admin)
 			if ($hide_locked)
@@ -98,21 +98,21 @@ $sql = '
 			}
 
 			// Build display tag (relative paths for local pages)
-			if ($is_local && str_starts_with($tag, $local_tag))
+			if ($is_local && str_starts_with(Ut::text($tag), $local_tag))
 			{
-				$display = '!/' . substr($tag, strlen($local_tag));
+				$display = '!/' . substr(Ut::text($tag), strlen($local_tag));
 			}
-			else if ($is_local && str_starts_with($tag, $local_context))
+			else if ($is_local && str_starts_with(Ut::text($tag), $local_context))
 			{
-				$display = substr($tag, strlen($local_context));
+				$display = substr(Ut::text($tag), strlen($local_context));
 			}
 			else if ($is_local)
 			{
-				$display = $local_context === '/' ? $tag : '/' . $tag;
+				$display = $local_context === '/' ? $tag : '/' . Ut::text($tag);
 			}
 			else
 			{
-				$display = $local_context === '/' ? $tag : '/' . $tag;
+				$display = $local_context === '/' ? $tag : '/' . Ut::text($tag);
 			}
 
 			$results[] = [

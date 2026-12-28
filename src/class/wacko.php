@@ -11,12 +11,22 @@ use FreeCap\FreeCap;
 // engine class
 class Wacko
 {
+	/**
+	 * The file extensions that the wiki knows.
+	 *
+	 * @var array<string, list<string>>
+	 */
 	public const EXT = [
 		'audio'			=> ['m4a', 'mka', 'mp3', 'ogg', 'opus'],
 		'bitmap'		=> ['avif', 'gif', 'jpeg', 'jpe', 'jpg', 'jxl', 'png', 'webp'],
 		'drawing'		=> ['svg'],
 		'video'			=> ['av1', 'mkv', 'mp4', 'ogv', 'webm'],
 	];
+	/**
+	 * The regular expression fragments that the wiki knows.
+	 *
+	 * @var array<string, string>
+	 */
 	public const PATTERN = [
 		'USER_NAME'		=> '[\p{L}\p{Nd}\.\-]+',
 		'USER_NAME_P'	=> '\p{L}\p{Nd}\.\-',
@@ -143,6 +153,7 @@ class Wacko
 	public bool $canonical			= false;
 	public bool $static_feed		= false;	// disables section edit link in post_wacko
 	public bool $mathjax			= false;
+	public bool $mermaid			= false;
 	/**
 	 * The categories of the page of the request.
 	 *
@@ -263,6 +274,13 @@ class Wacko
 	private ?bool $canonical_post_wacko_formatter_cache = null;
 
 	/**
+	 * The external JavaScript libraries of the wiki, from the config file.
+	 *
+	 * @var array<string, array{config: string, npm: string, version: string, format: string, path: string, local: string, chunks: string, mirrors: list<string>}>|null
+	 */
+	private ?array $external_js_libraries = null;
+
+	/**
 	 * The scheme of the language of the page of the request.
 	 *
 	 * @var array<string, string>|null
@@ -311,7 +329,7 @@ class Wacko
 	/**
 	 * The tables of contents of the pages that the core has read.
 	 *
-	 * @var array<string, array<int, mixed>>|null
+	 * @var array<string, array<int, array<int, mixed>>>|null
 	 */
 	public ?array $tocs = null;
 	/**
@@ -463,12 +481,12 @@ class Wacko
 					'WHERE page_id = ' . (int) $page_id . ' ' .
 					'LIMIT 1', true);
 
-				$tag = $page['tag'] ?? null;
+				$tag = Ut::nullable_text($page['tag'] ?? null);
 
 				// cache it
 				if (isset($page['tag']))
 				{
-					$this->page_tag_cache[$page_id] = $page['tag'];
+					$this->page_tag_cache[$page_id] = Ut::text($page['tag']);
 				}
 			}
 			else
@@ -494,7 +512,7 @@ class Wacko
 			// The core is asked for the id of the page of the request outside
 			// of a page request as well (the menu of the wiki, the actions):
 			// there is no page of the request then.
-			return (int) ($this->page['page_id'] ?? 0);
+			return Ut::integer(($this->page['page_id'] ?? 0));
 		}
 		else
 		{
@@ -506,7 +524,7 @@ class Wacko
 					'WHERE tag = ' . $this->db->q($tag) . ' ' .
 					'LIMIT 1');
 
-				$page_id = $page['page_id'] ?? null;
+				$page_id = Ut::integer($page['page_id'] ?? 0);
 
 				// cache it
 				if (isset($page['page_id']))
@@ -519,7 +537,7 @@ class Wacko
 				$page_id = $this->page_id_cache[$tag];
 			}
 
-			return (int) $page_id;
+			return Ut::integer($page_id);
 		}
 	}
 
@@ -529,7 +547,7 @@ class Wacko
 		{
 			// The core may work outside of a page request: there is no
 			// current page then.
-			return (int) ($this->page['depth'] ?? 0);
+			return Ut::integer(($this->page['depth'] ?? 0));
 		}
 		else
 		{
@@ -546,7 +564,7 @@ class Wacko
 		{
 			// The core may work outside of a page request: there is no
 			// current page then.
-			return (int) ($this->page['parent_id'] ?? 0);
+			return Ut::integer(($this->page['parent_id'] ?? 0));
 		}
 		else
 		{
@@ -595,25 +613,25 @@ class Wacko
 
 		foreach ($pages as $page)
 		{
-			$ids[(string) $page['tag']] = (int) $page['page_id'];
+			$ids[Ut::text($page['tag'])] = Ut::integer($page['page_id']);
 		}
 
 		$wrong = [];
 
 		foreach ($pages as $page)
 		{
-			$name		= (string) $page['tag'];
+			$name		= Ut::text($page['tag']);
 			$parent_id	= $this->parent_id_of_name($name, $ids);
 			$depth		= $this->get_page_depth($name);
 
-			if ($parent_id !== (int) $page['parent_id'] || $depth !== (int) $page['depth'])
+			if ($parent_id !== Ut::integer($page['parent_id']) || $depth !== Ut::integer($page['depth']))
 			{
 				$wrong[] = [
-					'page_id'		=> (int) $page['page_id'],
+					'page_id'		=> Ut::integer($page['page_id']),
 					'tag'			=> $name,
-					'parent_id'		=> (int) $page['parent_id'],
+					'parent_id'		=> Ut::integer($page['parent_id']),
 					'new_parent_id'	=> $parent_id,
-					'depth'			=> (int) $page['depth'],
+					'depth'			=> Ut::integer($page['depth']),
 					'new_depth'		=> $depth,
 				];
 			}
@@ -649,9 +667,9 @@ class Wacko
 		{
 			$this->db->sql_query(
 				'UPDATE ' . $this->prefix . 'page SET ' .
-					'parent_id	= ' . (int) $page['new_parent_id'] . ', ' .
-					'depth		= ' . (int) $page['new_depth'] . ' ' .
-				'WHERE page_id = ' . (int) $page['page_id'] . ' ' .
+					'parent_id	= ' . Ut::integer($page['new_parent_id']) . ', ' .
+					'depth		= ' . Ut::integer($page['new_depth']) . ' ' .
+				'WHERE page_id = ' . Ut::integer($page['page_id']) . ' ' .
 				$this->db->limit()
 			);
 
@@ -659,7 +677,7 @@ class Wacko
 
 			// The copy of the page in the cache holds the old parent of the
 			// page: the core must not serve it any more.
-			$this->clear_page_cache((int) $page['page_id'], (string) $page['tag']);
+			$this->clear_page_cache(Ut::integer($page['page_id']), Ut::text($page['tag']));
 		}
 
 		return $changed;
@@ -733,7 +751,7 @@ class Wacko
 	{
 		// The comments are sorted as the visitor wants to see them: the page
 		// of the comment must be counted in the same order.
-		$sort = (int) ($this->get_user_setting('sorting_comments') ?? $this->db->sorting_comments);
+		$sort = Ut::integer(($this->get_user_setting('sorting_comments') ?? $this->db->sorting_comments));
 
 		if ($sort)
 		{
@@ -763,7 +781,7 @@ class Wacko
 			'GROUP BY comment_on_id ' .
 			'LIMIT 1', true);
 
-		return (int) ceil(($count['n'] ?? 0) / $this->db->comments_count);
+		return (int) ceil(Ut::integer($count['n'] ?? 0) / $this->db->comments_count);
 	}
 
 	function get_wacko_version(): string
@@ -827,9 +845,9 @@ class Wacko
 	 */
 	function save_file(array $file): bool
 	{
-		$page_id	= (int) ($file['page_id'] ?? 0);
-		$user_id	= (int) ($file['user_id'] ?? 0);
-		$file_name	= (string) ($file['file_name'] ?? '');
+		$page_id	= Ut::integer(($file['page_id'] ?? 0));
+		$user_id	= Ut::integer(($file['user_id'] ?? 0));
+		$file_name	= Ut::text(($file['file_name'] ?? ''));
 
 		if (!$file_name)
 		{
@@ -845,7 +863,7 @@ class Wacko
 			'LIMIT 1'
 		);
 
-		$description	= (string) ($file['file_description'] ?? '');
+		$description	= Ut::text(($file['file_description'] ?? ''));
 		$now			= $this->db->utc_dt();
 
 		if ($old_file)
@@ -855,19 +873,19 @@ class Wacko
 			$this->db->sql_query(
 				'UPDATE ' . $this->prefix . 'file SET ' .
 					'user_id			= ' . (int) $user_id . ',' .
-					'file_lang			= ' . $this->db->q((string) ($file['file_lang'] ?? '')) . ', ' .
+					'file_lang			= ' . $this->db->q(Ut::text(($file['file_lang'] ?? ''))) . ', ' .
 					(!empty($description)
 						? 'file_description	= ' . $this->db->q($description) . ', '
 						: '') .
-					'file_size			= ' . (int) ($file['file_size'] ?? 0) . ',' .
-					'picture_w			= ' . (int) ($file['picture_w'] ?? 0) . ',' .
-					'picture_h			= ' . (int) ($file['picture_h'] ?? 0) . ',' .
-					'file_ext			= ' . $this->db->q((string) ($file['file_ext'] ?? '')) . ',' .
-					'mime_type			= ' . $this->db->q((string) ($file['mime_type'] ?? '')) . ', ' .
+					'file_size			= ' . Ut::integer(($file['file_size'] ?? 0)) . ',' .
+					'picture_w			= ' . Ut::integer(($file['picture_w'] ?? 0)) . ',' .
+					'picture_h			= ' . Ut::integer(($file['picture_h'] ?? 0)) . ',' .
+					'file_ext			= ' . $this->db->q(Ut::text(($file['file_ext'] ?? ''))) . ',' .
+					'mime_type			= ' . $this->db->q(Ut::text(($file['mime_type'] ?? ''))) . ', ' .
 					'created			= ' . $now . ', ' .
 					'modified			= ' . $now . ', ' .
-					'file_hash			= ' . $this->db->q((string) ($file['file_hash'] ?? '')) . ' ' .
-				'WHERE file_id = ' . (int) $old_file['file_id'] . ' ' .
+					'file_hash			= ' . $this->db->q(Ut::text(($file['file_hash'] ?? ''))) . ' ' .
+				'WHERE file_id = ' . Ut::integer($old_file['file_id']) . ' ' .
 				$this->db->limit()
 			);
 		}
@@ -892,16 +910,16 @@ class Wacko
 					(int) $page_id . ', ' .
 					(int) $user_id . ', ' .
 					$this->db->q($file_name) . ', ' .
-					$this->db->q((string) ($file['file_lang'] ?? '')) . ', ' .
+					$this->db->q(Ut::text(($file['file_lang'] ?? ''))) . ', ' .
 					$this->db->q($description) . ', ' .
-					(int) ($file['file_size'] ?? 0) . ', ' .
-					(int) ($file['picture_w'] ?? 0) . ', ' .
-					(int) ($file['picture_h'] ?? 0) . ', ' .
-					$this->db->q((string) ($file['file_ext'] ?? '')) . ', ' .
-					$this->db->q((string) ($file['mime_type'] ?? '')) . ', ' .
+					Ut::integer(($file['file_size'] ?? 0)) . ', ' .
+					Ut::integer(($file['picture_w'] ?? 0)) . ', ' .
+					Ut::integer(($file['picture_h'] ?? 0)) . ', ' .
+					$this->db->q(Ut::text(($file['file_ext'] ?? ''))) . ', ' .
+					$this->db->q(Ut::text(($file['mime_type'] ?? ''))) . ', ' .
 					$now . ', ' .
 					$now . ', ' .
-					$this->db->q((string) ($file['file_hash'] ?? '')) . ')'
+					$this->db->q(Ut::text(($file['file_hash'] ?? ''))) . ')'
 			);
 		}
 
@@ -913,9 +931,9 @@ class Wacko
 		$this->update_files_count($page_id, $user_id);
 
 		// The user that had the file before loses it.
-		if ($old_file && (int) $old_file['user_id'] !== $user_id)
+		if ($old_file && Ut::integer($old_file['user_id']) !== $user_id)
 		{
-			$this->update_files_count(0, (int) $old_file['user_id']);
+			$this->update_files_count(0, Ut::integer($old_file['user_id']));
 		}
 
 		return true;
@@ -1102,7 +1120,7 @@ class Wacko
 					: '') .
 			'LIMIT 1');
 
-		return (int) ($files['used_quota'] ?? 0);
+		return Ut::integer(($files['used_quota'] ?? 0));
 	}
 
 	/**
@@ -1263,7 +1281,7 @@ class Wacko
 	// unix time formatted (must be passed as UTC time)
 	function date_format(int $unix_time, string $pattern): string
 	{
-		$tz		= $this->get_user()['timezone'] ?? $this->db->timezone;
+		$tz		= Ut::text($this->get_user()['timezone'] ?? $this->db->timezone);
 
 		$fmt = new IntlDateFormatter(
 			$this->user_lang,
@@ -1314,9 +1332,9 @@ class Wacko
 	 */
 	function timezone_list(): array
 	{
-		static $timezones = null;
+		static $timezones = [];
 
-		if ($timezones === null)
+		if (!$timezones)
 		{
 			$timezones	= [];
 			$offsets	= [];
@@ -1332,7 +1350,7 @@ class Wacko
 			array_multisort($offsets, $timezones);
 		}
 
-		return $timezones;
+		return Ut::string_array($timezones);
 	}
 
 	function format_UTC_offset(int $offset): string
@@ -1378,7 +1396,7 @@ class Wacko
 			$preference					= $this->get_user()['date_preference'] ?? 'default';
 
 			$patterns					= $this->available_date_formats();
-			$date_pattern				= $patterns[$preference] ?? ($patterns['default'] ?? $this->db->date_format);
+			$date_pattern				= $patterns[Ut::text($preference)] ?? ($patterns['default'] ?? $this->db->date_format);
 			$this->sess->date_pattern[$lang]	= $date_pattern;
 
 			return $date_pattern;
@@ -1393,7 +1411,7 @@ class Wacko
 	function available_date_formats(): array
 	{
 		// language defaults
-		$date_formats				= $this->_t_set('date_formats');
+		$date_formats				= Ut::string_array($this->_t_set('date_formats'));
 
 		if ($this->user_lang === 'en' && $this->db->american_date)
 		{
@@ -1571,7 +1589,7 @@ class Wacko
 		if ($lang && !isset($this->languages[$lang]))
 		{
 			$scheme						= [];
-			$scheme						= $this->translations[$lang]['lang_scheme'];
+			$scheme						= Ut::string_array($this->translations[$lang]['lang_scheme'] ?? []);
 			$scheme['LANG']				= $lang;
 
 			$this->languages[$lang]		= $scheme;
@@ -1720,14 +1738,14 @@ class Wacko
 	 */
 	function language_name(string $language): string
 	{
-		$names = $this->_t_set('LanguageArray');
+		$names = Ut::string_array($this->_t_set('LanguageArray'));
 
 		if (!isset($names[$language]))
 		{
-			$names = $this->_t_set('LanguageArray', 'en');
+			$names = Ut::string_array($this->_t_set('LanguageArray', 'en'));
 		}
 
-		return $names[$language] ?? $language;
+		return Ut::text($names[$language] ?? $language);
 	}
 
 	// wrapper for get and format message set translation
@@ -1746,19 +1764,19 @@ class Wacko
 	{
 		if (@$this->method === 'edit' && @$_GET['add'] == 1)
 		{
-			$lang = $_REQUEST['lang'] ?? '';
+			$lang = Ut::text($_REQUEST['lang'] ?? '');
 		}
 		else
 		{
 			$lang = $this->page_lang;
 		}
 
-		if (!$this->known_language($lang))
+		if (!$this->known_language(Ut::nullable_text($lang)))
 		{
 			$lang = $this->get_user_language();
 		}
 
-		return $lang;
+		return Ut::text($lang);
 	}
 
 	function set_page_lang(string $lang): bool
@@ -1807,7 +1825,7 @@ class Wacko
 
 		if (isset($this->page['keywords']))
 		{
-			$meta_keywords = (string) $this->page['keywords'];
+			$meta_keywords = Ut::text($this->page['keywords']);
 		}
 
 		// add assigned categories
@@ -2057,13 +2075,14 @@ class Wacko
 		}
 
 		// cache page
-		$this->page_cache[$page['page_id']]				= $page;
-		$this->page_cache[$page['page_id']]['mdonly']	= $metadata_only;
+		$page_id = Ut::integer($page['page_id'] ?? 0);
+		$this->page_cache[$page_id]				= $page;
+		$this->page_cache[$page_id]['mdonly']	= $metadata_only;
 
 		// cache page_id to avoid roundtrips
 		if (isset($page['tag']))
 		{
-			$this->page_id_cache[$page['tag']] = $page['page_id'];
+			$this->page_id_cache[Ut::text($page['tag'])] = $page_id;
 		}
 	}
 
@@ -2159,7 +2178,7 @@ class Wacko
 			return 0;
 		}
 
-		$timestamp = $this->sql2time($this->page['modified']) + 120;
+		$timestamp = $this->sql2time(Ut::text($this->page['modified'])) + 120;
 
 		$this->http->last_modified($timestamp);
 
@@ -2182,7 +2201,7 @@ class Wacko
 			return;
 		}
 
-		$this->file_cache[(int) $file['page_id']][(string) $file['file_name']] = $file;
+		$this->file_cache[Ut::integer($file['page_id'])][Ut::text($file['file_name'])] = $file;
 	}
 
 	/**
@@ -2285,7 +2304,7 @@ class Wacko
 		{
 			foreach ($links as $link)
 			{
-				$file_ids[] = $link['file_id'];
+				$file_ids[] = Ut::integer($link['file_id']);
 			}
 		}
 
@@ -2301,11 +2320,12 @@ class Wacko
 			{
 				foreach ($files as $file)
 				{
-					$this->file_cache[$file['page_id']][$file['file_name']] = $file;
+					$file_page_id = Ut::integer($file['page_id']);
+					$this->file_cache[$file_page_id][Ut::text($file['file_name'])] = $file;
 
-					if ($file['page_id'])
+					if ($file_page_id)
 					{
-						$file_page_ids[] = $file['page_id'];
+						$file_page_ids[] = $file_page_id;
 					}
 				}
 
@@ -2358,11 +2378,12 @@ class Wacko
 			{
 				foreach ($links as $link)
 				{
-					$p_ids[] = $link['to_page_id'];
+					$to_page_id = Ut::integer($link['to_page_id']);
+					$p_ids[] = $to_page_id;
 
-					if(!$link['to_page_id'])
+					if (!$to_page_id)
 					{
-						$pages[] = $link['to_tag'];
+						$pages[] = Ut::text($link['to_tag']);
 					}
 				}
 			}
@@ -2380,13 +2401,13 @@ class Wacko
 						: '') .
 				') ' .
 					($user
-						? 'OR (user_id = ' . (int) $user['user_id'] . ' ) '
+						? 'OR (user_id = ' . Ut::integer($user['user_id']) . ' ) '
 						: '')
 				, true))
 			{
 				foreach ($menu_items as $item)
 				{
-					$p_ids[] = $item['page_id'];
+					$p_ids[] = Ut::integer($item['page_id']);
 				}
 			}
 
@@ -2394,24 +2415,24 @@ class Wacko
 			// TODO: parse into link table, page_id we want
 			if (isset($user['user_name']))
 			{
-				$pages[]	= $this->db->users_page . '/' . $user['user_name'];
-				$pages[]	= $this->db->account_page;
+				$pages[]	= Ut::text($this->db->users_page) . '/' . Ut::text($user['user_name']);
+				$pages[]	= Ut::text($this->db->account_page);
 			}
 			else
 			{
-				$pages[]	= $this->db->registration_page;
+				$pages[]	= Ut::text($this->db->registration_page);
 			}
 
-			$pages[]	= $this->db->category_page;
-			$pages[]	= $this->db->help_page;
-			$pages[]	= $this->db->privacy_page;
-			$pages[]	= $this->db->root_page;
-			$pages[]	= $this->db->users_page;
-			$pages[]	= $this->db->terms_page;
+			$pages[]	= Ut::text($this->db->category_page);
+			$pages[]	= Ut::text($this->db->help_page);
+			$pages[]	= Ut::text($this->db->privacy_page);
+			$pages[]	= Ut::text($this->db->root_page);
+			$pages[]	= Ut::text($this->db->users_page);
+			$pages[]	= Ut::text($this->db->terms_page);
 
-			$pages[]	= $this->db->login_page;
-			$pages[]	= $this->db->search_page;
-			$pages[]	= $this->tag;
+			$pages[]	= Ut::text($this->db->login_page);
+			$pages[]	= Ut::text($this->db->search_page);
+			$pages[]	= Ut::text($this->tag);
 
 			$pages		= array_unique($pages);
 
@@ -2420,7 +2441,7 @@ class Wacko
 				if ($page != '')
 				{
 					$spages[]		= $page;
-					$q_spages[]		= $this->db->q($page);
+					$q_spages[]		= $this->db->q(Ut::nullable_text($page));
 				}
 			}
 
@@ -2445,20 +2466,22 @@ class Wacko
 			foreach ($links as $link)
 			{
 				$this->cache_page($link, true);
-				$this->page_id_cache[$link['tag']]	= $link['page_id'];
-				$exists[]							= $link['tag'];
-				$_page_ids[]						= $link['page_id'];
+				$this->page_id_cache[Ut::text($link['tag'])]	= Ut::integer($link['page_id']);
+				$exists[]							= Ut::text($link['tag']);
+				$_page_ids[]						= Ut::integer($link['page_id']);
 			}
 		}
 
 		// check for wanted pages
 		$notexists = @array_values(@array_diff($spages, $exists));
 
-		foreach ((array) $notexists as $notexist)
+		foreach ($notexists as $notexist)
 		{
-			if (isset($pages[array_search($notexist, $spages)]))
+			$index = array_search($notexist, $spages, true);
+
+			if ($index !== false && isset($pages[$index]))
 			{
-				$this->cache_wanted_page($pages[array_search($notexist, $spages)], 0, true);
+				$this->cache_wanted_page(Ut::text($pages[$index]), 0, true);
 			}
 		}
 
@@ -2497,19 +2520,19 @@ class Wacko
 
 		if (isset($this->page['tag']))
 		{
-			$this->tag = (string) $this->page['tag'];
+			$this->tag = Ut::text($this->page['tag']);
 		}
 
 		$lang	= $_REQUEST['lang']	?? '';
 		$add	= $_REQUEST['add']	?? null;
 
-		if (isset($page['page_lang']) && $this->known_language($page['page_lang']))
+		if (isset($page['page_lang']) && $this->known_language(Ut::nullable_text($page['page_lang'])))
 		{
-			$this->page_lang = (string) $page['page_lang'];
+			$this->page_lang = Ut::text($page['page_lang']);
 		}
-		else if ($add && $this->known_language($lang))
+		else if ($add && $this->known_language(Ut::nullable_text($lang)))
 		{
-			$this->page_lang = $lang;
+			$this->page_lang = Ut::text($lang);
 		}
 		else if ($add)
 		{
@@ -2558,7 +2581,7 @@ class Wacko
 			$selector
 			);
 
-		$pagination = $this->pagination($count_revisions['n'] ?? 0, $limit);
+		$pagination = $this->pagination(Ut::integer($count_revisions['n'] ?? 0), $limit);
 
 		$revisions = $this->db->load_all(
 			'SELECT p.revision_id, ' . $page_meta . ' ' .
@@ -2629,7 +2652,7 @@ class Wacko
 			$selector
 			);
 
-		$pagination = $this->pagination($count_pages['n'] ?? 0, $limit);
+		$pagination = $this->pagination(Ut::integer($count_pages['n'] ?? 0), $limit);
 
 		if ($pages = $this->db->load_all(
 			'SELECT p.page_id, p.owner_id, p.user_id, p.tag, p.title, p.page_lang ' .
@@ -2669,7 +2692,7 @@ class Wacko
 			$selector
 			);
 
-		$pagination = $this->pagination($count_pages['n'] ?? 0, $limit);
+		$pagination = $this->pagination(Ut::integer($count_pages['n'] ?? 0), $limit);
 
 		if ($pages = $this->db->load_all(
 			'SELECT p.page_id, p.owner_id, p.user_id, p.tag, p.title, p.page_lang ' .
@@ -2736,7 +2759,7 @@ class Wacko
 			$selector
 			);
 
-		$pagination = $this->pagination($count_pages['n'] ?? 0, $limit, 'f', $params);
+		$pagination = $this->pagination(Ut::integer($count_pages['n'] ?? 0), $limit, 'f', $params);
 
 		if ($pages = $this->db->load_all(
 			'SELECT p.page_id, p.owner_id, p.user_id, p.tag, p.title, p.page_lang ' .
@@ -2797,7 +2820,7 @@ class Wacko
 			$selector
 			);
 
-		$pagination = $this->pagination($count_pages['n'] ?? 0, $limit);
+		$pagination = $this->pagination(Ut::integer($count_pages['n'] ?? 0), $limit);
 
 		$pages = $this->db->load_all(
 		'SELECT p.page_id, p.owner_id, p.user_id, p.tag, p.title, p.created, p.modified, p.edit_note, p.minor_edit,
@@ -2813,7 +2836,7 @@ class Wacko
 			foreach ($pages as $page)
 			{
 				$this->cache_page($page, true);
-				$page_ids[]	= $page['page_id'];
+				$page_ids[]	= Ut::integer($page['page_id']);
 			}
 
 			$this->preload_acl($page_ids);
@@ -2860,7 +2883,7 @@ class Wacko
 			foreach ($pages as $page)
 			{
 				$this->cache_page($page, true);
-				$page_ids[]	= $page['comment_on_id'];
+				$page_ids[]	= Ut::integer($page['comment_on_id']);
 			}
 
 			$this->preload_acl($page_ids);
@@ -2908,7 +2931,7 @@ class Wacko
 			foreach ($pages as $page)
 			{
 				$this->cache_page($page, true);
-				$page_ids[]	= $page['comment_on_id'];
+				$page_ids[]	= Ut::integer($page['comment_on_id']);
 			}
 
 			$this->preload_acl($page_ids);
@@ -2961,7 +2984,7 @@ class Wacko
 			'WHERE deleted = 1 LIMIT 1'
 			, $cache);
 
-		$total = $count_deleted !== null ? (int) $count_deleted['n'] : 0;
+		$total = $count_deleted !== null ? Ut::integer($count_deleted['n']) : 0;
 
 		if ($total)
 		{
@@ -2999,7 +3022,7 @@ class Wacko
 			'WHERE deleted = 1 LIMIT 1'
 			, $cache);
 
-		$total = $count_deleted !== null ? (int) $count_deleted['n'] : 0;
+		$total = $count_deleted !== null ? Ut::integer($count_deleted['n']) : 0;
 
 		if ($total)
 		{
@@ -3038,7 +3061,7 @@ class Wacko
 			"WHERE deleted = 1 LIMIT 1"
 			, $cache);
 
-		$total = $count_deleted !== null ? (int) $count_deleted['n'] : 0;
+		$total = $count_deleted !== null ? Ut::integer($count_deleted['n']) : 0;
 
 		if ($total)
 		{
@@ -3118,18 +3141,20 @@ class Wacko
 
 			foreach ($categories as $category)
 			{
-				$cache_ids[] = $category['object_id'];
-				$loaded[$category['object_id']][$category['object_type_id']][] = $category;
+				$object_id = Ut::integer($category['object_id']);
+				$type_id = Ut::integer($category['object_type_id']);
+				$cache_ids[] = $object_id;
+				$loaded[$object_id][$type_id][] = $category;
 			}
 
-			foreach ($loaded as $object_id => $categories_of_the_object)
+			foreach ($loaded as $object_id => $categories_of_object)
 			{
-				foreach ($categories_of_the_object as $type => $categories_of_the_type)
+				foreach ($categories_of_object as $type => $categories_of_type)
 				{
 					// The core must not keep the categories that it has
 					// loaded before: the cache of the object is replaced,
 					// not appended to.
-					$this->category_cache[$object_id][$type] = $categories_of_the_type;
+					$this->category_cache[$object_id][$type] = $categories_of_type;
 				}
 			}
 		}
@@ -3378,7 +3403,7 @@ class Wacko
 
 			$this->set_language($this->page_lang);
 			$title		= $title ?: $this->get_default_title($tag, $comment_on_id);
-			$owner_id	= $old_page['owner_id']; // keep original owner
+			$owner_id	= Ut::integer($old_page['owner_id'] ?? 0); // keep original owner
 
 			// Only save if changed
 			if ($old_page['body'] !== $body || $old_page['title'] !== $title)
@@ -3632,19 +3657,18 @@ class Wacko
 		bool	$minor_edit, int $reviewed, ?int $reviewer_id
 	): void
 	{
+		$old_description = Ut::nullable_text($old_page['description'] ?? null);
+		$description = (Ut::integer($old_page['comment_on_id'] ?? 0) || $old_description) ? $old_description : $desc;
+
 		$this->db->sql_query(
 			'UPDATE ' . $this->prefix . 'page SET ' .
-				'version_id		= ' . (int)($old_page['version_id'] + 1) . ', ' .
+				'version_id		= ' . (Ut::integer($old_page['version_id'] ?? 0) + 1) . ', ' .
 				'comment_on_id	= ' . (int) $comment_on_id . ', ' .
 				'modified		= ' . $this->db->utc_dt() . ', ' .
 				'owner_id		= ' . (int) $owner_id . ', ' .
 				'user_id		= ' . (int) $user_id . ', ' .
 				'title			= ' . $this->db->q($title) . ', ' .
-				'description	= ' . $this->db->q(
-					($old_page['comment_on_id'] || $old_page['description']
-						? $old_page['description']
-						: $desc)
-					) . ', ' .
+				'description	= ' . $this->db->q($description) . ', ' .
 				'body			= ' . $this->db->q($body) . ', ' .
 				'body_r			= ' . $this->db->q($body_r) . ', ' .
 				'body_toc		= ' . $this->db->q($body_toc) . ', ' .
@@ -3700,38 +3724,38 @@ class Wacko
 				'keywords, ' .
 				'description)' .
 			'VALUES (' .
-				(int) $page['page_id'] . ', ' .
-				(int) $page['version_id'] . ', ' .
-				(int) $page['owner_id'] . ', ' .
-				(int) $page['user_id'] . ', ' .
-				$this->db->q($page['title']) . ', ' .
-				$this->db->q($page['tag']) . ', ' .
+				Ut::integer($page['page_id']) . ', ' .
+				Ut::integer($page['version_id']) . ', ' .
+				Ut::integer($page['owner_id']) . ', ' .
+				Ut::integer($page['user_id']) . ', ' .
+				$this->db->q(Ut::nullable_text($page['title'])) . ', ' .
+				$this->db->q(Ut::nullable_text($page['tag'])) . ', ' .
 				# $this->db->q($page['created']) . ', ' .
-				$this->db->q($page['modified']) . ', ' .
-				$this->db->q($page['body']) . ', ' .
+				$this->db->q(Ut::nullable_text($page['modified'])) . ', ' .
+				$this->db->q(Ut::nullable_text($page['body'])) . ', ' .
 				"''" . ', ' . // specify value for columns that don't have defaults
-				$this->db->q($page['formatting']) . ', ' .
-				$this->db->q($page['edit_note']) . ', ' .
-				(int) $page['minor_edit'] . ', ' .
-				(int) $page['page_size'] . ', ' .
+				$this->db->q(Ut::nullable_text($page['formatting'])) . ', ' .
+				$this->db->q(Ut::nullable_text($page['edit_note'])) . ', ' .
+				Ut::integer($page['minor_edit']) . ', ' .
+				Ut::integer($page['page_size']) . ', ' .
 				($page['reviewed_time']
-					?	(int) $page['reviewed'] . ', ' .
-						$this->db->q($page['reviewed_time']) . ', ' .
-						(int) $page['reviewer_id'] . ', '
+					?	Ut::integer($page['reviewed']) . ', ' .
+						$this->db->q(Ut::nullable_text($page['reviewed_time'])) . ', ' .
+						Ut::integer($page['reviewer_id']) . ', '
 					:	'') .
 				'0, ' . // 0 - old page
-				$this->db->q($page['ip']) . ', ' .
-				$this->db->q($page['handler']) . ', ' .
-				(int) $page['comment_on_id'] . ', ' .
-				$this->db->q($page['page_lang']) . ', ' .
-				$this->db->q($page['keywords']) . ', ' .
-				$this->db->q($page['description']) . ')'
+				$this->db->q(Ut::nullable_text($page['ip'])) . ', ' .
+				$this->db->q(Ut::nullable_text($page['handler'])) . ', ' .
+				Ut::integer($page['comment_on_id']) . ', ' .
+				$this->db->q(Ut::nullable_text($page['page_lang'])) . ', ' .
+				$this->db->q(Ut::nullable_text($page['keywords'])) . ', ' .
+				$this->db->q(Ut::nullable_text($page['description'])) . ')'
 			);
 
 		// Update user statistics for revisions made: the version belongs to
 		// the user that has written the page before, not to the user that
 		// has changed it now.
-		$this->update_revisions_count($page['page_id'], (int) ($page['user_id'] ?? 0));
+		$this->update_revisions_count(Ut::integer($page['page_id']), Ut::integer(($page['user_id'] ?? 0)));
 	}
 
 	/**
@@ -3828,7 +3852,7 @@ class Wacko
 					: 'AND deleted <> 1 ') .
 			'LIMIT 1');
 
-		return $count? (int) $count['n'] : 0;
+		return $count? Ut::integer($count['n']) : 0;
 	}
 
 	function count_files(?int $page_id = null, ?int $user_id = null, bool $deleted = false): int
@@ -3848,7 +3872,7 @@ class Wacko
 					: 'AND deleted <> 1 ') .
 			'LIMIT 1');
 
-		return $count? (int) $count['n'] : 0;
+		return $count? Ut::integer($count['n']) : 0;
 	}
 
 	function count_pages(?int $user_id = null, bool $deleted = false): int
@@ -3865,7 +3889,7 @@ class Wacko
 					: 'AND deleted <> 1 ') .
 			'LIMIT 1');
 
-		return $count? (int) $count['n'] : 0;
+		return $count? Ut::integer($count['n']) : 0;
 	}
 
 	function count_revisions(?int $page_id = null, ?int $user_id = null, bool $minor_edit = true, bool $deleted = false): int
@@ -3888,7 +3912,7 @@ class Wacko
 					: 'AND deleted <> 1 ') .
 			'LIMIT 1');
 
-		return $count? (int) $count['n'] : 0;
+		return $count? Ut::integer($count['n']) : 0;
 	}
 
 	// COUNTER CACHES
@@ -3914,7 +3938,7 @@ class Wacko
 					'comments	= ' . (int) $this->count_comments($page_id) . ', ' .
 					'commented	= ' . ($last_created
 						? (isset($comment['created'])
-							? $this->db->q($comment['created'])
+							? $this->db->q(Ut::nullable_text($comment['created']))
 							: 'NULL')
 						: $this->db->utc_dt() ) . ' ' .
 				'WHERE page_id = ' . (int) $page_id . ' ' .
@@ -4009,7 +4033,7 @@ class Wacko
 	*/
 	private function update_counters_of_page(array $page, int $comment_on_id = 0): void
 	{
-		$owner_id = (int) ($page['owner_id'] ?? 0);
+		$owner_id = Ut::integer(($page['owner_id'] ?? 0));
 
 		if (!$owner_id)
 		{
@@ -4076,7 +4100,7 @@ class Wacko
 	 */
 	function approve_user(array $user, int|bool $account_status): void
 	{
-		$this->set_account_status($user['user_id'], $account_status);
+		$this->set_account_status(Ut::integer($user['user_id']), $account_status);
 
 		if ($account_status === false)
 		{
@@ -4138,10 +4162,10 @@ class Wacko
 		// account of the system to the address of the administrator.
 		$profile	= is_array($user) ? $user : [];
 
-		$save		= $this->set_language($profile['user_lang'] ?? $this->db->language, true, true);
+		$save		= $this->set_language(Ut::nullable_text($profile['user_lang'] ?? $this->db->language), true, true);
 
-		$email_to	= (string) ($profile['email'] ?? '');
-		$name_to	= (string) ($profile['user_name'] ?? '');
+		$email_to	= Ut::text(($profile['email'] ?? ''));
+		$name_to	= Ut::text(($profile['user_name'] ?? ''));
 		$prefix		= '[' . ($this->db->email_subject_prefix ?: $this->db->site_name) . '] ';
 
 		$subject	= $prefix . $subject;
@@ -4162,11 +4186,18 @@ class Wacko
 			return;
 		}
 
-		$context = $metadata['context'] ?? [];
+		$raw_context = $metadata['context'] ?? [];
 
-		if (!is_array($context))
+		if (!is_array($raw_context))
 		{
 			throw new InvalidArgumentException('The mail context must be an array.');
+		}
+
+		$context = [];
+
+		foreach ($raw_context as $key => $value)
+		{
+			$context[Ut::text($key)] = $value;
 		}
 
 		$message = new MailMessage(
@@ -4176,19 +4207,19 @@ class Wacko
 			subject: $subject,
 			body: $body,
 			headers: $xtra_headers,
-			email_from: isset($metadata['email_from']) ? (string) $metadata['email_from'] : null,
-			name_from: isset($metadata['name_from']) ? (string) $metadata['name_from'] : null,
+			email_from: isset($metadata['email_from']) ? Ut::text($metadata['email_from']) : null,
+			name_from: isset($metadata['name_from']) ? Ut::text($metadata['name_from']) : null,
 			recipient_user_id: isset($metadata['recipient_user_id'])
-				? (int) $metadata['recipient_user_id']
-				: (isset($profile['user_id']) ? (int) $profile['user_id'] : null),
-			page_id: (int) ($metadata['page_id'] ?? 0),
-			object_id: (int) ($metadata['object_id'] ?? 0),
-			revision_id: (int) ($metadata['revision_id'] ?? 0),
-			locale: (string) ($profile['user_lang'] ?? $this->db->language),
-			dedupe_key: isset($metadata['dedupe_key']) ? (string) $metadata['dedupe_key'] : null,
-			digest_key: isset($metadata['digest_key']) ? (string) $metadata['digest_key'] : null,
-			available_at: isset($metadata['available_at']) ? (int) $metadata['available_at'] : null,
-			expires_at: isset($metadata['expires_at']) ? (int) $metadata['expires_at'] : null,
+				? Ut::integer($metadata['recipient_user_id'])
+				: (isset($profile['user_id']) ? Ut::integer($profile['user_id']) : null),
+			page_id: Ut::integer(($metadata['page_id'] ?? 0)),
+			object_id: Ut::integer(($metadata['object_id'] ?? 0)),
+			revision_id: Ut::integer(($metadata['revision_id'] ?? 0)),
+			locale: Ut::text(($profile['user_lang'] ?? $this->db->language)),
+			dedupe_key: isset($metadata['dedupe_key']) ? Ut::text($metadata['dedupe_key']) : null,
+			digest_key: isset($metadata['digest_key']) ? Ut::text($metadata['digest_key']) : null,
+			available_at: isset($metadata['available_at']) ? Ut::integer($metadata['available_at']) : null,
+			expires_at: isset($metadata['expires_at']) ? Ut::integer($metadata['expires_at']) : null,
 			context: $context,
 			event: ($metadata['event'] ?? null) instanceof MailEvent ? $metadata['event'] : null,
 		);
@@ -4256,7 +4287,7 @@ class Wacko
 	 * @param string               $name_to      The name of the recipient.
 	 * @param string               $subject      The subject of the mail.
 	 * @param string               $body         The text of the mail.
-	 * @param array<string, mixed> $xtra_headers The headers of the mail.
+	 * @param array<string, string> $xtra_headers The headers of the mail.
 	 */
 	protected function deliver_mail(string $email_to, string $name_to, string $subject, string $body, array $xtra_headers = []): void
 	{
@@ -4271,14 +4302,14 @@ class Wacko
 	 */
 	function notify_approved_account(array $user): void
 	{
-		$save		= $this->set_language($user['user_lang'], true, true);
+		$save		= $this->set_language(Ut::nullable_text($user['user_lang']), true, true);
 
 		$subject	=	$this->_t('RegistrationApproved');
 		$body		=	Ut::perc_replace($this->_t('UserApprovedInfo'), $this->db->site_name) . "\n\n" .
 						$this->_t('EmailRegisteredLogin') . "\n\n";
 
 		$this->send_user_message($user, $subject, $body, [], MailKind::ACCOUNT, [
-			'dedupe_key' => 'account:approved:' . (int) $user['user_id'],
+			'dedupe_key' => 'account:approved:' . Ut::integer($user['user_id']),
 			'context' => ['producer' => 'notify_approved_account'],
 		]);
 		$this->set_language($save, true);
@@ -4296,9 +4327,9 @@ class Wacko
 
 		$subject	=	$this->_t('NewAccountSubject');
 		$body		=	$this->_t('NewAccountSignupInfo') . "\n\n" .
-						$this->_t('NewAccountUsername') . ' ' .	$user['user_name'] . "\n" .
-						$this->_t('AccountLanguage') . ' ' .	$user['user_lang'] . "\n" .
-						$this->_t('NewAccountEmail') . ' ' .	$user['email'] . "\n" .
+						Ut::text($this->_t('NewAccountUsername')) . ' ' .	Ut::text($user['user_name']) . "\n" .
+						Ut::text($this->_t('AccountLanguage')) . ' ' .	Ut::text($user['user_lang']) . "\n" .
+						Ut::text($this->_t('NewAccountEmail')) . ' ' .	Ut::text($user['email']) . "\n" .
 						#$this->_t('NewAccountIP') . ' ' .		$user['user_ip'] .
 						"\n\n";
 
@@ -4308,7 +4339,7 @@ class Wacko
 		}
 
 		$this->send_user_message('System', $subject, $body, [], MailKind::ACCOUNT, [
-			'dedupe_key' => 'account:new:' . (int) $user['user_id'],
+			'dedupe_key' => 'account:new:' . Ut::integer($user['user_id']),
 			'context' => ['producer' => 'notify_new_account'],
 		]);
 		$this->set_language($save, true);
@@ -4321,16 +4352,16 @@ class Wacko
 	 */
 	function notify_new_owner(array $user): void
 	{
-		$save		= $this->set_language($user['user_lang'], true, true);
+		$save		= $this->set_language(Ut::nullable_text($user['user_lang']), true, true);
 
 		$subject	=	$this->_t('NewPageOwnership');
 		// STS TODO ou, pure shit message!
 		$body		=	Ut::perc_replace($this->_t('YouAreNewOwner'), $this->get_user_name()) . "\n\n" .
-						$user['owned_page'] . "\n" .
-						$this->_t('PageOwnershipInfo') . "\n";
+						Ut::text($user['owned_page']) . "\n" .
+						Ut::text($this->_t('PageOwnershipInfo')) . "\n";
 
 		$this->send_user_message($user, $subject, $body, [], MailKind::ACCOUNT, [
-			'dedupe_key' => 'account:owner:' . (int) $user['user_id'] . ':' . hash('sha256', (string) $user['owned_page']),
+			'dedupe_key' => 'account:owner:' . Ut::integer($user['user_id']) . ':' . hash('sha256', Ut::text($user['owned_page'])),
 			'context' => ['producer' => 'notify_new_owner'],
 		]);
 		$this->set_language($save, true);
@@ -4344,18 +4375,18 @@ class Wacko
 	 */
 	function notify_user_signup(array $user, bool $verify = true): void
 	{
-		$save		= $this->set_language($user['user_lang'], true, true);
+		$save		= $this->set_language(Ut::nullable_text($user['user_lang']), true, true);
 
 		$subject	=	$this->_t('EmailWelcome') . ' ' . $this->db->base_url; // TODO: customize!
-		$confirmation_url = $verify ? $this->user_email_confirm($user['user_id']) : '';
+		$confirmation_url = $verify ? $this->user_email_confirm(Ut::integer($user['user_id'])) : '';
 		$confirmation_hash = '';
 
 		if ($verify)
 		{
 			$confirmation = $this->db->load_single(
-				'SELECT email_confirm FROM ' . $this->prefix . 'user WHERE user_id = ' . (int) $user['user_id'] . ' LIMIT 1'
+				'SELECT email_confirm FROM ' . $this->prefix . 'user WHERE user_id = ' . Ut::integer($user['user_id']) . ' LIMIT 1'
 			);
-			$confirmation_hash = (string) ($confirmation['email_confirm'] ?? '');
+			$confirmation_hash = Ut::text(($confirmation['email_confirm'] ?? ''));
 		}
 
 		$body		=	Ut::perc_replace(
@@ -4371,8 +4402,8 @@ class Wacko
 
 		$this->send_user_message($user, $subject, $body, [], $verify ? MailKind::EMAIL_CONFIRMATION : MailKind::ACCOUNT, [
 			'dedupe_key' => $verify
-				? 'email_confirmation:' . (int) $user['user_id'] . ':' . $confirmation_hash
-				: 'account:signup:' . (int) $user['user_id'],
+				? 'email_confirmation:' . Ut::integer($user['user_id']) . ':' . $confirmation_hash
+				: 'account:signup:' . Ut::integer($user['user_id']),
 			'context' => [
 				'producer' => 'notify_user_signup',
 				'email_confirmation_hash' => $confirmation_hash,
@@ -4389,9 +4420,9 @@ class Wacko
 	 */
 	function notify_password_reset(array $user, string $code): void
 	{
-		$save		= $this->set_language($user['user_lang'], true, true);
+		$save		= $this->set_language(Ut::nullable_text($user['user_lang']), true, true);
 
-		$subject	=	$this->_t('EmailForgotSubject') . ' ' . $user['user_name'];
+		$subject	=	$this->_t('EmailForgotSubject') . ' ' . Ut::text($user['user_name']);
 		$body		=	Ut::perc_replace($this->_t('EmailForgotMessage'),
 							$this->db->site_name,
 							$user['user_name'],
@@ -4399,7 +4430,7 @@ class Wacko
 
 		$token_hash = hash_hmac('sha256', $code, $this->db->system_seed_hash);
 		$this->send_user_message($user, $subject, $body, [], MailKind::PASSWORD_RESET, [
-			'dedupe_key' => 'password_reset:' . (int) $user['user_id'] . ':' . $token_hash,
+			'dedupe_key' => 'password_reset:' . Ut::integer($user['user_id']) . ':' . $token_hash,
 			'context' => [
 				'producer' => 'notify_password_reset',
 				'password_reset_hash' => $token_hash,
@@ -4419,7 +4450,7 @@ class Wacko
 	 */
 	function notify_pm(array $user, string $subject, string $body, array $header, int|string $msg_id): void
 	{
-		$save		= $this->set_language($user['user_lang'], true, true);
+		$save		= $this->set_language(Ut::nullable_text($user['user_lang']), true, true);
 
 		$body		=	Ut::perc_replace($this->_t('PMBody'),
 							$this->get_user_name()) . "\n\n" .
@@ -4454,7 +4485,7 @@ class Wacko
 	function notify_pm_cc(array $to, string $subject, string $body, array $header, int|string $msg_id): void
 	{
 		$user		= $this->get_user() ?? [];
-		$save		= $this->set_language($user['user_lang'] ?? null, true, true);
+		$save		= $this->set_language(Ut::nullable_text($user['user_lang'] ?? null), true, true);
 
 		$body		=	Ut::perc_replace($this->_t('PMBodyCopy'),
 							$to['user_name']) . "\n\n" .
@@ -4560,7 +4591,7 @@ class Wacko
 				{
 					if ($this->db->enable_email && $this->db->enable_email_notification && $user['enabled'] && !$user['email_confirm'] && $user['send_watchmail'])
 					{
-						$save		= $this->set_language($user['user_lang'], true, true);
+						$save		= $this->set_language(Ut::nullable_text($user['user_lang']), true, true);
 
 						$_subject	=	$this->_t($subject[0]) . " '$subject[1]'";
 
@@ -4575,9 +4606,9 @@ class Wacko
 							link: $body[3],
 							details: '',
 							occurred_at: $this->mail_time(),
-							page_id: (int) $mail_metadata['page_id'],
-							object_id: (int) $mail_metadata['object_id'],
-							revision_id: (int) ($mail_metadata['revision_id'] ?? 0),
+							page_id: Ut::integer($mail_metadata['page_id']),
+							object_id: Ut::integer($mail_metadata['object_id']),
+							revision_id: Ut::integer(($mail_metadata['revision_id'] ?? 0)),
 							arguments: in_array($body[0], ['NewPageCreatedBody', 'FileUploadedBody', 'FileReplacedBody'], true)
 								? [$body[1]]
 								: [],
@@ -4588,7 +4619,7 @@ class Wacko
 
 						if ($page_id)
 						{
-							$this->set_watch($user['user_id'], $page_id);
+							$this->set_watch(Ut::integer($user['user_id']), $page_id);
 						}
 					}
 				}
@@ -4623,7 +4654,7 @@ class Wacko
 				'LIMIT 1');
 
 			// a -> b (old -> new)
-			$_GET['a']				= (int) ($page['revision_id'] ?? 0);
+			$_GET['a']				= Ut::integer(($page['revision_id'] ?? 0));
 			$_GET['b']				= -1;
 			$_GET['diffmode']		= $this->db->notify_diff_mode;
 			$_GET['notification']	= 1;
@@ -4640,7 +4671,7 @@ class Wacko
 			if ($changed_page)
 			{
 				$this->page = $changed_page;
-				$this->tag = $changed_page['tag'];
+				$this->tag = Ut::text($changed_page['tag']);
 				$this->hide_revisions = false;
 			}
 
@@ -4658,7 +4689,7 @@ class Wacko
 		$event_page = $this->db->load_single(
 			'SELECT version_id FROM ' . $this->prefix . 'page WHERE page_id = ' . (int) $page_id . ' LIMIT 1'
 		);
-		$revision_id = (int) ($event_page['version_id'] ?? 0);
+		$revision_id = Ut::integer(($event_page['version_id'] ?? 0));
 		$mail_metadata = [
 			'page_id' => $object_id,
 			'object_id' => $page_id,
@@ -4703,7 +4734,7 @@ class Wacko
 							'UPDATE ' . $this->prefix . 'watch SET ' .
 								'comment_id	= ' . (int) $page_id . ' ' .
 							'WHERE page_id = ' . (int) $comment_on_id . ' ' .
-								'AND user_id = ' . (int) $user['user_id']);
+								'AND user_id = ' . Ut::integer($user['user_id']));
 					}
 					else
 					{
@@ -4731,7 +4762,7 @@ class Wacko
 						// The pending notification belongs to the watch of the page
 						// that has changed: the watcher is not notified about the
 						// next change until they visit the page.
-						$this->set_watch_pending($user['user_id'], $object_id);
+						$this->set_watch_pending(Ut::integer($user['user_id']), $object_id);
 					}
 					else
 					{
@@ -4741,9 +4772,9 @@ class Wacko
 			}
 
 			// removes user from subscription if access writes were revoked
-			if (!$this->has_access('read', $object_id, $user['user_name']))
+			if (!$this->has_access('read', $object_id, Ut::nullable_text($user['user_name'])))
 			{
-				$this->clear_watch($user['user_id'], $object_id);
+				$this->clear_watch(Ut::integer($user['user_id']), $object_id);
 				continue;
 			}
 
@@ -4754,7 +4785,7 @@ class Wacko
 				&& $user['send_watchmail'])
 			{
 				$lang = $user['user_lang'];
-				$save = $this->set_language($lang, true, true);
+				$save = $this->set_language(Ut::nullable_text($lang), true, true);
 
 				$body = ($user_name == GUEST ? $this->_t('Guest') : $user_name);
 
@@ -4772,7 +4803,7 @@ class Wacko
 
 					if ($user['notify_comment'] == 2)
 					{
-						$this->set_language($lang, true, true);
+						$this->set_language(Ut::nullable_text($lang), true, true);
 						$body .= $this->_t('FurtherPending') . "\n\n";
 					}
 				}
@@ -4786,7 +4817,7 @@ class Wacko
 
 					$body .=
 							$this->_t('SomeoneChangedThisPage') . "\n" .
-							$this->href('diff', $tag, ['a' => (int) ($page['revision_id'] ?? 0), 'b' => '', 'diffmode' => $this->db->default_diff_mode], false, '', true, true) . "\n\n" .
+							$this->href('diff', $tag, ['a' => Ut::integer(($page['revision_id'] ?? 0)), 'b' => '', 'diffmode' => $this->db->default_diff_mode], false, '', true, true) . "\n\n" .
 							$title . "\n" .
 							"======================================================================\n\n" .
 							$diff . "\n\n" .
@@ -4794,7 +4825,7 @@ class Wacko
 
 					if ($user['notify_page'] == 2)
 					{
-						$this->set_language($lang, true, true);
+						$this->set_language(Ut::nullable_text($lang), true, true);
 						$body .= $this->_t('FurtherPending') . "\n\n";
 					}
 				}
@@ -4805,7 +4836,7 @@ class Wacko
 					title: $comment_on_id ? $page_title : $title,
 					link: $comment_on_id
 						? $this->href('', $this->get_page_tag($comment_on_id), [], false, '', true, true, true)
-						: $this->href('diff', $tag, ['a' => (int) ($page['revision_id'] ?? 0), 'b' => '', 'diffmode' => $this->db->default_diff_mode], false, '', true, true),
+						: $this->href('diff', $tag, ['a' => Ut::integer(($page['revision_id'] ?? 0)), 'b' => '', 'diffmode' => $this->db->default_diff_mode], false, '', true, true),
 					details: $comment_on_id ? (string) $page_body : $diff,
 					occurred_at: $this->mail_time(),
 					page_id: $object_id,
@@ -4830,20 +4861,20 @@ class Wacko
 		{
 			if ($user['email'])
 			{
-				$save		=	$this->set_language($user['user_lang'], true);
+				$save		=	$this->set_language(Ut::nullable_text($user['user_lang']), true);
 				$subject	=	$this->_t('EmailConfirm');
-				$confirmation_url = $this->user_email_confirm($user['user_id']);
+				$confirmation_url = $this->user_email_confirm(Ut::integer($user['user_id']));
 				$confirmation = $this->db->load_single(
-					'SELECT email_confirm FROM ' . $this->prefix . 'user WHERE user_id = ' . (int) $user['user_id'] . ' LIMIT 1'
+					'SELECT email_confirm FROM ' . $this->prefix . 'user WHERE user_id = ' . Ut::integer($user['user_id']) . ' LIMIT 1'
 				);
-				$confirmation_hash = (string) ($confirmation['email_confirm'] ?? '');
+				$confirmation_hash = Ut::text(($confirmation['email_confirm'] ?? ''));
 				$body		=	Ut::perc_replace($this->_t('EmailReverify'),
 									$this->db->site_name,
 									$user['user_name'],
 									$confirmation_url) . "\n\n";
 
 				$this->send_user_message($user, $subject, $body, [], MailKind::EMAIL_CONFIRMATION, [
-					'dedupe_key' => 'email_confirmation:' . (int) $user['user_id'] . ':' . $confirmation_hash,
+					'dedupe_key' => 'email_confirmation:' . Ut::integer($user['user_id']) . ':' . $confirmation_hash,
 					'context' => [
 						'producer' => 'notify_email_confirm',
 						'email_confirmation_hash' => $confirmation_hash,
@@ -5197,27 +5228,36 @@ class Wacko
 					// skip rfc3986 encode for 'page' -> allows IRI format for tag (rewrite_mode off)
 					if ($i == 'page')
 					{
-						$param = $i . '=' . $param;
+						$param = $i . '=' . Ut::text($param);
 					}
 					else
 					{
 						$param = Ut::qencode($i, $param);
 					}
 				}
-				else if (($j = strpos($param, '#')) !== false)
+				else if (($j = strpos(Ut::text($param), '#')) !== false)
 				{
 					// for some it is easier to bring in anchor in params
-					$anchor	= substr($param, $j + 1);
-					$param	= substr($param, 0, $j);
+					$anchor	= substr(Ut::text($param), $j + 1);
+					$param	= substr(Ut::text($param), 0, $j);
 				}
 			}
 
-			$href .= '?' . implode('&amp;', $params);
+			$query = [];
+
+			unset($param);
+
+			foreach ($params as $param)
+			{
+				$query[] = Ut::text($param);
+			}
+
+			$href .= '?' . implode('&amp;', $query);
 		}
 
 		if ($anchor)
 		{
-			$href .= '#' . $anchor;
+			$href .= '#' . Ut::text($anchor);
 		}
 
 		return $href;
@@ -5248,7 +5288,7 @@ class Wacko
 			$tag = $this->underscore_url($tag);
 		}
 
-		$tag = utf8_trim($tag, '/.');
+		$tag = mb_trim($tag, '/.');
 
 		// percent-encode the non-ASCII bytes (rfc3986)
 		if ($encode)
@@ -5913,7 +5953,7 @@ class Wacko
 					// tracking file link
 					if ($track && isset($file_data['file_id']))
 					{
-						$this->track_link($file_data['file_id'], LINK_FILE);
+						$this->track_link(Ut::integer($file_data['file_id']), LINK_FILE);
 					}
 				}
 			}
@@ -5933,18 +5973,18 @@ class Wacko
 
 				// unwrap relative tag (check !/, ../ cases)
 				$uw_tag			= $this->unwrap_link($_page_tag);
-				$page_tag		= utf8_rtrim($uw_tag, './');
+				$page_tag		= mb_rtrim($uw_tag, './');
 				$page_id		= $this->get_page_id($page_tag);
 				$param			= $this->parse_media_param($file_name);
 
 				if ($file_data = $this->check_file_record($param['src'], $page_id))
 				{
-					$href = $this->href('file', utf8_trim($page_tag, '/'), ['get' => $file_name]);
+					$href = $this->href('file', mb_trim($page_tag, '/'), ['get' => $file_name]);
 
 					// tracking file link
 					if ($track && isset($file_data['file_id']))
 					{
-						$this->track_link($file_data['file_id'], LINK_FILE);
+						$this->track_link(Ut::integer($file_data['file_id']), LINK_FILE);
 					}
 
 					// check permissions
@@ -5962,16 +6002,18 @@ class Wacko
 			if (is_array($file_data))
 			{
 				// set an anchor once for file link at the first appearance
-				if ($anchor_link && !isset($this->first_inclusion[OBJECT_FILE][$file_data['file_id']]))
+				$file_id = Ut::integer($file_data['file_id'] ?? 0);
+
+				if ($anchor_link && !isset($this->first_inclusion[OBJECT_FILE][$file_id]))
 				{
-					$aname = ' id="a-' . $file_data['file_id'] . '"';
-					$this->first_inclusion[OBJECT_FILE][$file_data['file_id']] = 1;
+					$aname = ' id="a-' . $file_id . '"';
+					$this->first_inclusion[OBJECT_FILE][$file_id] = 1;
 				}
 
 				// check 403 here!
 				if ($global || $file_access)
 				{
-					$title		= Ut::html($file_data['file_description']) . ' (' . $this->factor_multiples($file_data['file_size'], 'binary', true, true) . ')';
+					$title		= Ut::html($file_data['file_description']) . ' (' . $this->factor_multiples(Ut::text($file_data['file_size']), 'binary', true, true) . ')';
 					$alt		= Ut::html($file_data['file_description']);
 					$src		= '';
 					$width		= '';
@@ -6001,8 +6043,8 @@ class Wacko
 								[$param['width'], $param['height']] = $this->get_img_width_height(
 									$param['width'] !== null ? (int) $param['width'] : null,
 									$param['height'] !== null ? (int) $param['height'] : null,
-									$file_data['picture_w'],
-									$file_data['picture_h']);
+									Ut::integer($file_data['picture_w']),
+									Ut::integer($file_data['picture_h']));
 
 								// takes user provided values else original size
 								$width	= $param['width'];
@@ -6026,7 +6068,7 @@ class Wacko
 
 							// $param gets updated via &$param for max_image_width
 							$src	= $this->media_src($file_data, $param, $page_tag, $global);
-							$href	= $this->href('filemeta', utf8_trim($page_tag, '/'), ['m' => 'show', 'file_id' => $file_data['file_id']]);
+							$href	= $this->href('filemeta', mb_trim($page_tag, '/'), ['m' => 'show', 'file_id' => $file_data['file_id']]);
 
 							switch ($param['linking'])
 							{
@@ -6040,18 +6082,18 @@ class Wacko
 									$href	= $src; // assumes direct link
 									$icon	= $this->_t('Icon.Outer');
 									$tpl	= 'localfile';
-									$text	= (string) $file_data['file_name'];
+									$text	= Ut::text($file_data['file_name']);
 									break;
 							}
 
 							if ($src && !$text)
 							{
-								$media_class = 'media-' . $param['align'];
+								$media_class = 'media-' . Ut::text($param['align']);
 
 								if ($file_data['picture_w'] || $file_data['file_ext'] == 'svg')
 								{
 									// set new width and height for max_image_width
-									$scale	= ' width="' . $param['width'] . '" height="' . $param['height'] . '"';
+									$scale	= ' width="' . Ut::text($param['width']) . '" height="' . Ut::text($param['height']) . '"';
 									$text	= $this->image_link($src, $media_class, $aname, $title, $alt, $scale);
 								}
 								else if (in_array($file_data['file_ext'], self::EXT['video']))
@@ -6088,7 +6130,7 @@ class Wacko
 										? '<br><span class="caption-license"><small>' .
 										'(' . $this->_t('FileSource') . ': ' .
 										($file_data['source_url']
-											? '<a href="' . $file_data['source_url'] . '" rel="nofollow" target="_blank">' . Ut::html($file_data['author']) . '</a>'
+											? '<a href="' . Ut::text($file_data['source_url']) . '" rel="nofollow" target="_blank">' . Ut::html($file_data['author']) . '</a>'
 											: Ut::html($file_data['author'])) .
 										($file_data['license_id']
 											? ' /' .
@@ -6115,7 +6157,7 @@ class Wacko
 				}
 				else // 403
 				{
-					$href		= $this->href('file', utf8_trim($page_tag, '/'), ['get' => $file_name]);
+					$href		= $this->href('file', mb_trim($page_tag, '/'), ['get' => $file_name]);
 					$icon		= $this->_t('Icon.Outer');
 					$img_link	= false;
 					$tpl		= 'localfile';
@@ -6133,7 +6175,7 @@ class Wacko
 				}
 				else
 				{
-					$title	= '404: /' . utf8_trim($page_tag, '/') . '/file' . ($this->db->rewrite_mode ? '?' : '&amp;') . 'get=' . $file_name;
+					$title	= '404: /' . mb_trim($page_tag, '/') . '/file' . ($this->db->rewrite_mode ? '?' : '&amp;') . 'get=' . $file_name;
 				}
 			} // forgot 'bout 403
 
@@ -6235,7 +6277,7 @@ class Wacko
 				}
 			}
 
-			$unwrap_tag = utf8_trim($unwrap_tag, '/.');
+			$unwrap_tag = mb_trim($unwrap_tag, '/.');
 
 			if ($this->db->urls_underscores)
 			{
@@ -6315,8 +6357,8 @@ class Wacko
 
 			if ($this_page)
 			{
-				$page_link	= $this->href($handler ?: $method, $this_page['tag']) . ($anchor ?: '');
-				$page_id	= $this_page['page_id'];
+				$page_link	= $this->href($handler ?: $method, Ut::nullable_text($this_page['tag'])) . ($anchor ?: '');
+				$page_id	= Ut::integer($this_page['page_id']);
 
 				// set an anchor once for page link at the first appearance
 				if ($anchor_link && !isset($this->first_inclusion[OBJECT_PAGE][$page_id]))
@@ -6340,7 +6382,7 @@ class Wacko
 				}
 
 				# Ut::debug_print_r($this->acl['list']);
-				$acl = explode("\n", $this->acl['list']);
+				$acl = explode("\n", Ut::text($this->acl['list']));
 
 				if (!$access || $this->acl['list'] == '')
 				{
@@ -6611,22 +6653,26 @@ class Wacko
 	{
 		$thumb = false;
 
+		$picture_w = Ut::integer($file['picture_w']);
+		$picture_h = Ut::integer($file['picture_h']);
+		$param_width = Ut::integer($param['width']);
+
 		// check for thumbnail
 		if ($this->db->create_thumbnail
-			&& $this->thumbnail_image_area($file['picture_w'], $file['picture_h']))
+			&& $this->thumbnail_image_area($picture_w, $picture_h))
 		{
-			if ($file['picture_h'] && $param['width']
-				&& $file['picture_w'] - $this->db->min_thumbnail_distance > $param['width'])
+			if ($picture_h && $param_width
+				&& $picture_w - $this->db->min_thumbnail_distance > $param_width)
 			{
 				$thumb		= true;
-				$thumb_name	= $this->thumb_name($file['file_name'], $param['width'], $param['height'], $file['file_ext']);
+				$thumb_name	= $this->thumb_name(Ut::text($file['file_name']), $param_width, Ut::integer($param['height']), Ut::text($file['file_ext']));
 			}
-			else if ($this->db->max_image_width && $file['picture_h']
-				&& $file['picture_w'] - $this->db->min_thumbnail_distance > $this->db->max_image_width)
+			else if ($this->db->max_image_width && $picture_h
+				&& $picture_w - $this->db->min_thumbnail_distance > $this->db->max_image_width)
 			{
 				$thumb		= true;
-				[$param['width'], $param['height']]	= $this->get_img_width_height($this->db->max_image_width, 0, $file['picture_w'], $file['picture_h']);
-				$thumb_name							= $this->thumb_name($file['file_name'], $param['width'], $param['height'], $file['file_ext']);
+				[$param['width'], $param['height']]	= $this->get_img_width_height($this->db->max_image_width, 0, $picture_w, $picture_h);
+				$thumb_name							= $this->thumb_name(Ut::text($file['file_name']), Ut::integer($param['width']), Ut::integer($param['height']), Ut::text($file['file_ext']));
 			}
 		}
 
@@ -6636,12 +6682,12 @@ class Wacko
 			if ($thumb)
 			{
 				$tbn_image	= Ut::file_path(THUMB_DIR, $thumb_name);
-				$src_image	= Ut::file_path(UPLOAD_GLOBAL_DIR, $file['file_name']);
+				$src_image	= Ut::file_path(UPLOAD_GLOBAL_DIR, Ut::text($file['file_name']));
 				$src_name	= $tbn_image;
 			}
 			else
 			{
-				$src_name	= Ut::file_path(UPLOAD_GLOBAL_DIR, $file['file_name']);
+				$src_name	= Ut::file_path(UPLOAD_GLOBAL_DIR, Ut::text($file['file_name']));
 			}
 
 			$src	= ($this->canonical ? $this->db->base_url : $this->db->base_path) . $src_name;
@@ -6651,21 +6697,21 @@ class Wacko
 		{
 			if ($thumb)
 			{
-				$tbn_image	= Ut::file_path(THUMB_LOCAL_DIR, '@' . $file['page_id'] . '@' . $thumb_name);
-				$src_image	= Ut::file_path(UPLOAD_LOCAL_DIR, '@' . $file['page_id'] . '@' . $file['file_name']);
-				$src_thumb	= ['tbn' => $param['width'] . 'x' . $param['height']];
+				$tbn_image	= Ut::file_path(THUMB_LOCAL_DIR, '@' . Ut::text($file['page_id']) . '@' . Ut::text($thumb_name));
+				$src_image	= Ut::file_path(UPLOAD_LOCAL_DIR, '@' . Ut::text($file['page_id']) . '@' . Ut::text($file['file_name']));
+				$src_thumb	= ['tbn' => Ut::text($param['width']) . 'x' . Ut::text($param['height'])];
 			}
 			else
 			{
 				$src_thumb		= [];
 			}
 
-			$src	= $this->href('file', utf8_trim($tag, '/'), ['get' => $file['file_name']] + $src_thumb);
+			$src	= $this->href('file', mb_trim($tag, '/'), ['get' => $file['file_name']] + $src_thumb);
 		}
 
 		if ($thumb)
 		{
-			$this->create_thumbnail($tbn_image, $src_image, $param['width'], $param['height']);
+			$this->create_thumbnail($tbn_image, $src_image, Ut::integer($param['width']), Ut::integer($param['height']));
 		}
 
 		return $src;
@@ -6888,7 +6934,7 @@ class Wacko
 
 		if (!isset($this->show_spaces))
 		{
-			$this->show_spaces = ($user = $this->get_user()) ? $user['show_spaces'] : $this->db->show_spaces;
+			$this->show_spaces = ($user = $this->get_user()) ? Ut::flag($user['show_spaces'] ?? false) : Ut::flag($this->db->show_spaces);
 		}
 
 		if ($this->show_spaces)
@@ -7051,7 +7097,7 @@ class Wacko
 		foreach (explode('/', $tag) as $string)
 		{
 			// strip full stop and hyphen-minus from the beginning and end of the string
-			$string = utf8_trim($string, '.-');
+			$string = mb_trim($string, '.-');
 
 			// remove multi full stop and hyphen-minus
 			$string = preg_replace('/(-{2,})/u', '-', $string) ?? '';
@@ -7306,7 +7352,7 @@ class Wacko
 					'(	from_page_id,
 						to_page_id,
 						to_tag) ' .
-				'VALUES ' . utf8_rtrim($query, ','));
+				'VALUES ' . mb_rtrim($query, ','));
 		}
 
 		// delete page related old file links in table
@@ -7331,7 +7377,7 @@ class Wacko
 			$this->db->sql_query(
 				'INSERT INTO ' . $this->prefix . 'file_link ' .
 					'(page_id, file_id) ' .
-				'VALUES ' . utf8_rtrim($query, ','));
+				'VALUES ' . mb_rtrim($query, ','));
 		}
 
 		// delete page related old external links in table
@@ -7361,7 +7407,7 @@ class Wacko
 				$this->db->sql_query(
 					'INSERT INTO ' . $this->prefix . 'external_link ' .
 						'(page_id, link) ' .
-					'VALUES ' . utf8_rtrim($query, ','));
+					'VALUES ' . mb_rtrim($query, ','));
 			}
 		}
 	}
@@ -7517,14 +7563,14 @@ class Wacko
 	{
 		// The named parameters of the form: the caller names them, the
 		// core does not guess them.
-		$page_method	= (string) ($parameter['page_method'] ?? '');
-		$form_method	= (string) ($parameter['form_method'] ?? 'post');
+		$page_method	= Ut::text(($parameter['page_method'] ?? ''));
+		$form_method	= Ut::text(($parameter['form_method'] ?? 'post'));
 		$form_token		= $parameter['form_token'] ?? -1;
-		$tag			= (string) ($parameter['tag'] ?? '');
-		$form_more		= (string) ($parameter['form_more'] ?? '');
+		$tag			= Ut::text(($parameter['tag'] ?? ''));
+		$form_more		= Ut::text(($parameter['form_more'] ?? ''));
 		$href_param		= is_array($parameter['href_param'] ?? null)
 			? $parameter['href_param']
-			: (string) ($parameter['href_param'] ?? '');
+			: Ut::text(($parameter['href_param'] ?? ''));
 		$persist_params	= (bool) ($parameter['persist_params'] ?? false);
 
 		if ($form_token === -1)
@@ -7547,7 +7593,7 @@ class Wacko
 		{
 			foreach ($href_param as $key => $val)
 			{
-				$result .= '<input type="hidden" name="' . Ut::html($key) . '" value="' . Ut::html((string)$val) . '">' . "\n";
+				$result .= '<input type="hidden" name="' . Ut::html($key) . '" value="' . Ut::html(Ut::text($val)) . '">' . "\n";
 			}
 		}
 
@@ -7581,9 +7627,9 @@ class Wacko
 	function validate_post_token(?string $tag = null): bool
 	{
 		if ($_POST
-			&& !$this->sess->verify_nonce(@$_POST['_action'], @$_POST['_nonce']))
+			&& !$this->sess->verify_nonce(Ut::text(@$_POST['_action']), Ut::nullable_text(@$_POST['_nonce'])))
 		{
-			$form_name	= (string) ($_POST['_action'] ?? '');
+			$form_name	= Ut::text(($_POST['_action'] ?? ''));
 			$used_tag	= $tag ? ' -> <code>' . $tag . '</code>' : '';
 			$_POST		= [];
 			$_REQUEST	= $_GET;
@@ -7603,9 +7649,10 @@ class Wacko
 	function log_referrer(): void
 	{
 		$se = 'https://www.google.';
+		$ref = Ut::text($_SERVER['HTTP_REFERER'] ?? '');
 
 		if ($this->page
-			&& ($ref = @$_SERVER['HTTP_REFERER'])
+			&& $ref
 			&& !$this->bad_words($ref)
 			&& (stripos($ref, $se) === false) // cast away pointless www.google.[]
 			&& filter_var($ref, FILTER_VALIDATE_URL))
@@ -7615,7 +7662,7 @@ class Wacko
 
 			if ($ref !== $headless) // if protocol known..
 			{
-				$we = utf8_rtrim(str_replace($heads, '', $this->db->base_url), '/');
+				$we = mb_rtrim(str_replace($heads, '', $this->db->base_url), '/');
 
 				if (strncasecmp($headless, $we, strlen($we))) // if not from ourselves..
 				{
@@ -7629,8 +7676,8 @@ class Wacko
 							#"user_agent, " .
 							'referrer_time)' .
 						'VALUES (' .
-							(int) $this->page['page_id'] . ', ' .
-							$this->db->q($ref) . ', ' .
+							Ut::integer($this->page['page_id']) . ', ' .
+							$this->db->q(Ut::nullable_text($ref)) . ', ' .
 							#$this->db->q($this->get_user_ip()) . ', ' .
 							#$this->db->q($ua) . ', ' .
 							$this->db->utc_dt() . ')'
@@ -7695,10 +7742,10 @@ class Wacko
 					$tpl = \Templatest\Templatest::read($__tpl, CACHE_TEMPLATE_DIR);
 
 					// pull
-					$tpl->pull('_t',		function ($block, $loc, $str)						{ return $this->_t($str); });
+					$tpl->pull('_t',		function ($block, $loc, $str)						{ return $this->_t(Ut::text($str)); });
 					$tpl->pull('db',		function ($block, $loc, $str)						{ return $this->db[$str]; });
-					$tpl->pull('format_t',	function ($block, $loc, $str)						{ return $this->format_t($str); });
-					$tpl->pull('href',		function ($block, $loc, $method = '', $param = '')	{ return $this->href($method, '', $param); });
+					$tpl->pull('format_t',	function ($block, $loc, $str)						{ return $this->format_t(Ut::text($str)); });
+					$tpl->pull('href',		function ($block, $loc, $method = '', $param = '')	{ return $this->href(Ut::text($method), '', is_array($param) ? $param : Ut::nullable_text($param)); });
 					$tpl->pull('csrf',
 						function ($block, $loc, $action)
 						{
@@ -7706,26 +7753,29 @@ class Wacko
 							$this->http->no_cache(false);
 
 							// we enforce a minimum value of 30 seconds
-							$nonce = $this->sess->create_nonce($action, max(30, $this->db->form_token_time));
+							$nonce = $this->sess->create_nonce(Ut::text($action), max(30, $this->db->form_token_time));
 
 							return
-								'<input type="hidden" name="_nonce" value="' . $nonce . '">' . "\n" .
-								'<input type="hidden" name="_action" value="' . $action . '">' . "\n";
+								'<input type="hidden" name="_nonce" value="' . Ut::text($nonce) . '">' . "\n" .
+								'<input type="hidden" name="_action" value="' . Ut::text($action) . '">' . "\n";
 						});
 
 					// filter
-					$tpl->filter('_t',				function ($str)						{ return $this->_t($str); });
+					$tpl->filter('_t',				function ($str)						{ return $this->_t(Ut::text($str)); });
 					$tpl->filter('hide_page',
 						function ($value)
 						{
 							// for generating method GET forms
-							if (preg_match('#\?page=([^&]+)#', $value, $match))
+							if (preg_match('#\?page=([^&]+)#', Ut::text($value), $match))
 							{
 								return '<input type="hidden" name="page" value="' . $match[1] . '">';
 							}
 						});
-					$tpl->filter('number_format',	function ($value, $decimal = 0)		{ return $this->number_format($value, $decimal); });
-					$tpl->filter('time_format',		function ($value)					{ return $this->sql_time_format($value); });
+					$tpl->filter('number_format',	function ($value, $decimal = 0)		{
+								$number = is_int($value) || is_float($value) ? $value : Ut::integer($value);
+								return $this->number_format($number, Ut::integer($decimal));
+							});
+					$tpl->filter('time_format',		function ($value)					{ return $this->sql_time_format(Ut::text($value)); });
 				}
 
 				if (is_array($__vars))
@@ -7742,9 +7792,9 @@ class Wacko
 				try {
 					$returned = include $__pathname;
 
-					if (isset($tpl))
+					if (isset($tpl) && $tpl instanceof \Stringable)
 					{
-						$output = (string) $tpl;
+						$output = $tpl->__toString();
 
 						// PHP string truthiness is significant here: an empty
 						// buffer and the complete string "0" are both dropped.
@@ -7900,7 +7950,9 @@ class Wacko
 
 	function method(string $method): string
 	{
-		if (!($handler = $this->page['handler'] ?? null))
+		$handler = Ut::text($this->page['handler'] ?? '');
+
+		if (!$handler)
 		{
 			$handler = 'page';
 		}
@@ -7917,7 +7969,7 @@ class Wacko
 
 		return (!strncmp($result, ADD_NO_DIV, strlen(ADD_NO_DIV)))
 			? mb_substr($result, strlen(ADD_NO_DIV))
-			: '<div id="' . $handler . '">' . $result . "</div>\n";
+			: '<div id="' . Ut::text($handler) . '">' . Ut::text($result) . "</div>\n";
 	}
 
 	/**
@@ -8248,7 +8300,7 @@ class Wacko
 				'h'		=> $p[$section_id]['h'],
 				'title'	=> $new_section['title'],
 				'close'	=> $p[$section_id]['close'] ?? '',
-				'body'	=> "\n" . $new_section['body'],
+				'body'	=> "\n" . Ut::text($new_section['body']),
 			];
 		}
 		else
@@ -8287,10 +8339,10 @@ class Wacko
 
 			if ($section['title'])
 			{
-				$body[] = $nl . $section['h'] . $section['title'] . $section['h'];
+				$body[] = $nl . Ut::text($section['h']) . Ut::text($section['title']) . Ut::text($section['h']);
 			}
 
-			$body[] = $section['body'];
+			$body[] = Ut::text($section['body']);
 		}
 
 		unset($sections);
@@ -8522,7 +8574,7 @@ class Wacko
 	 */
 	function color_scheme(): string
 	{
-		$color_scheme = (int) ($this->get_user_setting('color_scheme') ?? $this->db->color_scheme ?? 0);
+		$color_scheme = Ut::integer(($this->get_user_setting('color_scheme') ?? $this->db->color_scheme ?? 0));
 
 		return match ($color_scheme) {
 			1		=> 'light',
@@ -8560,7 +8612,7 @@ class Wacko
 			$this->db->sql_query(
 				'UPDATE ' . $this->prefix . 'user SET ' .
 					'last_mark = ' . $this->db->utc_dt() . ' ' .
-				'WHERE user_id = ' . (int) $user['user_id'] . ' ' .
+				'WHERE user_id = ' . Ut::integer($user['user_id']) . ' ' .
 				$this->db->limit());
 
 			return true;
@@ -8595,7 +8647,8 @@ class Wacko
 
 	function get_list_count(int $max): int
 	{
-		$user_max = $this->get_user_setting('list_count') ?? $this->db->list_count;
+		$setting = $this->get_user_setting('list_count');
+		$user_max = Ut::integer($setting ?? $this->db->list_count);
 
 		$user_max = match(true)
 		{
@@ -8627,7 +8680,8 @@ class Wacko
 		// The row of the user may not hold the setting of the session (the
 		// wiki reads it with a join that may find nothing): the core must
 		// not warn about a key that is not there.
-		$session_days	= (($user['session_length'] ?? 0) > 0) ? $user['session_length'] : $this->db->session_length;
+		$session_length	= Ut::integer($user['session_length'] ?? 0);
+		$session_days	= $session_length > 0 ? $session_length : Ut::integer($this->db->session_length);
 		$selector		= Ut::http64_encode(Ut::random_bytes(9));
 		$authenticator	= Ut::random_bytes(33);
 		$token_expires	= $this->db->date(time() + $session_days * DAYSECS);
@@ -8643,7 +8697,7 @@ class Wacko
 			'VALUES (' .
 				$this->db->q($selector) . ', ' .
 				$this->db->q(hash('sha256', $authenticator)) . ', ' .
-				(int) $user['user_id'] . ', ' .
+				Ut::integer($user['user_id']) . ', ' .
 				$this->db->q($token_expires) . ')'
 			);
 	}
@@ -8674,16 +8728,16 @@ class Wacko
 					'UPDATE ' . $this->prefix . 'user SET ' .
 						'last_visit = ' . $this->db->utc_dt() . ' ' .
 					'WHERE ' .
-						'user_id = ' . (int) $token['user_id'] . ' ' .
+						'user_id = ' . Ut::integer($token['user_id']) . ' ' .
 					$this->db->limit());
 
 				// re-create auth token on successful use, effectively prolonging it expiration
 				$this->db->sql_query(
 					'DELETE
 					FROM ' . $this->prefix . 'auth_token
-					WHERE auth_token_id = ' . (int) $token['auth_token_id']);
+					WHERE auth_token_id = ' . Ut::integer($token['auth_token_id']));
 
-				if ($user = $this->load_user('', $token['user_id']))
+				if ($user = $this->load_user('', Ut::integer($token['user_id'])))
 				{
 					$this->create_auth_token($user);
 					return $user;
@@ -8730,7 +8784,7 @@ class Wacko
 				'failed_login_count			= 0, ' .
 				'password_request_count		= 0 ' . // STS value unused
 			'WHERE ' .
-				'user_id					= ' . (int) $user['user_id'] . ' ' .
+				'user_id					= ' . Ut::integer($user['user_id']) . ' ' .
 			$this->db->limit());
 	}
 
@@ -8837,7 +8891,7 @@ class Wacko
 		if ($user = $this->get_user())
 		{
 			// we destroy ALL user's auth tokens - effectively enforce user to re-login thru password auth
-			$this->delete_auth_token($user['user_id']);
+			$this->delete_auth_token(Ut::integer($user['user_id']));
 
 			$this->sess->delete_cookie(AUTH_TOKEN);
 
@@ -8919,7 +8973,7 @@ class Wacko
 			$user = $this->get_user();
 		}
 
-		return is_array($user) ? (int) ($user['user_id'] ?? 0) : 0; // 0 if no such user
+		return is_array($user) ? Ut::integer(($user['user_id'] ?? 0)) : 0; // 0 if no such user
 	}
 
 	/**
@@ -8950,7 +9004,7 @@ class Wacko
 				'LIMIT 1'
 			);
 
-			$this->user_id_cache[$user_name] = (int) ($user['user_id'] ?? 0);
+			$this->user_id_cache[$user_name] = Ut::integer(($user['user_id'] ?? 0));
 		}
 
 		return $this->user_id_cache[$user_name];
@@ -8964,7 +9018,7 @@ class Wacko
 	 *
 	 * @param string $user_name The name of the user.
 	 */
-	function is_the_visitor(string $user_name): bool
+	function is_visitor(string $user_name): bool
 	{
 		$visitor_name = mb_strtolower($this->get_user_name() ?? '');
 
@@ -8987,7 +9041,7 @@ class Wacko
 			return false;
 		}
 
-		if ($this->is_the_visitor($user_name))
+		if ($this->is_visitor($user_name))
 		{
 			return $this->is_admin();
 		}
@@ -9010,7 +9064,7 @@ class Wacko
 			return false;
 		}
 
-		if ($this->is_the_visitor($user_name))
+		if ($this->is_visitor($user_name))
 		{
 			return $this->is_owner($page_id);
 		}
@@ -9046,7 +9100,7 @@ class Wacko
 			'LIMIT 1'
 		);
 
-		return (string) ($user['user_name'] ?? '');
+		return Ut::text(($user['user_name'] ?? ''));
 	}
 
 	// Returns boolean indicating if the current user is allowed to see comments at all
@@ -9096,7 +9150,7 @@ class Wacko
 			$show_comments = (bool) $_GET['show_comments'];
 		}
 
-		$this->sess->show_comments[$this->page['page_id']] = $show_comments;
+		$this->sess->show_comments[Ut::integer($this->page['page_id'])] = $show_comments;
 
 		return $this->has_access('comment');
 	}
@@ -9224,10 +9278,12 @@ class Wacko
 			return false;
 		}
 
+		$page_id = Ut::integer($page_id);
+
 		// set default tag
 		if (!$page_id)
 		{
-			$page_id = $this->page['page_id'] ?? null;
+			$page_id = Ut::integer($this->page['page_id'] ?? 0);
 		}
 
 		// check if user is owner
@@ -9249,7 +9305,7 @@ class Wacko
 		{
 			if (!$revision_id)
 			{
-				return isset($this->page['owner_name']) ? (string) $this->page['owner_name'] : false;
+				return isset($this->page['owner_name']) ? Ut::text($this->page['owner_name']) : false;
 			}
 			else
 			{
@@ -9259,7 +9315,7 @@ class Wacko
 
 		if ($page = $this->load_page($tag, $page_id, $revision_id, LOAD_CACHE, LOAD_META))
 		{
-			return (string) ($page['owner_name'] ?? '');
+			return Ut::text(($page['owner_name'] ?? ''));
 		}
 		else
 		{
@@ -9274,12 +9330,12 @@ class Wacko
 			if (!$revision_id)
 			{
 				return isset($this->page['owner_id'])
-					? (int) $this->page['owner_id']
+					? Ut::integer($this->page['owner_id'])
 					: null;
 			}
 			else
 			{
-				$page_id = (int) ($this->page['page_id'] ?? 0);
+				$page_id = Ut::integer(($this->page['page_id'] ?? 0));
 			}
 		}
 
@@ -9289,7 +9345,7 @@ class Wacko
 		}
 		else if ($page = $this->load_page('', $page_id, $revision_id, LOAD_CACHE, LOAD_META))
 		{
-			$owner_id = (int) ($page['owner_id'] ?? 0);
+			$owner_id = Ut::integer(($page['owner_id'] ?? 0));
 
 			// The owner of the page is remembered: the core must not read it
 			// from the database again. The owner of a version is not cached:
@@ -9317,7 +9373,7 @@ class Wacko
 		// the counters of the users must know about the change.
 		$page = $this->load_page('', $page_id, null, LOAD_CACHE, LOAD_META);
 
-		$old_owner_id = (int) ($page['owner_id'] ?? 0);
+		$old_owner_id = Ut::integer(($page['owner_id'] ?? 0));
 
 		// updated the latest revision with new owner
 		$this->db->sql_query(
@@ -9334,7 +9390,7 @@ class Wacko
 		// owner of the page any more.
 		unset($this->owner_id_cache[$page_id]);
 
-		if ((int) ($page['comment_on_id'] ?? 0))
+		if (Ut::integer(($page['comment_on_id'] ?? 0)))
 		{
 			// The page is a comment: the counters of the comments of the old
 			// owner and of the new owner must know about it.
@@ -9457,25 +9513,25 @@ class Wacko
 				$write_acl	= $this->load_acl($root_id, 'write');
 			}
 
-			$acl['write']	= $write_acl['list'];
+			$acl['write']	= Ut::text($write_acl['list'] ?? '');
 
 			$read_acl		= $this->load_acl($root_id, 'read');
-			$acl['read']	= $read_acl['list'];
+			$acl['read']	= Ut::text($read_acl['list'] ?? '');
 
 			$comment_acl	= $this->load_acl($root_id, 'comment');
-			$acl['comment']	= $comment_acl['list'];
+			$acl['comment']	= Ut::text($comment_acl['list'] ?? '');
 
 			$create_acl		= $this->load_acl($root_id, 'create');
-			$acl['create']	= $create_acl['list'];
+			$acl['create']	= Ut::text($create_acl['list'] ?? '');
 
 			$upload_acl		= $this->load_acl($root_id, 'upload');
-			$acl['upload']	= $upload_acl['list'];
+			$acl['upload']	= Ut::text($upload_acl['list'] ?? '');
 
 			// forum topic privileges
 			if ($this->forum)
 			{
-				$acl['write']	= (string) $user_name;
-				$acl['comment']	= $this->db->default_comment_acl;
+				$acl['write']	= Ut::text($user_name);
+				$acl['comment']	= Ut::text($this->db->default_comment_acl);
 				$acl['create']	= '';
 				$acl['upload']	= '';
 			}
@@ -9484,7 +9540,7 @@ class Wacko
 		{
 			// give comments the same read rights as their parent page
 			$read_acl		= $this->load_acl($comment_on_id, 'read');
-			$acl['read']	= $read_acl['list'];
+			$acl['read']	= Ut::text($read_acl['list'] ?? '');
 			$acl['write']	= '';
 			$acl['comment']	= '';
 			$acl['create']	= '';
@@ -9492,11 +9548,11 @@ class Wacko
 		}
 		else
 		{
-			$acl['read']	= $this->db->default_read_acl;
-			$acl['write']	= $this->db->default_write_acl;
-			$acl['comment']	= $this->db->default_comment_acl;
-			$acl['create']	= $this->db->default_create_acl;
-			$acl['upload']	= $this->db->default_upload_acl;
+			$acl['read']	= Ut::text($this->db->default_read_acl);
+			$acl['write']	= Ut::text($this->db->default_write_acl);
+			$acl['comment']	= Ut::text($this->db->default_comment_acl);
+			$acl['create']	= Ut::text($this->db->default_create_acl);
+			$acl['upload']	= Ut::text($this->db->default_upload_acl);
 		}
 
 		return $acl;
@@ -9644,7 +9700,7 @@ class Wacko
 		{
 			foreach ($acls as $acl)
 			{
-				$this->cache_acl($acl['page_id'], $acl['privilege'], true, $acl);
+				$this->cache_acl(Ut::integer($acl['page_id']), Ut::text($acl['privilege']), true, $acl);
 			}
 		}
 	}
@@ -9757,7 +9813,7 @@ class Wacko
 			// rights of the page of the request.
 			if (!$new_tag && isset($this->page['page_id']))
 			{
-				$page_id = (int) $this->page['page_id'];
+				$page_id = Ut::integer($this->page['page_id']);
 			}
 		}
 
@@ -9811,7 +9867,7 @@ class Wacko
 			&& ($this->is_admin_by_name($user_name)
 				|| (!$new_tag && $this->is_owner_by_name($page_id, $user_name))))
 		{
-			$acl = explode("\n", $this->acl['list']);
+			$acl = explode("\n", Ut::text($this->acl['list']));
 
 			if (!in_array('*', $acl) && !in_array('$', $acl))
 			{
@@ -9822,7 +9878,8 @@ class Wacko
 
 				if (!in_array($user_name, $names))
 				{
-					$this->acl['list']	.= (!empty($this->acl['list']) ? "\n" : '') . $user_name;
+					$current_list = Ut::text($this->acl['list']);
+					$this->acl['list'] = $current_list . (!empty($current_list) ? "\n" : '') . Ut::text($user_name);
 				}
 			}
 
@@ -9830,7 +9887,7 @@ class Wacko
 		}
 
 		return isset($acl['list'])
-			&& $this->check_acl($user_name, $acl['list'], true);
+			&& $this->check_acl($user_name, Ut::nullable_text($acl['list']), true);
 	}
 
 	/**
@@ -9855,7 +9912,7 @@ class Wacko
 		// the copy of the page knows the page that it comments
 		if (isset($this->page_cache[$page_id]))
 		{
-			$this->comment_on_cache[$page_id] = (int) ($this->page_cache[$page_id]['comment_on_id'] ?? 0);
+			$this->comment_on_cache[$page_id] = Ut::integer(($this->page_cache[$page_id]['comment_on_id'] ?? 0));
 
 			return $this->comment_on_cache[$page_id];
 		}
@@ -9866,7 +9923,7 @@ class Wacko
 			'WHERE page_id = ' . (int) $page_id . ' ' .
 			'LIMIT 1');
 
-		$this->comment_on_cache[$page_id] = (int) ($page['comment_on_id'] ?? 0);
+		$this->comment_on_cache[$page_id] = Ut::integer(($page['comment_on_id'] ?? 0));
 
 		return $this->comment_on_cache[$page_id];
 	}
@@ -9928,7 +9985,7 @@ class Wacko
 			$user_name = GUEST;
 		}
 
-		$user_name = mb_strtolower($user_name);
+		$user_name = mb_strtolower(Ut::text($user_name));
 
 		// replace groups
 		$acl = str_replace(' ', '', mb_strtolower($this->replace_aliases($acl_list)));
@@ -10087,7 +10144,7 @@ class Wacko
 		$seen[$name] = true;
 		$members = [];
 
-		foreach (explode("\\n", $aliases[$name]) as $item)
+		foreach (explode("\\n", Ut::text($aliases[$name])) as $item)
 		{
 			$item = trim($item);
 
@@ -10152,15 +10209,15 @@ class Wacko
 
 	function show_access_mode(?int $page_id = null, ?string $tag = null, string $privilege = 'read'): string
 	{
-		$page_id	??= $this->page['page_id']	?? null;
-		$tag		??= $this->page['tag']		?? '';
+		$page_id	??= Ut::integer($this->page['page_id'] ?? 0);
+		$tag		??= Ut::text($this->page['tag'] ?? '');
 
 		$user		= $this->get_user();
 		$can_manage	= $this->is_owner() || $this->is_admin();
 
 		// populate $this->acl['list'] for the requested privilege
 		$this->has_access($privilege, $page_id);
-		$acl = explode("\n", (string) $this->acl['list']);
+		$acl = explode("\n", Ut::text($this->acl['list']));
 
 		$user_name		= $user['user_name'] ?? '';
 
@@ -10171,7 +10228,7 @@ class Wacko
 
 		$is_personal	= $user_name !== ''
 			&& count($acl) === 1
-			&& in_array(mb_strtolower($user_name), $acl_lower);
+			&& in_array(mb_strtolower(Ut::text($user_name)), $acl_lower);
 
 		$mode = match (true) {
 			in_array('', $acl)		=> 'denied',
@@ -10192,7 +10249,7 @@ class Wacko
 		$label	= $this->_t($acl_modes[$mode]);
 		$title	= $this->_t('AccessMode');
 		$class	= "tag acl-{$mode}";
-		$href	= $this->href('permissions', $tag);
+		$href	= $this->href('permissions', Ut::nullable_text($tag));
 
 		return $can_manage
 			? '<a href="' . $href . '" title="' . $title . '" class="' . $class . '">' . $label . '</a>'
@@ -10396,22 +10453,21 @@ class Wacko
 
 			foreach ($user_menu as $menu_item)
 			{
-				$title = $menu_item['menu_title'];
-
-				if ($title === '')
-				{
-					$title = $menu_item['title'];
-				}
+				$page_id = Ut::integer($menu_item['page_id']);
+				$menu_title = Ut::text($menu_item['menu_title']);
+				$tag = Ut::text($menu_item['tag']);
+				$title = $menu_title !== '' ? $menu_title : Ut::text($menu_item['title']);
+				$title = $title !== '' ? $title : $tag;
 
 				// [0] - page_id
 				// [1] - menu_title
 				// [2] - menu_item formatted ((tag menu_title))
 				// [3] - menu_lang
 				$user_menu_formatted[] = [
-					$menu_item['page_id'],
-					(($title !== '')? $title : $menu_item['tag']),
-					'((' . $menu_item['tag'] . (($title !== '')? ' ' . $title : '') . '))',
-					$menu_item['menu_lang'],
+					$page_id,
+					$title,
+					'((' . $tag . ($title !== '' && $title !== $tag ? ' ' . Ut::text($title) : '') . '))',
+					Ut::nullable_text($menu_item['menu_lang']),
 				];
 			}
 		}
@@ -10441,11 +10497,11 @@ class Wacko
 		// initial menu table construction
 		if ($set != MENU_AUTO || !($menu_formatted || $update))
 		{
-			$menu = 0;
+			$menu = [];
 
 			if (isset($user['user_id']) && $set != MENU_DEFAULT)
 			{
-				$menu = $this->get_user_menu($user['user_id']);
+				$menu = $this->get_user_menu(Ut::integer($user['user_id']));
 				$this->sess->menu_default = false;
 			}
 
@@ -10461,9 +10517,15 @@ class Wacko
 
 			foreach ($menu as $menu_item)
 			{
-				$menu_page_ids[]	= $menu_item[0];
-				$menu_item[2]		= $this->format($menu_item[2], 'wacko');
-				$menu_formatted[]	= $menu_item;
+				$menu_row = Ut::array($menu_item);
+				$menu_id = Ut::integer($menu_row[0] ?? 0);
+				$menu_page_ids[] = $menu_id;
+				$menu_formatted[] = [
+					$menu_id,
+					Ut::nullable_text($menu_row[1] ?? null),
+					$this->format(Ut::text($menu_row[2] ?? ''), 'wacko'),
+					Ut::nullable_text($menu_row[3] ?? null),
+				];
 			}
 		}
 
@@ -10473,20 +10535,26 @@ class Wacko
 			unset($_GET['addbookmark']);
 
 			// writing menu item
-			if (!in_array($this->page['page_id'], $menu_page_ids))
+			$current_page_id = Ut::integer($this->page['page_id']);
+
+			if (!in_array($current_page_id, $menu_page_ids))
 			{
 				$position = $this->db->load_single(
 					'SELECT MAX(m.menu_position) AS max_position ' .
 					'FROM ' . $this->prefix . 'menu m ' .
-					'WHERE m.user_id = ' . (int) $user['user_id'] . ' ', false);
+					'WHERE m.user_id = ' . Ut::integer($user['user_id']) . ' ', false);
 
-				$position = is_array($position) ? (int) ($position['max_position'] ?? 0) : 0;
+				$position = is_array($position) ? Ut::integer(($position['max_position'] ?? 0)) : 0;
 
 				if (!$position)
 				{
 					// prepopulate user menu with default menu items
 					foreach ($menu_formatted as $menu_item)
 					{
+						$menu_id = Ut::integer($menu_item[0] ?? 0);
+						$menu_title = Ut::nullable_text($menu_item[1] ?? null);
+						$menu_lang = Ut::nullable_text($menu_item[3] ?? null);
+
 						$this->db->sql_query(
 							'INSERT INTO ' . $this->prefix . 'menu (' .
 								'user_id, ' .
@@ -10495,10 +10563,10 @@ class Wacko
 								'menu_title, ' .
 								'menu_position) ' .
 							'VALUES (' .
-								(int) $user['user_id'] . ', ' .
-								(int) $menu_item[0] . ', ' .
-								$this->db->q($menu_item[3]) . ', ' .
-								$this->db->q($menu_item[1]) . ', ' .
+								Ut::integer($user['user_id']) . ', ' .
+								$menu_id . ', ' .
+								$this->db->q($menu_lang) . ', ' .
+								$this->db->q($menu_title) . ', ' .
 								++$position . ')'
 							);
 					}
@@ -10508,27 +10576,27 @@ class Wacko
 
 				$title				= $this->get_page_title();
 				$lang				= $this->page_lang; // TODO: case -> What if the page_lang of the page itself changes?
-				$menu_page_ids[]	= $this->page['page_id'];
+				$menu_page_ids[]	= $current_page_id;
 				$menu_formatted[]	= [
-										$this->page['page_id'],
+										$current_page_id,
 										($title ?: $this->tag),
 										$this->format('((' . $this->tag . ($title? ' ' . $title : '') . '))', 'wacko'),
 										$lang,
 									];
 
 				$this->db->sql_query(
-					'INSERT INTO ' . $this->prefix . 'menu (' .
+					'INSERT INTO ' . Ut::text($this->prefix) . 'menu (' .
 						'user_id, ' .
 						'page_id, ' .
 						'menu_lang, ' .
 						#"menu_title, " .
 						'menu_position)' .
 					'VALUES (' .
-						(int) $user['user_id'] . ', ' .
-						$this->page['page_id'] . ', ' .
-						$this->db->q($lang) . ', ' .
+						Ut::integer($user['user_id']) . ', ' .
+						Ut::text($this->page['page_id']) . ', ' .
+						Ut::text($this->db->q($lang)) . ', ' .
 						#$this->db->q($title) . ", " .
-						++$position . ')'
+						Ut::text(++$position) . ')'
 					);
 			}
 		}
@@ -10545,9 +10613,11 @@ class Wacko
 
 			foreach ($prev as $menu_item)
 			{
-				if ($menu_item[0] != ($this->page['page_id'] ?? 0))
+				$menu_id = Ut::integer($menu_item[0] ?? 0);
+
+				if ($menu_id != Ut::integer($this->page['page_id'] ?? 0))
 				{
-					$menu_page_ids[]	= $menu_item[0];
+					$menu_page_ids[]	= $menu_id;
 					$menu_formatted[]	= $menu_item;
 				}
 			}
@@ -10555,8 +10625,8 @@ class Wacko
 			$this->db->sql_query(
 				'DELETE ' .
 				'FROM ' . $this->prefix . 'menu ' .
-				'WHERE user_id = ' . (int) $user['user_id'] . ' ' .
-					'AND page_id = ' . (int) ($this->page['page_id'] ?? 0));
+				'WHERE user_id = ' . Ut::integer($user['user_id']) . ' ' .
+					'AND page_id = ' . Ut::integer(($this->page['page_id'] ?? 0)));
 
 			if (!$menu_formatted)
 			{
@@ -10620,7 +10690,9 @@ class Wacko
 			return;
 		}
 
-		$page_id = $this->page['page_id'];
+		$page_id = Ut::integer($this->page['page_id']);
+		$page_tag = Ut::text($this->page['tag'] ?? '');
+		$page_title = Ut::text($this->page['title'] ?? '');
 
 		if (isset($this->sess->user_trail))
 		{
@@ -10648,13 +10720,13 @@ class Wacko
 				// The page that the visitor visits now is the last page
 				// of the trail: the trail is a list, the page is appended
 				// to it.
-				$trail[]					= [$page_id, $this->page['tag'], $this->page['title']];
+				$trail[]					= [$page_id, $page_tag, $page_title];
 				$this->sess->user_trail		= $trail;
 			}
 		}
 		else
 		{
-			$this->sess->user_trail[] = [$page_id, $this->page['tag'], $this->page['title']];
+			$this->sess->user_trail[] = [$page_id, $page_tag, $page_title];
 		}
 	}
 
@@ -10685,7 +10757,7 @@ class Wacko
 
 			// The page of the request is the last page of the trail: the
 			// core may answer without a page of the request.
-			$page_id	= (int) ($this->page['page_id'] ?? 0);
+			$page_id	= Ut::integer(($this->page['page_id'] ?? 0));
 
 			foreach ($this->sess->user_trail as $link)
 			{
@@ -10760,9 +10832,9 @@ class Wacko
 
 			foreach ($pages as $page)
 			{
-				if (strtotime($page['modified']) < $past)
+				if (strtotime(Ut::text($page['modified'])) < $past)
 				{
-					$remove[] = $page['page_id'];
+					$remove[] = Ut::integer($page['page_id']);
 				}
 			}
 
@@ -10873,8 +10945,8 @@ class Wacko
 			$this->log(1, '<strong><span class="cite">' .
 				Ut::perc_replace(
 					$this->_t('LogUserIPSwitched', SYSTEM_LANG),
-					'<code>' . $this->get_user_setting('user_name') . '</code>',
-					'<code>' . $this->get_user_setting('ip') . '</code>',
+					'<code>' . Ut::text($this->get_user_setting('user_name')) . '</code>',
+					'<code>' . Ut::text($this->get_user_setting('ip')) . '</code>',
 					'<code>' . $this->http->ip . '</code>'
 				) . '</span></strong>');
 			$this->logout_done = true;
@@ -10900,7 +10972,7 @@ class Wacko
 		// set user theme prior to user_lang to load theme lang files -> load_translation()
 		if (!empty($user['theme']))
 		{
-			$this->db->theme		= $user['theme'];
+			$this->db->theme		= Ut::text($user['theme']);
 			$this->db->theme_url	= $this->db->base_path . Ut::file_path(THEME_DIR, $this->db->theme) . '/';
 		}
 
@@ -10914,7 +10986,7 @@ class Wacko
 			# preg_match('/robot|spider|crawler|curl|^$/i', $_SERVER['HTTP_USER_AGENT']));
 			foreach ($this->search_engines as $engine)
 			{
-				if (stristr($_SERVER['HTTP_USER_AGENT'], $engine))
+				if (stristr(Ut::text($_SERVER['HTTP_USER_AGENT']), $engine))
 				{
 					$this->resource['OuterLink2']	= '';
 					$this->resource['Icon.Outer']	= '';
@@ -10946,7 +11018,7 @@ class Wacko
 
 		if ($user && isset($this->page['page_id']))
 		{
-			$this->watch = $this->is_watched($user['user_id'], $this->page['page_id']);
+			$this->watch = $this->is_watched(Ut::integer($user['user_id']), Ut::integer($this->page['page_id']));
 		}
 
 		// check page watching
@@ -10966,7 +11038,7 @@ class Wacko
 		$this->forum =
 			(bool) (preg_match('/' . $this->db->forum_cluster . '\/.+?\/.+/u', (string) $this->tag)
 			|| (isset($this->page['comment_on_id']) && $this->page['comment_on_id']
-				? preg_match('/' . $this->db->forum_cluster . '\/.+?\/.+/u', (string) $this->get_page_tag($this->page['comment_on_id']))
+				? preg_match('/' . $this->db->forum_cluster . '\/.+?\/.+/u', (string) $this->get_page_tag(Ut::integer($this->page['comment_on_id'])))
 				: ''));
 
 		// display page contents; machine representations publish their response
@@ -10986,7 +11058,7 @@ class Wacko
 			// preload all links
 			if (in_array($this->method, ['print', 'show', 'wordprocessor']))
 			{
-				$this->preload_links([($this->page['page_id'] ?? null)], true);
+				$this->preload_links([Ut::integer($this->page['page_id'] ?? 0)], true);
 			}
 			// preload only default links
 			else
@@ -11029,13 +11101,13 @@ class Wacko
 					'AND version_id = ' . (int) $ids[1] . ' ' .
 				'LIMIT 1');
 
-			$revision_id	= $revision_id ? $revision_id['revision_id'] : 0;
+			$revision_id	= $revision_id ? Ut::integer($revision_id['revision_id'] ?? 0) : 0;
 			$page			= $this->load_page('', (int) $ids[0], $revision_id, null, null, $this->is_admin());
 
 			if ($page)
 			{
 				$this->method			= 'show';
-				$this->tag				= $page['tag'];
+				$this->tag				= Ut::text($page['tag']);
 				$_GET['revision_id']	= $revision_id;
 			}
 		}
@@ -11050,7 +11122,7 @@ class Wacko
 			// normalize & sanitize page tag
 			$this->sanitize_page_tag($tag);
 
-			$revision_id	= (int) ($_GET['revision_id'] ?? '');
+			$revision_id	= Ut::integer(($_GET['revision_id'] ?? ''));
 			$deleted		= $this->is_admin();
 
 			// load page
@@ -11110,7 +11182,7 @@ class Wacko
 			}
 
 			// set page categories, this defines the $categories object property array
-			$categories = $this->load_categories($this->page['page_id']);
+			$categories = $this->load_categories(Ut::integer($this->page['page_id']));
 
 			// The categories of the page that the core has shown before are
 			// stale: the core must not name them for the page that it shows
@@ -11119,7 +11191,7 @@ class Wacko
 
 			foreach ($categories as $word)
 			{
-				$this->categories[OBJECT_PAGE][(int) $word['category_id']] = (string) $word['category'];
+				$this->categories[OBJECT_PAGE][Ut::integer($word['category_id'])] = Ut::text($word['category']);
 			}
 
 			unset($categories, $word);
@@ -11179,7 +11251,7 @@ class Wacko
 		{
 			// The core may build the table of the contents outside of a page
 			// of the request: there is no name of the page then.
-			$_link = (($this->page['tag'] ?? '') != $page['tag']) ? $this->href('', $page['tag']) : '';
+			$_link = (($this->page['tag'] ?? '') != $page['tag']) ? $this->href('', Ut::nullable_text($page['tag'])) : '';
 		}
 		else
 		{
@@ -11195,7 +11267,7 @@ class Wacko
 		 */
 		$toc				= [];
 
-		foreach (explode('<h-end>' . "\n", $page['body_toc']) as $toc_item)
+		foreach (explode('<h-end>' . "\n", Ut::text($page['body_toc'])) as $toc_item)
 		{
 			$toc[] = explode('<h-item>', $toc_item);
 		}
@@ -11262,7 +11334,7 @@ class Wacko
 
 		foreach ((array) $this->post_wacko_toc as $v)
 		{
-			$hash[(string) $v[0]] = $v;
+			$hash[Ut::text($v[0])] = $v;
 		}
 
 		$this->post_wacko_toc_hash = &$hash;
@@ -11291,28 +11363,28 @@ class Wacko
 	/**
 	 * The number of a heading of the table of the contents.
 	 *
-	 * @param array<int, string>	$matches	The matches of the pattern of the heading.
+	 * @param array<string>	$matches	The matches of the pattern of the heading.
 	 *
 	 * @return string					The heading with its number.
 	 */
 	function numerate_toc_callback_toc(array $matches): string
 	{
 		return
-			'<h' . $matches[2] . ' id="' . $matches[3] . '" class="heading">' .
-				($this->post_wacko_toc_hash[$matches[3]][1] ?? $matches[4]) .
-				'<a class="self-link" href="#' . $matches[3] . '"></a>';
+			'<h' . Ut::text($matches[2]) . ' id="' . Ut::text($matches[3]) . '" class="heading">' .
+				(Ut::text($this->post_wacko_toc_hash[$matches[3]][1] ?? $matches[4])) .
+				'<a class="self-link" href="#' . Ut::text($matches[3]) . '"></a>';
 	}
 
 	/**
 	 * The number of a paragraph of the table of the contents.
 	 *
-	 * @param array<int, string>	$matches	The matches of the pattern of the paragraph.
+	 * @param array<string>	$matches	The matches of the pattern of the paragraph.
 	 *
 	 * @return string					The paragraph with its number.
 	 */
 	function numerate_toc_callback_p(array $matches): string
 	{
-		$style_name = (string) ($this->post_wacko_action['p'] ?? 'before');
+		$style_name = Ut::text(($this->post_wacko_action['p'] ?? 'before'));
 
 		if (!isset($this->paragrafica_styles[$style_name]))
 		{
@@ -11338,7 +11410,7 @@ class Wacko
 		$link	= '<a href="#' . $matches[2] . '">' .
 					($number === null
 						? ''
-						: utf8_str_pad((string) $number, $len, '0', STR_PAD_LEFT)
+						: mb_str_pad(Ut::text($number), $len, '0', STR_PAD_LEFT)
 					) .
 				  '</a>';
 
@@ -11432,7 +11504,7 @@ class Wacko
 	// $page_id is preferred, $tag next
 	function get_page_title(string $tag = '', int $page_id = 0): string
 	{
-		$tag	= utf8_trim($tag, '/');
+		$tag	= mb_trim($tag, '/');
 		$title	= null;
 
 		if ($tag || $page_id)
@@ -11445,16 +11517,16 @@ class Wacko
 					: 'tag		= ' . $this->db->q($tag) . ' ') .
 				'LIMIT 1');
 
-			$title = $page['title'] ?? null;
+			$title = Ut::nullable_text($page['title'] ?? null);
 		}
 		else if ($this->page)
 		{
-			$title = @$this->page['title'];
+			$title = Ut::nullable_text(@$this->page['title']);
 		}
 
 		// default page title is just page's WikiName
 		return $title
-				?: $this->create_title_from_tag(($tag ?: ((string) $this->tag)));
+				?: $this->create_title_from_tag(($tag ?: Ut::text($this->tag)));
 	}
 
 	// creates page title from tag: /Path/To/WikiName -> Wiki Name
@@ -11464,7 +11536,7 @@ class Wacko
 		// of the wiki have no slash in their name.
 		$position	= mb_strrpos($tag, '/');
 
-		return $this->add_spaces_title(utf8_trim(mb_substr($tag, $position === false ? 0 : $position), '/'));
+		return $this->add_spaces_title(mb_trim(mb_substr($tag, $position === false ? 0 : $position), '/'));
 	}
 
 	// CLONE / RENAMING / MOVING
@@ -11499,7 +11571,7 @@ class Wacko
 
 		return
 			// save
-			$this->save_page($new_tag, $page['body'], $page['title'], $edit_note, false, 0, 0, 0, $page['page_lang'], false, '');
+			$this->save_page($new_tag, Ut::text($page['body']), Ut::text($page['title']), $edit_note, false, 0, 0, 0, Ut::text($page['page_lang']), false, '');
 	}
 
 	function rename_page(string $tag, string $new_tag): bool
@@ -11632,7 +11704,7 @@ class Wacko
 		// rights that it has read before the removal.
 		foreach ($pages as $page)
 		{
-			$this->clear_acl_cache((int) $page['page_id']);
+			$this->clear_acl_cache(Ut::integer($page['page_id']));
 		}
 
 		return true;
@@ -11726,16 +11798,16 @@ class Wacko
 
 		foreach ($gone as $page)
 		{
-			$this->update_counters_of_page($page, (int) ($page['comment_on_id'] ?? 0));
+			$this->update_counters_of_page($page, Ut::integer(($page['comment_on_id'] ?? 0)));
 
 			// The pages that are below the page that is gone: they know that
 			// their parent is not there any more.
-			$this->set_page_parents((string) ($page['tag'] ?? ''));
+			$this->set_page_parents(Ut::text(($page['tag'] ?? '')));
 		}
 
 		foreach ($versions as $version)
 		{
-			$this->update_revisions_count(0, (int) ($version['user_id'] ?? 0));
+			$this->update_revisions_count(0, Ut::integer(($version['user_id'] ?? 0)));
 		}
 	}
 
@@ -11748,18 +11820,18 @@ class Wacko
 
 		// The page that is removed: the core must know what it is, the
 		// caller does not have to tell it.
-		$comment_on_id = (int) ($page['comment_on_id'] ?? 0);
+		$comment_on_id = Ut::integer(($page['comment_on_id'] ?? 0));
 
 		// The page is gone: the core must not serve the copy that it has
 		// cached, the name of the page or the owner of the page any more.
-		$this->clear_page_cache((int) $page_id, (string) ($page['tag'] ?? ''));
+		$this->clear_page_cache((int) $page_id, Ut::text(($page['tag'] ?? '')));
 		unset($this->owner_id_cache[$page_id]);
 
 		// The published cache of the page is stale. A comment is shown on the
 		// page that it comments: the cache of that page is stale too.
 		$published_tag = $comment_on_id
 			? (string) ($this->get_page_tag($comment_on_id) ?? '')
-			: (string) ($page['tag'] ?? '');
+			: Ut::text(($page['tag'] ?? ''));
 
 		$this->invalidate_published_cache($published_tag);
 
@@ -11844,7 +11916,7 @@ class Wacko
 		}
 
 		// The counter of the versions must know that the version is gone.
-		$this->update_revisions_count((int) $page_id, (int) ($revision['user_id'] ?? 0));
+		$this->update_revisions_count(Ut::integer($page_id), Ut::integer(($revision['user_id'] ?? 0)));
 
 		return true;
 	}
@@ -11898,7 +11970,7 @@ class Wacko
 		// The counters of the versions must know that the versions are gone.
 		foreach ($versions as $version)
 		{
-			$this->update_revisions_count((int) $version['page_id'], (int) ($version['user_id'] ?? 0));
+			$this->update_revisions_count(Ut::integer($version['page_id']), Ut::integer(($version['user_id'] ?? 0)));
 		}
 
 		return true;
@@ -11935,9 +12007,9 @@ class Wacko
 
 			foreach ($comments as $comment)
 			{
-				$page_ids[] = (int) $comment['page_id'];
-				$owners[(int) $comment['owner_id']] = true;
-				$this->remove_page((int) $comment['page_id'], $dontkeep);
+				$page_ids[] = Ut::integer($comment['page_id']);
+				$owners[Ut::integer($comment['owner_id'])] = true;
+				$this->remove_page(Ut::integer($comment['page_id']), $dontkeep);
 			}
 
 			$this->delete_acls($page_ids, $dontkeep);
@@ -12227,7 +12299,7 @@ class Wacko
 			$files = $this->db->load_all(
 				'SELECT file_id, page_id, user_id, file_name, file_ext ' .
 				'FROM ' . $this->prefix . 'file ' .
-				'WHERE page_id = ' . (int) $page['page_id']);
+				'WHERE page_id = ' . Ut::integer($page['page_id']));
 
 			// The users whose files are removed: the core needs to know them
 			// to update the counters of the files that they have.
@@ -12235,7 +12307,7 @@ class Wacko
 
 			foreach ($files as $file)
 			{
-				$user_ids[(int) $file['user_id']] = (int) $file['user_id'];
+				$user_ids[Ut::integer($file['user_id'])] = Ut::integer($file['user_id']);
 			}
 
 			// store a copy in ...
@@ -12253,7 +12325,7 @@ class Wacko
 				$this->db->sql_query(
 					'UPDATE ' . $this->prefix . 'file SET ' .
 						'deleted	= 1 ' .
-					'WHERE page_id = ' . (int) $page['page_id']);
+					'WHERE page_id = ' . Ut::integer($page['page_id']));
 			}
 			else
 			{
@@ -12261,7 +12333,7 @@ class Wacko
 				{
 					// remove from FS
 					$file_name = Ut::file_path(UPLOAD_LOCAL_DIR, '@' .
-						$page['page_id'] . '@' . $file['file_name']);
+						Ut::text($page['page_id']) . '@' . Ut::text($file['file_name']));
 
 					@unlink($file_name);
 
@@ -12274,11 +12346,11 @@ class Wacko
 				$this->db->sql_query(
 					'DELETE ' .
 					'FROM ' . $this->prefix . 'file ' .
-					'WHERE page_id = ' . (int) $page['page_id']);
+					'WHERE page_id = ' . Ut::integer($page['page_id']));
 			}
 
 			// The counter of the files of the page.
-			$this->update_files_count($page['page_id'], 0);
+			$this->update_files_count(Ut::integer($page['page_id']), 0);
 
 			// The counters of the users whose files are gone.
 			foreach ($user_ids as $user_id)
@@ -12288,7 +12360,7 @@ class Wacko
 
 			// The files are gone: the core must not serve the copies that it
 			// has cached any more.
-			$this->clear_file_cache((int) $page['page_id']);
+			$this->clear_file_cache(Ut::integer($page['page_id']));
 		}
 
 		return true;
@@ -12331,16 +12403,16 @@ class Wacko
 			$this->db->sql_query(
 				'UPDATE ' . $this->prefix . 'file SET ' .
 					'deleted	= 1 ' .
-				'WHERE file_id = ' . (int) $file['file_id'] . ' ' .
+				'WHERE file_id = ' . Ut::integer($file['file_id']) . ' ' .
 				$this->db->limit());
 		}
 		else
 		{
 			// remove from FS
 			$file_name = ($file['page_id']
-				? UPLOAD_LOCAL_DIR . '/@' . $file['page_id'] . '@'
+				? UPLOAD_LOCAL_DIR . '/@' . Ut::text($file['page_id']) . '@'
 				: UPLOAD_GLOBAL_DIR . '/') .
-				$file['file_name'];
+				Ut::text($file['file_name']);
 
 			if (@unlink($file_name))
 			{
@@ -12359,7 +12431,7 @@ class Wacko
 			$this->db->sql_query(
 				'DELETE ' .
 				'FROM ' . $this->prefix . 'file ' .
-				'WHERE file_id = ' . (int) $file['file_id']);
+				'WHERE file_id = ' . Ut::integer($file['file_id']));
 
 			// The file is gone: the visitor reads what the core has done.
 			$this->set_message($message, 'success');
@@ -12369,9 +12441,9 @@ class Wacko
 
 		// The file is gone: the core must not serve the copy that it has
 		// cached any more.
-		$this->clear_file_cache((int) $file['page_id'], (string) $file['file_name']);
+		$this->clear_file_cache(Ut::integer($file['page_id']), Ut::text($file['file_name']));
 
-		$this->update_files_count($file['page_id'], $file['user_id']);
+		$this->update_files_count(Ut::integer($file['page_id']), Ut::integer($file['user_id']));
 
 		return true;
 	}
@@ -12385,11 +12457,11 @@ class Wacko
 	{
 		if ($this->db->create_thumbnail && in_array($file['file_ext'], self::EXT['bitmap']))
 		{
-			$this->purge_thumbnails((string) $file['file_name'], (int) $file['page_id'], (string) $file['file_ext']);
+			$this->purge_thumbnails(Ut::text($file['file_name']), Ut::integer($file['page_id']), Ut::text($file['file_ext']));
 		}
 
-		$this->remove_file_link((int) $file['file_id']);
-		$this->remove_category_assignments((int) $file['file_id'], OBJECT_FILE);
+		$this->remove_file_link(Ut::integer($file['file_id']));
+		$this->remove_category_assignments(Ut::integer($file['file_id']), OBJECT_FILE);
 
 		return true;
 	}
@@ -12463,7 +12535,7 @@ class Wacko
 		// is back: the core owns the counters.
 		if ($page)
 		{
-			$this->update_counters_of_page($page, (int) ($page['comment_on_id'] ?? 0));
+			$this->update_counters_of_page($page, Ut::integer(($page['comment_on_id'] ?? 0)));
 		}
 
 		return true;
@@ -12504,7 +12576,7 @@ class Wacko
 			$this->db->limit());
 
 		// The counter of the versions must know that the version is there.
-		$this->update_revisions_count((int) $page_id, (int) ($revision['user_id'] ?? 0));
+		$this->update_revisions_count(Ut::integer($page_id), Ut::integer(($revision['user_id'] ?? 0)));
 
 		return true;
 	}
@@ -12545,10 +12617,10 @@ class Wacko
 
 		// The file is back: the core must not serve the copy that it has
 		// cached (the copy of a file that has been removed).
-		$this->clear_file_cache((int) $file['page_id'], (string) $file['file_name']);
+		$this->clear_file_cache(Ut::integer($file['page_id']), Ut::text($file['file_name']));
 
 		// The counters of the page and of the user that has the file.
-		$this->update_files_count((int) $file['page_id'], (int) $file['user_id']);
+		$this->update_files_count(Ut::integer($file['page_id']), Ut::integer($file['user_id']));
 
 		return true;
 	}
@@ -12584,11 +12656,11 @@ class Wacko
 		foreach ($files as $file)
 		{
 			// The counter of the files of the user that has the file.
-			$this->update_files_count(0, (int) $file['user_id']);
+			$this->update_files_count(0, Ut::integer($file['user_id']));
 
 			// The file is back: the core must not serve the copy that it
 			// has cached (the copy of a file that has been removed).
-			$this->clear_file_cache((int) $page_id, (string) $file['file_name']);
+			$this->clear_file_cache((int) $page_id, Ut::text($file['file_name']));
 		}
 
 		return true;
@@ -12603,7 +12675,7 @@ class Wacko
 	 */
 	function password_hash(array $user, #[\SensitiveParameter] string $password): string
 	{
-		return password_hash(base64_encode(hash('sha256', $user['user_name'] . $password, true)), PASSWORD_DEFAULT);
+		return password_hash(base64_encode(hash('sha256', Ut::text($user['user_name']) . $password, true)), PASSWORD_DEFAULT);
 	}
 
 	/**
@@ -12614,7 +12686,7 @@ class Wacko
 	 */
 	function password_verify(array $user, #[\SensitiveParameter] string $password): bool
 	{
-		return password_verify(base64_encode(hash('sha256', $user['user_name'] . $password, true)), $user['password']);
+		return password_verify(base64_encode(hash('sha256', Ut::text($user['user_name']) . $password, true)), Ut::text($user['password']));
 	}
 
 	/**
@@ -12818,14 +12890,14 @@ class Wacko
 			$total		-= 1;
 			$pages		= ($total - $total % $perpage) / $perpage + 1;
 			$page		= $_GET[$name] ?? '';
-			$page		= ($page == 'last')? $pages : (int) $page;
+			$page		= ($page == 'last')? $pages : Ut::integer($page);
 
 			if ($page <= 0 || $page > $pages)
 			{
 				$page = 1;
 			}
 
-			$make_link = function ($page, $body = '', $attrs = '') use ($method, $tag, $name, $params, $anchor)
+			$make_link = function (int $page, string $body = '', string $attrs = '') use ($method, $tag, $name, $params, $anchor)
 			{
 				$params[$name] = $page;
 
@@ -12834,11 +12906,11 @@ class Wacko
 					$method = $this->method;
 				}
 
-				return '<a href="' . $this->href($method, $tag, $params, false, $anchor) . '"' . $attrs . '>' .
-						($body ?: $page) . '</a>';
+				return '<a href="' . Ut::text($this->href($method, $tag, $params, false, $anchor)) . '"' . Ut::text($attrs) . '>' .
+						(Ut::text($body ?: $page)) . '</a>';
 			};
 
-			$make_list = function ($from, $to) use ($page, $pages, $make_link, $sep)
+			$make_list = function (int $from, int $to) use ($page, $pages, $make_link, $sep)
 			{
 				$list = '';
 
@@ -12849,7 +12921,7 @@ class Wacko
 					// don't make link for the current page
 					if ($p == $page)
 					{
-						$list .= '<strong>' . $p . '</strong>';
+						$list .= '<strong>' . Ut::text($p) . '</strong>';
 					}
 					else
 					{
@@ -12915,7 +12987,7 @@ class Wacko
 	{
 		if (@$pagination['text'])
 		{
-			echo '<nav class="pagination">' . $pagination['text'] . "</nav>\n";
+			echo '<nav class="pagination">' . Ut::text($pagination['text']) . "</nav>\n";
 		}
 	}
 
@@ -12970,7 +13042,7 @@ class Wacko
 		// hash comparison, and unsetting the shown/attempts flags.
 		$input = $_POST['captcha'] ?? '';
 
-		return $captcha->validate($input);
+		return $captcha->validate(Ut::text($input));
 	}
 
 	/**
@@ -13210,7 +13282,7 @@ class Wacko
 	function get_categories(int $object_id, ?int $type_id = null, string $method = '', string $tag = '', array $params = [], bool $cache = true): string|false
 	{
 		$out			= '';
-		$category_id	= (int) @$_GET['category_id'];
+		$category_id	= Ut::integer(@$_GET['category_id']);
 
 		if ($categories = $this->load_categories($object_id, (int) $type_id, $cache))
 		{
@@ -13223,11 +13295,11 @@ class Wacko
 
 				if ($category_id == $category['category_id']) // TODO: might be an array!
 				{
-					$out .= '<span class="tag" rel="tag">' . $category['category'] . '</span>';
+					$out .= '<span class="tag" rel="tag">' . Ut::text($category['category']) . '</span>';
 				}
 				else
 				{
-					$out .= '<a href="' . $this->href($method, $tag, ['category_id' => $category['category_id']] + $params) . '" class="tag" rel="tag">' . $category['category'] . '</a>';
+					$out .= '<a href="' . Ut::text($this->href($method, $tag, ['category_id' => $category['category_id']] + $params)) . '" class="tag" rel="tag">' . Ut::text($category['category']) . '</a>';
 				}
 			}
 
@@ -13282,7 +13354,7 @@ class Wacko
 				{
 					foreach ($_counts as $count)
 					{
-						$counts[$count['category_id']] = $count['n'];
+						$counts[Ut::integer($count['category_id'])] = Ut::integer($count['n']);
 					}
 				}
 			}
@@ -13290,22 +13362,26 @@ class Wacko
 			// process categories names
 			foreach ($_categories as $word)
 			{
-				if ($empty || !empty($counts[$word['category_id']]))
+				$category_id = Ut::integer($word['category_id']);
+
+				if ($empty || !empty($counts[$category_id]))
 				{
-					$categories[$word['category_id']] = [
-						'parent_id'	=> $word['parent_id'],
-						'lang'		=> $word['category_lang'],
-						'category'	=> $word['category'],
-						'n'			=> ($counts[$word['category_id']] ?? ''),
+					$categories[$category_id] = [
+						'parent_id'	=> Ut::integer($word['parent_id']),
+						'lang'		=> Ut::text($word['category_lang']),
+						'category'	=> Ut::text($word['category']),
+						'n'			=> ($counts[$category_id] ?? ''),
 					];
 				}
 			}
 
 			foreach ($categories as $id => $word)
 			{
-				if (isset($categories[$word['parent_id']]))
+				$parent_id = Ut::integer($word['parent_id']);
+
+				if (isset($categories[$parent_id]))
 				{
-					$categories[$word['parent_id']]['child'][$id] = $word;
+					$categories[$parent_id]['child'][$id] = $word;
 					unset($categories[$id]);
 				}
 			}
@@ -13386,8 +13462,12 @@ class Wacko
 
 				if (isset($word['child']) && $word['child'])
 				{
-					foreach ($word['child'] as $category_id => $word)
+					$children = Ut::array($word['child']);
+
+					foreach ($children as $category_id => $child)
 					{
+						$child = Ut::array($child);
+
 						if ($i++ < 1)
 						{
 							$out .= "\t<ul>\n";
@@ -13396,9 +13476,9 @@ class Wacko
 						$out .= "\t\t" .
 							'<li>' . "\n\t\t\t" . // TODO: CSS white-space: nowrap;
 								($can_edit
-									? '<input type="radio" id="category' . $category_id . '" name="category_id" value="' . $category_id . '">' . "\n\t\t\t"
-									: '<input type="checkbox" id="category' . $category_id . '" name="category' . $category_id . '" value="set"' . $checked($category_id) . '>' . "\n\t\t\t") .
-								'<label for="category' . $category_id . '">' . Ut::html($word['category']) . '</label>' . "\n\t\t" .
+									? '<input type="radio" id="category' . Ut::text($category_id) . '" name="category_id" value="' . Ut::text($category_id) . '">' . "\n\t\t\t"
+									: '<input type="checkbox" id="category' . Ut::text($category_id) . '" name="category' . Ut::text($category_id) . '" value="set"' . Ut::text($checked($category_id)) . '>' . "\n\t\t\t") .
+								'<label for="category' . Ut::text($category_id) . '">' . Ut::html($child['category'] ?? '') . '</label>' . "\n\t\t" .
 							'</li>' . "\n";
 					}
 				}
@@ -13542,7 +13622,8 @@ class Wacko
 
 		$out .= '<select id="' . $name . '" name="' . $name . '">' . "\n";
 		$out .= '<option value="">--</option>' . "\n";
-		$licenses = $this->_t_set('LicenseArray');
+		$licenses = Ut::string_array($this->_t_set('LicenseArray'));
+		$license_ids = Ut::array($this->_t_set('LicenseIds'));
 
 		foreach ($licenses as $offset => $text)
 		{
@@ -13551,11 +13632,14 @@ class Wacko
 				$text = mb_substr($text, 0, 45 ) . '...';
 			}
 
-			$out .= '<option value="' . $offset . '" ' .
-				($license == $offset
+			$license_id = Ut::array($license_ids[$offset] ?? []);
+			$license_label = Ut::text($license_id[0] ?? '');
+
+			$out .= '<option value="' . Ut::text($offset) . '" ' .
+				(Ut::text($license == $offset
 					? 'selected '
-					: '') .
-				'>' . '[ ' . $this->_t_set('LicenseIds')[$offset][0] . ' ] ' . $text . "</option>\n";
+					: '')) .
+				'>' . '[ ' . $license_label . ' ] ' . Ut::text($text) . "</option>\n";
 		}
 
 		$out .= "</select>\n";
@@ -13665,7 +13749,7 @@ class Wacko
 
 		if ($suffix)
 		{
-			$size		= $size . NBSP . $norm[$x];
+			$size		= $size . NBSP . Ut::text($norm[$x]);
 		}
 
 		return $size;
@@ -13721,8 +13805,8 @@ class Wacko
 
 		foreach (array_reverse($revisions) as $revision)
 		{
-			$deltas[(int) $revision['revision_id']]	= (int) $revision['page_size'] - $parent_size;
-			$parent_size								= (int) $revision['page_size'];
+			$deltas[Ut::integer($revision['revision_id'])]	= Ut::integer($revision['page_size']) - $parent_size;
+			$parent_size								= Ut::integer($revision['page_size']);
 		}
 
 		return $deltas;
@@ -13754,6 +13838,343 @@ class Wacko
 		}
 
 		return '<span class="' . $diff_class . '">' . $size_delta . '</span>';
+	}
+
+	/**
+	 * One external JavaScript library of the wiki.
+	 *
+	 * The config file of the libraries (config/external_js.json) names
+	 * them: the key of the configuration that chooses their source, the
+	 * path of the local copy, the package of the library, its version, the
+	 * path of the file inside the package and the mirrors of the CDN. The
+	 * release builder reads the same file: it bundles the copies named
+	 * here into the release package. One place names the versions, the
+	 * mirrors and the paths of the libraries.
+	 *
+	 * A wiki whose config file is not there or not valid loads no external
+	 * script: the warning goes into the log of the server and not into the
+	 * page of the visitor.
+	 *
+	 * @param string	$name	The name of the library ('mathjax' or 'mermaid')
+	 *
+	 * @return array{config: string, npm: string, version: string, format: string, path: string, local: string, chunks: string, mirrors: list<string>}|null
+	 * 							The entry of the library, null when the library is not valid
+	 */
+	function external_js_library(string $name): ?array
+	{
+		if ($this->external_js_libraries === null)
+		{
+			$this->external_js_libraries = $this->read_external_js_libraries();
+		}
+
+		return $this->external_js_libraries[$name] ?? null;
+	}
+
+	/**
+	 * The config file of the external JavaScript libraries of the wiki.
+	 *
+	 * @return array<string, array{config: string, npm: string, version: string, format: string, path: string, local: string, chunks: string, mirrors: list<string>}>
+	 */
+	private function read_external_js_libraries(): array
+	{
+		$file = Ut::file_path(CONFIG_DIR, 'external_js.json');
+
+		if (!is_file($file))
+		{
+			error_log('[WackoWiki] The config of the external JavaScript libraries is not there: ' . $file);
+
+			return [];
+		}
+
+		$config = json_decode((string) file_get_contents($file), true);
+
+		if (!is_array($config))
+		{
+			error_log('[WackoWiki] The config of the external JavaScript libraries holds no JSON: ' . $file);
+
+			return [];
+		}
+
+		$libraries = [];
+
+		foreach ($config as $name => $library)
+		{
+			$entry = $this->external_js_entry($name, $library);
+
+			if ($entry !== null)
+			{
+				$libraries[(string) $name] = $entry;
+			}
+		}
+
+		return $libraries;
+	}
+
+	/**
+	 * One entry of the config file of the external JavaScript libraries.
+	 *
+	 * The values arrive from a decoded document: every field is normalized
+	 * at the boundary, an entry that misses a field is not valid. The
+	 * formats of a library name the file of the package and the local copy:
+	 * the format of the entry chooses the profile - 'classic' (the default)
+	 * is a single file, 'module' is the ESM build of the library, whose
+	 * chunk files are served alongside it. The mirrors are shared: the
+	 * placeholder {path} names the file of the chosen profile.
+	 *
+	 * @param string|int	$name	The name of the library
+	 * @param mixed		$library	The entry of the config file
+	 *
+	 * @return array{config: string, npm: string, version: string, format: string, path: string, local: string, chunks: string, mirrors: list<string>}|null
+	 */
+	private function external_js_entry(string|int $name, mixed $library): ?array
+	{
+		if (!is_array($library))
+		{
+			error_log('[WackoWiki] The config of the external JavaScript library ' . $name . ' holds no entry.');
+
+			return null;
+		}
+
+		$fields = [];
+
+		foreach (['config', 'npm', 'version'] as $field)
+		{
+			$value = $library[$field] ?? null;
+
+			if (!is_string($value) || $value === '')
+			{
+				error_log('[WackoWiki] The config of the external JavaScript library ' . $name . ' misses the field "' . $field . '".');
+
+				return null;
+			}
+
+			$fields[$field] = $value;
+		}
+
+		$format = $library['format'] ?? 'classic';
+
+		if (!is_string($format) || !in_array($format, ['classic', 'module'], true))
+		{
+			error_log('[WackoWiki] The config of the external JavaScript library ' . $name . ' holds an unknown format.');
+
+			return null;
+		}
+
+		$formats = $library['formats'] ?? null;
+
+		if (!is_array($formats) || !isset($formats[$format]) || !is_array($formats[$format]))
+		{
+			error_log('[WackoWiki] The config of the external JavaScript library ' . $name . ' holds no "' . $format . '" format.');
+
+			return null;
+		}
+
+		$profile	= $formats[$format];
+		$path		= $profile['path'] ?? null;
+		$local		= $profile['local'] ?? null;
+
+		if (!is_string($path) || $path === '' || !is_string($local) || $local === '')
+		{
+			error_log('[WackoWiki] The config of the external JavaScript library ' . $name . ' misses the path or the local copy of its format.');
+
+			return null;
+		}
+
+		$chunks = $profile['chunks'] ?? null;
+
+		if ($chunks === null)
+		{
+			// the profile holds no chunk files
+			$chunks = '';
+		}
+		elseif (!is_string($chunks))
+		{
+			error_log('[WackoWiki] The config of the external JavaScript library ' . $name . ' holds chunk files that are not a text.');
+
+			return null;
+		}
+
+		$mirrors = $library['mirrors'] ?? null;
+
+		if (!is_array($mirrors) || $mirrors === [])
+		{
+			error_log('[WackoWiki] The config of the external JavaScript library ' . $name . ' holds no mirror.');
+
+			return null;
+		}
+
+		$list = [];
+
+		foreach ($mirrors as $mirror)
+		{
+			if (!is_string($mirror) || $mirror === '')
+			{
+				error_log('[WackoWiki] The config of the external JavaScript library ' . $name . ' holds a mirror that is not a text.');
+
+				return null;
+			}
+
+			$list[] = $mirror;
+		}
+
+		return [
+			'config'	=> $fields['config'],
+			'npm'		=> $fields['npm'],
+			'version'	=> $fields['version'],
+			'format'	=> $format,
+			'path'		=> $path,
+			'local'		=> $local,
+			'chunks'	=> $chunks,
+			'mirrors'	=> $list,
+		];
+	}
+
+	/**
+	 * The URL of the local copy of an external JavaScript library.
+	 *
+	 * The wiki serves the library from its own server when it holds a local
+	 * copy of it (the release builder bundles the offline copies with
+	 * --external-libs, a wiki in a local network or a wiki without internet
+	 * access serves them from its own server), the CDN copies otherwise.
+	 * The source of the library is a key of the configuration: 'auto'
+	 * chooses the local copy when the wiki holds one and the CDN copies
+	 * otherwise, 'local' and 'cdn' force one of them; a forced local copy
+	 * that is not there falls back to the CDN copies, the warning goes
+	 * into the log of the server and not into the page of the visitor.
+	 *
+	 * @param string	$source		The source of the library ('auto', 'local' or 'cdn')
+	 * @param string	$local_path	The path of the local copy, relative to the wiki
+	 *
+	 * @return string				The URL of the local copy, empty when the CDN copies take over
+	 */
+	function external_js_local_url(string $source, string $local_path): string
+	{
+		$source		= mb_strtolower(Ut::text($source));
+		$local_path	= Ut::file_path($local_path);
+
+		if ($source !== 'cdn' && $local_path !== '' && file_exists($local_path))
+		{
+			return $this->db->base_path . $local_path;
+		}
+
+		if ($source === 'local')
+		{
+			error_log('[WackoWiki] The local copy of an external JavaScript library is not there: ' . $local_path);
+		}
+
+		return '';
+	}
+
+	/**
+	 * The loader of an external JavaScript library from the CDN copies.
+	 *
+	 * The mirrors of the config file name the URLs of the library: the
+	 * browser loads the library from the first mirror that answers, a
+	 * mirror that does not answer (an edge that refuses the request, a
+	 * network that blocks it) falls through to the next mirror. The
+	 * placeholders of the mirrors ({pkg}, {version}, {path}) are replaced
+	 * with the package, the version and the path of the config file. The
+	 * loader is a script of the wiki: the content security policy trusts
+	 * the scripts that it inserts (strict-dynamic), the events are bound
+	 * as listeners and not as attributes of the tag. When no mirror
+	 * answers, the warning goes into the console of the browser.
+	 *
+	 * The format of the library chooses the loader: 'classic' injects the
+	 * script tags in order, 'module' imports the ESM build of the library
+	 * - the browser loads its chunk files alongside it. The callback of
+	 * the module loader runs with the library bound to 'library'.
+	 *
+	 * @param array{config: string, npm: string, version: string, format: string, path: string, local: string, chunks: string, mirrors: list<string>}	$library	The entry of the library
+	 * @param string																																		$on_load	The JavaScript that runs when the library is loaded
+	 *
+	 * @return string				The loader in a script tag
+	 */
+	function external_js_loader(array $library, string $on_load = ''): string
+	{
+		$lines	= [];
+
+		foreach ($library['mirrors'] as $mirror)
+		{
+			$source	= str_replace(
+				['{pkg}', '{version}', '{path}'],
+				[$library['npm'], $library['version'], $library['path']],
+				$mirror);
+
+			$lines[]	= "\t\t'" . addcslashes($source, "'\\") . "'";
+		}
+
+		$urls	= implode(",\n", $lines);
+
+		if ($library['format'] === 'module')
+		{
+			return <<<EOD
+<script type="module">
+(async function ()
+{
+	var mirrors	= [
+{$urls}
+	];
+
+	for (var i = 0; i < mirrors.length; i++)
+	{
+		try
+		{
+			var ns			= await import(mirrors[i]);
+			var library		= ns.default ?? ns;
+
+			{$on_load}
+
+			return;
+		}
+		catch (e)
+		{
+			// the next mirror
+		}
+	}
+
+	console.warn('[WackoWiki] None of the sources of an external JavaScript library answered.');
+} ());
+</script>
+EOD;
+		}
+
+		return <<<EOD
+<script>
+(function ()
+{
+	var sources	= [
+{$urls}
+	];
+
+	var i		= 0;
+
+	function ready ()
+	{
+		{$on_load}
+	}
+
+	function load ()
+	{
+		if (i >= sources.length)
+		{
+			console.warn('[WackoWiki] None of the sources of an external JavaScript library answered.');
+
+			return;
+		}
+
+		var script	= document.createElement('script');
+
+		script.src	= sources[i++];
+		script.addEventListener('load', ready);
+		script.addEventListener('error', load);
+
+		document.head.appendChild(script);
+	}
+
+	load ();
+} ());
+</script>
+EOD;
 	}
 
 	// to use by actions to add some inside <head> or above </body>
@@ -13809,14 +14230,14 @@ class Wacko
 			// The comment is shown on the page that it comments: the visitor
 			// is sent there, to the page of the comments that holds the
 			// comment.
-			$parent_tag = $this->get_page_tag((int) $p['comment_on_id']);
+			$parent_tag = $this->get_page_tag(Ut::integer($p['comment_on_id']));
 
 			if ($parent_tag)
 			{
-				$comment_page = $this->get_comment_page((int) $p['comment_on_id'], (string) $p['created'], (int) $p['page_id']);
+				$comment_page = $this->get_comment_page(Ut::integer($p['comment_on_id']), Ut::text($p['created']), Ut::integer($p['page_id']));
 
 				$this->http->redirect(
-					$this->href('', $parent_tag, ['show_comments' => 1, 'p' => $comment_page], false, (string) $p['tag'])
+					$this->href('', $parent_tag, ['show_comments' => 1, 'p' => $comment_page], false, Ut::text($p['tag']))
 				);
 			}
 			else

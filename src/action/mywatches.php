@@ -37,13 +37,24 @@ if ($user_id = $this->get_user_id())
 	$profile		??= ''; // user action
 	$title			??= 0;
 
+	$current_char = is_string($current_char) ? $current_char : '';
+	$max = $max !== null
+		? (is_int($max) ? $max : (is_numeric($max) ? (int) $max : null))
+		: null;
+	$profile = is_string($profile) ? $profile : '';
+	$title = is_int($title) ? $title : (is_numeric($title) ? (int) $title : 0);
+
 	$profile		= ($profile? ['profile' => $profile] : []);
 	$profile_mode	= Ut::html(@$_GET['mode']);
 	$mode_selector	= 's';
-	$mode			= $_GET[$mode_selector] ?? '';
-	$p				= isset($_GET['p']) ? ['p' => (int) $_GET['p']] : [];
+	$requested_mode	= $_GET[$mode_selector] ?? '';
+	$mode			= is_string($requested_mode) ? $requested_mode : '';
+	$requested_page	= $_GET['p'] ?? null;
+	$requested_page = is_int($requested_page)
+		? $requested_page
+		: (is_string($requested_page) && is_numeric($requested_page) ? (int) $requested_page : 0);
+	$p				= isset($_GET['p']) ? ['p' => $requested_page] : [];
 	$prefix			= $this->prefix;
-	$title			= (int) $title;
 
 	// navigation
 	$tabs	= [
@@ -56,13 +67,22 @@ if ($user_id = $this->get_user_id())
 		$mode = '';
 	}
 
-	if (@$_GET['unwatch'])
+	$unwatch = $_GET['unwatch'] ?? null;
+	$unwatch = is_int($unwatch)
+		? $unwatch
+		: (is_string($unwatch) && is_numeric($unwatch) ? (int) $unwatch : 0);
+	$setwatch = $_GET['setwatch'] ?? null;
+	$setwatch = is_int($setwatch)
+		? $setwatch
+		: (is_string($setwatch) && is_numeric($setwatch) ? (int) $setwatch : 0);
+
+	if ($unwatch)
 	{
-		$this->clear_watch($user_id, (int) $_GET['unwatch']);
+		$this->clear_watch($user_id, $unwatch);
 	}
-	else if (@$_GET['setwatch'])
+	else if ($setwatch)
 	{
-		$this->set_watch($user_id, (int) $_GET['setwatch']);
+		$this->set_watch($user_id, $setwatch);
 	}
 
 	if ($mode == 'unwatched')
@@ -133,18 +153,30 @@ if ($user_id = $this->get_user_id())
 	$tpl->title	=  $info;
 
 	$count		= $this->db->load_single($sql_count, true) ?? [];
-	$pagination	= $this->pagination($count['n'], $max, 'p', $profile + $tab_mode + ['mode' => 'mywatches', '#' => 'list']);
+	$total = $count['n'] ?? 0;
+	$total = is_int($total)
+		? $total
+		: (is_string($total) && is_numeric($total) ? (int) $total : 0);
+	$pagination	= $this->pagination($total, $max, 'p', $profile + $tab_mode + ['mode' => 'mywatches', '#' => 'list']);
 	$pages		= $this->db->load_all($sql . $pagination['limit']);
 
 	$tpl->w_pagination_text = $pagination['text'];
 
 	if (!empty($pages))
 	{
+		$page_ids = [];
+
 		foreach ($pages as $page)
 		{
-			$page_ids[] = (int) $page['page_id'];
+			$page_id_value = $page['page_id'] ?? 0;
+			$page_id = is_int($page_id_value)
+				? $page_id_value
+				: (is_string($page_id_value) && is_numeric($page_id_value) ? (int) $page_id_value : 0);
+			$page_tag = is_string($page['tag'] ?? null) ? $page['tag'] : '';
 
-			$this->page_id_cache[$page['tag']] = $page['page_id'];
+			$page_ids[] = $page_id;
+
+			$this->page_id_cache[$page_tag] = $page_id;
 			$this->cache_page($page, true);
 		}
 
@@ -165,9 +197,16 @@ if ($user_id = $this->get_user_id())
 
 		foreach ($pages as $page)
 		{
-			if (!$this->db->hide_locked || $this->has_access('read', $page['page_id']))
+			$page_id_value = $page['page_id'] ?? 0;
+			$page_id = is_int($page_id_value)
+				? $page_id_value
+				: (is_string($page_id_value) && is_numeric($page_id_value) ? (int) $page_id_value : 0);
+			$page_tag = is_string($page['tag'] ?? null) ? $page['tag'] : '';
+			$page_title = is_string($page['title'] ?? null) ? $page['title'] : '';
+
+			if (!$this->db->hide_locked || $this->has_access('read', $page_id))
 			{
-				$first_char = mb_strtoupper(mb_substr($page['tag'], 0, 1));
+				$first_char = mb_strtoupper(mb_substr($page_tag, 0, 1));
 
 				if (!preg_match('/' . Wacko::PATTERN['ALPHA'] . '/u', $first_char))
 				{
@@ -196,13 +235,13 @@ if ($user_id = $this->get_user_id())
 					$skip				= 0;
 				}
 
-				$text	= $page['tag'];
-				$title	= $page['title'];
+				$text	= $page_tag;
+				$title	= $page_title;
 
 				$tpl->l_class	= $icon_class;
 				$tpl->l_title	= $icon_text;
-				$tpl->l_href	= $this->href('', '', $profile + $p + $tab_mode + ['mode' => 'mywatches', $action_mode => $page['page_id'], '#' => 'list']);
-				$tpl->l_link	= $this->compose_link_to_page($page['tag'], '', $text, $title);
+				$tpl->l_href	= $this->href('', '', $profile + $p + $tab_mode + ['mode' => 'mywatches', $action_mode => $page_id, '#' => 'list']);
+				$tpl->l_link	= $this->compose_link_to_page($page_tag, '', $text, $title);
 			}
 
 			if ($n < $r_count)

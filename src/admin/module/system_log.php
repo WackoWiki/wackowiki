@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	System Log											##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['system_log'] = [
 	'order'	=> 103,
 	'cat'	=> 'basics',
@@ -28,7 +33,7 @@ function admin_system_log(Wacko $engine, string $module): void
 	# 1. ACTIONS
 	# ============================================================
 
-	$action = $_POST['action'] ?? $_GET['action'] ?? '';
+	$action = Ut::text($_POST['action'] ?? $_GET['action'] ?? '');
 
 	// Full purge (cross-DB)
 	if ($action === 'purge_log')
@@ -90,12 +95,13 @@ function admin_system_log(Wacko $engine, string $module): void
 		// of the filter: the purge needs the clause. A statement that
 		// deletes the rows cannot name the table twice, so the clause
 		// names the columns without the table.
-		[$where] = admin_log_build_where($engine, $_POST, '');
+		$purge_filter = admin_log_filter_input($_POST);
+		[$where] = admin_log_build_where($engine, $purge_filter, '');
 
 		$count_row = $engine->db->load_single(
 			'SELECT COUNT(*) AS n FROM ' . $engine->prefix . 'log l ' . $where
 			);
-		$count = (int) ($count_row['n'] ?? 0);
+		$count = Ut::integer($count_row['n'] ?? 0);
 
 		$engine->db->sql_query('DELETE FROM ' . $engine->prefix . 'log ' . $where);
 		$engine->db->invalidate_sql_cache();
@@ -115,8 +121,9 @@ function admin_system_log(Wacko $engine, string $module): void
 	// Single-row delete
 	if ($action === 'delete_log' && !empty($_POST['log_id']))
 	{
+		$log_id = Ut::integer($_POST['log_id']);
 		$engine->db->sql_query(
-			'DELETE FROM ' . $engine->prefix . 'log WHERE log_id = ' . (int) $_POST['log_id'] . ' ' .
+			'DELETE FROM ' . $engine->prefix . 'log WHERE log_id = ' . $log_id . ' ' .
 			$engine->db->limit()
 			);
 		$engine->db->invalidate_sql_cache();
@@ -128,7 +135,17 @@ function admin_system_log(Wacko $engine, string $module): void
 	// Bulk delete selected
 	if ($action === 'delete_selected' && !empty($_POST['selected']))
 	{
-		$ids = array_filter(array_map('intval', (array) $_POST['selected']));
+		$selected = $_POST['selected'];
+		$selected_values = is_array($selected) ? $selected : [$selected];
+		$ids = [];
+		foreach ($selected_values as $selected_id)
+		{
+			$id = Ut::integer($selected_id);
+			if ($id !== 0)
+			{
+				$ids[] = $id;
+			}
+		}
 		if ($ids)
 		{
 			$engine->db->sql_query(
@@ -152,9 +169,9 @@ function admin_system_log(Wacko $engine, string $module): void
 	// we parse it here. No hidden input is involved — only the clicked
 	// button's name=value pair is submitted, which is why we don't
 	// collide with the bulk form's selected[] or with other rows.
-	if (str_starts_with((string) $action, 'delete_row:'))
+	if (str_starts_with($action, 'delete_row:'))
 	{
-		$row_id = (int) substr($action, strlen('delete_row:'));
+		$row_id = Ut::integer(substr($action, strlen('delete_row:')));
 		if ($row_id > 0)
 		{
 			$engine->db->sql_query(
@@ -175,13 +192,14 @@ function admin_system_log(Wacko $engine, string $module): void
 	// header arrives after admin/admin.php's text/html header (which was
 	// already accepted by PHP). ob_end_clean() must run *before*
 	// admin_log_export() so the export function can set headers cleanly.
-	if ($action === 'export' && in_array($_GET['format'] ?? '', ['csv', 'json'], true))
+	$export_format = $_GET['format'] ?? '';
+	if ($action === 'export' && is_string($export_format) && in_array($export_format, ['csv', 'json'], true))
 	{
 		while (ob_get_level() > 0)
 		{
 			ob_end_clean();
 		}
-		admin_log_export($engine, $_GET['format']);
+		admin_log_export($engine, $export_format);
 		exit;
 	}
 
@@ -189,18 +207,18 @@ function admin_system_log(Wacko $engine, string $module): void
 	# 2. INPUT (GET > POST > defaults)
 	# ============================================================
 
-	$_order		= (string) ($_GET['order']		?? ($_POST['order']		?? ''));
-	$_level		= (int)		($_GET['level']		?? ($_POST['level']		?? 0));
-	$_level_mod	= (int)		($_GET['level_mod']	?? ($_POST['level_mod']	?? 1));
-	$_ip		= (string)	($_GET['ip']		?? ($_POST['ip']		?? ''));
-	$_user_id	= (int)		($_GET['user_id']	?? ($_POST['user_id']	?? 0));
-	$_type		= (string)	($_GET['type']		?? ($_POST['type']		?? ''));
-	$_q			= (string)	($_GET['q']			?? ($_POST['q']			?? ''));
-	$_date_from	= (string)	($_GET['date_from']	?? ($_POST['date_from']	?? ''));
-	$_date_to	= (string)	($_GET['date_to']	?? ($_POST['date_to']	?? ''));
-	$_support	= (string)	($_GET['support']	?? ($_POST['support']	?? ''));
+	$_order		= Ut::text(($_GET['order']		?? ($_POST['order']		?? '')));
+	$_level		= Ut::integer(($_GET['level']		?? ($_POST['level']		?? 0)));
+	$_level_mod	= Ut::integer(($_GET['level_mod']	?? ($_POST['level_mod']	?? 1)));
+	$_ip		= Ut::text(($_GET['ip']		?? ($_POST['ip']		?? '')));
+	$_user_id	= Ut::integer(($_GET['user_id']	?? ($_POST['user_id']	?? 0)));
+	$_type		= Ut::text(($_GET['type']		?? ($_POST['type']		?? '')));
+	$_q			= Ut::text(($_GET['q']			?? ($_POST['q']			?? '')));
+	$_date_from	= Ut::text(($_GET['date_from']	?? ($_POST['date_from']	?? '')));
+	$_date_to	= Ut::text(($_GET['date_to']	?? ($_POST['date_to']	?? '')));
+	$_support	= Ut::text(($_GET['support']	?? ($_POST['support']	?? '')));
 	$_exact_ip	= isset($_GET['exact_ip']) || isset($_POST['exact_ip']);
-	$_expand	= (int)		($_GET['expand']	?? 0);
+	$_expand	= Ut::integer(($_GET['expand']	?? 0));
 
 	// 'mark_all=1' is a render hint: every row checkbox on the current
 	// page is rendered checked. Clicking the header # toggles between
@@ -278,7 +296,7 @@ function admin_system_log(Wacko $engine, string $module): void
 		'LEFT JOIN ' . $engine->prefix . 'user u ON (l.user_id = u.user_id) ' .
 		$where
 		);
-	$total = (int) ($count_row['n'] ?? 0);
+	$total = Ut::integer(($count_row['n'] ?? 0));
 
 	$stats_rows = $engine->db->load_all(
 		'SELECT l.level, COUNT(*) AS n ' .
@@ -290,14 +308,14 @@ function admin_system_log(Wacko $engine, string $module): void
 	$stats_by_level = [];
 	foreach ($stats_rows as $s)
 	{
-		$stats_by_level[(int) $s['level']] = (int) $s['n'];
+		$stats_by_level[Ut::integer($s['level'])] = Ut::integer($s['n']);
 	}
 
 	# ============================================================
 	# 7. PAGINATION
 	# ============================================================
 
-	$limit = (int) ($_GET['limit'] ?? 100);
+	$limit = Ut::integer(($_GET['limit'] ?? 100));
 	if (!in_array($limit, [25, 50, 100, 250, 500], true))
 	{
 		$limit = 100;
@@ -349,7 +367,7 @@ function admin_system_log(Wacko $engine, string $module): void
 	# 9. RENDER
 	# ============================================================
 
-	echo '<h1>' . $engine->_t_set($module)['title'] . '</h1>' . "\n";
+	echo '<h1>' . Ut::text($engine->_t_set($module)['title']) . '</h1>' . "\n";
 
 	admin_log_render_stats($engine, $stats_by_level, $total);
 	admin_log_render_chips($engine, $filter_desc, $pagination_args);
@@ -406,8 +424,8 @@ function admin_log_build_where(Wacko $engine, array $f, string $prefix = 'l'): a
 
 	if (!empty($f['level']))
 	{
-		$level		= max(1, min(7, (int) $f['level']));
-		$level_mod	= (int) ($f['level_mod'] ?? 1);
+		$level		= max(1, min(7, Ut::integer($f['level'])));
+		$level_mod	= Ut::integer(($f['level_mod'] ?? 1));
 
 		$op = match ($level_mod) {
 			2		=> '>=',
@@ -428,13 +446,13 @@ function admin_log_build_where(Wacko $engine, array $f, string $prefix = 'l'): a
 
 	if (!empty($f['user_id']))
 	{
-		$where[] = $column . 'user_id = ' . (int) $f['user_id'];
-		$desc[] = '<strong>' . $engine->_t('LogUsername') . '</strong> #' . (int) $f['user_id'];
+		$where[] = $column . 'user_id = ' . Ut::integer($f['user_id']);
+		$desc[] = '<strong>' . $engine->_t('LogUsername') . '</strong> #' . Ut::integer($f['user_id']);
 	}
 
 	if (!empty($f['ip']))
 	{
-		$ip		= trim((string) $f['ip']);
+		$ip		= trim(Ut::text($f['ip']));
 		$exact	= !empty($f['exact_ip']);
 
 		if (!$exact && str_contains($ip, '/')
@@ -460,31 +478,31 @@ function admin_log_build_where(Wacko $engine, array $f, string $prefix = 'l'): a
 	$available = admin_log_detect_columns($engine);
 	if (!empty($f['type']) && $available['log_type'])
 	{
-		$where[] = $column . 'log_type LIKE ' . $engine->db->q('%' . $f['type'] . '%');
+		$where[] = $column . 'log_type LIKE ' . $engine->db->q('%' . Ut::text($f['type']) . '%');
 		$desc[] = '<strong>' . $engine->_t('LogType') . '</strong> ' . Ut::html($f['type']);
 	}
 
 	if (!empty($f['q']))
 	{
-		$where[] = $column . 'message LIKE ' . $engine->db->q('%' . $f['q'] . '%');
+		$where[] = $column . 'message LIKE ' . $engine->db->q('%' . Ut::text($f['q']) . '%');
 		$desc[] = '<em>' . Ut::html($f['q']) . '</em>';
 	}
 
 	if (!empty($f['support']))
 	{
-		$like = $engine->db->q('%' . $f['support'] . '%');
+		$like = $engine->db->q('%' . Ut::text($f['support']) . '%');
 		$where[] = $column . 'message LIKE ' . $like;
 		$desc[] = '<strong>' . $engine->_t('LogSupportKey') . '</strong> <code>' . Ut::html($f['support']) . '</code>';
 	}
 
-	if (!empty($f['date_from']) && preg_match('#^\d{4}-\d{2}-\d{2}$#', $f['date_from']))
+	if (!empty($f['date_from']) && preg_match('#^\d{4}-\d{2}-\d{2}$#', Ut::text($f['date_from'])))
 	{
-		$where[] = $column . 'log_time >= ' . $engine->db->q($f['date_from'] . ' 00:00:00');
+		$where[] = Ut::text($column . 'log_time >= ') . $engine->db->q(Ut::text($f['date_from']) . ' 00:00:00');
 		$desc[] = '<strong>' . $engine->_t('LogFrom') . '</strong> ' . Ut::html($f['date_from']);
 	}
-	if (!empty($f['date_to']) && preg_match('#^\d{4}-\d{2}-\d{2}$#', $f['date_to']))
+	if (!empty($f['date_to']) && preg_match('#^\d{4}-\d{2}-\d{2}$#', Ut::text($f['date_to'])))
 	{
-		$where[] = $column . 'log_time <= ' . $engine->db->q($f['date_to'] . ' 23:59:59');
+		$where[] = Ut::text($column . 'log_time <= ') . $engine->db->q(Ut::text($f['date_to']) . ' 23:59:59');
 		$desc[] = '<strong>' . $engine->_t('LogTo') . '</strong> ' . Ut::html($f['date_to']);
 	}
 
@@ -677,7 +695,7 @@ function admin_log_render_filter_form(Wacko $engine, string $module, array $f, a
 	echo '<select name="level_mod">';
 	foreach ($log_filters as $mode => $log_filter)
 	{
-		$selected = ((int) $f['level_mod'] === (int) $mode) ? ' selected' : '';
+		$selected = (Ut::integer($f['level_mod']) === Ut::integer($mode)) ? ' selected' : '';
 		echo '<option value="' . (int) $mode . '"' . $selected . '>' . Ut::html($log_filter) . '</option>';
 	}
 	echo '</select> ';
@@ -685,7 +703,7 @@ function admin_log_render_filter_form(Wacko $engine, string $module, array $f, a
 	echo '<select name="level">';
 	foreach ($log_levels as $lvl => $log_level)
 	{
-		$selected = ((int) $f['level'] === (int) $lvl) ? ' selected' : '';
+		$selected = (Ut::integer($f['level']) === Ut::integer($lvl)) ? ' selected' : '';
 		echo '<option value="' . (int) $lvl . '"' . $selected . '>' . (int) $lvl . ': ' . Ut::html($log_level) . '</option>';
 	}
 	echo '</select> ';
@@ -701,7 +719,7 @@ function admin_log_render_filter_form(Wacko $engine, string $module, array $f, a
 	echo '<div class="filter-row">';
 
 	echo '<label>' . $engine->_t('LogUserId') . '</label>';
-	echo '<input type="number" name="user_id" value="' . (int) $f['user_id'] . '" min="0"> ';
+	echo '<input type="number" name="user_id" value="' . Ut::integer($f['user_id']) . '" min="0"> ';
 
 	if ($available['log_type'])
 	{
@@ -740,7 +758,7 @@ function admin_log_render_filter_form(Wacko $engine, string $module, array $f, a
  * The table of the rows of the log.
  *
  * @param Wacko                $engine        The engine of the wiki.
- * @param array<int, mixed>    $log           The rows of the log.
+ * @param list<array<string, mixed>> $log      The rows of the log.
  * @param array<string, bool>  $available     The columns of the table of the log.
  * @param string               $_order        The order that the table shows.
  * @param array<string, string> $toggle       The order of every column.
@@ -825,9 +843,9 @@ function admin_log_render_table(Wacko $engine, array $log, array $available, str
 
 				foreach ($log as $row)
 				{
-					$lvl		= (int) $row['level'];
-					$time_tz	= $engine->sql2precisetime($row['log_time']);
-					$ts			= strtotime($row['log_time']);
+					$lvl		= Ut::integer($row['level']);
+					$time_tz	= $engine->sql2precisetime(Ut::text($row['log_time']));
+					$ts			= strtotime(Ut::text($row['log_time']));
 					$iso		= $ts ? date('c', $ts) : '';
 
 					$level_html = match ($lvl) {
@@ -847,7 +865,7 @@ function admin_log_render_table(Wacko $engine, array $log, array $available, str
 						$type_html = '<span class="log-type-badge">' . Ut::html($row['log_type']) . '</span>';
 					}
 
-					$message = (string) $row['message'];
+					$message = Ut::text($row['message']);
 					try
 					{
 						$message_short = $engine->format($message, 'post_wacko');
@@ -863,7 +881,7 @@ function admin_log_render_table(Wacko $engine, array $log, array $available, str
 						$support_key = $m[0];
 					}
 
-					$is_expanded = $current_expand === (int) $row['log_id'];
+					$is_expanded = $current_expand === Ut::integer($row['log_id']);
 					$has_details	= $support_key
 					|| ($available['context'] && !empty($row['context']))
 					|| ($available['target_id'] && !empty($row['target_id']))
@@ -875,14 +893,14 @@ function admin_log_render_table(Wacko $engine, array $log, array $available, str
 					{
 						$expand_args = $is_expanded
 						? array_diff_key($base_args, ['expand' => 1])
-						: ($base_args + ['expand' => (int) $row['log_id']]);
+						: ($base_args + ['expand' => Ut::integer($row['log_id'])]);
 						$expand_label = $is_expanded
 						? '[' . $engine->_t('LogCollapse') . ']'
 							: '[' . $engine->_t('LogExpand') . ']';
 
 							if ($is_expanded)
 							{
-								$details_html .= '<div class="log-detail" id="log-detail-' . (int) $row['log_id'] . '">';
+								$details_html .= '<div class="log-detail" id="log-detail-' . Ut::integer($row['log_id']) . '">';
 							}
 
 							$details_html .= '<dl>';
@@ -905,7 +923,7 @@ function admin_log_render_table(Wacko $engine, array $log, array $available, str
 							if ($available['target_id'] && !empty($row['target_id']))
 							{
 								$details_html .= '<dt>' . $engine->_t('LogTarget') . '</dt>';
-								$details_html .= '<dd>#' . (int) $row['target_id'] . '</dd>';
+								$details_html .= '<dd>#' . Ut::integer($row['target_id']) . '</dd>';
 							}
 
 							if ($available['user_agent'] && !empty($row['user_agent']))
@@ -932,9 +950,9 @@ function admin_log_render_table(Wacko $engine, array $log, array $available, str
 					? ' <a class="log-expand-link" href="' . $engine->href('', '', $expand_args) . '">' . $expand_label . '</a>'
 						: '';
 
-						$user_link = (int) $row['user_id'] == 0
+						$user_link = Ut::integer($row['user_id']) == 0
 						? '<em>' . $engine->_t('Guest') . '</em>'
-							: '<a href="' . $engine->href('', '', ['user_id' => (int) $row['user_id']]) . '">' . Ut::html($row['user_name'] ?? '') . '</a>';
+							: '<a href="' . $engine->href('', '', ['user_id' => Ut::integer($row['user_id'])]) . '">' . Ut::html($row['user_name'] ?? '') . '</a>';
 
 							$ip_link = '<a href="' . $engine->href('', '', ['ip' => $row['ip'], 'exact_ip' => 1]) . '">' . Ut::html($row['ip']) . '</a>';
 
@@ -943,18 +961,18 @@ function admin_log_render_table(Wacko $engine, array $log, array $available, str
 							// the user can still manually uncheck individual rows before
 							// clicking the bulk-action button — checked here just sets
 							// the initial DOM state.
-							$checkbox = '<input type="checkbox" name="selected[]" value="' . (int) $row['log_id'] . '"'
-								. ' aria-label="' . Ut::html($engine->_t('LogSelectRow')) . ' #' . (int) $row['log_id'] . '"'
+							$checkbox = '<input type="checkbox" name="selected[]" value="' . Ut::integer($row['log_id']) . '"'
+								. ' aria-label="' . Ut::html($engine->_t('LogSelectRow')) . ' #' . Ut::integer($row['log_id']) . '"'
 									. ($mark_all ? ' checked' : '')
 									. '>';
 
-									$delete_btn = '<button type="submit" name="action" value="delete_row:' . (int) $row['log_id'] . '" class="btn-inline" '
+									$delete_btn = '<button type="submit" name="action" value="delete_row:' . Ut::integer($row['log_id']) . '" class="btn-inline" '
 										. 'title="' . Ut::html($engine->_t('LogDelete')) . '">'
 										. '[×]</button>';
 
 												echo '<tr class="log-row log-level-' . $lvl . '">' . "\n";
 												echo '<td class="col-check">' . $checkbox . '</td>';
-												echo '<td class="col-id"><small>' . (int) $row['log_id'] . '</small></td>';
+												echo '<td class="col-id"><small>' . Ut::integer($row['log_id']) . '</small></td>';
 												echo '<td class="col-time"><small title="' . Ut::html($iso) . '">' . Ut::html($time_tz) . '</small></td>';
 												echo '<td class="col-level">' . $level_html . '</td>';
 
@@ -1009,7 +1027,7 @@ function admin_log_render_actions_bar(Wacko $engine, array $base_args): void
  *
  * @param Wacko               $engine         The engine of the wiki.
  * @param int                 $total          The number of the rows of the log.
- * @param array<string, mixed> $preserve_post The values of the request.
+ * @param array<array-key, mixed> $preserve_post The values of the request.
  */
 function admin_log_render_purge_section(Wacko $engine, int $total, array $preserve_post): void
 {
@@ -1051,15 +1069,15 @@ function admin_log_render_purge_section(Wacko $engine, int $total, array $preser
 function admin_log_export(Wacko $engine, string $format): void
 {
 	$filter_input = [
-		'level'		=> (int) ($_GET['level'] ?? 0),
-		'level_mod'	=> (int) ($_GET['level_mod'] ?? 1),
-		'ip'		=> (string) ($_GET['ip'] ?? ''),
-		'user_id'	=> (int) ($_GET['user_id'] ?? 0),
-		'type'		=> (string) ($_GET['type'] ?? ''),
-		'q'			=> (string) ($_GET['q'] ?? ''),
-		'date_from'	=> (string) ($_GET['date_from'] ?? ''),
-		'date_to'	=> (string) ($_GET['date_to'] ?? ''),
-		'support'	=> (string) ($_GET['support'] ?? ''),
+		'level'		=> Ut::integer(($_GET['level'] ?? 0)),
+		'level_mod'	=> Ut::integer(($_GET['level_mod'] ?? 1)),
+		'ip'		=> Ut::text(($_GET['ip'] ?? '')),
+		'user_id'	=> Ut::integer(($_GET['user_id'] ?? 0)),
+		'type'		=> Ut::text(($_GET['type'] ?? '')),
+		'q'			=> Ut::text(($_GET['q'] ?? '')),
+		'date_from'	=> Ut::text(($_GET['date_from'] ?? '')),
+		'date_to'	=> Ut::text(($_GET['date_to'] ?? '')),
+		'support'	=> Ut::text(($_GET['support'] ?? '')),
 		'exact_ip'	=> isset($_GET['exact_ip']),
 	];
 
@@ -1087,8 +1105,8 @@ function admin_log_export(Wacko $engine, string $format): void
 	if ($format === 'json')
 	{
 		$out = array_map(function ($r) use ($engine) {
-			$r['level_label']	= $engine->_t_set('LogLevels')[(int) $r['level']] ?? '';
-			$r['message']		= strip_tags((string) $r['message']);
+			$r['level_label']	= $engine->_t_set('LogLevels')[Ut::integer($r['level'])] ?? '';
+			$r['message']		= strip_tags(Ut::text($r['message']));
 			return $r;
 		}, $rows);
 
@@ -1115,14 +1133,14 @@ function admin_log_export(Wacko $engine, string $format): void
 	foreach ($rows as $r)
 	{
 		$line = [
-			$r['log_id'],
-			$r['log_time'],
-			$r['level'],
-			$engine->_t_set('LogLevels')[(int) $r['level']] ?? '',
-			$r['user_id'],
-			$r['user_name'] ?? '',
-			$r['ip'],
-			strip_tags((string) $r['message']),
+			Ut::text($r['log_id']),
+			Ut::text($r['log_time']),
+			Ut::text($r['level']),
+			Ut::text($engine->_t_set('LogLevels')[Ut::integer($r['level'])] ?? ''),
+			Ut::text($r['user_id']),
+			Ut::text($r['user_name'] ?? ''),
+			Ut::text($r['ip']),
+			strip_tags(Ut::text($r['message'])),
 		];
 		fputcsv($out, $line);
 	}

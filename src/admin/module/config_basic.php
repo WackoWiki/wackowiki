@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Basic settings										##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['config_basic'] = [
 		'order'	=> 200,
 		'cat'	=> 'preferences',
@@ -19,8 +24,10 @@ $module['config_basic'] = [
 
 function admin_config_basic(Wacko $engine, string $module): void
 {
+	$module_messages = $engine->_t_set($module);
+	$module_title = $module_messages['title'] ?? '';
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo is_string($module_title) ? $module_title : ''; ?></h1>
 	<br>
 	<?php
 	$action = $_POST['_action'] ?? null;
@@ -28,41 +35,45 @@ function admin_config_basic(Wacko $engine, string $module): void
 	// update settings
 	if ($action == 'basic')
 	{
-		$site_name		= $engine->sanitize_text_field($_POST['site_name'], true);
-		$site_desc		= $engine->sanitize_text_field($_POST['site_desc'], true);
-		$admin_name		= $engine->sanitize_username($_POST['admin_name']);
-		$language		= $engine->validate_language($_POST['language'], false);
+		$site_name		= $engine->sanitize_text_field(Ut::text($_POST['site_name'] ?? ''), true);
+		$site_desc		= $engine->sanitize_text_field(Ut::text($_POST['site_desc'] ?? ''), true);
+		$admin_name		= $engine->sanitize_username(Ut::text($_POST['admin_name'] ?? ''));
+		$language		= $engine->validate_language(Ut::text($_POST['language'] ?? ''), false);
 
-		$config['site_name']					= (string) $site_name;
-		$config['site_desc']					= (string) $site_desc;
-		$config['admin_name']					= (string) $admin_name;
-		$config['language']						= (string) $language;
-		$config['multilanguage']				= (int) ($_POST['multilanguage'] ?? 0);
+		$config['site_name']				= $site_name;
+		$config['site_desc']				= $site_desc;
+		$config['admin_name']				= $admin_name;
+		$config['language']				= $language;
+		$config['multilanguage']				= Ut::integer($_POST['multilanguage'] ?? 0);
 
 		if (isset($_POST['allowed_languages']) && is_array($_POST['allowed_languages']))
 		{
 			$allowed_languages = array_map(
-				function($lang) use ($engine) {
-					return $engine->validate_language($lang, false);
-				},
-				$_POST['allowed_languages']
-			);
+				static fn(string $lang): string => $engine->validate_language($lang, false),
+				array_values(array_map(
+					static fn(mixed $lang): string => Ut::text($lang),
+					Ut::array($_POST['allowed_languages'])
+				))
+				);
 			$allowed_languages = array_unique($allowed_languages);
 
-			$config['allowed_languages'] = (string) implode(',', $allowed_languages);
+			$config['allowed_languages'] = implode(',', $allowed_languages);
 		}
 		else
 		{
 			$config['allowed_languages'] = 0; // why zero?
 		}
 
-		$config['default_diff_mode']			= (int) $_POST['default_diff_mode'];
+		$config['default_diff_mode']			= Ut::integer($_POST['default_diff_mode'] ?? 0);
 
 		if (is_array($_POST['diff_modes']))
 		{
-			$_diff_modes = array_map('intval', $_POST['diff_modes']);
+			$_diff_modes = array_map(
+				static fn(mixed $mode): string => Ut::text(Ut::integer($mode)),
+				Ut::array($_POST['diff_modes'])
+				);
 
-			$config['diff_modes']				= (string) implode(',', $_diff_modes);
+			$config['diff_modes']				= implode(',', $_diff_modes);
 		}
 		else
 		{
@@ -73,49 +84,48 @@ function admin_config_basic(Wacko $engine, string $module): void
 		// the setting of the wiki holds the list as a JSON string, the
 		// default of the wiki holds it as an array.
 		$toolbar_setting = $engine->db->wikiedit_toolbar;
-		$toolbar = is_string($toolbar_setting)
-			? $toolbar_setting
-			: (string) json_encode($toolbar_setting);
+		$encoded_toolbar = is_string($toolbar_setting) ? $toolbar_setting : json_encode($toolbar_setting);
+		$toolbar = Ut::text($encoded_toolbar);
 
 		if (isset($_POST['wikiedit_toolbar']))
 		{
-			$toolbar_list	= array_map('trim', explode(',', (string) $_POST['wikiedit_toolbar']));
+			$toolbar_list	= array_map('trim', explode(',', Ut::text($_POST['wikiedit_toolbar'])));
 			[$toolbar_list, ]	= $engine->validate_toolbar($toolbar_list);
-			$toolbar		= json_encode($toolbar_list);
-			$toolbar		= $toolbar === false ? '' : $toolbar;
+			$encoded_toolbar = json_encode($toolbar_list);
+			$toolbar		= Ut::text($encoded_toolbar);
 		}
 
-		$config['footer_comments']				= (int) $_POST['footer_comments'];
-		$config['footer_files']					= (int) $_POST['footer_files'];
-		$config['footer_tags']					= (int) $_POST['footer_tags'];
-		$config['wikiedit_toolbar']				= (string) $toolbar;
-		$config['show_permalink']				= (int) $_POST['show_permalink'];
-		$config['hide_toc']						= (int) $_POST['hide_toc'];
-		$config['hide_index']					= (int) $_POST['hide_index'];
-		$config['tree_level']					= (int) $_POST['tree_level'];
-		$config['menu_items']					= (int) $_POST['menu_items'];
-		$config['edit_summary']					= (int) $_POST['edit_summary'];
-		$config['minor_edit']					= (int) $_POST['minor_edit'];
-		$config['section_edit']					= (int) $_POST['section_edit'];
-		$config['review']						= (int) $_POST['review'];
-		$config['publish_anonymously']			= (int) $_POST['publish_anonymously'];
-		$config['default_rename_redirect']		= (int) ($_POST['default_rename_redirect'] ?? 0);
-		$config['store_deleted_pages']			= (int) ($_POST['store_deleted_pages'] ?? 0);
-		$config['keep_deleted_time']			= (int) $_POST['keep_deleted_time'];
-		$config['pages_purge_time']				= (int) $_POST['pages_purge_time'];
-		$config['referrers_purge_time']			= (int) $_POST['referrers_purge_time'];
-		$config['enable_counters']				= (int) ($_POST['enable_counters'] ?? 0);
+		$config['footer_comments']				= Ut::integer($_POST['footer_comments'] ?? 0);
+		$config['footer_files']					= Ut::integer($_POST['footer_files'] ?? 0);
+		$config['footer_tags']					= Ut::integer($_POST['footer_tags'] ?? 0);
+		$config['wikiedit_toolbar']				= $toolbar;
+		$config['show_permalink']				= Ut::integer($_POST['show_permalink'] ?? 0);
+		$config['hide_toc']						= Ut::integer($_POST['hide_toc'] ?? 0);
+		$config['hide_index']					= Ut::integer($_POST['hide_index'] ?? 0);
+		$config['tree_level']					= Ut::integer($_POST['tree_level'] ?? 0);
+		$config['menu_items']					= Ut::integer($_POST['menu_items'] ?? 0);
+		$config['edit_summary']					= Ut::integer($_POST['edit_summary'] ?? 0);
+		$config['minor_edit']					= Ut::integer($_POST['minor_edit'] ?? 0);
+		$config['section_edit']					= Ut::integer($_POST['section_edit'] ?? 0);
+		$config['review']						= Ut::integer($_POST['review'] ?? 0);
+		$config['publish_anonymously']			= Ut::integer($_POST['publish_anonymously'] ?? 0);
+		$config['default_rename_redirect']		= Ut::integer($_POST['default_rename_redirect'] ?? 0);
+		$config['store_deleted_pages']			= Ut::integer($_POST['store_deleted_pages'] ?? 0);
+		$config['keep_deleted_time']			= Ut::integer($_POST['keep_deleted_time'] ?? 0);
+		$config['pages_purge_time']				= Ut::integer($_POST['pages_purge_time'] ?? 0);
+		$config['referrers_purge_time']			= Ut::integer($_POST['referrers_purge_time'] ?? 0);
+		$config['enable_counters']				= Ut::integer($_POST['enable_counters'] ?? 0);
 
-		$config['hide_revisions']				= (int) $_POST['hide_revisions'];
-		$config['attachments_handler']			= (int) $_POST['attachments_handler'];
-		$config['source_handler']				= (int) $_POST['source_handler'];
-		$config['export_handler']				= (int) $_POST['export_handler'];
+		$config['hide_revisions']				= Ut::integer($_POST['hide_revisions'] ?? 0);
+		$config['attachments_handler']			= Ut::integer($_POST['attachments_handler'] ?? 0);
+		$config['source_handler']				= Ut::integer($_POST['source_handler'] ?? 0);
+		$config['export_handler']				= Ut::integer($_POST['export_handler'] ?? 0);
 
-		$config['enable_comments']				= (int) $_POST['enable_comments'];
-		$config['comments_offset']				= (int) $_POST['comments_offset'];
-		$config['sorting_comments']				= (int) $_POST['sorting_comments'];
+		$config['enable_comments']				= Ut::integer($_POST['enable_comments'] ?? 0);
+		$config['comments_offset']				= Ut::integer($_POST['comments_offset'] ?? 0);
+		$config['sorting_comments']				= Ut::integer($_POST['sorting_comments'] ?? 0);
 
-		$config['enable_referrers']				= (int) $_POST['enable_referrers'];
+		$config['enable_referrers']				= Ut::integer($_POST['enable_referrers'] ?? 0);
 
 		$engine->db->_set($config);
 
@@ -364,7 +374,12 @@ function admin_config_basic(Wacko $engine, string $module): void
 				<?php
 				$toolbar_setting = $engine->db->wikiedit_toolbar;
 				$decoded = is_string($toolbar_setting) ? json_decode($toolbar_setting, true) : $toolbar_setting;
-				$tb_array = is_array($decoded) ? implode(', ', $decoded) : '';
+				$tb_array = is_array($decoded)
+					? implode(', ', array_map(
+						static fn(mixed $item): string => Ut::text($item),
+						Ut::array($decoded)
+					))
+					: '';
 				$tb_default	= implode(', ', TB_DEFAULT);
 				?>
 					<textarea id="we_toolbar" name="wikiedit_toolbar" class="cols-50" rows="4" cols="50" maxlength="2048" placeholder="<?php echo $tb_default;?>" ><?php
@@ -514,11 +529,20 @@ function admin_config_basic(Wacko $engine, string $module): void
 				<td>
 					<select id="default_diff_mode" name="default_diff_mode">
 					<?php
-						$diff_modes = $engine->_t_set('DiffMode');
+						$diff_modes = [];
 
-						foreach ($diff_modes as $mode => $diff_mode)
+						foreach ($engine->_t_set('DiffMode') as $mode => $diff_mode)
 						{
-							echo '<option value="' . $mode . '" ' . ( (int) $engine->db->default_diff_mode == $mode ? 'selected' : '') . '>' . $diff_mode . ' (' . $mode . ')</option>' . "\n";
+							$diff_modes[] = [
+								'id' => (string) $mode,
+								'label' => Ut::text($diff_mode),
+							];
+						}
+
+						foreach ($diff_modes as $diff_mode)
+						{
+							$mode = $diff_mode['id'];
+							echo '<option value="' . $mode . '" ' . ( (int) $engine->db->default_diff_mode == $mode ? 'selected' : '') . '>' . $diff_mode['label'] . ' (' . $mode . ')</option>' . "\n";
 						}
 					?>
 					</select>
@@ -547,11 +571,12 @@ function admin_config_basic(Wacko $engine, string $module): void
 
 					echo "<table>\n\t<tr>\n";
 
-					foreach ($diff_modes as $mode => $diff_mode)
+					foreach ($diff_modes as $diff_mode)
 					{
+						$mode = $diff_mode['id'];
 						echo	"\t\t<td>\n\t\t\t" .
 								'<input type="checkbox" name="diff_modes[' . $n . ']" id="mode_' . $mode . '" value="' . $mode . '" ' . (in_array($mode, $diff_mode_list) ? ' checked' : ''). '>' . "\n\t\t\t" .
-								'<label for="mode_' . $mode . '">' . $diff_mode . ' (' . $mode . ')</label>' . "\n\t\t</td>\n";
+								'<label for="mode_' . $mode . '">' . $diff_mode['label'] . ' (' . $mode . ')</label>' . "\n\t\t</td>\n";
 
 						// modulus operator: every third loop add a break
 						if ($n % 3 == 0)

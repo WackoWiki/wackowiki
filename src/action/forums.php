@@ -53,9 +53,11 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 	$this->mark_read($user);
 
 	// parse sub forums list if any
+	$subforum = null;
+
 	if (!empty($pages))
 	{
-		$_subforum	= explode(',', $pages);
+		$_subforum	= explode(',', Ut::text($pages));
 		$subforum	= array_map('trim', $_subforum);
 	}
 
@@ -82,7 +84,7 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 				$q_pages .= ', ';
 			}
 
-			$q_pages	.= $this->db->q($page);
+			$q_pages	.= $this->db->q(Ut::nullable_text($page));
 		}
 
 		$sql .= 'AND p.tag IN (' . $q_pages . ') ';
@@ -97,9 +99,11 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 
 	foreach ($forums as $forum)
 	{
-		$page_ids[]	= $forum['page_id'];
+		$page_id = Ut::integer($forum['page_id']);
 
-		$this->page_id_cache[$forum['tag']] = $forum['page_id'];
+		$page_ids[]	= $page_id;
+
+		$this->page_id_cache[Ut::text($forum['tag'])] = $page_id;
 		$this->cache_page($forum, true);
 	}
 
@@ -126,13 +130,13 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 		foreach ($forums as $forum)
 		{
 			// show only those forums where user has read access
-			if ($this->has_access('read', $forum['page_id']))
+			if ($this->has_access('read', Ut::integer($forum['page_id'])))
 			{
 				// count total topics and posts
 				$counter = $this->db->load_single(
 					'SELECT COUNT(a.page_id) as topics_total, sum(a.comments) as posts_total ' .
 					'FROM ' . $prefix . 'page a ' .
-					'WHERE a.tag LIKE ' . $this->db->q($forum['tag'] . '/%') . ' ' .
+					'WHERE a.tag LIKE ' . $this->db->q(Ut::text($forum['tag']) . '/%') . ' ' .
 						'AND a.deleted <> 1 ', true);
 
 				// load latest comment
@@ -141,8 +145,8 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 					'FROM ' . $prefix . 'page a ' .
 						'LEFT JOIN ' . $prefix . 'user u ON (a.user_id = u.user_id) ' .
 						'LEFT JOIN ' . $prefix . 'page b ON (a.comment_on_id = b.page_id) ' .
-					'WHERE b.tag LIKE ' . $this->db->q($forum['tag'] . '/%') . ' ' .
-						'OR a.tag LIKE ' . $this->db->q($forum['tag'] . '/%') . ' ' .
+					'WHERE b.tag LIKE ' . $this->db->q(Ut::text($forum['tag']) . '/%') . ' ' .
+						'OR a.tag LIKE ' . $this->db->q(Ut::text($forum['tag']) . '/%') . ' ' .
 						'AND a.deleted <> 1 ' .
 					'ORDER BY a.created DESC ', true);
 
@@ -150,13 +154,15 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 
 				foreach ($comments as $_comment)
 				{
+					$comment_page_id = Ut::integer($_comment['page_id']);
+
 					$this->cache_page($_comment, true);
-					$this->page_id_cache[$_comment['tag']] = $_comment['page_id'];
-					$this->owner_id_cache[$_comment['page_id']] = $_comment['owner_id'];
+					$this->page_id_cache[Ut::text($_comment['tag'])] = $comment_page_id;
+					$this->owner_id_cache[$comment_page_id] = Ut::integer($_comment['owner_id']);
 
 					if ($this->db->hide_locked)
 					{
-						if ($this->has_access('read', $_comment['page_id']))
+						if ($this->has_access('read', $comment_page_id))
 						{
 							$comment = $_comment;
 							break;
@@ -173,12 +179,12 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 
 				$tpl->counter = $counter; // array
 
-				if ($this->has_access('read', $forum['page_id'], GUEST) === false)
+				if ($this->has_access('read', Ut::integer($forum['page_id']), GUEST) === false)
 				{
 					$tpl->closed	= true;
 				}
 
-				$tpl->link			= $this->link('/' . $forum['tag'], '', $forum['title'], '', false);
+				$tpl->link			= $this->link('/' . Ut::text($forum['tag']), '', Ut::text($forum['title']), '', false);
 				$tpl->description	= $forum['description'];
 
 				if ($comment)
@@ -193,16 +199,16 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 					$tpl->enter('c_');
 
 					$tpl->comment	= $comment;
-					$tpl->user		= $this->user_link($comment['user_name']);
+					$tpl->user		= $this->user_link(Ut::nullable_text($comment['user_name']));
 
 					if ($comment['comment_on_id'])
 					{
-						$tpl->href	= $this->href('', $comment['comment_on'], ['p' => 'last']) . '#' . $comment['tag'];
+						$tpl->href	= $this->href('', Ut::nullable_text($comment['comment_on']), ['p' => 'last']) . '#' . Ut::text($comment['tag']);
 						$tpl->title	= $comment['topic_title'];
 					}
 					else
 					{
-						$tpl->href	= $this->href('', $comment['tag']);
+						$tpl->href	= $this->href('', Ut::nullable_text($comment['tag']));
 						$tpl->title	= $comment['title'];
 					}
 
@@ -226,7 +232,7 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 		$tpl->leave(); // t_
 	}
 
-	if (!(int) $noxml)
+	if (!Ut::integer($noxml))
 	{
 		$tpl->xml_href = $this->get_xml_file('comments');
 	}

@@ -14,7 +14,12 @@
  https://sqlite.org/lang_keywords.html
  */
 
-$pref		= $config['table_prefix'];
+$sqlite_table_prefix = $config['table_prefix'] ?? null;
+if (!is_string($sqlite_table_prefix))
+{
+	throw new UnexpectedValueException('The SQLite table prefix must be a string.');
+}
+$pref = $sqlite_table_prefix;
 
 $tbl_acl = <<<STR
 	CREATE TABLE "{$pref}acl" (
@@ -499,6 +504,8 @@ $tbl_word = <<<STR
 	STR;
 
 
+$create_trigger = [];
+
 $create_trigger['page_ai'] = <<<STR
 	CREATE TRIGGER {$pref}page_ai AFTER INSERT ON {$pref}page
 	BEGIN
@@ -526,11 +533,44 @@ $create_trigger['page_au'] = <<<STR
 	STR;
 
 // The machine stream captures row mutations in the same database statement.
-$config['db_driver'] ??= 'sqlite';
+$sqlite_db_driver = $config['db_driver'] ?? 'sqlite';
+if (!is_string($sqlite_db_driver))
+{
+	throw new UnexpectedValueException('The SQLite database driver must be a string.');
+}
+$config['db_driver'] = $sqlite_db_driver;
+
 $machine_event = require __DIR__ . '/machine_events.php';
-$machine_event_triggers = $machine_event['triggers'];
-$machine_event_trigger_drops = $machine_event['drops'];
-$create_trigger = $machine_event['create_trigger'];
+if (!is_array($machine_event))
+{
+	throw new UnexpectedValueException('The machine event definitions must be an array.');
+}
+
+$machine_event_statement_validator = static function (mixed $statements): array
+{
+	if (!is_array($statements))
+	{
+		throw new UnexpectedValueException('Machine event statements must be an array.');
+	}
+
+	$validated_statements = [];
+	foreach ($statements as $name => $statement)
+	{
+		if (!is_string($name) || !is_string($statement))
+		{
+			throw new UnexpectedValueException('Machine event names and statements must be strings.');
+		}
+
+		$validated_statements[$name] = $statement;
+	}
+
+	return $validated_statements;
+};
+
+$machine_event_triggers = $machine_event_statement_validator($machine_event['triggers'] ?? null);
+$machine_event_trigger_drops = $machine_event_statement_validator($machine_event['drops'] ?? null);
+$create_trigger = $machine_event_statement_validator($machine_event['create_trigger'] ?? null);
+unset($machine_event_statement_validator);
 
 /*
  Wacko Wiki SQLite Table Deletion Script

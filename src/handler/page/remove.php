@@ -21,7 +21,7 @@ if (!$this->page)
 	$this->http->redirect($this->href());
 }
 
-$revision_id	= (int) ($_GET['revision_id'] ?? ($_POST['revision_id'] ?? null));
+$revision_id	= Ut::integer(($_GET['revision_id'] ?? ($_POST['revision_id'] ?? null)));
 $title			= $this->page['comment_on_id']
 					? 'RemoveComment'
 					: ($revision_id
@@ -32,15 +32,15 @@ $tpl->page		= $this->_t($title) . ' ' . $this->compose_link_to_page($this->tag, 
 // check user permissions to delete
 if ($this->is_admin()
 	|| (!$this->db->remove_onlyadmins
-		&& (($this->get_page_owner_id($this->page['page_id']) == $this->get_user_id())
+		&& (($this->get_page_owner_id(Ut::integer($this->page['page_id'])) == $this->get_user_id())
 		|| ($this->db->owners_can_remove_comments
 			&& $this->page['comment_on_id']
-			&& $this->get_page_owner_id($this->page['comment_on_id']) == $this->get_user_id())
+			&& $this->get_page_owner_id(Ut::integer($this->page['comment_on_id'])) == $this->get_user_id())
 		)
 	)
 )
 {
-	$action			= (string) ($_POST['_action'] ?? null);
+	$action			= Ut::text(($_POST['_action'] ?? null));
 	$dontkeep		= (isset($_POST['dontkeep']) && $this->is_admin());
 	$cluster		= (bool) ($_POST['cluster'] ?? false);
 
@@ -48,7 +48,7 @@ if ($this->is_admin()
 
 	if ($revision_id)
 	{
-		$revision		= $this->load_page('', $this->page['page_id'], $revision_id) ?? [];
+		$revision		= $this->load_page('', Ut::integer($this->page['page_id']), $revision_id) ?? [];
 
 		// The version does not exist (or it is deleted): there is nothing
 		// to remove, the visitor goes back to the page.
@@ -60,18 +60,18 @@ if ($this->is_admin()
 
 	if ($this->page['comment_on_id'])
 	{
-		$comment_on_id	= $this->page['comment_on_id'];
-		$comment_on		= $this->load_page('', $this->page['comment_on_id'], null, null, LOAD_META) ?? [];
+		$comment_on_id	= Ut::integer($this->page['comment_on_id']);
+		$comment_on		= $this->load_page('', $comment_on_id, null, null, LOAD_META) ?? [];
 	}
 
 	if ($action === 'remove_revision')
 	{
 		// remove SINGLE revision
-		if ($this->remove_revision($this->page['page_id'], $revision_id, $dontkeep))
+		if ($this->remove_revision(Ut::integer($this->page['page_id']), $revision_id, $dontkeep))
 		{
 			$tpl->r_noundo		= $dontkeep;
 			$tpl->r_tag			= $this->tag;
-			$tpl->r_l_notice	= Ut::perc_replace($this->_t('RevisionRemoved'), '<code>' . $revision['version_id'] . '</code>');
+			$tpl->r_l_notice	= Ut::perc_replace($this->_t('RevisionRemoved'), '<code>' . Ut::text($revision['version_id']) . '</code>');
 			$tpl->r_return		= $this->compose_link_to_page('', 'revisions', '« ' . $this->_t('CancelReturnButton'), '', false);
 
 			// log event
@@ -134,12 +134,12 @@ if ($this->is_admin()
 		// The core invalidates the published cache of the page too, the
 		// handler asks the response layer first because it tells the visitor
 		// how many files of the cache are stale.
-		if ($this->invalidate_published_cache($comment_on_id ? $comment_on['tag'] : $this->tag))
+		if ($this->invalidate_published_cache(Ut::text($comment_on_id ? $comment_on['tag'] : $this->tag)))
 		{
 			$message[] = $this->_t('PageCachePurged');
 		}
 
-		if ($this->remove_page((int) $this->page['page_id'], $dontkeep))
+		if ($this->remove_page(Ut::integer($this->page['page_id']), $dontkeep))
 		{
 			$message[] = $this->_t('PageRemoved');
 
@@ -183,7 +183,7 @@ if ($this->is_admin()
 				// remove by one page at a time
 				foreach ($list as $row)
 				{
-					$this->remove_page((int) $row['page_id'], $dontkeep);
+					$this->remove_page(Ut::integer($row['page_id']), $dontkeep);
 				}
 
 				unset($list, $row);
@@ -217,9 +217,9 @@ if ($this->is_admin()
 		{
 			$this->log(1, Ut::perc_replace(
 				$this->_t('LogRemovedComment', SYSTEM_LANG),
-				($comment_on['tag'] . ' ' . $comment_on['title']),
+				(Ut::text($comment_on['tag']) . ' ' . Ut::text($comment_on['title'])),
 				$this->page['user_name'],
-				$this->sql_time_format($this->page['created'])));
+				$this->sql_time_format(Ut::text($this->page['created']))));
 		}
 
 		foreach ($message as $notice)
@@ -230,7 +230,7 @@ if ($this->is_admin()
 		// return to commented page
 		if ($comment_on_id)
 		{
-			$tpl->r_return = $this->compose_link_to_page($comment_on['tag'], '', '« ' . $this->_t('ReturnToCommented'), '', false, ['#' => 'header-comments']);
+			$tpl->r_return = $this->compose_link_to_page(Ut::nullable_text($comment_on['tag']), '', '« ' . $this->_t('ReturnToCommented'), '', false, ['#' => 'header-comments']);
 		}
 	}
 	else
@@ -244,8 +244,8 @@ if ($this->is_admin()
 			$message = Ut::perc_replace($this->_t('RevisionHint'),
 				$this->href(),
 				$this->tag,
-				$this->sql_time_format($revision['modified']),
-				$this->user_link($revision['user_name'], true, false));
+				$this->sql_time_format(Ut::text($revision['modified'])),
+				$this->user_link(Ut::nullable_text($revision['user_name']), true, false));
 
 			$tpl->meta			= $this->show_message($message, 'revision-info', false);
 			$tpl->warning		= $this->show_message($this->_t('ReallyDeleteRevision'), 'warning', false);
@@ -269,13 +269,13 @@ if ($this->is_admin()
 			if ($comment_on_id)
 			{
 				$message = $this->msg_is_comment_on(
-					$comment_on['tag'],
-					$comment_on['title'],
-					$this->page['user_name'],
-					$this->page['modified']);
+					Ut::text($comment_on['tag']),
+					Ut::text($comment_on['title']),
+					Ut::text($this->page['user_name']),
+					Ut::text($this->page['modified']));
 
 				$tpl->preview_meta	= $this->show_message($message, 'comment-info', false);
-				$tpl->preview_text	= $this->format(mb_substr($this->page['body'], 0, 500), 'cleanwacko');
+				$tpl->preview_text	= $this->format(mb_substr(Ut::text($this->page['body']), 0, 500), 'cleanwacko');
 				$tpl->preview_title	= $this->page['title'];
 
 				$message = $this->_t('ReallyDeleteComment');

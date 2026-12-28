@@ -187,59 +187,9 @@ else
 }
 
 /**
- * Normalize one scalar request value for the system log.
- *
- * Non-scalar input has no scalar representation and is treated as absent.
- */
-function admin_log_string_value(mixed $value): string
-{
-	if (is_string($value))
-	{
-		return $value;
-	}
-
-	if (is_int($value) || is_float($value) || is_bool($value))
-	{
-		return (string) $value;
-	}
-
-	return '';
-}
-
-/**
- * Normalize one integer request value for the system log.
- *
- * Invalid values become zero, which never identifies a log row.
- */
-function admin_log_int_value(mixed $value): int
-{
-	if (is_int($value))
-	{
-		return $value;
-	}
-
-	if (is_bool($value))
-	{
-		return $value ? 1 : 0;
-	}
-
-	if (is_float($value) && is_finite($value) && floor($value) === $value)
-	{
-		return (int) $value;
-	}
-
-	if (is_string($value) && preg_match('/^-?[0-9]+$/D', $value) === 1)
-	{
-		return (int) $value;
-	}
-
-	return 0;
-}
-
-/**
  * Keep only scalar values of a system-log filter and normalize them to text.
  *
- * @param array<string, mixed> $input
+ * @param array<array-key, mixed> $input
  * @return array<string, string>
  */
 function admin_log_filter_input(array $input): array
@@ -251,7 +201,7 @@ function admin_log_filter_input(array $input): array
 	{
 		if (is_string($key))
 		{
-			$filter[$key] = admin_log_string_value($value);
+			$filter[$key] = Ut::text($value);
 			$invalid = $invalid || (!is_string($value) && !is_int($value) && !is_float($value) && !is_bool($value));
 		}
 	}
@@ -274,6 +224,138 @@ function ensure_dir(string $dir): void
 	}
 
 	@chmod($dir, CHMOD_DIR);
+}
+
+/**
+ * Normalize a scalar value that came from the database into text.
+ *
+ * @param mixed  $value   The value of the database.
+ * @param string $context The name of the value in an error message.
+ */
+function admin_database_required_string(mixed $value, string $context): string
+{
+	if (is_scalar($value))
+	{
+		return Ut::text($value);
+	}
+
+	throw new RuntimeException('Invalid value for ' . $context . '.');
+}
+
+/**
+ * Normalize a scalar value that came from the database into text.
+ *
+ * A missing value is empty text, as the values of the database layer are
+ * empty strings when the column has no value.
+ *
+ * @param mixed  $value   The value of the database.
+ * @param string $context The name of the value in an error message.
+ */
+function admin_database_optional_string_value(mixed $value, string $context): string
+{
+	if ($value === null)
+	{
+		return '';
+	}
+
+	return admin_database_required_string($value, $context);
+}
+
+/**
+ * Normalize an integer value that came from the database.
+ *
+ * @param mixed  $value   The value of the database.
+ * @param string $context The name of the value in an error message.
+ */
+function admin_database_integer_value(mixed $value, string $context): int
+{
+	if (is_int($value))
+	{
+		return $value;
+	}
+
+	if (is_bool($value))
+	{
+		return Ut::integer($value);
+	}
+
+	if (is_float($value) && is_finite($value) && floor($value) === $value)
+	{
+		return Ut::integer($value);
+	}
+
+	if (is_string($value) && preg_match('/^-?[0-9]+$/D', $value) === 1)
+	{
+		return Ut::integer($value);
+	}
+
+	throw new RuntimeException('Invalid integer value for ' . $context . '.');
+}
+
+/**
+ * Read and validate the definition of a table of the backup.
+ *
+ * @param array<string, mixed> $tables The definition of the tables.
+ *
+ * @return array{name: string, where: string|bool, order: string, limit: int}
+ */
+function admin_backup_table_definition(array $tables, string $table): array
+{
+	if (!isset($tables[$table]) || !is_array($tables[$table]))
+	{
+		throw new RuntimeException('The backup does not know the table ' . $table . '.');
+	}
+
+	$definition = $tables[$table];
+	$name = admin_database_required_string($definition['name'] ?? null, 'name of table ' . $table);
+	$where = $definition['where'] ?? null;
+
+	if (!is_string($where) && !is_bool($where))
+	{
+		throw new RuntimeException('Invalid filter of table ' . $table . '.');
+	}
+
+	$order = admin_database_required_string($definition['order'] ?? null, 'order of table ' . $table);
+	$limit = admin_database_integer_value($definition['limit'] ?? null, 'limit of table ' . $table);
+
+	return [
+		'name'	=> $name,
+		'where'	=> $where,
+		'order'	=> $order,
+		'limit'	=> $limit,
+	];
+}
+
+/**
+ * Normalize the cells of a database row before they enter a text dump.
+ *
+ * @param array<string, mixed> $row   The row of the database.
+ * @param string                $table The name of the table of the row.
+ *
+ * @return array<string, string>
+ */
+function admin_database_row_to_strings(array $row, string $table): array
+{
+	$strings = [];
+
+	foreach ($row as $name => $value)
+	{
+		if (is_resource($value))
+		{
+			$contents = stream_get_contents($value);
+
+			if ($contents === false)
+			{
+				throw new RuntimeException('A binary column of table ' . $table . ' cannot be read.');
+			}
+
+			$value = $contents;
+		}
+
+		$strings[$name] = admin_database_optional_string_value($value, 'column ' . $name . ' of table ' . $table);
+	}
+
+	return $strings;
 }
 
 /**
@@ -319,7 +401,10 @@ function admin_postgresql_identifier(string $identifier): string
 function admin_postgresql_schema(Wacko $engine): string
 {
 	$row = $engine->db->load_single('SELECT current_schema() AS schema_name');
-	$schema = (string) ($row['schema_name'] ?? '');
+	$schema = admin_database_optional_string_value(
+		$row['schema_name'] ?? null,
+		'schema name of the PostgreSQL database'
+	);
 
 	if ($schema === '')
 	{
@@ -380,7 +465,17 @@ function get_directory_size(string $path): int
 	{
 		foreach(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS)) as $object)
 		{
-			$bytes_total += $object->getSize();
+			if (!$object instanceof SplFileInfo)
+			{
+				continue;
+			}
+
+			$size = $object->getSize();
+
+			if ($size !== false)
+			{
+				$bytes_total += $size;
+			}
 		}
 	}
 
@@ -396,9 +491,12 @@ function remove_pack(string $pack, Wacko $engine): bool
 	// read log
 	$text	= file_get_contents(Ut::file_path($pack_dir, BACKUP_FILE_LOG));
 	$log	= Ut::unserialize($text);
+	$files	= is_array($log)
+		? admin_database_optional_string_value($log['files'] ?? null, 'file list of backup ' . $pack)
+		: '';
 
 	// get subdirs list (in reverse order)
-	$subdirs = explode(';', @$log['files']);
+	$subdirs = explode(';', $files);
 	rsort($subdirs);
 
 	// remove subdirs contents
@@ -508,12 +606,12 @@ function get_table(Wacko $engine, string $table, bool $drop = true): string
 
 	foreach ($result as $row)
 	{
-		$schema_create .= '	`' . $row['Field'] . '` ' . $row['Type'];
+		$schema_create .= '	`' . Ut::text($row['Field']) . '` ' . Ut::text($row['Type']);
 
 		// set collation
 		if (!empty($row['Collation']))
 		{
-			$schema_create .= ' COLLATE ' . $row['Collation'];
+			$schema_create .= ' COLLATE ' . Ut::text($row['Collation']);
 		}
 
 		if ($row['Null'] != 'YES')
@@ -526,16 +624,16 @@ function get_table(Wacko $engine, string $table, bool $drop = true): string
 			&& (($row['Type'] == 'timestamp' && ($row['Default'] == 'CURRENT_TIMESTAMP' || $row['Default'] == 'current_timestamp()'))
 				|| ($row['Type'] == 'tinyint' && $row['Default'] == 'NULL')))
 		{
-			$schema_create .= ' DEFAULT ' . $row['Default'];
+			$schema_create .= ' DEFAULT ' . Ut::text($row['Default']);
 		}
 		else if (isset($row['Default']))
 		{
-			$schema_create .= ' DEFAULT \'' . $row['Default'] . '\'';
+			$schema_create .= ' DEFAULT \'' . Ut::text($row['Default']) . '\'';
 		}
 
 		if ($row['Extra'] != '')
 		{
-			$schema_create .= ' ' . $row['Extra'];
+			$schema_create .= ' ' . Ut::text($row['Extra']);
 		}
 
 		$schema_create .= ",\n";
@@ -549,15 +647,15 @@ function get_table(Wacko $engine, string $table, bool $drop = true): string
 
 	foreach ($result as $row)
 	{
-		$kname = $row['Key_name'];
+		$kname = Ut::text($row['Key_name']);
 
 		if (($kname != 'PRIMARY') && ($row['Non_unique'] == 0))
 		{
-			$kname = "UNIQUE|$kname";
+			$kname = 'UNIQUE|' . $kname;
 		}
 		else if ($kname != 'PRIMARY' && $row['Index_type'] == 'FULLTEXT')
 		{
-			$kname = "FULLTEXT|$kname";
+			$kname = 'FULLTEXT|' . $kname;
 		}
 
 		if (!is_array($index[$kname] ?? null))
@@ -565,7 +663,7 @@ function get_table(Wacko $engine, string $table, bool $drop = true): string
 			$index[$kname] = [];
 		}
 
-		$index[$kname][] = '`' . $row['Column_name'] . '`' . ($row['Sub_part'] ? '(' . $row['Sub_part'] . ')' : '' );
+		$index[$kname][] = '`' . Ut::text($row['Column_name']) . '`' . ($row['Sub_part'] ? '(' . Ut::text($row['Sub_part']) . ')' : '' );
 	}
 
 	foreach ($index as $x => $columns)
@@ -675,25 +773,20 @@ function admin_machine_event_restore_triggers(Wacko $engine): void
  */
 function admin_cluster_page_ids(Wacko $engine, string $root): array
 {
-	static $cluster_pages = [];
+	$cluster_pages = [];
 
-	if (!isset($cluster_pages[$root]))
+	$pages = $engine->db->load_all(
+		'SELECT page_id ' .
+		'FROM ' . $engine->prefix . 'page ' .
+		'WHERE tag LIKE ' . $engine->db->q($root . '/%') . ' ' .
+			'OR tag = ' . $engine->db->q($root) . ' ');
+
+	foreach ($pages as $page)
 	{
-		$cluster_pages[$root] = [];
-
-		$pages = $engine->db->load_all(
-			'SELECT page_id ' .
-			'FROM ' . $engine->prefix . 'page ' .
-			'WHERE tag LIKE ' . $engine->db->q($root . '/%') . ' ' .
-				'OR tag = ' . $engine->db->q($root) . ' ');
-
-		foreach ($pages as $page)
-		{
-			$cluster_pages[$root][] = (int) $page['page_id'];
-		}
+		$cluster_pages[] = Ut::integer($page['page_id']);
 	}
 
-	return $cluster_pages[$root];
+	return $cluster_pages;
 }
 
 /**
@@ -706,7 +799,9 @@ function admin_cluster_page_ids(Wacko $engine, string $root): array
  */
 function admin_backup_table_where(Wacko $engine, array $tables, string $table, string $root): string
 {
-	if (!$root || !$tables[$table]['where'])
+	$definition = admin_backup_table_definition($tables, $table);
+
+	if (!$root || !$definition['where'])
 	{
 		return '';
 	}
@@ -716,7 +811,7 @@ function admin_backup_table_where(Wacko $engine, array $tables, string $table, s
 
 	if ($table != $engine->prefix . 'page')
 	{
-		return "WHERE {$tables[$table]['where']} IN (" . $ids . ') ';
+		return 'WHERE ' . Ut::text($definition['where']) . ' IN (' . $ids . ') ';
 	}
 
 	return 'WHERE tag LIKE ' . $engine->db->q($root . '/%') . ' '
@@ -738,12 +833,13 @@ function get_data(Wacko $engine, array $tables, string $pack, string $table, str
 	$where = '';
 	$tweak = '';
 
+	$definition = admin_backup_table_definition($tables, $table);
 	$where = admin_backup_table_where($engine, $tables, $table, $root);
 
-	$order = "ORDER BY {$tables[$table]['order']} ";
+	$order = 'ORDER BY ' . $definition['order'] . ' ';
 	$limit = (admin_database_is_postgresql($engine)
-		? "LIMIT {$tables[$table]['limit']} OFFSET %1 "
-		: "LIMIT %1, {$tables[$table]['limit']} ");
+		? 'LIMIT ' . $definition['limit'] . ' OFFSET %1 '
+		: 'LIMIT %1, ' . $definition['limit'] . ' ');
 
 	// tweak
 	if ($table == $engine->prefix . 'page')
@@ -791,6 +887,7 @@ function get_data(Wacko $engine, array $tables, string $pack, string $table, str
 			}
 
 			// escape divider chars
+			$row = admin_database_row_to_strings($row, $table);
 			$row = str_replace("\\", '\\\\', $row);
 			$row = str_replace("\n", '\\n',  $row);
 			$row = str_replace("\t", '\\t',  $row);
@@ -855,6 +952,10 @@ function get_files(Wacko $engine, array $directories, string $pack, string $dir,
 
 	ensure_dir(Ut::file_path($pack, $dir));
 
+	// The ids of the pages of the cluster: the query runs once, the loop
+	// below reads every file of the directory.
+	$cluster_page_ids = $cluster ? admin_cluster_page_ids($engine, $root) : [];
+
 	// open read (data) dir and run through all files
 	$t = 0;
 
@@ -865,7 +966,7 @@ function get_files(Wacko $engine, array $directories, string $pack, string $dir,
 			// for cluster backup process only affected cluster files
 			if ($root && $cluster
 				&& (preg_match('/@((d*\d)+)@/sm', $file_name, $matches)
-					&& !in_array($matches[1], admin_cluster_page_ids($engine, $root)))
+					&& !in_array($matches[1], $cluster_page_ids))
 			)
 			{
 				continue;
@@ -1085,11 +1186,11 @@ function admin_postgresql_columns(Wacko $engine, string $table): array
 	foreach ($rows as $row)
 	{
 		$columns[] = [
-			'column_name'	=> (string) ($row['column_name'] ?? ''),
-			'data_type'		=> (string) ($row['data_type'] ?? ''),
-			'identity'		=> (string) ($row['identity'] ?? ''),
-			'generated'		=> (string) ($row['generated'] ?? ''),
-			'column_default'	=> (string) ($row['column_default'] ?? ''),
+			'column_name'	=> Ut::text(($row['column_name'] ?? '')),
+			'data_type'		=> Ut::text(($row['data_type'] ?? '')),
+			'identity'		=> Ut::text(($row['identity'] ?? '')),
+			'generated'		=> Ut::text(($row['generated'] ?? '')),
+			'column_default'	=> Ut::text(($row['column_default'] ?? '')),
 		];
 	}
 
@@ -1127,6 +1228,7 @@ function admin_postgresql_get_data(Wacko $engine, array $tables, string $pack, s
 		throw new RuntimeException('PostgreSQL table has no restorable columns: ' . $table);
 	}
 
+	$definition = admin_backup_table_definition($tables, $table);
 	$where = admin_backup_table_where($engine, $tables, $table, $root);
 	$file_name = Ut::file_path($pack, $table . BACKUP_FILE_DUMP_SUFFIX);
 	$file = gzopen($file_name, 'wb' . BACKUP_COMPRESSION_RATE);
@@ -1144,8 +1246,8 @@ function admin_postgresql_get_data(Wacko $engine, array $tables, string $pack, s
 		while ($data = $engine->db->load_all(
 			'SELECT ' . implode(', ', $names) . ' FROM ' . admin_postgresql_identifier($table) . ' '
 				. $where
-				. "ORDER BY {$tables[$table]['order']} "
-				. "LIMIT {$tables[$table]['limit']} OFFSET " . $offset
+				. 'ORDER BY ' . $definition['order'] . ' '
+				. 'LIMIT ' . $definition['limit'] . ' OFFSET ' . $offset
 		))
 		{
 			foreach ($data as $row)
@@ -1223,17 +1325,17 @@ function admin_postgresql_conflict_columns(Wacko $engine, string $table): array
 		return [];
 	}
 
-	$index_id = (string) ($rows[0]['index_id'] ?? '');
+	$index_id = Ut::text(($rows[0]['index_id'] ?? ''));
 	$columns = [];
 
 	foreach ($rows as $row)
 	{
-		if ((string) ($row['index_id'] ?? '') !== $index_id)
+		if (Ut::text(($row['index_id'] ?? '')) !== $index_id)
 		{
 			break;
 		}
 
-		$columns[] = (string) $row['column_name'];
+		$columns[] = Ut::text($row['column_name']);
 	}
 
 	return $columns;
@@ -1317,7 +1419,7 @@ function admin_postgresql_put_data(Wacko $engine, string $pack, string $table, b
 
 				if (is_array($value) && isset($value['__wacko_binary']))
 				{
-					$value = base64_decode((string) $value['__wacko_binary'], true);
+					$value = base64_decode(Ut::text($value['__wacko_binary']), true);
 
 					if ($value === false)
 					{
@@ -1331,7 +1433,7 @@ function admin_postgresql_put_data(Wacko $engine, string $pack, string $table, b
 				}
 				else if ($column['data_type'] === 'bytea')
 				{
-					$value = (string) $value;
+					$value = Ut::text($value);
 					$hex = str_starts_with($value, '\\x') && ctype_xdigit(substr($value, 2))
 						? substr($value, 2)
 						: bin2hex($value);
@@ -1347,7 +1449,7 @@ function admin_postgresql_put_data(Wacko $engine, string $pack, string $table, b
 				}
 				else
 				{
-					$values[] = $engine->db->q((string) $value);
+					$values[] = $engine->db->q(Ut::text($value));
 				}
 			}
 
@@ -1647,7 +1749,7 @@ function admin_postgresql_sequences(Wacko $engine, array $tables): array
 	);
 
 	return array_map(
-		static fn(array $row): string => (string) $row['sequence_name'],
+		static fn(array $row): string => Ut::text($row['sequence_name']),
 		$rows
 	);
 }
@@ -1759,9 +1861,9 @@ function admin_postgresql_backup(Wacko $engine, array $tables, string $pack, arr
  */
 function admin_postgresql_restore(Wacko $engine, string $pack, array $log, bool $ignore_duplicates, array $tables = []): string
 {
-	$cluster = (string) ($log['cluster'] ?? '');
-	$structure = array_values(array_filter(explode(';', (string) ($log['structure'] ?? ''))));
-	$data = array_values(array_filter(explode(';', (string) ($log['data'] ?? ''))));
+	$cluster = Ut::text(($log['cluster'] ?? ''));
+	$structure = array_values(array_filter(explode(';', Ut::text(($log['structure'] ?? '')))));
+	$data = array_values(array_filter(explode(';', Ut::text(($log['data'] ?? '')))));
 
 	if ($tables)
 	{

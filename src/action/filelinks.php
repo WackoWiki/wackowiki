@@ -50,7 +50,25 @@ if ($file_id)
 		$tpl->emark		= true;
 	}
 
-	$linked	= $this->load_file_links($file_id, null, $max, $params);
+	$max = $max !== null ? Ut::integer($max) : null;
+	$link_params = [];
+
+	if (is_string($params))
+	{
+		$link_params = $params;
+	}
+	elseif (is_array($params))
+	{
+		foreach ($params as $key => $value)
+		{
+			if (is_string($key))
+			{
+				$link_params[$key] = $value;
+			}
+		}
+	}
+
+	$linked	= $this->load_file_links(Ut::integer($file_id), null, $max, $link_params);
 
 	if ($linked)
 	{
@@ -60,20 +78,22 @@ if ($file_id)
 
 		foreach ($pages as $page)
 		{
-			$page_ids[] = (int) $page['page_id'];
+			$page_id = Ut::integer($page['page_id']);
 
-			$this->page_id_cache[$page['tag']] = $page['page_id'];
+			$page_ids[] = $page_id;
+
+			$this->page_id_cache[Ut::text($page['tag'])] = $page_id;
 			$this->cache_page($page, true);
 		}
 
 		// cache acls
 		$this->preload_acl($page_ids);
 
-		$anchor = 'a-' . $file_id;
+		$anchor = 'a-' . Ut::text($file_id);
 
 		// display navigation
 		$tpl->pagination_text	= $pagination['text'];
-		$tpl->offset			= $pagination['offset'] + 1;
+		$tpl->offset			= Ut::integer($pagination['offset']) + 1;
 
 		foreach ($pages as $page)
 		{
@@ -81,7 +101,7 @@ if ($file_id)
 			{
 				if ($this->db->hide_locked)
 				{
-					$access = $this->has_access('read', $page['page_id']);
+					$access = $this->has_access('read', Ut::integer($page['page_id']));
 				}
 				else
 				{
@@ -92,11 +112,11 @@ if ($file_id)
 				{
 					if ($title == 1)
 					{
-						$link = $this->link('/' . $page['tag'] . '#' . $anchor, '', $page['title']);
+						$link = $this->link('/' . Ut::text($page['tag']) . '#' . Ut::text($anchor), '', Ut::text($page['title']));
 					}
 					else
 					{
-						$link = $this->link('/' . $page['tag'] . '#' . $anchor, '', $page['tag'], $page['title']);
+						$link = $this->link('/' . Ut::text($page['tag']) . '#' . Ut::text($anchor), '', Ut::text($page['tag']), Ut::text($page['title']));
 					}
 
 					if (mb_strpos($link, 'span class="missingpage"') === false)

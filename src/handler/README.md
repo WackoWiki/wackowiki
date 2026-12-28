@@ -214,7 +214,7 @@ if (!defined('IN_WACKO'))
  */
 
 // the visitor has to be logged in
-if (!$this->is_the_visitor())
+if (!$this->is_visitor())
 {
 	$this->http->status(403);
 	$tpl->n_message = $this->show_message($this->_t('PermissionDenied'), 'error', false);

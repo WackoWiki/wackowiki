@@ -96,7 +96,7 @@ class PreFormatter
 					if ($thing === '::@::')
 					{
 						return sprintf(
-							$this->config('name_date_macro'),
+							Ut::text($this->config('name_date_macro')),
 							'((user:' . $wacko->get_user_name() . ' ' . $wacko->get_user_name() . '))',
 							$wacko->date_format(time(), $wacko->db->date_format . ' ' . $wacko->db->time_format)
 							);

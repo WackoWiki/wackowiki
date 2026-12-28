@@ -5,14 +5,8 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
-/**
- * The panel of the administration runs in the scope of the engine of the
- * wiki.
- *
- * @var Wacko    $engine
- * @var Settings $db
- * @var Http     $http
- */
+// The panel of the administration runs in the scope of the engine of the
+// wiki. The scope is declared below, after the helper functions of the file.
 
 // WackoWiki ADMINISTRATION SUBSYSTEM
 
@@ -23,6 +17,23 @@ if (!defined('IN_WACKO'))
 // - write modules for users administration (remove, ban and so on)
 // - allow multiple admins login with personal credentials in
 //   addition to recovery password login (in case of db corruption -> recoverymode)
+
+/**
+ * Normalize the name of a module of the request.
+ */
+function admin_panel_mode(mixed $value): ?string
+{
+	return is_string($value) && $value !== '' ? $value : null;
+}
+
+/**
+ * The panel of the administration runs in the scope of the engine of the
+ * wiki.
+ *
+ * @var Wacko    $engine
+ * @var Settings $db
+ * @var Http     $http
+ */
 
 ########################################################
 ##                  Wacko engine init                 ##
@@ -57,10 +68,14 @@ $favicon = $engine->db->base_path . 'admin/style/favicon.svg';
 ########################################################
 
 // localhost detection (IPv4 / IPv6 / hostname)
+$remote_addr = Ut::text($_SERVER['REMOTE_ADDR'] ?? '');
+$http_host = Ut::text($_SERVER['HTTP_HOST'] ?? '');
+$server_name = Ut::text($_SERVER['SERVER_NAME'] ?? '');
+
 $is_localhost =
-	in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
-	|| strtolower($_SERVER['HTTP_HOST'] ?? '') === 'localhost'
-	|| strtolower($_SERVER['SERVER_NAME'] ?? '') === 'localhost';
+	in_array($remote_addr, ['127.0.0.1', '::1'], true)
+	|| strtolower($http_host) === 'localhost'
+	|| strtolower($server_name) === 'localhost';
 
 // HARD SAFETY GUARD: refuse to serve the admin panel if AP_DEV_NOLOGIN
 // is enabled on a non-localhost request. This prevents accidental
@@ -173,9 +188,11 @@ if (!$engine->db->recovery_password)
 // recovery preauthorization
 if (@$_POST['_action'] === 'ap_login')
 {
+	$recovery_password = Ut::text($_POST['ap_password'] ?? '');
+
 	if (password_verify(
 			base64_encode(
-					hash('sha256', $engine->db->system_seed_hash . $_POST['ap_password'], true)
+					hash('sha256', $engine->db->system_seed_hash . $recovery_password, true)
 					),
 				$engine->db->recovery_password
 			)
@@ -278,7 +295,7 @@ if (time() - $engine->sess->ap_created > AP_MAX_SESSION)
 ########################################################
 ##     Include admin modules and common functions     ##
 ########################################################
-$mode	= $_REQUEST['mode'] ?? null;
+$mode	= admin_panel_mode($_REQUEST['mode'] ?? null);
 $files	= Ut::file_glob('admin/{common,module}/*.php');
 
 /** @var array<string, array<string, mixed>> $tables */
@@ -336,11 +353,11 @@ else
 
 // add main page to menu
 $title = '';
-$menu = '<ul><li class="text submenu">' . $engine->_t_set('CategoryArray')[$module['main']['cat']] .
+$menu = '<ul><li class="text submenu">' . Ut::text($engine->_t_set('CategoryArray')[$module['main']['cat']] ?? '') .
 			($mode == 'main' || (!$_GET && !$_POST)
 				? "\n<ul>\n" . '<li class="active">'
 				: "\n<ul>\n<li>") .
-			'<a href="' . $engine->href() . '" title="' . $engine->_t_set('main')['title'] . '">' . $engine->_t_set('main')['name'] . '</a>' .
+			'<a href="' . $engine->href() . '" title="' . Ut::text($engine->_t_set('main')['title'] ?? '') . '">' . Ut::text($engine->_t_set('main')['name'] ?? '') . '</a>' .
 			"</li>\n";
 
 $category = $module['main']['cat'];
@@ -352,13 +369,13 @@ foreach ($module as $_mode => $row)
 	{
 		if ($mode == $_mode || $_mode == 'main')
 		{
-			$title = $engine->_t_set('CategoryArray')[$row['cat']] . ' &gt; ' . $engine->_t_set($_mode)['name'];
+			$title = Ut::text($engine->_t_set('CategoryArray')[$row['cat']] ?? '') . ' &gt; ' . Ut::text($engine->_t_set($_mode)['name'] ?? '');
 		}
 
 		if ($_mode != 'main')
 		{
 			$menu .= ($row['cat'] != $category
-				? "</ul>\n</li>\n" . '<li class="text submenu2">' . $engine->_t_set('CategoryArray')[$row['cat']] . "<ul>\n"
+				? "</ul>\n</li>\n" . '<li class="text submenu2">' . Ut::text($engine->_t_set('CategoryArray')[$row['cat']] ?? '') . "<ul>\n"
 				: '');
 
 			if ($mode == $_mode)
@@ -370,7 +387,7 @@ foreach ($module as $_mode => $row)
 				$menu .= '<li>';
 			}
 
-			$menu .= '<a href="' . $engine->href('', '', ['mode' => $_mode]) . '" title="' . $engine->_t_set($_mode)['title'] . '">' . $engine->_t_set($_mode)['name'] . '</a>';
+			$menu .= '<a href="' . $engine->href('', '', ['mode' => $_mode]) . '" title="' . Ut::text($engine->_t_set($_mode)['title'] ?? '') . '">' . Ut::text($engine->_t_set($_mode)['name'] ?? '') . '</a>';
 			$menu .= "</li>\n";
 		}
 		else

@@ -253,11 +253,11 @@ foreach ($config_db as $key => $value)
 	if (in_array($key, $json_encoded_keys, true))
 	{
 		// only escape single quotes for SQL — don't touch the JSON's double quotes
-		$safe_value = str_replace("'", "''", $value);
+		$safe_value = str_replace("'", "''", Ut::text($value));
 	}
 	else
 	{
-		$safe_value = _q($value);
+		$safe_value = _q(Ut::text($value));
 	}
 
 	$config_insert .= "('$key', '" . $safe_value . "'), ";
@@ -267,7 +267,7 @@ $config_insert .= "('maint_last_update', " . utc_dt() . ") ";
 
 // to update existing values we use INSERT ... ON DUPLICATE KEY UPDATE
 // https://dev.mysql.com/doc/refman/8.0/en/insert-on-duplicate.html
-$insert_config =	"INSERT INTO " . $config['table_prefix'] . "config (config_name, config_value)
+$insert_config =	"INSERT INTO " . Ut::text($config['table_prefix'] ?? '') . "config (config_name, config_value)
 						VALUES " .
 							$config_insert .
 						(in_array($config_global['db_driver'], ['sqlite', 'sqlite_pdo', 'pgsql'], true)

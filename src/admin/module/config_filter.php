@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Filter settings										##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['config_filter'] = [
 		'order'	=> 207,
 		'cat'	=> 'preferences',
@@ -27,7 +32,7 @@ function admin_config_filter(Wacko $engine, string $module): void
 	4) add option to select where the filter is applied: edit, tags, registration, referrers
 	*/
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title'] ?? ''); ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('FilterSettingsInfo');?>
@@ -41,13 +46,13 @@ function admin_config_filter(Wacko $engine, string $module): void
 	if ($action == 'filter')
 	{
 		// update secondary config
-		$config['spam_filter']					= (string) $_POST['spam_filter'];
+		$config['spam_filter']					= Ut::text($_POST['spam_filter'] ?? '');
 		#$config['spam_action']					= (string) $_POST['spam_action'];
 
 		$engine->db->_set($config);
 
 		// write antispam.conf file
-		$phrase_list	= (string) $_POST['phrase_list'];
+		$phrase_list	= Ut::text($_POST['phrase_list'] ?? '');
 
 		if (!is_writable($file_name))
 		{

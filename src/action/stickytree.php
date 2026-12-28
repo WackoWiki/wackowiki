@@ -67,9 +67,9 @@ if (!$this->page || !empty($this->page['comment_on_id']) || $this->method !== 's
 }
 
 $sort_sql		= ($sort === 'desc') ? 'DESC' : 'ASC';
-$current_id		= (int) $this->page['page_id'];
+$current_id		= Ut::integer($this->page['page_id']);
 $current_tag	= $this->page['tag'];
-$parent_id		= (int) ($this->page['parent_id'] ?? 0);
+$parent_id		= Ut::integer(($this->page['parent_id'] ?? 0));
 $exclude_system	= !$system;
 $system_uid		= (int) $this->db->system_user_id;
 
@@ -96,9 +96,9 @@ $label = function (array $page) use ($title)
 		return $page['title'];
 	}
 
-	$pos = mb_strrpos($page['tag'], '/');
+	$pos = mb_strrpos(Ut::text($page['tag']), '/');
 
-	return ($pos === false) ? $page['tag'] : mb_substr($page['tag'], $pos + 1);
+	return ($pos === false) ? $page['tag'] : mb_substr(Ut::text($page['tag']), $pos + 1);
 };
 
 $prepare = function (array $pages)
@@ -112,9 +112,17 @@ $prepare = function (array $pages)
 
 	foreach ($pages as $p)
 	{
-		$ids[] = (int) $p['page_id'];
-		$this->page_id_cache[$p['tag']] = $p['page_id'];
-		$this->cache_page($p, true);
+		$page_row = [];
+
+		foreach (Ut::array($p) as $key => $value)
+		{
+			$page_row[Ut::text($key)] = $value;
+		}
+
+		$page_id = Ut::integer($page_row['page_id'] ?? 0);
+		$ids[] = $page_id;
+		$this->page_id_cache[Ut::text($page_row['tag'] ?? '')] = $page_id;
+		$this->cache_page($page_row, true);
 	}
 
 	$this->preload_acl($ids, ['read']);
@@ -123,12 +131,19 @@ $prepare = function (array $pages)
 
 	foreach ($pages as $p)
 	{
-		if ($this->db->hide_locked && !$this->has_access('read', $p['page_id']))
+		$page_row = [];
+
+		foreach (Ut::array($p) as $key => $value)
+		{
+			$page_row[Ut::text($key)] = $value;
+		}
+
+		if ($this->db->hide_locked && !$this->has_access('read', Ut::integer($page_row['page_id'] ?? 0)))
 		{
 			continue;
 		}
 
-		$out[] = $p;
+		$out[] = $page_row;
 	}
 
 	return $out;
@@ -154,9 +169,9 @@ if ($ancestors && $parent_id)
 {
 	$tag = $current_tag;
 
-	while (($pos = mb_strrpos($tag, '/')) !== false)
+	while (($pos = mb_strrpos(Ut::text($tag), '/')) !== false)
 	{
-		$tag = mb_substr($tag, 0, $pos);
+		$tag = mb_substr(Ut::text($tag), 0, $pos);
 
 		if ($tag === '')
 		{
@@ -166,7 +181,7 @@ if ($ancestors && $parent_id)
 		if ($page = $this->load_page($tag, 0, null, LOAD_META))
 		{
 			// The direct parent is already shown in the parent section - do not repeat it.
-			if ($parent_row && (int) $page['page_id'] === (int) $parent_row['page_id'])
+			if ($parent_row && Ut::integer($page['page_id']) === Ut::integer($parent_row['page_id']))
 			{
 				continue;
 			}
@@ -197,14 +212,14 @@ $tpl->empty = '';
 
 foreach ($ancestor_rows as $row)
 {
-	$tpl->a_href	= $this->href('', $row['tag']);
+	$tpl->a_href	= $this->href('', Ut::nullable_text($row['tag']));
 	$tpl->a_text	= $label($row);
 	$tpl->a_tag		= $row['tag'];
 }
 
 if ($parent_row)
 {
-	$tpl->p_href	= $this->href('', $parent_row['tag']);
+	$tpl->p_href	= $this->href('', Ut::nullable_text($parent_row['tag']));
 	$tpl->p_text	= $label($parent_row);
 	$tpl->p_tag		= $parent_row['tag'];
 }
@@ -213,7 +228,7 @@ if ($sibling_rows)
 {
 	foreach ($sibling_rows as $row)
 	{
-		if ((int) $row['page_id'] === $current_id)
+		if (Ut::integer($row['page_id']) === $current_id)
 		{
 			$tpl->s_class		= ' is-current';
 			$tpl->s_cur_text	= $label($row);
@@ -221,7 +236,7 @@ if ($sibling_rows)
 
 			foreach ($child_rows as $child)
 			{
-				$tpl->s_c_href	= $this->href('', $child['tag']);
+				$tpl->s_c_href	= $this->href('', Ut::nullable_text($child['tag']));
 				$tpl->s_c_text	= $label($child);
 				$tpl->s_c_tag	= $child['tag'];
 			}
@@ -229,7 +244,7 @@ if ($sibling_rows)
 		else
 		{
 			$tpl->s_class		= '';
-			$tpl->s_link_href	= $this->href('', $row['tag']);
+			$tpl->s_link_href	= $this->href('', Ut::nullable_text($row['tag']));
 			$tpl->s_link_text	= $label($row);
 			$tpl->s_link_tag	= $row['tag'];
 		}
@@ -239,7 +254,7 @@ else
 {
 	foreach ($child_rows as $child)
 	{
-		$tpl->co_href	= $this->href('', $child['tag']);
+		$tpl->co_href	= $this->href('', Ut::nullable_text($child['tag']));
 		$tpl->co_text	= $label($child);
 		$tpl->co_tag	= $child['tag'];
 	}

@@ -57,22 +57,26 @@ final readonly class MailEvent
 	public static function from_array(array $event): self
 	{
 		$arguments = [];
+		$raw_arguments = $event['arguments'] ?? [];
 
-		foreach (($event['arguments'] ?? []) as $argument)
+		if (is_array($raw_arguments))
 		{
-			$arguments[] = (string) $argument;
+			foreach ($raw_arguments as $argument)
+			{
+				$arguments[] = Ut::text($argument);
+			}
 		}
 
 		return new self(
-			template: (string) $event['template'],
-			actor: (string) $event['actor'],
-			title: (string) $event['title'],
-			link: (string) $event['link'],
-			details: (string) $event['details'],
-			occurred_at: (int) $event['occurred_at'],
-			page_id: (int) ($event['page_id'] ?? 0),
-			object_id: (int) ($event['object_id'] ?? 0),
-			revision_id: (int) ($event['revision_id'] ?? 0),
+			template: Ut::text($event['template'] ?? null),
+			actor: Ut::text($event['actor'] ?? null),
+			title: Ut::text($event['title'] ?? null),
+			link: Ut::text($event['link'] ?? null),
+			details: Ut::text($event['details'] ?? null),
+			occurred_at: Ut::integer($event['occurred_at'] ?? null),
+			page_id: Ut::integer($event['page_id'] ?? null),
+			object_id: Ut::integer($event['object_id'] ?? null),
+			revision_id: Ut::integer($event['revision_id'] ?? null),
 			arguments: $arguments,
 		);
 	}

@@ -37,14 +37,16 @@ if ($this->has_access('read')
 
 	foreach ($pages as $num => $page)
 	{
+		$page_id	= Ut::integer($page['page_id'] ?? 0);
+
 		// check ACLS
-		if (!$this->has_access('read', $page['page_id']))
+		if (!$this->has_access('read', $page_id))
 		{
 			continue;
 		}
 
 		// output page
-		$tag = $page['tag'];
+		$tag = Ut::text($page['tag'] ?? '');
 
 		if ($num_slashes == mb_substr_count($tag, '/'))
 		{
@@ -64,12 +66,12 @@ if ($this->has_access('read')
 			}
 		}
 
-		$tpl->tag		= utf8_rtrim($tag, '/');
-		$tpl->title		= Ut::html($page['title']);
-		$tpl->ptag		= $page['tag'];
-		$tpl->body		= str_replace(']]>', ']]&gt;', $page['body']);
-		$tpl->owner		= $page['user_name'];
-		$tpl->date		= Ut::http_date(strtotime($page['created']));
+		$tpl->tag		= mb_rtrim($tag, '/');
+		$tpl->title		= Ut::html(Ut::text($page['title'] ?? ''));
+		$tpl->ptag		= Ut::text($page['tag'] ?? '');
+		$tpl->body		= str_replace(']]>', ']]&gt;', Ut::text($page['body'] ?? ''));
+		$tpl->owner		= Ut::nullable_text($page['user_name'] ?? null);
+		$tpl->date		= Ut::http_date(strtotime(Ut::text($page['created'] ?? '')));
 	}
 
 	$tpl->leave();

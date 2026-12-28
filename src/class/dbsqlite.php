@@ -47,7 +47,7 @@ class DbSqlite implements DbInterface
 			$this->dblink = new \SQLite3($config->db_name);
 
 			// Define the regexp function
-			$this->dblink->createFunction('regexp', function($pattern, $value) {
+			$this->dblink->createFunction('regexp', function(string $pattern, string $value): int {
 				return preg_match("@$pattern@iu", $value) ? 1 : 0;
 			});
 
@@ -150,7 +150,26 @@ class DbSqlite implements DbInterface
 	 */
 	function fetch_assoc(mixed $results): array|false
 	{
-		return $this->result->fetchArray(SQLITE3_ASSOC);
+		if (!$results instanceof SQLite3Result)
+		{
+			throw new TypeError('Expected the result of an SQLite query');
+		}
+
+		$row = $results->fetchArray(SQLITE3_ASSOC);
+
+		if (!is_array($row))
+		{
+			return false;
+		}
+
+		$normalized = [];
+
+		foreach ($row as $column => $value)
+		{
+			$normalized[(string) $column] = $value;
+		}
+
+		return $normalized;
 	}
 
 	// $results only required for pdo

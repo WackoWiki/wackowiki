@@ -4,6 +4,7 @@
  * over to the files that it includes.
  *
  * @var array<string, mixed>	$config
+ * @var array<string, mixed>	$config_parameters
  * @var string					$base_path
  * @var mixed					$dblink
  */
@@ -84,7 +85,7 @@ if (!$config['is_update'])
 	if (in_array($config['db_driver'], ['sqlite', 'sqlite_pdo']))
 	{
 		$sqlite_paths	= select_sqlite_db_path();
-		$sqlite_index	= (int) ($config['sqlite_db_path'] ?? 0);
+		$sqlite_index	= Ut::integer(($config['sqlite_db_path'] ?? 0));
 
 		// the index comes from the form - never trust it
 		if (!isset($sqlite_paths[$sqlite_index]))
@@ -100,7 +101,7 @@ if (!$config['is_update'])
 // update config values
 if ($config['is_update'])
 {
-	if (version_compare($config['wacko_version'], '6.2.0', '<'))
+	if (version_compare(Ut::text($config['wacko_version']), '6.2.0', '<'))
 	{
 		if ($config['db_driver'] == 'mysqli_legacy')
 		{
@@ -108,7 +109,7 @@ if ($config['is_update'])
 		}
 	}
 
-	if (version_compare($config['wacko_version'], '6.3.2', '<'))
+	if (version_compare(Ut::text($config['wacko_version']), '6.3.2', '<'))
 	{
 			$config['legacy_inline_code'] = 1;
 	}
@@ -125,7 +126,7 @@ if ($config['db_driver'] === 'pgsql')
 	$config = normalize_pgsql_config($config);
 }
 
-$port			= trim((string) ($config['db_port'] ?? ''));
+$port			= trim(Ut::text(($config['db_port'] ?? '')));
 $fatal_error	= false;
 
 if ($config['db_driver'] === 'pgsql' && !check_pgsql_table_prefix($config['table_prefix'] ?? null))
@@ -135,21 +136,21 @@ if ($config['db_driver'] === 'pgsql' && !check_pgsql_table_prefix($config['table
 }
 
 // check WackoWiki version
-if (!$version = trim($config['wacko_version']))
+if (!$version = trim(Ut::text($config['wacko_version'])))
 {
 	$version = '0';
 }
 
 if (isset($config['wacko_version']))
 {
-	if (trim($config['wacko_version']))
+	if (trim(Ut::text($config['wacko_version'])))
 	{
-		$version = trim($config['wacko_version']);
+		$version = trim(Ut::text($config['wacko_version']));
 	}
 }
 
 $sql_modes = in_array($config['db_vendor'], ['mysql', 'mariadb'], true)
-	? match((int) $config['sql_mode'])
+	? match(Ut::integer($config['sql_mode']))
 	{
 		1		=> SQL_MODE_LAX[$config['db_vendor']],
 		2		=> SQL_MODE_STRICT[$config['db_vendor']],
@@ -171,7 +172,7 @@ switch ($config['db_driver'])
 	case 'mysqli':
 
 		$config['db_port']								??= '3306';
-		if (!$port = trim($config['db_port']))	$port	  = '3306';
+		if (!$port = trim(Ut::text($config['db_port'])))	$port	  = '3306';
 
 		echo '<ul>' . "\n";
 
@@ -183,10 +184,10 @@ switch ($config['db_driver'])
 			mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 			$dblink = new mysqli(
-				$config['db_host'],
-				$config['db_user'],
-				$config['db_password'],
-				$config['db_name'],
+				Ut::nullable_text($config['db_host']),
+				Ut::nullable_text($config['db_user']),
+				Ut::nullable_text($config['db_password']),
+				Ut::nullable_text($config['db_name']),
 				(int) $port);
 
 			test(
@@ -214,7 +215,7 @@ switch ($config['db_driver'])
 			 */
 
 			// set charset
-			mysqli_set_charset($dblink, $config['db_charset']);
+			mysqli_set_charset($dblink, Ut::text($config['db_charset']));
 
 			// set SESSION sql_mode
 			if ($sql_modes && $config['debug'] >= 3)
@@ -261,11 +262,11 @@ switch ($config['db_driver'])
 			install_flush();
 
 			// mariadb / mysql only
-			require_once 'setup/_insert_config.php';
-			require_once 'setup/_insert_default.php';
-			require_once 'setup/database/mysql.php';
-			require_once 'setup/database/mysql_updates.php';
-			require_once 'setup/_insert_queries.php';
+			require_once __DIR__ . '/_insert_config.php';
+			require_once __DIR__ . '/_insert_default.php';
+			require_once __DIR__ . '/database/mysql.php';
+			require_once __DIR__ . '/database/mysql_updates.php';
+			require_once __DIR__ . '/_insert_queries.php';
 
 			if (isset($config['DeleteTables']) && $config['DeleteTables'] == 'on')
 			{
@@ -371,7 +372,7 @@ switch ($config['db_driver'])
 					echo '<li>' . _t('InstallPagesBegin');
 			install_step(strip_tags(_t('InstallPagesBegin')));
 			install_flush();
-			require_once 'setup/insert_pages.php';
+			require_once __DIR__ . '/insert_pages.php';
 			echo '</li>' . "\n";
 			echo '<li>' . _t('InstallPagesEnd') . '</li>' . "\n";
 			echo '</ul>' . "\n";
@@ -403,7 +404,7 @@ switch ($config['db_driver'])
 			$fatal_error = true;
 		}
 
-		$db_path = dirname($config['db_name']);
+		$db_path = dirname(Ut::text($config['db_name']));
 
 		// create data dir and db file
 		[$ok, $message] = check_data_dir($db_path);
@@ -415,7 +416,7 @@ switch ($config['db_driver'])
 			if ($ok)
 			{
 				#Ut::join_path($db_path, $db_name)
-				[$ok, $message] = create_db_file($config['db_name']);
+				[$ok, $message] = create_db_file(Ut::text($config['db_name']));
 			}
 		}
 
@@ -435,7 +436,7 @@ switch ($config['db_driver'])
 			// Do the initial database connection test separately as it is a special case.
 			try
 			{
-				$dblink = new \SQLite3($config['db_name']);
+				$dblink = new \SQLite3(Ut::text($config['db_name']));
 
 				test(
 					_t('TestConnectionString'),
@@ -494,11 +495,11 @@ switch ($config['db_driver'])
 			install_fail_fast_locks();
 			install_flush();
 
-			require_once 'setup/_insert_config.php';
-			require_once 'setup/_insert_default.php';
-			require_once 'setup/database/sqlite.php';
-			require_once 'setup/database/sqlite_updates.php';
-			require_once 'setup/_insert_queries.php';
+			require_once __DIR__ . '/_insert_config.php';
+			require_once __DIR__ . '/_insert_default.php';
+			require_once __DIR__ . '/database/sqlite.php';
+			require_once __DIR__ . '/database/sqlite_updates.php';
+			require_once __DIR__ . '/_insert_queries.php';
 
 			if (isset($config['DeleteTables']) && $config['DeleteTables'] == 'on')
 			{
@@ -606,7 +607,7 @@ switch ($config['db_driver'])
 			echo '<li>' . _t('InstallPagesBegin');
 			install_step(strip_tags(_t('InstallPagesBegin')));
 			install_flush();
-			require_once 'setup/insert_pages.php';
+			require_once __DIR__ . '/insert_pages.php';
 			echo '</li>' . "\n";
 			echo '<li>' . _t('InstallPagesEnd') . '</li>' . "\n";
 			echo '</ul>' . "\n";
@@ -643,7 +644,7 @@ switch ($config['db_driver'])
 				$fatal_error = true;
 			}
 
-			$db_path = dirname($config['db_name']);
+			$db_path = dirname(Ut::text($config['db_name']));
 
 			// create data dir and db file
 			[$ok, $message] = check_data_dir($db_path);
@@ -655,7 +656,7 @@ switch ($config['db_driver'])
 				if ($ok)
 				{
 					#Ut::join_path($db_path, $db_name)
-					[$ok, $message] = create_db_file($config['db_name']);
+					[$ok, $message] = create_db_file(Ut::text($config['db_name']));
 				}
 			}
 
@@ -678,12 +679,12 @@ switch ($config['db_driver'])
 			{
 				$dblink = @new PDO(
 					$dsn,
-					$config['db_user'],
-					$config['db_password']);
+					Ut::nullable_text($config['db_user'] ?? null),
+					Ut::nullable_text($config['db_password'] ?? null));
 
 				$dblink->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-				foreach (installer_session_statements($config['db_driver']) as $statement)
+				foreach (installer_session_statements(Ut::text($config['db_driver'])) as $statement)
 				{
 					$dblink->exec($statement);
 				}
@@ -738,7 +739,7 @@ switch ($config['db_driver'])
 				$_db_version	= $_db_version instanceof PDOStatement
 					? $_db_version->fetch(PDO::FETCH_ASSOC)
 					: false;
-				$db_version		= (string) ($_db_version['version()'] ?? '');
+				$db_version		= Ut::text(($_db_version['version()'] ?? ''));
 
 				$config['db_vendor'] = preg_match('/MariaDB/', $db_version, $matches)
 					? 'mariadb'
@@ -773,26 +774,26 @@ switch ($config['db_driver'])
 			install_fail_fast_locks();
 			install_flush();
 
-			require_once 'setup/_insert_config.php';
-			require_once 'setup/_insert_default.php';
+			require_once __DIR__ . '/_insert_config.php';
+			require_once __DIR__ . '/_insert_default.php';
 
 			if ($config['db_driver'] === 'pgsql')
 			{
-				require_once 'setup/database/pgsql.php';
-				require_once 'setup/database/pgsql_updates.php';
+				require_once __DIR__ . '/database/pgsql.php';
+				require_once __DIR__ . '/database/pgsql_updates.php';
 			}
 			else if ($config['db_driver'] == 'sqlite_pdo')
 			{
-				require_once 'setup/database/sqlite.php';
-				require_once 'setup/database/sqlite_updates.php';
+				require_once __DIR__ . '/database/sqlite.php';
+				require_once __DIR__ . '/database/sqlite_updates.php';
 			}
 			else
 			{
-				require_once 'setup/database/mysql.php';
-				require_once 'setup/database/mysql_updates.php';
+				require_once __DIR__ . '/database/mysql.php';
+				require_once __DIR__ . '/database/mysql_updates.php';
 			}
 
-			require_once 'setup/_insert_queries.php';
+			require_once __DIR__ . '/_insert_queries.php';
 
 			if ($config['db_driver'] === 'pgsql')
 			{
@@ -937,7 +938,7 @@ switch ($config['db_driver'])
 			echo '<li>' . _t('InstallPagesBegin');
 			install_step(strip_tags(_t('InstallPagesBegin')));
 			install_flush();
-			require_once 'setup/insert_pages.php';
+			require_once __DIR__ . '/insert_pages.php';
 			echo '</li>' . "\n";
 
 			if ($config['db_driver'] === 'pgsql')

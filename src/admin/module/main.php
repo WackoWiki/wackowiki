@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Welcome screen and site locking						##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['main'] = [
 		'order'	=> 100,
 		'cat'	=> 'basics',
@@ -38,7 +43,7 @@ function admin_main(Wacko $engine, string $module): void
 		# $engine->db->invalidate_sql_cache();
 	}
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title'] ?? ''); ?></h1>
 	<br>
 	<p><?php echo $engine->_t('MainNote');?></p>
 	<br>

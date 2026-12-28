@@ -71,11 +71,11 @@ $sanitize = function (mixed $value, string $filter): ?string
 	return null;
 };
 
-$bgcolor			= $sanitize((string) $options['bg_color'], 'color');
-$bdcolor			= $sanitize((string) $options['border_color'], 'color');
-$bdwidth			= $sanitize((string) $options['border_width'], 'width');
-$width				= $sanitize((string) $options['width'], 'width');
-$color				= $sanitize((string) $options['text_color'], 'color');
+$bgcolor			= $sanitize($options['bg_color'], 'color');
+$bdcolor			= $sanitize($options['border_color'], 'color');
+$bdwidth			= $sanitize($options['border_width'], 'width');
+$width				= $sanitize($options['width'], 'width');
+$color				= $sanitize($options['text_color'], 'color');
 
 $tpl->s_bgcolor		= $bgcolor;
 $tpl->s_bdwidth		= $bdwidth;
@@ -83,6 +83,8 @@ $tpl->s_bdcolor		= $bdcolor;
 $tpl->s_width		= $width;
 $tpl->s_color		= $color;
 $tpl->text			= $this->format($text);
+
+$css = [];
 
 if ($options['spec'])
 {

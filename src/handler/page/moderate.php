@@ -6,13 +6,6 @@ if (!defined('IN_WACKO'))
 }
 
 /**
- * The fragment runs in the scope of the engine of the wiki.
- *
- * @var Wacko                      $this
- * @var \Templatest\TemplatestUser $tpl
- */
-
-/**
  * The id that the next page can use when a topic becomes a comment.
  *
  * PostgreSQL keeps identity state in an owned sequence. The maximum is
@@ -36,7 +29,7 @@ if (!function_exists('moderate_next_page_id'))
 				. ') AS next_id'
 			);
 
-			return (int) ($row['next_id'] ?? 1);
+			return Ut::integer(($row['next_id'] ?? 1));
 		}
 
 		if ($engine->db->is_sqlite)
@@ -45,7 +38,7 @@ if (!function_exists('moderate_next_page_id'))
 				'SELECT COALESCE(MAX(page_id), 0) + 1 AS next_id FROM ' . $page_table
 			);
 
-			return (int) ($row['next_id'] ?? 1);
+			return Ut::integer(($row['next_id'] ?? 1));
 		}
 
 		if (in_array($engine->db->db_driver, ['mysqli', 'mysql_pdo'], true)
@@ -57,7 +50,7 @@ if (!function_exists('moderate_next_page_id'))
 			{
 				if ($row['Name'] == $page_table)
 				{
-					return (int) $row['Auto_increment'];
+					return Ut::integer($row['Auto_increment']);
 				}
 			}
 
@@ -67,6 +60,13 @@ if (!function_exists('moderate_next_page_id'))
 		throw new RuntimeException('The database engine is not supported by forum moderation.');
 	}
 }
+
+/**
+ * The fragment runs in the scope of the engine of the wiki.
+ *
+ * @var Wacko                      $this
+ * @var \Templatest\TemplatestUser $tpl
+ */
 
 // redirect to show method if page doesn't exist
 if (!$this->page || $this->page['comment_on_id'])
@@ -79,7 +79,7 @@ if (!$this->page || $this->page['comment_on_id'])
 $tpl->title = ($this->forum
 		? $this->_t('ForumTopic')
 		: $this->_t('ModerateSection')) . ' ' .
-	$this->compose_link_to_page($this->tag, '', $this->page['title']);
+	$this->compose_link_to_page($this->tag, '', Ut::text($this->page['title']));
 
 $pos	= mb_strrpos($this->tag, '/');
 $parent	= mb_substr($this->tag, 0, ($pos ?: null));
@@ -94,7 +94,7 @@ $moderate_page_exists = function($tag)
 	if ($this->db->load_single(
 		'SELECT page_id ' .
 		'FROM ' . $this->prefix . 'page ' .
-		'WHERE tag = ' . $this->db->q($tag) . ' ' .
+		'WHERE tag = ' . $this->db->q(Ut::nullable_text($tag)) . ' ' .
 		'LIMIT 1'))
 	{
 		return true;
@@ -113,44 +113,48 @@ $moderate_delete_page = function($tag)
 		return false;
 	}
 
-	$this->remove_referrers($tag);
-	$this->remove_links($tag);
-	$this->remove_acls($tag);
-	$this->remove_watches($tag);
-	$this->remove_page_categories($tag);
-	$this->remove_comments($tag);
-	$this->remove_files_perpage($tag);
-	$this->remove_page($this->get_page_id($tag));
+	$this->remove_referrers(Ut::text($tag));
+	$this->remove_links(Ut::text($tag));
+	$this->remove_acls(Ut::text($tag));
+	$this->remove_watches(Ut::text($tag));
+	$this->remove_page_categories(Ut::text($tag));
+	$this->remove_comments(Ut::text($tag));
+	$this->remove_files_perpage(Ut::text($tag));
+	$this->remove_page($this->get_page_id(Ut::nullable_text($tag)));
 
 	return true;
 };
 
 $moderate_rename_topic = function($old_tag, $new_tag, $title = '')
 {
+	$old_tag	= Ut::text($old_tag);
+	$new_tag	= Ut::text($new_tag);
+	$title		= Ut::text($title);
+
 	// set forum context
 	$forum_context	= $this->forum;
 	$this->forum	= true;
 
 	$tag = $new_tag;
 
-	$this->rename_page($old_tag, $new_tag);
-	$this->remove_referrers($old_tag);
-	$this->remove_links($old_tag);
-	$this->clear_cache_wanted_page($new_tag);
-	$this->clear_cache_wanted_page($tag);
+	$this->rename_page(Ut::text($old_tag), Ut::text($new_tag));
+	$this->remove_referrers(Ut::text($old_tag));
+	$this->remove_links(Ut::text($old_tag));
+	$this->clear_cache_wanted_page(Ut::text($new_tag));
+	$this->clear_cache_wanted_page(Ut::text($tag));
 
 	// rerender page and update page_link table in new context
-	$page = $this->load_page($new_tag) ?? [];
+	$page = $this->load_page(Ut::text($new_tag)) ?? [];
 	$this->current_context++;
 	$this->context[$this->current_context] = $new_tag;
-	$this->update_link_table($page['page_id'], $page['body_r']);
+	$this->update_link_table(Ut::integer($page['page_id']), Ut::nullable_text($page['body_r']));
 	$this->current_context--;
 
 	// update title in meta and body if needed
 	if ($title != '')
 	{
 		// resave modified page
-		$this->save_page($new_tag, $page['body'], $title, '', false, 0, 0, 0, '', true, '');
+		$this->save_page(Ut::text($new_tag), Ut::text($page['body']), Ut::text($title), '', false, 0, 0, 0, '', true, '');
 	}
 
 	// restore forum context
@@ -161,6 +165,9 @@ $moderate_rename_topic = function($old_tag, $new_tag, $title = '')
 
 $moderate_merge_topics = function($base, $topics, $move_topics = true) use ($moderate_delete_page)
 {
+	$base	= Ut::text($base);
+	$topics	= Ut::array($topics);
+
 	// set forum context
 	$forum_context	= $this->forum;
 	$this->forum	= true;
@@ -170,14 +177,16 @@ $moderate_merge_topics = function($base, $topics, $move_topics = true) use ($mod
 		return false;
 	}
 
-	$base_id = $this->get_page_id($base);
+	$base_id = $this->get_page_id(Ut::nullable_text($base));
 
 	foreach ($topics as $topic)
 	{
+		$topic = Ut::text($topic);
+
 		// we don't really want to touch the base topic
 		if ($topic != $base)
 		{
-			$topic_id = $this->get_page_id($topic);
+			$topic_id = $this->get_page_id(Ut::nullable_text($topic));
 
 			// move comments to the base topic
 			$this->db->sql_query(
@@ -191,19 +200,19 @@ $moderate_merge_topics = function($base, $topics, $move_topics = true) use ($mod
 				$num = moderate_next_page_id($this);
 
 				// resave topic body as comment
-				$page = $this->load_page($topic) ?? [];
+				$page = $this->load_page(Ut::text($topic)) ?? [];
 
-				$this->save_page('Comment' . $num, $page['body'], $page['title'], '', false, 0, $base_id, 0, '', true);
+				$this->save_page('Comment' . $num, Ut::text($page['body']), Ut::text($page['title']), '', false, 0, $base_id, 0, '', true);
 
 				// restore creation date
 				$this->db->sql_query(
 					'UPDATE ' . $this->prefix . 'page SET ' .
-						'modified		= ' . $this->db->q($page['modified']) . ', ' .
-						'created		= ' . $this->db->q($page['created']) . ', ' .
-						'commented		= ' . $this->db->q($page['commented']) . ', ' .
-						'owner_id		= ' . (int) $page['owner_id'] . ', ' .
-						'user_id		= ' . (int) $page['user_id'] . ', ' .
-						'ip				= ' . $this->db->q($page['ip']) . ' ' .
+						'modified		= ' . $this->db->q(Ut::nullable_text($page['modified'])) . ', ' .
+						'created		= ' . $this->db->q(Ut::nullable_text($page['created'])) . ', ' .
+						'commented		= ' . $this->db->q(Ut::nullable_text($page['commented'])) . ', ' .
+						'owner_id		= ' . Ut::integer($page['owner_id']) . ', ' .
+						'user_id		= ' . Ut::integer($page['user_id']) . ', ' .
+						'ip				= ' . $this->db->q(Ut::nullable_text($page['ip'])) . ' ' .
 					'WHERE tag = ' . $this->db->q('Comment' . $num));
 
 				// remove old page remnants
@@ -229,16 +238,16 @@ $moderate_merge_topics = function($base, $topics, $move_topics = true) use ($mod
 
 	foreach ($comments as $comment)
 	{
-		$this->context[++$this->current_context] = $comment['tag'];
-		$this->update_link_table($comment['page_id'], $comment['body_r']);
+		$this->context[++$this->current_context] = Ut::text($comment['tag']);
+		$this->update_link_table(Ut::integer($comment['page_id']), Ut::nullable_text($comment['body_r']));
 		$this->current_context--;
 
 		// saving acls
-		$this->save_acl($comment['page_id'], 'write',	$write_acl);
-		$this->save_acl($comment['page_id'], 'read',	$read_acl);
-		$this->save_acl($comment['page_id'], 'comment',	$comment_acl);
-		$this->save_acl($comment['page_id'], 'create',	$create_acl);
-		$this->save_acl($comment['page_id'], 'upload',	$upload_acl);
+		$this->save_acl(Ut::integer($comment['page_id']), 'write',	$write_acl);
+		$this->save_acl(Ut::integer($comment['page_id']), 'read',	Ut::text($read_acl));
+		$this->save_acl(Ut::integer($comment['page_id']), 'comment',	$comment_acl);
+		$this->save_acl(Ut::integer($comment['page_id']), 'create',	$create_acl);
+		$this->save_acl(Ut::integer($comment['page_id']), 'upload',	$upload_acl);
 	}
 
 	// recount comments for the base topic
@@ -257,23 +266,27 @@ $moderate_merge_topics = function($base, $topics, $move_topics = true) use ($mod
 
 $moderate_split_topic = function($comment_ids, $old_tag, $new_tag, $title) use ($moderate_delete_page)
 {
+	$old_tag	= Ut::text($old_tag);
+	$new_tag	= Ut::text($new_tag);
+	$title		= Ut::text($title);
+
 	if (is_array($comment_ids) === false)
 	{
 		return false;
 	}
 
-	$old_page_id	= $this->get_page_id($old_tag);
+	$old_page_id	= $this->get_page_id(Ut::nullable_text($old_tag));
 
 	// set forum context
 	$forum_context	= $this->forum;
 	$this->forum	= true;
 
 	// resave first comment as new topic page
-	$first_page_id	= array_shift($comment_ids);
+	$first_page_id	= Ut::integer(array_shift($comment_ids));
 	$page			= $this->load_page('', $first_page_id) ?? [];
 
 	// build title
-	$title = $this->add_spaces_title($title);
+	$title = $this->add_spaces_title(Ut::text($title));
 
 	// TODO: pass user, else save_page might fail due missing write privilege
 	// resave modified body
@@ -281,9 +294,9 @@ $moderate_split_topic = function($comment_ids, $old_tag, $new_tag, $title) use (
 	// The core knows the rights of the page that it writes: the new topic
 	// is a new page, the right to create it comes from the cluster of its
 	// name.
-	$this->save_page($new_tag, $page['body'], $title, '', false, 0, 0, 0, '', true);
+	$this->save_page(Ut::text($new_tag), Ut::text($page['body']), $title, '', false, 0, 0, 0, '', true);
 
-	$new_page_id	= $this->get_page_id($new_tag);
+	$new_page_id	= $this->get_page_id(Ut::nullable_text($new_tag));
 
 	// bug-resistent check: has page been really resaved?
 	if (!$new_page_id)
@@ -305,27 +318,29 @@ $moderate_split_topic = function($comment_ids, $old_tag, $new_tag, $title) use (
 	// restore original metadata
 	$this->db->sql_query(
 		'UPDATE ' . $this->prefix . 'page SET ' .
-			'modified		= ' . $this->db->q($page['modified']) . ', ' .
-			'created		= ' . $this->db->q($page['created']) . ', ' .
-			'owner_id		= ' . (int) $page['owner_id'] . ', ' .
-			'user_id		= ' . (int) $page['user_id'] . ', ' .
-			'ip				= ' . $this->db->q($page['ip']) . ' ' .
+			'modified		= ' . $this->db->q(Ut::nullable_text($page['modified'])) . ', ' .
+			'created		= ' . $this->db->q(Ut::nullable_text($page['created'])) . ', ' .
+			'owner_id		= ' . Ut::integer($page['owner_id']) . ', ' .
+			'user_id		= ' . Ut::integer($page['user_id']) . ', ' .
+			'ip				= ' . $this->db->q(Ut::nullable_text($page['ip'])) . ' ' .
 		'WHERE page_id = ' . (int) $new_page_id);
 
 	// move remaining comments to the new topic
 	foreach ($comment_ids as $comment_id)
 	{
+		$comment_id = Ut::integer($comment_id);
+
 		$this->db->sql_query(
 			'UPDATE ' . $this->prefix . 'page SET ' .
 				'comment_on_id = ' . (int) $new_page_id . ' ' .
-			'WHERE page_id = ' . (int) $comment_id);
+			'WHERE page_id = ' . $comment_id);
 
 		// saving acls
-		$this->save_acl($comment_id, 'write',	$write_acl);
-		$this->save_acl($comment_id, 'read',	$read_acl);
-		$this->save_acl($comment_id, 'comment',	$comment_acl);
-		$this->save_acl($comment_id, 'create',	$create_acl);
-		$this->save_acl($comment_id, 'upload',	$upload_acl);
+		$this->save_acl(Ut::integer($comment_id), 'write',	$write_acl);
+		$this->save_acl(Ut::integer($comment_id), 'read',	Ut::text($read_acl));
+		$this->save_acl(Ut::integer($comment_id), 'comment',	$comment_acl);
+		$this->save_acl(Ut::integer($comment_id), 'create',	$create_acl);
+		$this->save_acl(Ut::integer($comment_id), 'upload',	$upload_acl);
 	}
 
 	// remove old first comment
@@ -335,7 +350,7 @@ $moderate_split_topic = function($comment_ids, $old_tag, $new_tag, $title) use (
 	$page = $this->load_page('', $new_page_id) ?? [];
 	$this->current_context++;
 	$this->context[$this->current_context] = $new_tag;
-	$this->update_link_table($page['page_id'], $page['body_r']);
+	$this->update_link_table(Ut::integer($page['page_id']), Ut::nullable_text($page['body_r']));
 	$this->current_context--;
 
 	// recount comments for old and new topics
@@ -360,11 +375,13 @@ $moderate_split_topic = function($comment_ids, $old_tag, $new_tag, $title) use (
 
 $moderate_convert_to_page = function($comment_ids, $new_tag, $title = '', $reassign_following = true) use ($moderate_delete_page, $moderate_page_exists)
 {
+	$comment_ids = Ut::array($comment_ids);
+
 	if (empty($comment_ids) || !$new_tag) {
 		return false;
 	}
 
-	$first_id = array_shift($comment_ids);
+	$first_id = Ut::integer(array_shift($comment_ids));
 	$page = $this->load_page('', $first_id) ?? [];
 
 	// sanitize and check new tag
@@ -383,7 +400,7 @@ $moderate_convert_to_page = function($comment_ids, $new_tag, $title = '', $reass
 	$title = $title ?: $this->create_title_from_tag($new_tag);
 
 	// create new page from first comment
-	$this->save_page($new_tag, $page['body'], $title, '', false, 0, 0, 0, '', true);
+	$this->save_page($new_tag, Ut::text($page['body']), Ut::text($title), '', false, 0, 0, 0, '', true);
 
 	$new_page_id = $this->get_page_id($new_tag);
 
@@ -395,7 +412,7 @@ $moderate_convert_to_page = function($comment_ids, $new_tag, $title = '', $reass
 	foreach ($comment_ids as $id) {
 		$this->db->sql_query(
 			'UPDATE ' . $this->prefix . 'page SET comment_on_id = ' . (int)$new_page_id . ' ' .
-			'WHERE page_id = ' . (int)$id
+			'WHERE page_id = ' . Ut::integer($id)
 			);
 	}
 
@@ -403,8 +420,8 @@ $moderate_convert_to_page = function($comment_ids, $new_tag, $title = '', $reass
 	if ($reassign_following) {
 		$this->db->sql_query(
 			'UPDATE ' . $this->prefix . 'page SET comment_on_id = ' . (int)$new_page_id . ' ' .
-			'WHERE comment_on_id = ' . (int)$page['comment_on_id'] . ' ' .
-			'AND created > ' . $this->db->q($page['created'])
+			'WHERE comment_on_id = ' . Ut::integer($page['comment_on_id']) . ' ' .
+			'AND created > ' . $this->db->q(Ut::nullable_text($page['created']))
 			);
 	}
 
@@ -415,7 +432,7 @@ $moderate_convert_to_page = function($comment_ids, $new_tag, $title = '', $reass
 	// comments that the old page has lost are gone: the core counts the
 	// comments of both pages again.
 	$this->update_comments_count($new_page_id, 0, true);
-	$this->update_comments_count((int) $page['comment_on_id'], 0, true);
+	$this->update_comments_count(Ut::integer($page['comment_on_id']), 0, true);
 
 	$this->log(2, Ut::perc_replace($this->_t('LogCommentConvertedToPage'), $page['tag'], $new_tag));
 
@@ -460,7 +477,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 	// pass previously selected items
 	if (isset($_REQUEST['ids']))
 	{
-		$ids = explode('-', $_REQUEST['ids']);
+		$ids = explode('-', Ut::text($_REQUEST['ids']));
 
 		foreach ($ids as $id)
 		{
@@ -476,11 +493,11 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 	// keep currently selected list items
 	if (isset($_POST['id']))
 	{
-		foreach ($_POST['id'] as $key => $val)
+		foreach (Ut::array($_POST['id']) as $key => $val)
 		{
 			if (!in_array($val, $set) && !empty($val))
 			{
-				$set[] = (int) $val;
+				$set[] = Ut::integer($val);
 			}
 		}
 
@@ -492,11 +509,11 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 	{
 		$set = [];
 
-		foreach ($_POST['id'] as $key => $val)
+		foreach (Ut::array($_POST['id'] ?? []) as $key => $val)
 		{
 			if (!empty($val))
 			{
-				$set[] = (int) $val;
+				$set[] = Ut::integer($val);
 			}
 		}
 
@@ -556,19 +573,21 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 		else if (isset($_POST['move']) && $set)
 		{
 			$accept_action	= 'move';
-			$section		= $_POST['section'] ?? '';
+			$section		= Ut::text($_POST['section'] ?? '');
 			$this->sanitize_page_tag($section);
 
 			// processing...
 			if (isset($_POST['accept']) && $section)
 			{
-				$i = 0;
+				$i			= 0;
+				$old_tags	= [];
+				$new_tags	= [];
 
 				foreach ($set as $page_id)
 				{
 					$old_tags[] = $this->get_page_tag($page_id);
-					$slash		= mb_strrpos($old_tags[$i], '/');
-					$new_tags[]	= $section . mb_substr($old_tags[$i], $slash === false? 0 : $slash);
+					$slash		= mb_strrpos(Ut::text($old_tags[$i]), '/');
+					$new_tags[]	= $section . mb_substr(Ut::text($old_tags[$i]), $slash === false? 0 : $slash);
 
 					if ($moderate_page_exists($new_tags[$i++]) === true)
 					{
@@ -612,7 +631,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 			if (isset($_POST['accept']))
 			{
 				$old_tag	= $this->get_page_tag($set[0]);
-				$tag		= utf8_trim($_POST['new_tag'], " \t");
+				$tag		= mb_trim(Ut::text($_POST['new_tag']), " \t");
 				$title		= $tag;
 				$this->sanitize_page_tag($tag);
 				$tag		= utf8_ucwords($tag);
@@ -646,7 +665,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 		else if (isset($_POST['merge']) && $set)
 		{
 			$accept_action	= 'merge';
-			$base			= $_POST['base'] ?? '';
+			$base			= Ut::text($_POST['base'] ?? '');
 			$this->sanitize_page_tag($base);
 
 			if (count($set) < 2)
@@ -657,9 +676,11 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 			// perform accepted action
 			if (isset($_POST['accept']) && $base && !$error)
 			{
+				$topics = [];
+
 				foreach ($set as $page_id)
 				{
-					$topics[] = $this->get_page_tag($page_id);
+					$topics[] = Ut::text($this->get_page_tag($page_id));
 				}
 
 				$moderate_merge_topics($base, $topics);
@@ -682,7 +703,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 			foreach ($set as $page_id)
 			{
 				$page = $this->load_page('', $page_id, null, LOAD_NOCACHE, LOAD_META) ?? [];
-				$this->log(2, Ut::perc_replace($this->_t('LogTopicLocked', SYSTEM_LANG), $page['tag'] . ' ' . $page['title']));
+				$this->log(2, Ut::perc_replace($this->_t('LogTopicLocked', SYSTEM_LANG), Ut::text($page['tag']) . ' ' . Ut::text($page['title'])));
 				// DON'T USE BLANK PRIVILEGE LIST!!! Only "negative all" - '!*'
 				$this->save_acl($page_id, 'comment', '!*');
 			}
@@ -700,7 +721,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 			foreach ($set as $page_id)
 			{
 				$page = $this->load_page('', $page_id, null, LOAD_NOCACHE, LOAD_META) ?? [];
-				$this->log(2, Ut::perc_replace($this->_t('LogTopicUnlocked', SYSTEM_LANG), $page['tag'] . ' ' . $page['title']));
+				$this->log(2, Ut::perc_replace($this->_t('LogTopicUnlocked', SYSTEM_LANG), Ut::text($page['tag']) . ' ' . Ut::text($page['title'])));
 				$this->save_acl($page_id, 'comment', $this->db->default_comment_acl);
 			}
 
@@ -730,7 +751,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 
 		// count topics and make pagination
 		$count		= $this->db->load_single($sql) ?? [];
-		$pagination	= $this->pagination($count['n'], $limit, 'p', ['ids' => implode('-', $set)], 'moderate');
+		$pagination	= $this->pagination(Ut::integer($count['n'] ?? 0), $limit, 'p', ['ids' => implode('-', $set)], 'moderate');
 
 		// make collector query
 		$sql =
@@ -752,9 +773,10 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 
 		foreach ($topics as $page)
 		{
-			$page_ids[]	= $page['page_id'];
+			$page_id	= Ut::integer($page['page_id'] ?? 0);
+			$page_ids[]	= $page_id;
 			$this->cache_page($page, true);
-			$this->page_id_cache[$page['tag']] = $page['page_id'];
+			$this->page_id_cache[Ut::text($page['tag'])] = $page_id;
 		}
 
 		$this->preload_acl($page_ids, ['read', 'comment']);
@@ -856,7 +878,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 		}
 
 		$tpl->hids		= implode('-', $set);
-		$tpl->p			= (int) ($_GET['p'] ?? '');
+		$tpl->p			= Ut::integer(($_GET['p'] ?? ''));
 		$tpl->set_ids	= implode(', ', $set);
 
 		// print moderation controls...
@@ -866,23 +888,25 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 		// ...and topics list itself
 		foreach ($topics as $n => $topic)
 		{
-			if ($this->has_access('read', $topic['page_id']))
+			$topic_page_id = Ut::integer($topic['page_id'] ?? 0);
+
+			if ($this->has_access('read', $topic_page_id))
 			{
 				$tpl->n			= $n;
 				$tpl->pageid	= $topic['page_id'];
 				$tpl->created	= $topic['created'];
 				$tpl->comments	= $topic['comments'];
-				$tpl->user		= $this->user_link($topic['owner_name'], true, false);
+				$tpl->user		= $this->user_link(Ut::nullable_text($topic['owner_name']), true, false);
 				$tpl->ip		= $this->is_admin() ? $topic['ip'] : '';
 
-				if ($this->has_access('comment', $topic['page_id'], $this->db->default_comment_acl) === false)
+				if ($this->has_access('comment', $topic_page_id, $this->db->default_comment_acl) === false)
 				{
 					$tpl->locked	= true;
 				}
 
 				$tpl->set		= in_array($topic['page_id'], $set);
-				$tpl->moderate	= $this->compose_link_to_page($topic['tag'], 'moderate', $topic['title']);
-				$tpl->topic		= $this->compose_link_to_page($topic['tag'], '', '&lt;#&gt;');
+				$tpl->moderate	= $this->compose_link_to_page(Ut::nullable_text($topic['tag']), 'moderate', Ut::text($topic['title']));
+				$tpl->topic		= $this->compose_link_to_page(Ut::nullable_text($topic['tag']), '', '&lt;#&gt;');
 			}
 		}
 
@@ -922,9 +946,9 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 		else if (isset($_POST['topic_move']))
 		{
 			$accept_action	= 'topic_move';
-			$cluster		= $_POST['cluster'] ?? '';
+			$cluster		= Ut::text($_POST['cluster'] ?? '');
 			$this->sanitize_page_tag($cluster);
-			$section		= $_POST['section'] ?? '';
+			$section		= Ut::text($_POST['section'] ?? '');
 			$this->sanitize_page_tag($section);
 
 			// processing...
@@ -936,7 +960,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 				$new_tag	= ($cluster
 								? ($cluster == '/'
 									? ''
-									: utf8_trim($cluster, '/') . '/'
+									: mb_trim($cluster, '/') . '/'
 									)
 								: $section . '/'
 								) . $sub_tag;
@@ -954,7 +978,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 					{
 						if ($moderate_page_exists($new_tag) === true)
 						{
-							$error = '<span class="underline">«' . $this->page['title'] . '»</span>';
+							$error = '<span class="underline">«' . Ut::text($this->page['title']) . '»</span>';
 						}
 					}
 				}
@@ -997,7 +1021,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 			{
 				$pos		= mb_strrpos($this->tag, '/');
 				$section	= mb_substr($this->tag, 0, ($pos ?: null));
-				$tag		= utf8_trim($_POST['new_tag'], " \t");
+				$tag		= mb_trim(Ut::text($_POST['new_tag']), " \t");
 				$title		= $tag;
 				$this->sanitize_page_tag($tag);
 				$tag 		= utf8_ucwords($tag);
@@ -1030,24 +1054,24 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 		else if (isset($_POST['topic_lock']) && $forum_cluster)
 		{
 			// DON'T USE BLANK PRIVILEGE LIST!!! Only "negative all" - '!*'
-			$this->save_acl($this->page['page_id'], 'comment', '!*');
+			$this->save_acl(Ut::integer($this->page['page_id']), 'comment', '!*');
 
 			// purge SQL queries cache
 			$this->db->invalidate_sql_cache();
 
-			$this->log(2, Ut::perc_replace($this->_t('LogTopicLocked', SYSTEM_LANG), $this->page['tag'] . ' ' . $this->page['title']));
+			$this->log(2, Ut::perc_replace($this->_t('LogTopicLocked', SYSTEM_LANG), Ut::text($this->page['tag']) . ' ' . Ut::text($this->page['title'])));
 			$this->set_message($this->_t('ModerateTopicBlocked'), 'success');
 			$this->http->redirect($this->href('moderate'));
 		}
 		// unlock topic
 		else if (isset($_POST['topic_unlock']) && $forum_cluster)
 		{
-			$this->save_acl($this->page['page_id'], 'comment', $this->db->default_comment_acl);
+			$this->save_acl(Ut::integer($this->page['page_id']), 'comment', $this->db->default_comment_acl);
 
 			// purge SQL queries cache
 			$this->db->invalidate_sql_cache();
 
-			$this->log(2, Ut::perc_replace($this->_t('LogTopicUnlocked', SYSTEM_LANG), $this->page['tag'] . ' ' . $this->page['title']));
+			$this->log(2, Ut::perc_replace($this->_t('LogTopicUnlocked', SYSTEM_LANG), Ut::text($this->page['tag']) . ' ' . Ut::text($this->page['title'])));
 			$this->set_message($this->_t('ModerateTopicUnlocked'), 'success');
 			$this->http->redirect($this->href('moderate'));
 		}
@@ -1071,17 +1095,17 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 						$page = $this->load_page('', $page_id, null, LOAD_NOCACHE, LOAD_META) ?? [];
 						$moderate_delete_page($page['tag']);
 						$this->log(1, Ut::perc_replace($this->_t('LogRemovedComment', SYSTEM_LANG),
-								$this->get_page_tag($page['comment_on_id']) . ' ' . $this->get_page_title('', $page['comment_on_id']),
+								$this->get_page_tag(Ut::integer($page['comment_on_id'])) . ' ' . $this->get_page_title('', Ut::integer($page['comment_on_id'])),
 								$page['user_name'],
-								$this->sql_time_format($page['created'])));
+								$this->sql_time_format(Ut::text($page['created']))));
 					}
 
 					// recount comments for current topic
 					$this->db->sql_query(
 						'UPDATE ' . $prefix . 'page SET ' .
-							'comments	= ' . (int) $this->count_comments($this->page['page_id']) . ', ' .
+							'comments	= ' . (int) $this->count_comments(Ut::integer($this->page['page_id'])) . ', ' .
 							'commented	= ' . $this->db->utc_dt() . ' ' .
-						'WHERE page_id = ' . (int) $this->page['page_id'] . ' ' .
+						'WHERE page_id = ' . Ut::integer($this->page['page_id']) . ' ' .
 						$this->db->limit());
 
 					$accept_action = '';
@@ -1105,7 +1129,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 				$pos		= mb_strrpos($this->tag, '/');
 				$section	= mb_substr($this->tag, 0, ($pos ?: null));
 				$old_tag	= $this->tag;
-				$tag		= utf8_trim($_POST['new_tag'], "/ \t");
+				$tag		= mb_trim(Ut::text($_POST['new_tag']), "/ \t");
 				$title		= $tag;
 				$this->sanitize_page_tag($tag);
 				$page_id	= $this->get_page_id($tag);
@@ -1154,9 +1178,9 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 						$_comments		= $this->db->load_all(
 							'SELECT page_id ' .
 							'FROM ' . $prefix . 'page ' .
-							'WHERE comment_on_id = ' . (int) $first_comment['comment_on_id'] . ' ' .
+							'WHERE comment_on_id = ' . Ut::integer($first_comment['comment_on_id']) . ' ' .
 								'AND comment_on_id <> 0 ' .
-								'AND created >= ' . $this->db->q($first_comment['created']) . ' ' .
+								'AND created >= ' . $this->db->q(Ut::nullable_text($first_comment['created'])) . ' ' .
 							'ORDER BY created ASC');
 
 						// debug Bug #401
@@ -1164,7 +1188,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 
 						foreach ($_comments as $_comment)
 						{
-							$comment_ids[] = $_comment['page_id'];
+							$comment_ids[] = Ut::integer($_comment['page_id']);
 						}
 
 						unset($first_comment, $_set, $_comments, $_comment);
@@ -1175,7 +1199,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 						if ($moderate_split_topic($comment_ids, $old_tag, $section . '/' . $tag, $title) === true)
 						{
 							$this->log(3, Ut::perc_replace($this->_t('LogSplittedPage', SYSTEM_LANG),
-									$this->tag . ' ' . $this->page['title'],
+									$this->tag . ' ' . Ut::text($this->page['title']),
 									$section . '/' . $tag . ' ' . $title));
 							$accept_action = '';
 
@@ -1215,23 +1239,23 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 
 						foreach ($comments as $comment)
 						{
-							$this->context[++$this->current_context] = $comment['tag'];
-							$this->update_link_table($comment['page_id'], $comment['body_r']);
+							$this->context[++$this->current_context] = Ut::text($comment['tag']);
+							$this->update_link_table(Ut::integer($comment['page_id']), Ut::nullable_text($comment['body_r']));
 							$this->current_context--;
 
 							// saving acls
-							$this->save_acl($comment['page_id'], 'write',	$write_acl);
-							$this->save_acl($comment['page_id'], 'read',	$read_acl);
-							$this->save_acl($comment['page_id'], 'comment',	$comment_acl);
-							$this->save_acl($comment['page_id'], 'create',	$create_acl);
-							$this->save_acl($comment['page_id'], 'upload',	$upload_acl);
+							$this->save_acl(Ut::integer($comment['page_id']), 'write',	$write_acl);
+							$this->save_acl(Ut::integer($comment['page_id']), 'read',	Ut::text($read_acl));
+							$this->save_acl(Ut::integer($comment['page_id']), 'comment',	$comment_acl);
+							$this->save_acl(Ut::integer($comment['page_id']), 'create',	$create_acl);
+							$this->save_acl(Ut::integer($comment['page_id']), 'upload',	$upload_acl);
 						}
 
 						// recount comments for the old and new page
 						$this->db->sql_query(
 							'UPDATE ' . $prefix . 'page SET ' .
-								'comments = ' . (int) $this->count_comments($this->page['page_id']) . ' ' .
-							'WHERE page_id = ' . (int) $this->page['page_id'] . ' ' .
+								'comments = ' . (int) $this->count_comments(Ut::integer($this->page['page_id'])) . ' ' .
+							'WHERE page_id = ' . Ut::integer($this->page['page_id']) . ' ' .
 							$this->db->limit());
 
 						$this->db->sql_query(
@@ -1242,7 +1266,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 							$this->db->limit());
 
 						$this->log(3, Ut::perc_replace($this->_t('LogSplittedPage', SYSTEM_LANG),
-								$this->tag . ' ' . $this->page['title'],
+								$this->tag . ' ' . Ut::text($this->page['title']),
 								$title . ' ' . $this->get_page_title($title)));
 						$accept_action = '';
 
@@ -1275,7 +1299,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 		// GET POSTS
 
 		$selector =
-			'WHERE p.comment_on_id = ' . (int) $this->page['page_id'] . ' ' .
+			'WHERE p.comment_on_id = ' . Ut::integer($this->page['page_id']) . ' ' .
 				'AND p.deleted <> 1 ';
 
 		// make counter query
@@ -1287,7 +1311,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 
 		// count posts and make pagination
 		$count		= $this->db->load_single($sql) ?? [];
-		$pagination	= $this->pagination($count['n'], $limit, 'p', ['ids' => implode('-', $set)], 'moderate');
+		$pagination	= $this->pagination(Ut::integer($count['n'] ?? 0), $limit, 'p', ['ids' => implode('-', $set)], 'moderate');
 
 		// make collector query
 		$sql =
@@ -1304,11 +1328,13 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 
 		foreach ($comments as $page)
 		{
+			$page_id = Ut::integer($page['page_id'] ?? 0);
+
 			$this->cache_page($page, true);
-			$this->page_id_cache[$page['tag']] = $page['page_id'];
+			$this->page_id_cache[Ut::text($page['tag'])] = $page_id;
 		}
 
-		$body = $this->format($this->page['body'], 'cleanwacko');
+		$body = $this->format(Ut::text($this->page['body']), 'cleanwacko');
 		$body = (mb_strlen($body) > 300 ? mb_substr($body, 0, 300) . '[...]' : $body);
 		$body = Ut::html($body);
 
@@ -1321,7 +1347,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 			$tpl->enter('delete_');
 
 			$tpl->action	= $accept_action;
-			$tpl->text		= '<code>' . $this->page['title'] . '</code>';
+			$tpl->text		= '<code>' . Ut::text($this->page['title']) . '</code>';
 			$tpl->cancel	= true;
 
 			$tpl->leave();
@@ -1337,7 +1363,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 
 				$tpl->action	= $accept_action;
 				$tpl->e_text	= $error;
-				$tpl->text		= '<code>' . $this->page['title'] . '</code>';
+				$tpl->text		= '<code>' . Ut::text($this->page['title']) . '</code>';
 				$tpl->cancel	= true;
 
 				$sections = $this->db->load_all(
@@ -1364,7 +1390,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 
 				$tpl->action	= $accept_action;
 				$tpl->e_text	= $error;
-				$tpl->text		= '<code>' . $this->page['title'] . '</code>';
+				$tpl->text		= '<code>' . Ut::text($this->page['title']) . '</code>';
 				$tpl->cancel	= true;
 
 				$tpl->leave();
@@ -1432,12 +1458,12 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 
 		$tpl->forum		= $forum_cluster;
 		$tpl->hids		= implode('-', $set);
-		$tpl->p			= (int) ($_GET['p'] ?? '');
+		$tpl->p			= Ut::integer(($_GET['p'] ?? ''));
 		$tpl->body		= $body;
 
 		if ($forum_cluster)
 		{
-			if ($this->has_access('comment', $this->page['page_id'], $this->db->default_comment_acl) === true)
+			if ($this->has_access('comment', Ut::integer($this->page['page_id']), $this->db->default_comment_acl) === true)
 			{
 				$tpl->forum_unlocked	= true;
 			}
@@ -1447,13 +1473,13 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 			}
 		}
 
-		if ($this->has_access('comment', $this->page['page_id'], $this->db->default_comment_acl) === false)
+		if ($this->has_access('comment', Ut::integer($this->page['page_id']), $this->db->default_comment_acl) === false)
 		{
 			$tpl->locked		= true;
 		}
 
 		$_user			= $forum_cluster ? $this->page['user_name'] : $this->page['owner_name'];
-		$tpl->user		= $this->user_link($_user, true, false);
+		$tpl->user		= $this->user_link(Ut::nullable_text($_user), true, false);
 		$tpl->created	= $this->page['created'];
 
 		if ($comments)
@@ -1467,7 +1493,7 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 			// ...and comments list
 			foreach ($comments as $n => $comment)
 			{
-				$desc = $this->format($comment['body'], 'cleanwacko');
+				$desc = $this->format(Ut::text($comment['body']), 'cleanwacko');
 				$desc = (mb_strlen($desc) > 300 ? mb_substr($desc, 0, 300) . '[...]' : $desc);
 				$desc = Ut::html($desc);
 
@@ -1475,8 +1501,8 @@ if (($this->is_moderator() && $this->has_access('read')) || $this->is_admin())
 				$tpl->comment	= $comment;
 				$tpl->desc		= $desc;
 				$tpl->ip		= $this->is_admin() ? $comment['ip'] : '';
-				$tpl->clink		= $this->compose_link_to_page($comment['tag'], '', $comment['title']);
-				$tpl->ulink		= $this->user_link($comment['owner_name'], true, false);
+				$tpl->clink		= $this->compose_link_to_page(Ut::nullable_text($comment['tag']), '', Ut::text($comment['title']));
+				$tpl->ulink		= $this->user_link(Ut::nullable_text($comment['owner_name']), true, false);
 				$tpl->set		= in_array($comment['page_id'], $set);
 			}
 

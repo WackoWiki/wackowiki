@@ -33,6 +33,7 @@ if ($help)
 }
 
 $result		= 0;
+$page = is_string($page) ? $page : '';
 
 if ($page)
 {
@@ -51,7 +52,16 @@ if ($page)
 }
 else
 {
-	$result = $this->page['hits'];
+	$result = $this->page['hits'] ?? 0;
+}
+
+if (is_string($result) && is_numeric($result))
+{
+	$result = (int) $result;
+}
+elseif (!is_int($result) && !is_float($result))
+{
+	$result = 0;
 }
 
 echo $this->number_format($result);

@@ -139,8 +139,9 @@ function parse(string $fname): array
 	{
 		if ($parent && preg_match('#^\s*//\s*RENAME\s+(\S+)\s+(\S+)\s*$#', $line, $match))
 		{
+			/** @var array<string, string> $renames */
 			global $renames;
-			$renames[$match[1]] = $match[2];
+			$renames[Ut::text($match[1])] = Ut::text($match[2]);
 			continue;
 		}
 
@@ -148,7 +149,7 @@ function parse(string $fname): array
 
 		if (preg_match('/^\s*["\']([^"\']+)[\'"]\s*=>/', $line, $match))
 		{
-			if (array_key_exists($match[1], $var))
+			if (array_key_exists($match[1], Ut::array($var)))
 			{
 				if ($accum)
 				{
@@ -325,6 +326,7 @@ for ($arg = 2; isset($argv[$arg]); ++$arg)
 	$diff		= new Diff($b, $a, ['context' => 1000000]);
 	$version2	= $diff->getVersion2();
 
+	/** @var list<list<array{0: string, 1: int, 2: int, 3: int, 4: int}>> $edits */
 	if ($edits = $diff->getGroupedOpCodes())
 	{
 		$output = '';
@@ -349,22 +351,22 @@ for ($arg = 2; isset($argv[$arg]); ++$arg)
 
 				if ($tag == 'equal')
 				{
-					foreach ($diff->getArrayRange($version2, $j1, $j2) as $line)
+					foreach ($diff->getArrayRange($version2, Ut::integer($j1), $j2) as $line)
 					{
 						$output .= !$line
 							? "\n"
-							: ($cache[$line] ?? ((($old = @$rerenames[$line]) && isset($b1[$old]))
-								? renamer($b1[$old], $old, $line)
-								: $b1[$line]));
+							: ($cache[Ut::text($line)] ?? ((($old = @$rerenames[Ut::text($line)]) && isset($b1[Ut::text($old)]))
+								? renamer($b1[$old], $old, Ut::text($line))
+								: $b1[Ut::text($line)]));
 					}
 				}
 				else if ($tag == 'replace' || $tag == 'insert')
 				{
-					foreach ($diff->getArrayRange($version2, $j1, $j2) as $line)
+					foreach ($diff->getArrayRange($version2, Ut::integer($j1), $j2) as $line)
 					{
 						$output .= !$line
 							? "\n"
-							: ($cache[$line] ?? ($b1[$line] ?? $a1[$line]));
+							: ($cache[Ut::text($line)] ?? ($b1[Ut::text($line)] ?? $a1[Ut::text($line)]));
 							// : ((($old = @$rerenames[$line]) && isset($b1[$old]))? renamer($b1[$old], $old, $line)
 					}
 				}

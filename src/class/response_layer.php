@@ -41,4 +41,24 @@ interface ResponseLayer
 	 * with an XML document.
 	 */
 	public function is_xml_response(): bool;
+
+	/**
+	 * The answer may be stored in the cache of the web server.
+	 */
+	public function is_cacheable_response(): bool;
+
+	/**
+	 * The language that the browser of the visitor prefers.
+	 */
+	public function user_agent_language(): string;
+
+	/**
+	 * The method of the request, null when the request has none.
+	 */
+	public function request_method(): ?string;
+
+	/**
+	 * The address of the visitor.
+	 */
+	public function client_ip(): string;
 }

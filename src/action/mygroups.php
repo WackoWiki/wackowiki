@@ -33,11 +33,16 @@ if ($help)
 	return;
 }
 
-$my_groups = function ($user_id, $groups) use ($tpl)
+$my_groups = function (int $user_id, mixed $groups) use ($tpl)
 {
+	if (!is_array($groups))
+	{
+		return;
+	}
+
 	foreach ($groups as $group_name => $members)
 	{
-		if (in_array ($user_id, $members))
+		if (is_string($group_name) && is_array($members) && in_array($user_id, $members, true))
 		{
 			$tpl->n_group = $this->group_link($group_name, true, false);
 		}
@@ -53,5 +58,8 @@ if ($user = $this->get_user())
 		$tpl->emark			= true;
 	}
 
-	$my_groups($user['user_id'], $this->db->groups);
+	$user_id = is_int($user['user_id'] ?? null)
+		? $user['user_id']
+		: (is_string($user['user_id'] ?? null) && is_numeric($user['user_id']) ? (int) $user['user_id'] : 0);
+	$my_groups($user_id, $this->db->groups);
 }

@@ -45,7 +45,7 @@ if ($user = $this->get_user())
 	}
 	else
 	{
-		$cols = intval($cols);
+		$cols = is_int($cols) ? $cols : (is_numeric($cols) ? (int) $cols : 0);
 	}
 
 	if (!$nomark)
@@ -69,11 +69,20 @@ if ($user = $this->get_user())
 
 	foreach ($result as $row)
 	{
-		$ug[$row['group_name']][] = $row['user_name'];
+		$group_name = is_string($row['group_name'] ?? null) ? $row['group_name'] : '';
+		$user_name = is_string($row['user_name'] ?? null) ? $row['user_name'] : '';
+		$user_id = is_int($row['user_id'] ?? null)
+			? $row['user_id']
+			: (is_string($row['user_id'] ?? null) && is_numeric($row['user_id']) ? (int) $row['user_id'] : 0);
 
-		// The list of the members holds the names of the users, the
-		// check below needs their ids.
-		$ug_ids[$row['group_name']][] = (int) $row['user_id'];
+		if ($group_name)
+		{
+			$ug[$group_name][] = $user_name;
+
+			// The list of the members holds the names of the users, the
+			// check below needs their ids.
+			$ug_ids[$group_name][] = $user_id;
+		}
 	}
 
 	$i = 1;
@@ -93,7 +102,11 @@ if ($user = $this->get_user())
 		 If they are an Admin show them all users in all groups
 		 else they are a normal logged-in user so just show them groups they belong to.
 		 */
-		if ($this->is_admin() || in_array((int) $user['user_id'], $ug_ids[$group_name]))
+		$current_user_id = is_int($user['user_id'] ?? null)
+			? $user['user_id']
+			: (is_string($user['user_id'] ?? null) && is_numeric($user['user_id']) ? (int) $user['user_id'] : 0);
+
+		if ($this->is_admin() || in_array($current_user_id, $ug_ids[$group_name]))
 		{
 			$tpl->group	= $this->group_link($group_name, true, false);
 

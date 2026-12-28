@@ -39,7 +39,7 @@ $this->http->ensure_tls($this->href());
 
 $prefix		= $this->prefix;
 
-if ($code = (string) ($_REQUEST['secret_code'] ?? null))
+if ($code = Ut::text($_REQUEST['secret_code'] ?? ''))
 {
 	$user = $this->db->load_single(
 		'SELECT user_id, user_name ' .
@@ -63,7 +63,7 @@ $error	= '';
 // both change password forms processed here: usual password change, and forgotten password reset
 if ($action === 'change_password' && $user)
 {
-	if (!$code && !$this->password_verify($user, $_POST['password']))
+	if (!$code && !$this->password_verify($user, Ut::text($_POST['password'] ?? '')))
 	{
 		// wrong current password
 		$error = $this->_t('WrongPassword');
@@ -72,9 +72,9 @@ if ($action === 'change_password' && $user)
 	}
 	else
 	{
-		$new_password	= $_POST['new_password'];
-		$conf_password	= $_POST['conf_password'];
-		$complexity		= $this->password_complexity($user['user_name'], $new_password);
+		$new_password	= Ut::text($_POST['new_password'] ?? '');
+		$conf_password	= Ut::text($_POST['conf_password'] ?? '');
+		$complexity		= $this->password_complexity(Ut::text($user['user_name'] ?? ''), $new_password);
 
 		if ($conf_password != $new_password)
 		{
@@ -90,7 +90,7 @@ if ($action === 'change_password' && $user)
 				'UPDATE ' . $prefix . 'user SET ' .
 					"change_password	= '', " .
 					'password			= ' . $this->db->q($this->password_hash($user, $new_password)) . ' ' .
-				'WHERE user_id = ' . (int) $user['user_id'] . ' ' .
+				'WHERE user_id = ' . Ut::integer($user['user_id'] ?? 0) . ' ' .
 				$this->db->limit());
 
 			$diag = $code? 'LogUserPasswordRecovered' : 'LogUserPasswordChanged';
@@ -110,8 +110,8 @@ if ($action === 'change_password' && $user)
 // guest user, password forgotten, send mail
 if ($action === 'forgot_password')
 {
-	$user_name	= Ut::strip_spaces($_POST['user_name']);
-	$email		= Ut::strip_spaces($_POST['email']);
+	$user_name	= Ut::strip_spaces(Ut::text($_POST['user_name'] ?? ''));
+	$email		= Ut::strip_spaces(Ut::text($_POST['email'] ?? ''));
 	$user		= $this->db->load_single(
 					'SELECT u.user_id, u.user_name, u.email, u.email_confirm, s.user_lang ' .
 					'FROM ' . $prefix . 'user u ' .
@@ -138,7 +138,7 @@ if ($action === 'forgot_password')
 			'UPDATE ' . $prefix . 'user SET ' .
 				'password_request_count	= password_request_count + 1, ' . // value unused
 				'change_password		= ' . $this->db->q($code_hash) . ' ' .
-			'WHERE user_id = ' . (int) $user['user_id'] . ' ' .
+			'WHERE user_id = ' . Ut::integer($user['user_id'] ?? 0) . ' ' .
 			$this->db->limit());
 
 		// send code

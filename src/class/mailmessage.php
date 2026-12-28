@@ -12,6 +12,13 @@ require_once __DIR__ . '/mailevent.php';
 final readonly class MailMessage
 {
 	/**
+	 * The transport headers of the message.
+	 *
+	 * @var array<string, string>
+	 */
+	public array $headers;
+
+	/**
 	 * @param array<array-key, mixed> $headers
 	 * @param array<string, mixed> $context
 	 */
@@ -21,7 +28,7 @@ final readonly class MailMessage
 		public string $name_to,
 		public string $subject,
 		public string $body,
-		public array $headers = [],
+		array $headers = [],
 		public ?string $email_from = null,
 		public ?string $name_from = null,
 		public ?int $recipient_user_id = null,
@@ -61,6 +68,8 @@ final readonly class MailMessage
 			throw new InvalidArgumentException('The message expiry cannot precede its delivery time.');
 		}
 
+		$validated_headers = [];
+
 		foreach ($headers as $name => $value)
 		{
 			if (!is_string($name) || trim($name) === '' || preg_match('/[\r\n]/', $name))
@@ -72,7 +81,11 @@ final readonly class MailMessage
 			{
 				throw new InvalidArgumentException('A mail header value must be a string.');
 			}
+
+			$validated_headers[$name] = $value;
 		}
+
+		$this->headers = $validated_headers;
 	}
 
 	/**

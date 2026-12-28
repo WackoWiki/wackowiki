@@ -30,11 +30,11 @@ if ($this->has_access('read')
 		'global'	=> 'AttachmentsGlobal',
 		'all'		=> 'AttachmentsAll',
 	];
-	$mode			= (string) ($_GET[$mod_selector] ?? '');
-	$dir			= (string) ($_GET['dir'] ?? '');
-	$lang			= (string) ($_GET['lang'] ?? '');
-	$order			= (string) ($_GET['order'] ?? '');
-	$phrase			= (string) ($_GET['phrase'] ?? '');
+	$mode			= Ut::text($_GET[$mod_selector] ?? '');
+	$dir			= Ut::text($_GET['dir'] ?? '');
+	$lang			= Ut::text($_GET['lang'] ?? '');
+	$order			= Ut::text($_GET['order'] ?? '');
+	$phrase			= Ut::text($_GET['phrase'] ?? '');
 
 	$mode			= array_key_exists($mode, $tabs) ? $mode : '';
 	$dir			= in_array($dir, ['asc', 'desc']) ? $dir : 'asc';

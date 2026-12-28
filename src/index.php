@@ -39,7 +39,7 @@ if (   ($db->is_locked($db->ap_mode? AP_LOCK : SITE_LOCK) && !isset($route['unlo
 	exit;
 }
 
-if (isset($route['session']))
+if (isset($route['session']) && (is_int($route['session']) || is_string($route['session'])))
 {
 	$http->session($route['session']);
 }
@@ -69,7 +69,14 @@ switch ($route['route'])
 	case 'static':
 		// A static path comes from the request. It may only be read below
 		// the public directory declared by the matching router rule.
-		$http->sendfile($route['static'], null, $route['age'], $route['static_dir'] ?? '');
+		$static_path = $route['static'] ?? false;
+		$static_age = $route['age'] ?? null;
+		$http->sendfile(
+			is_int($static_path) || is_string($static_path) ? $static_path : false,
+			null,
+			is_int($static_age) ? $static_age : null,
+			Ut::nullable_text($route['static_dir'] ?? '')
+		);
 		$http->terminate();
 
 	case 'freecap':
@@ -125,15 +132,15 @@ switch ($route['route'])
 		if ($db->tls_implicit && !$http->tls_session)
 		{
 			$http->ensure_tls(
-				$engine->href($route['method'], $route['page'])
+				$engine->href(Ut::text($route['method']), Ut::nullable_text($route['page']))
 			);
 		}
-		$http->check_cache($route['page'], $route['method']);
+		$http->check_cache(Ut::text($route['page']), Ut::text($route['method']));
 
 		// A cache HIT (including a bodyless conditional 304) skips rendering.
 		if (!$http->is_cache_hit())
 		{
-			$engine->run($route['page'], $route['method']);
+			$engine->run(Ut::text($route['page']), Ut::text($route['method']));
 		}
 
 		break;

@@ -13,9 +13,9 @@ if (!defined('IN_WACKO'))
 // The webserver of a wiki always has these values. The wiki runs outside a
 // web request too (the tools of the administrator), the values are optional
 // there.
-$server_port	= (string) ($_SERVER['SERVER_PORT'] ?? '');
-$server_name	= (string) ($_SERVER['SERVER_NAME'] ?? '');
-$script_name	= (string) ($_SERVER['SCRIPT_NAME'] ?? '');
+$server_port	= Ut::text($_SERVER['SERVER_PORT'] ?? '');
+$server_name	= Ut::text($_SERVER['SERVER_NAME'] ?? '');
+$script_name	= Ut::text($_SERVER['SCRIPT_NAME'] ?? '');
 
 $wacko_config_defaults = [
 	'db_driver'						=> '',	// mysqli, mysql_pdo, sqlite, sqlite_pdo, pgsql
@@ -142,6 +142,14 @@ $wacko_config_defaults = [
 	'max_tag_length_hard'			=> 800,
 	'max_url_reserve'				=> 400,
 	'machine_sync_stream'			=> '',
+
+	// The source of the external JavaScript libraries of the wiki (the
+	// MathJax of the math formatter, the Mermaid of the mermaid formatter):
+	// 'auto' serves the local copy of the wiki when it holds one and the
+	// CDN copy otherwise, 'local' and 'cdn' force one of them. The release
+	// builder bundles the local copies with --external-libs.
+	'mathjax_source'				=> 'auto',
+	'mermaid_source'				=> 'auto',
 
 	'edit_summary'					=> 0,
 	'minor_edit'					=> 0,

@@ -26,7 +26,7 @@ Options:
 	[noxml=1]
 EOD;
 
-$load_recent_comments = function ($tag, $limit, $deleted = false)
+$load_recent_comments = function (string $tag, ?int $limit, bool $deleted = false): array
 {
 	$pagination	= $this->pagination(0, $limit);
 	$comments	= [];
@@ -35,7 +35,7 @@ $load_recent_comments = function ($tag, $limit, $deleted = false)
 	$selector =
 		'WHERE ' .
 			($tag
-				? 'b.tag LIKE ' . $this->db->q($tag . '/%') . ' '
+				? 'b.tag LIKE ' . $this->db->q(Ut::text($tag) . '/%') . ' '
 				: 'a.comment_on_id <> 0 ') .
 			($deleted
 				? ''
@@ -49,9 +49,9 @@ $load_recent_comments = function ($tag, $limit, $deleted = false)
 		$selector
 		, true) ?? [];
 
-	if ((int) $count['n'])
+	if (Ut::integer($count['n']))
 	{
-		$pagination = $this->pagination($count['n'], $limit);
+		$pagination = $this->pagination(Ut::integer($count['n']), $limit);
 
 		$comments = $this->db->load_all(
 			'SELECT a.page_id, a.owner_id, a.user_id, a.tag, b.tag AS comment_on_tag, b.title AS page_title, b.page_lang,
@@ -80,8 +80,9 @@ if ($help)
 	return;
 }
 
-$tag	= $this->unwrap_link($page);
+$tag	= $this->unwrap_link(Ut::text($page));
 $user	= $this->get_user();
+$max	= $max !== null ? Ut::integer($max) : null;
 
 if ($this->user_allowed_comments())
 {
@@ -93,11 +94,14 @@ if ($this->user_allowed_comments())
 
 		foreach ($comments as $page)
 		{
-			$page_ids[]	= $page['page_id'];
-			$page_ids[]	= $page['comment_on_id'];
+			$page_id = Ut::integer($page['page_id']);
+			$comment_on_id = Ut::integer($page['comment_on_id']);
+
+			$page_ids[]	= $page_id;
+			$page_ids[]	= $comment_on_id;
 			$this->cache_page($page, true);
-			$this->page_id_cache[$page['tag']] = $page['page_id'];
-			$this->owner_id_cache[$page['comment_on_id']] = $page['page_owner_id'];
+			$this->page_id_cache[Ut::text($page['tag'])] = $page_id;
+			$this->owner_id_cache[$comment_on_id] = Ut::integer($page['page_owner_id']);
 		}
 
 		$this->preload_acl($page_ids);
@@ -110,7 +114,7 @@ if ($this->user_allowed_comments())
 			$tpl->mark_href =  $this->href('', '', ['markread' => 1]);
 		}
 
-		if ($tag == '' && !(int) $noxml)
+		if ($tag == '' && !Ut::integer($noxml))
 		{
 			$tpl->xml_href = $this->get_xml_file('comments');
 		}
@@ -123,9 +127,11 @@ if ($this->user_allowed_comments())
 
 		foreach ($comments as $page)
 		{
-			if ((!$this->db->hide_locked || $this->has_access('read', $page['comment_on_id'])) && $this->user_allowed_comments())
+			if ((!$this->db->hide_locked || $this->has_access('read', Ut::integer($page['comment_on_id']))) && $this->user_allowed_comments())
 			{
-				$this->sql2datetime($page['comment_time'], $day, $time);
+				$day = '';
+				$time = '';
+				$this->sql2datetime(Ut::text($page['comment_time']), $day, $time);
 
 				if ($day != $curday)
 				{
@@ -139,11 +145,11 @@ if ($this->user_allowed_comments())
 				// print entry
 				$tpl->l_time = $time;
 				$tpl->l_page = ($title
-					? $this->link('/' . $page['tag'], '', $page['page_title'], $page['comment_title'], false, true, false)
-					: $this->link('/' . $page['tag'], '', $page['comment_title'], $page['page_title'], false, true, false)
+					? $this->link('/' . Ut::text($page['tag']), '', Ut::text($page['page_title']), Ut::text($page['comment_title']), false, true, false)
+					: $this->link('/' . Ut::text($page['tag']), '', Ut::text($page['comment_title']), Ut::text($page['page_title']), false, true, false)
 				);
 
-				$tpl->l_user = $this->user_link($page['comment_user'], true, false);
+				$tpl->l_user = $this->user_link(Ut::nullable_text($page['comment_user']), true, false);
 			}
 		}
 

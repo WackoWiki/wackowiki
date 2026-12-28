@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Notifications settings								##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['config_notifications'] = [
 		'order'	=> 209,
 		'cat'	=> 'preferences',
@@ -20,7 +25,7 @@ $module['config_notifications'] = [
 function admin_config_notifications(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title']); ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('NotificationSettingsInfo');?>
@@ -32,16 +37,16 @@ function admin_config_notifications(Wacko $engine, string $module): void
 	// update settings
 	if ($action == 'notifications')
 	{
-		$config['enable_email_notification']	= (int) $_POST['enable_email_notification'];
-		$config['autosubscribe']				= (int) $_POST['autosubscribe'];
-		$config['notify_diff_mode']				= (int) $_POST['notify_diff_mode'];
-		$config['notify_minor_edit']			= (int) ($_POST['notify_minor_edit'] ?? 0);
-		$config['notify_page']					= (int) $_POST['notify_page'];
-		$config['notify_comment']				= (int) $_POST['notify_comment'];
-		$config['notify_upload']				= (int) ($_POST['notify_upload'] ?? 0);
-		$config['notify_new_user_account']		= (int) ($_POST['notify_new_user_account'] ?? 0);
-		$config['allow_intercom']				= (int) $_POST['allow_intercom'];
-		$config['allow_massemail']				= (int) $_POST['allow_massemail'];
+		$config['enable_email_notification']	= Ut::integer($_POST['enable_email_notification']);
+		$config['autosubscribe']				= Ut::integer($_POST['autosubscribe']);
+		$config['notify_diff_mode']				= Ut::integer($_POST['notify_diff_mode']);
+		$config['notify_minor_edit']			= Ut::integer(($_POST['notify_minor_edit'] ?? 0));
+		$config['notify_page']					= Ut::integer($_POST['notify_page']);
+		$config['notify_comment']				= Ut::integer($_POST['notify_comment']);
+		$config['notify_upload']				= Ut::integer(($_POST['notify_upload'] ?? 0));
+		$config['notify_new_user_account']		= Ut::integer(($_POST['notify_new_user_account'] ?? 0));
+		$config['allow_intercom']				= Ut::integer($_POST['allow_intercom']);
+		$config['allow_massemail']				= Ut::integer($_POST['allow_massemail']);
 
 		$engine->db->_set($config);
 
@@ -129,7 +134,7 @@ function admin_config_notifications(Wacko $engine, string $module): void
 						{
 							if (in_array($mode, [2, 6, 7]))
 							{
-								echo '<option value="' . $mode . '" ' . ( (int) $engine->db->notify_diff_mode == $mode ? 'selected' : '') . '>' . $diff_mode . ' (' . $mode . ')</option>' . "\n";
+								echo '<option value="' . Ut::text($mode) . '" ' . ( Ut::text((int) $engine->db->notify_diff_mode == $mode ? 'selected' : '')) . '>' . Ut::text($diff_mode) . ' (' . Ut::text($mode) . ')</option>' . "\n";
 							}
 						}
 					?>

@@ -50,7 +50,7 @@ if ($this->has_access('read'))
 	}
 
 	// load revisions for this page
-	[$revisions, $pagination] = $this->load_revisions($this->page['page_id'], $minor_edit, $show_deleted);
+	[$revisions, $pagination] = $this->load_revisions(Ut::integer($this->page['page_id'] ?? 0), $minor_edit, $show_deleted);
 
 	if ($revisions)
 	{
@@ -59,12 +59,12 @@ if ($this->has_access('read'))
 		$user			= $this->get_user();
 		$default_mode	= $user['diff_mode'] ?? $this->db->default_diff_mode;
 		$diff_modes		= $this->_t_set('DiffMode');
-		$diff_mode_list	= explode(',', $this->db->diff_modes);
+		$diff_mode_list	= explode(',', Ut::text($this->db->diff_modes));
 
 		foreach($diff_mode_list as $mode)
 		{
 			$tpl->r_d_mode		= $mode;
-			$tpl->r_d_diffmode	= $diff_modes[$mode];
+			$tpl->r_d_diffmode	= Ut::text($diff_modes[$mode] ?? '');
 			$tpl->r_d_checked	= $mode == $default_mode ? ' checked' : '';
 		}
 
@@ -86,32 +86,41 @@ if ($this->has_access('read'))
 
 		foreach ($revisions as $num => $page)
 		{
-			$tpl->value			= (!$num && !$pagination['offset'] ? '-1' : $page['revision_id']);
+			$revision_id	= Ut::integer($page['revision_id'] ?? 0);
+			$page_size		= Ut::integer($page['page_size'] ?? 0);
+			$version_id		= Ut::integer($page['version_id'] ?? 0);
+			$user_name		= Ut::nullable_text($page['user_name'] ?? null);
+			$edit_note		= Ut::text($page['edit_note'] ?? '');
+			$minor_edit		= Ut::flag($page['minor_edit'] ?? false);
+			$reviewed		= Ut::flag($page['reviewed'] ?? false);
+			$deleted		= Ut::flag($page['deleted'] ?? false);
+
+			$tpl->value			= (!$num && !$pagination['offset'] ? '-1' : $revision_id);
 			$tpl->checkedA		= $num == 1 ? 'checked' : '';
 			$tpl->checkedB		= $num == 0 ? 'checked' : '';
 
 			// page_size change
-			$tpl->delta			= $this->delta_formatted($rev_delta[$page['revision_id']] ?? 0);
-			$tpl->size			= $this->factor_multiples($page['page_size'], 'binary', true, true);
-			$tpl->version		= $page['version_id'];
-			$tpl->href			= $this->href('', '', ['revision_id' => $page['revision_id']]);
-			$tpl->modified		= $page['modified'];
+			$tpl->delta			= $this->delta_formatted($rev_delta[$revision_id] ?? 0);
+			$tpl->size			= $this->factor_multiples($page_size, 'binary', true, true);
+			$tpl->version		= $version_id;
+			$tpl->href			= $this->href('', '', ['revision_id' => $revision_id]);
+			$tpl->modified		= Ut::text($page['modified'] ?? '');
 
-			$tpl->user			= $this->user_link($page['user_name'], true, false);
+			$tpl->user			= $this->user_link($user_name, true, false);
 
-			if ($page['edit_note'])
+			if ($edit_note !== '')
 			{
-				$tpl->n_note	= $page['edit_note'];
+				$tpl->n_note	= $edit_note;
 			}
 
-			$tpl->m_minor		= ($page['minor_edit'] ? 'm' : null);
+			$tpl->m_minor		= ($minor_edit ? 'm' : null);
 
 			// review
 			if ($this->db->review)
 			{
-				if ($page['reviewed'])
+				if ($reviewed)
 				{
-					$tpl->r_x_user = $this->user_link($page['reviewer'], true, false);
+					$tpl->r_x_user = $this->user_link(Ut::nullable_text($page['reviewer'] ?? null), true, false);
 				}
 				else if ($this->is_reviewer())
 				{
@@ -122,7 +131,7 @@ if ($this->has_access('read'))
 				}
 			}
 
-			if ($page['deleted'])
+			if ($deleted)
 			{
 				$tpl->del	= true;
 				$tpl->edel	= true;

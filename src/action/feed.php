@@ -41,14 +41,14 @@ Options:
 EOD;
 
 // set defaults
-$help		??= 0;
-$images		??= 1;
-$max		??= 5;
-$nomark		??= 0;
-$noxml		??= 0;
-$time		??= 1;
-$title		??= '';
-$url		??= null;
+$help		= Ut::flag($help ?? null);
+$images		= Ut::flag($images ?? null, true);
+$max		= Ut::integer($max ?? 5, 5);
+$nomark		= Ut::flag($nomark ?? null);
+$noxml		= Ut::flag($noxml ?? null);
+$time		= Ut::flag($time ?? null, true);
+$title		= Ut::text($title ?? '');
+$url		= Ut::text($url ?? '');
 
 if ($help)
 {
@@ -81,10 +81,10 @@ else
 	}
 
 	// strip images from an item, do profanity censoring, customize it for your requirements
-	$item_content = function ($content)
+	$item_content = function (mixed $content): string
 	{
 		// replace all images in the content
-		return preg_replace('/<img([^>]*)>/ui', '', $content);
+		return preg_replace('/<img([^>]*)>/ui', '', Ut::text($content)) ?? '';
 	};
 
 	// Initialize SimplePie (ONLY ONCE PER ACTION!!!! DO NOT WRITE IT AGAIN PLEASE)
@@ -135,7 +135,7 @@ else
 
 				if ($title != '' && $count_feeds == 1)
 				{
-					$tpl->header	= $this->link($feed->get_permalink() ?? '', '', $title, '', false, true);
+					$tpl->header	= $this->link($feed->get_permalink() ?? '', '', Ut::text($title), '', false, true);
 					$tpl->class		= $class;
 				}
 				if ($title != '' && $count_feeds > 1)
@@ -144,7 +144,7 @@ else
 				}
 				else if (!$title && $count_feeds == 1)
 				{
-					$tpl->header	= $this->link($feed->get_permalink() ?? '', '', $feed->get_title() ?? '', '', false, true);
+					$tpl->header	= $this->link($feed->get_permalink() ?? '', '', Ut::text($feed->get_title()), '', false, true);
 					$tpl->class		= $class;
 				}
 				else if (!$title)
@@ -160,7 +160,7 @@ else
 				if ($title != '' && $count_feeds == 1)
 				{
 					$tpl->header	= $this->_t('FeedTitle');
-					$tpl->title		= $this->link($feed->get_permalink() ?? '', '', $title, '', false, true);
+					$tpl->title		= $this->link($feed->get_permalink() ?? '', '', Ut::text($title), '', false, true);
 				}
 
 				if ($title != '' && $count_feeds > 1)
@@ -184,10 +184,10 @@ else
 
 		// we're using a parameter token here to sort out multiple instances
 		$param_token	= substr(hash('sha1', $url . $nomark . $time . $max), 0, 8);
-		$count			= $feed->get_item_quantity();
+		$count			= Ut::integer($feed->get_item_quantity());
 		$pagination		= $this->pagination($count, $max, 'p', $p_mode + ['#' => $param_token]);
 
-		if (!(int) $noxml && $count_feeds == 1)
+		if (!$noxml && $count_feeds == 1)
 		{
 			$tpl->xml_href = $urlset;
 		}
@@ -199,7 +199,7 @@ else
 		$tpl->enter('i_');
 
 		// go through all the items in the feed
-		foreach ($feed->get_items($pagination['offset'], (int) $max) as $item)
+		foreach ($feed->get_items($pagination['offset'], $max) as $item)
 		{
 			if ($item->get_date())
 			{
@@ -217,7 +217,7 @@ else
 			}
 
 			// headline
-			$tpl->link		= $this->link($item->get_permalink() ?? '', '', $item->get_title() ?? '', '', false, true);
+			$tpl->link		= $this->link($item->get_permalink() ?? '', '', Ut::text($item->get_title()), '', false, true);
 
 			if ($count_feeds > 1)
 			{
@@ -247,7 +247,7 @@ else
 				}
 				else if (!empty($enclosure->get_link()))
 				{
-					$e_href		= str_replace(' ', '%20', $enclosure->get_link());
+					$e_href		= str_replace(' ', '%20', Ut::text($enclosure->get_link()));
 					$e_title	= basename((string) parse_url($enclosure->get_link(), PHP_URL_PATH));
 
 					$tpl->e_f_link = $this->link($e_href, '', $e_title, '', false, true);

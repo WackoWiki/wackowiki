@@ -2,7 +2,7 @@
 // === AJAX UPLOAD SUPPORT FOR WIKIEDIT DRAG & DROP / PASTE ===
 // This small block makes the official upload handler return JSON
 // when called via AJAX (detected by Accept header).
-if (isset($_POST['upload']) && !empty($_SERVER['HTTP_ACCEPT']) && str_contains($_SERVER['HTTP_ACCEPT'], 'application/json'))
+if (isset($_POST['upload']) && !empty($_SERVER['HTTP_ACCEPT']) && str_contains(Ut::text($_SERVER['HTTP_ACCEPT']), 'application/json'))
 {
 	header('Content-Type: application/json; charset=utf-8');
 
@@ -50,11 +50,11 @@ $file_size		= 0;
 $this->ensure_page(true);
 
 // functions
-$can_replace = function($file_name, $page_id, $user)
+$can_replace = function($file_name, $page_id, array $user)
 {
 	$result = false;
 
-	if ($file_record = $this->check_file_record($file_name, $page_id))
+	if ($file_record = $this->check_file_record(Ut::text($file_name), Ut::integer($page_id)))
 	{
 		if ($file_record['user_id'] == $user['user_id'] || $this->is_admin())
 		{
@@ -66,7 +66,7 @@ $can_replace = function($file_name, $page_id, $user)
 			$this->set_message(
 				Ut::perc_replace(
 					$this->_t('UploadOverwriteDenied'),
-					'<code>' . $file_record['file_name'] . '</code>'),
+					'<code>' . Ut::text($file_record['file_name']) . '</code>'),
 				'error');
 		}
 	}
@@ -87,7 +87,7 @@ $sanitize_filename = function (string $name): string
 
 	// remove consecutive occurrences (.- / -.)
 	$name	= str_replace(['.-', '-.'], '', $name);
-	$name	= utf8_trim($name, ' .-_');
+	$name	= mb_trim($name, ' .-_');
 
 	// The normalizer does not answer when the name is not a text: the name
 	// of the file is empty then.
@@ -118,7 +118,7 @@ $sanitize_filename = function (string $name): string
 
 $duplicate_file = function($file, $file_hash)
 {
-	$file_hash_exists	= sha1_file($file);
+	$file_hash_exists	= sha1_file(Ut::text($file));
 
 	if ($file_hash_exists === $file_hash)
 	{
@@ -135,7 +135,7 @@ $duplicate_files = function($file_hash) use ($prefix)
 	$files	= $this->db->load_all(
 		'SELECT file_id ' .
 		'FROM ' . $prefix . 'file ' .
-		'WHERE file_hash = ' . $this->db->q($file_hash) . ' ');
+		'WHERE file_hash = ' . $this->db->q(Ut::nullable_text($file_hash)) . ' ');
 
 	$file_ids = [];
 
@@ -156,7 +156,7 @@ $sanitize_svg = function($svg_file)
 	$sanitizer->removeRemoteReferences(true);
 	$sanitizer->minify(true);
 
-	$dirty_svg = file_get_contents($svg_file);
+	$dirty_svg = file_get_contents(Ut::text($svg_file));
 
 	if ($dirty_svg === false)
 	{
@@ -178,7 +178,7 @@ if (isset($_POST['upload']) & $can_upload)
 	$user_files	= $this->db->load_single(
 		'SELECT SUM(file_size) AS used_user_quota ' .
 		'FROM ' . $prefix . 'file ' .
-		'WHERE user_id = ' . (int) $user['user_id'] . ' ' .
+		'WHERE user_id = ' . Ut::integer($user['user_id']) . ' ' .
 		'LIMIT 1') ?? [];
 
 	// TODO: set used_quota in config table (?)
@@ -187,20 +187,24 @@ if (isset($_POST['upload']) & $can_upload)
 		'FROM ' . $prefix . 'file ' .
 		'LIMIT 1') ?? [];
 
+	$file_input	= Ut::array($_FILES['file'] ?? []);
+	$used_user_quota	= Ut::integer($user_files['used_user_quota'] ?? 0);
+	$used_quota		= Ut::integer($files['used_quota'] ?? 0);
+
 	// Checks
 
 	// A. upload quota
 	if ((!$this->db->upload_quota_per_user
-			|| ($user_files['used_user_quota'] < $this->db->upload_quota_per_user))
+			|| ($used_user_quota < $this->db->upload_quota_per_user))
 		&& (!$this->db->upload_quota
-			|| ($files['used_quota'] < $this->db->upload_quota)))
+			|| ($used_quota < $this->db->upload_quota)))
 	{
 		// B. file there is
-		if (isset($_FILES['file']['tmp_name']) && is_uploaded_file($_FILES['file']['tmp_name']))
+		if (isset($file_input['tmp_name']) && is_uploaded_file(Ut::text($file_input['tmp_name'])))
 		{
 			// check out $data
-			$orig_name	= basename($_FILES['file']['name']);
-			$tmp_name	= $_FILES['file']['tmp_name'];
+			$orig_name	= basename(Ut::text($file_input['name']));
+			$tmp_name	= Ut::text($file_input['tmp_name']);
 			$mime_type	= mime_content_type($tmp_name) ?: '';
 
 			// check file extension
@@ -216,7 +220,7 @@ if (isset($_POST['upload']) & $can_upload)
 			}
 
 			// user given file name
-			$dest_name	= (string) ($_POST['file_dest_name'] ?? null);
+			$dest_name	= Ut::text(($_POST['file_dest_name'] ?? null));
 
 			if ($dest_name)
 			{
@@ -237,7 +241,7 @@ if (isset($_POST['upload']) & $can_upload)
 				if (isset($_POST['upload_to']) && $_POST['upload_to'] != 'global')
 				{
 					$is_global	= false;
-					$fs_name	= '@' . $this->page['page_id'] . '@' . $t_name;
+					$fs_name	= '@' . Ut::text($this->page['page_id']) . '@' . Ut::text($t_name);
 					$page_id	= $this->page['page_id'];
 					$dir		= UPLOAD_LOCAL_DIR;
 				}
@@ -253,7 +257,7 @@ if (isset($_POST['upload']) & $can_upload)
 				// + file must be in file table
 				// + allow only file owner or admin
 				$replace	= isset($_POST['file_overwrite']) && $can_replace($t_name . '.' . $ext, $page_id, $user);
-				$file_hash	= sha1_file($tmp_name);
+				$file_hash	= sha1_file(Ut::text($tmp_name));
 
 				// D. check if folder is writable
 				if (is_writable($dir . '/'))
@@ -305,8 +309,8 @@ if (isset($_POST['upload']) & $can_upload)
 					$result_name	= $fs_name . '.' . $ext;
 
 					// get filesize
-					$file_size		= (int) $_FILES['file']['size'];
-					$maxsize		= (int) ($_POST['maxsize'] ?? null);
+					$file_size		= Ut::integer($file_input['size']);
+					$maxsize		= Ut::integer(($_POST['maxsize'] ?? null));
 					$max_filesize	= (int) $this->get_max_upload_size();
 
 					// form allows only a smaller files size than upload_max_size
@@ -324,7 +328,7 @@ if (isset($_POST['upload']) & $can_upload)
 
 						if ($is_image)
 						{
-							$dimensions	= Ut::get_image_dimensions($tmp_name);
+							$dimensions	= Ut::get_image_dimensions(Ut::text($tmp_name));
 
 							// The file is not a picture that the wiki knows:
 							// the picture has no size then.
@@ -385,7 +389,7 @@ if (isset($_POST['upload']) & $can_upload)
 							else if (!$is_duplicate)
 							{
 								// save to permanent location
-								move_uploaded_file($tmp_name, $safe_file);
+								move_uploaded_file(Ut::text($tmp_name), $safe_file);
 							}
 
 							chmod($safe_file, CHMOD_FILE);
@@ -407,7 +411,7 @@ if (isset($_POST['upload']) & $can_upload)
 							$page_id		= $is_global ? 0 : $this->page['page_id'];
 
 							// replace option: keep old data if new entry is empty
-							$description	= mb_substr((string) ($_POST['file_description'] ?? ''), 0, 250);
+							$description	= mb_substr(Ut::text(($_POST['file_description'] ?? '')), 0, 250);
 							$description	= $this->sanitize_text_field((string) $description, true);
 
 							if ($replace)
@@ -415,8 +419,8 @@ if (isset($_POST['upload']) & $can_upload)
 								// The core owns the record of the file and the counters of
 								// the page and of the user that has it.
 								$this->save_file([
-									'page_id'			=> (int) $page_id,
-									'user_id'			=> (int) $user['user_id'],
+									'page_id'			=> Ut::integer($page_id),
+									'user_id'			=> Ut::integer($user['user_id']),
 									'file_name'			=> $file_name,
 									'file_lang'			=> $this->page['file_lang'],
 									'file_description'	=> $description,
@@ -430,7 +434,7 @@ if (isset($_POST['upload']) & $can_upload)
 
 								if ($this->db->create_thumbnail && $is_image)
 								{
-									$this->purge_thumbnails($file_name, $page_id, $ext);
+									$this->purge_thumbnails($file_name, Ut::integer($page_id), $ext);
 								}
 							}
 							else if (!$is_duplicate)
@@ -438,8 +442,8 @@ if (isset($_POST['upload']) & $can_upload)
 								// The core owns the record of the file and the counters of
 								// the page and of the user that has it.
 								$this->save_file([
-									'page_id'			=> (int) $page_id,
-									'user_id'			=> (int) $user['user_id'],
+									'page_id'			=> Ut::integer($page_id),
+									'user_id'			=> Ut::integer($user['user_id']),
 									'file_name'			=> $file_name,
 									'file_lang'			=> $this->page['file_lang'],
 									'file_description'	=> $description,
@@ -458,7 +462,7 @@ if (isset($_POST['upload']) & $can_upload)
 								'FROM ' . $prefix . 'file ' .
 								'WHERE ' .
 									'file_name		= ' . $this->db->q($file_name) . ' AND ' .
-									'page_id		= ' . (int) $page_id . ' ' .
+									'page_id		= ' . Ut::integer($page_id) . ' ' .
 								'LIMIT 1') ?? [];
 
 							if (!$is_duplicate && !$ajax)
@@ -466,7 +470,7 @@ if (isset($_POST['upload']) & $can_upload)
 								$this->set_message($this->_t('UploadDone'), 'success');
 							}
 
-							$this->notify_upload($page_id, $file['file_id'], $this->page['tag'], $file_name, $user['user_id'], $user['user_name'], $replace);
+							$this->notify_upload(Ut::integer($page_id), Ut::integer($file['file_id']), Ut::text($this->page['tag']), $file_name, Ut::integer($user['user_id']), Ut::text($user['user_name']), $replace);
 
 							// log event
 							if ($is_global)
@@ -475,12 +479,12 @@ if (isset($_POST['upload']) & $can_upload)
 							}
 							else
 							{
-								$this->log(4, Ut::perc_replace($this->_t('LogFileUploadedLocal', SYSTEM_LANG), $this->page['tag'] . ' ' . $this->page['title'], $file_name, $file_size_ft));
+								$this->log(4, Ut::perc_replace($this->_t('LogFileUploadedLocal', SYSTEM_LANG), Ut::text($this->page['tag']) . ' ' . Ut::text($this->page['title']), $file_name, $file_size_ft));
 							}
 
 							if (!$ajax)
 							{
-								$this->http->redirect($this->href('filemeta', '', ['m' => 'show', 'file_id' => (int) $file['file_id']]));
+								$this->http->redirect($this->href('filemeta', '', ['m' => 'show', 'file_id' => Ut::integer($file['file_id'])]));
 							}
 						} // [F] forbid
 					}
@@ -501,15 +505,15 @@ if (isset($_POST['upload']) & $can_upload)
 		}
 		else // [B] !is_uploaded_file
 		{
-			if (isset($_FILES['file']['error'])
-				&& (   $_FILES['file']['error'] == UPLOAD_ERR_INI_SIZE
-					|| $_FILES['file']['error'] == UPLOAD_ERR_FORM_SIZE))
+			if (isset($file_input['error'])
+				&& (   $file_input['error'] == UPLOAD_ERR_INI_SIZE
+					|| $file_input['error'] == UPLOAD_ERR_FORM_SIZE))
 			{
 				$error = $this->_t('UploadMaxSizeReached');
 			}
-			else if (isset($_FILES['file']['error'])
-				&& (   $_FILES['file']['error'] == UPLOAD_ERR_PARTIAL
-					|| $_FILES['file']['error'] == UPLOAD_ERR_NO_FILE))
+			else if (isset($file_input['error'])
+				&& (   $file_input['error'] == UPLOAD_ERR_PARTIAL
+					|| $file_input['error'] == UPLOAD_ERR_NO_FILE))
 			{
 				$error = $this->_t('UploadNoFile');
 			}
@@ -521,16 +525,16 @@ if (isset($_POST['upload']) & $can_upload)
 		{
 			$error =
 				$this->_t('UploadMaxFileQuota') . '. <br>' .
-				$this->_t('UploadUsedStorage') . ' ' . $this->factor_multiples($user_files['used_user_quota'], 'binary', true, true) .
-				' (' . round(($user_files['used_user_quota'] / ($this->db->upload_quota_per_user) * 100), 2) . '%) of ' . $this->factor_multiples((int) $this->db->upload_quota_per_user, 'binary', true, true);
+				$this->_t('UploadUsedStorage') . ' ' . $this->factor_multiples($used_user_quota, 'binary', true, true) .
+				' (' . round(($used_user_quota / ($this->db->upload_quota_per_user) * 100), 2) . '%) of ' . $this->factor_multiples((int) $this->db->upload_quota_per_user, 'binary', true, true);
 		}
 
 		if ($this->db->upload_quota > 0)
 		{
 			$error .=
 				'<br>' . $this->_t('UploadMaxFileQuota') . '. <br>' .
-				$this->_t('UploadUsedStorage') . ' ' . $this->factor_multiples($files['used_quota'], 'binary', true, true) .
-				' (' . round(($files['used_quota'] / ($this->db->upload_quota) * 100), 2) . '%) of ' . $this->factor_multiples((int) $this->db->upload_quota, 'binary', true, true);
+				$this->_t('UploadUsedStorage') . ' ' . $this->factor_multiples($used_quota, 'binary', true, true) .
+				' (' . round(($used_quota / ($this->db->upload_quota) * 100), 2) . '%) of ' . $this->factor_multiples((int) $this->db->upload_quota, 'binary', true, true);
 		}
 	}
 
@@ -575,7 +579,7 @@ if (isset($_POST['upload']) && $ajax)
 		$result = [
 			'filename'   => $file_name,   // adjust variable names to your code
 			'file_size'  => $file_size,
-			'file_id'    => (int) $file['file_id'],
+			'file_id'    => Ut::integer($file['file_id']),
 			'new_nonce'  => $new_nonce,   // if you regenerate nonce
 			'success'    => true,
 			#'message'    => $message

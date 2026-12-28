@@ -21,8 +21,10 @@ if (!defined('IN_WACKO'))
 // ported to WackoWiki 6.1 2022/02/05 - untested
 
 // if set to "" we test is the file in PATH
-$gv_settings['bindir']	= '';
-$gv_settings['filedir']	= UPLOAD_LOCAL_DIR;
+$gv_settings = [
+	'bindir'	=> '',
+	'filedir'	=> UPLOAD_LOCAL_DIR,
+];
 
 // check, if there should be another tool than dot used
 $bin = match(key($options)){
@@ -34,10 +36,10 @@ $bin = match(key($options)){
 	default			=> 'dot'
 };
 
-$gv_settings['bin'] = $gv_settings['bindir'] . $bin;
+$gv_settings['bin'] = Ut::text($gv_settings['bindir']) . $bin;
 
 // write graphviz code to temporary text-file
-$tmpname	= tempnam($gv_settings['filedir'], 'temp');
+$tmpname	= tempnam(Ut::text($gv_settings['filedir']), 'temp');
 
 if ($tmpname === false)
 {
@@ -104,7 +106,7 @@ else
 		$gname		= explode(' ', $gname_lines[0]);
 		$gname		= strtolower($gname[1] ?? '');
 		// the basename is generated in the same way as the upload-handler do this
-		$fname		= $gv_settings['filedir'] . '/@' . $this->get_page_id() . '@' . $gname;
+		$fname		= Ut::text($gv_settings['filedir'] . '/@' . $this->get_page_id() . '@') . $gname;
 
 		// step 2: prepare and run the image command and put the image in the upload dir and database
 		$imagecmd	= $gv_settings['bin'] . ' -Tpng -o $fname.png $tmpname.dot';
@@ -125,7 +127,7 @@ else
 				"AND file_name		= " . $this->db->q($gname . '.png'));
 		}
 
-		$imgurl		= $this->db->base_path . $this->page['tag'] . '/file?get=' . $gname . '.png';
+		$imgurl		= $this->db->base_path . Ut::text($this->page['tag']) . '/file?get=' . Ut::text($gname) . '.png';
 		$imagesize	= getimagesize($fname . '.png');
 
 		if ($imagesize === false)
@@ -143,7 +145,7 @@ else
 				file_size, picture_w, picture_h, file_ext, mime_type, created, modified
 			) VALUES (" .
 				(int) $this->get_page_id() . ", " .
-				(int) $user_id . ", " .
+				Ut::integer($user_id) . ", " .
 				$this->db->q($gname . '.png') . ", " .
 				$this->db->q($this->page_lang) . ", " .
 				$this->db->q($bin . 'created image (' . date('Y-m-d H:i:s') . ' ' . $imagesize[0] . 'x' . $imagesize[1] . ')' ) . ", " .

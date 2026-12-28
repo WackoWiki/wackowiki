@@ -20,7 +20,7 @@ if (($config['db_driver'] ?? '') === 'pgsql')
 	// collation setting. UTF-8 and UTC are guarantees of the DB session.
 	$config = normalize_pgsql_config($config);
 }
-else if ((string) ($config['db_collation'] ?? '') === '0')
+else if (Ut::text($config['db_collation'] ?? '') === '0')
 {
 	$config['db_collation'] = 'utf8mb4_unicode_520_ci';
 }
@@ -36,7 +36,9 @@ if (!$config['is_update'])
 		$config['db_vendor']	= '';
 		$config['db_host']		= '';
 		$config['db_port']		= '';
-		$config['db_name']		= select_sqlite_db_path()[$config['sqlite_db_path']];
+		$sqlite_paths		= select_sqlite_db_path();
+		$sqlite_index		= Ut::integer($config['sqlite_db_path'] ?? 0);
+		$config['db_name']	= $sqlite_paths[$sqlite_index] ?? '';
 		$config['db_user']		= '';
 		$config['db_password']	= '';
 		$config['table_prefix']	= '';
@@ -187,7 +189,7 @@ if ($write_file)
 {
 	echo
 		'<h2>' . _t('InstallationComplete') . '</h2>' . "\n" .
-		'<p>' . Ut::perc_replace(_t('ThatsAll'), Ut::html((string) $config['base_url'])) . '</p>' . "\n";
+		'<p>' . Ut::perc_replace(_t('ThatsAll'), Ut::html(Ut::text($config['base_url'] ?? ''))) . '</p>' . "\n";
 }
 else
 {

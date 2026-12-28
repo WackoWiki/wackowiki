@@ -59,7 +59,8 @@ if ($mtime = $this->page['modified'])
 		$tpl->notes		= $this->page['edit_note'];
 	}
 
-	$tpl->user_link = $this->user_link($this->page['user_name'], true, false);
+	$user_name = is_string($this->page['user_name'] ?? null) ? $this->page['user_name'] : '';
+	$tpl->user_link = $this->user_link($user_name, true, false);
 
 	if ($label)
 	{

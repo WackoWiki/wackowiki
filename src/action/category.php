@@ -36,9 +36,9 @@ Options:
 		display category description
 EOD;
 
-$category_link = function ($word, $category_id, $type_id, $list, $cluster = '', $filter = [])
+$category_link = function (array $word, $category_id, $type_id, $list, $cluster = '', $filter = [])
 {
-	$selected = (in_array($category_id, $filter));
+	$selected = (in_array($category_id, Ut::array($filter)));
 	// context
 	$c_tag = $cluster ? ['tag' => $cluster] : [];
 
@@ -48,21 +48,21 @@ $category_link = function ($word, $category_id, $type_id, $list, $cluster = '', 
 					: '<a href="' . $this->href('', '', ['category_id' => $category_id, 'type_id' => $type_id] + $c_tag) . '" rel="tag" class="tag">')
 				: '') .
 			# Ut::html($word['category']) .
-			$word['category'] .
-			($list
+			Ut::text($word['category']) .
+			(Ut::text($list
 				? ($selected
 					? '</span>'
 					: '</a>' ) .
 				  '<span class="item-multiplier-x"> × </span>' .
-				  '<span class="item-multiplier-count">' . (int) $word['n'] . '</span>'
-				: '');
+				  '<span class="item-multiplier-count">' . Ut::integer($word['n']) . '</span>'
+				: ''));
 };
 
 // set defaults
 $caption	??= 0;
 $help		??= 0;
 $ids		??= null;
-$lang		??= (string) ($this->page['page_lang'] ?? $this->page_lang);
+$lang		??= Ut::text(($this->page['page_lang'] ?? $this->page_lang));
 $list		??= 1;
 $nomark		??= 0;
 $page		??= '/';
@@ -77,16 +77,18 @@ if ($help)
 if (isset($_REQUEST['category_lang']))
 {
 	$lang = ($this->db->multilanguage
-			? ($this->known_language($_REQUEST['category_lang'])
+			? ($this->known_language(Ut::nullable_text($_REQUEST['category_lang']))
 				? $_REQUEST['category_lang']
 				: '')
 			: $lang);
 }
 
-$type_id	= (int) ($_GET['type_id'] ?? OBJECT_PAGE);
+$type_id	= Ut::integer(($_GET['type_id'] ?? OBJECT_PAGE));
 $filter		= [];
+$category_ids	= [];
+$page_ids		= [];
 
-$page		= (string) ($_GET['tag'] ?? $page);
+$page		= Ut::text(($_GET['tag'] ?? $page));
 $tag		= $this->unwrap_link($page);
 $this->sanitize_page_tag($tag);
 
@@ -97,17 +99,12 @@ if ($list && ($ids || isset($_GET['category_id'])))
 
 	if ($ids)
 	{
-		$category_ids[]	= preg_replace('/[^\d, ]/', '', $ids);
-		$filter			= explode(',', $ids);
+		$category_ids[]	= Ut::integer(preg_replace('/[^\d, ]/', '', Ut::text($ids)));
+		$filter			= explode(',', Ut::text($ids));
 	}
 	else
 	{
-		$category_ids[]	= (int) $_GET['category_id'];
-
-		if (!is_array($category_ids))
-		{
-			$filter[]	= (int) $_GET['category_id'];
-		}
+		$category_ids[]	= Ut::integer($_GET['category_id']);
 	}
 
 	$_words = $this->db->load_all(
@@ -124,7 +121,7 @@ if ($list && ($ids || isset($_GET['category_id'])))
 		{
 			foreach ($_words as $_word)
 			{
-				$word[] = $_word['category'];
+				$word[] = Ut::text($_word['category']);
 			}
 
 			$words = mb_strtolower(implode(', ', $word));
@@ -165,16 +162,16 @@ if ($list && ($ids || isset($_GET['category_id'])))
 			'FROM ' . $this->prefix . 'category ' .
 			'WHERE category_id IN (' . $this->ids_string($category_ids) . ')', true))
 		{
-			if ($caption && $description = trim($_words[0]['category_description']))
+			if ($caption && $description = trim(Ut::text($_words[0]['category_description'])))
 			{
 				$tpl->d_description	= $description;
 			}
 
 			foreach ($pages as $page)
 			{
-				$page_ids[] = (int) $page['page_id'];
+				$page_ids[] = Ut::integer($page['page_id']);
 
-				$this->page_id_cache[$page['tag']] = $page['page_id'];
+				$this->page_id_cache[Ut::text($page['tag'])] = Ut::integer($page['page_id']);
 				$this->cache_page($page, true);
 			}
 
@@ -183,17 +180,17 @@ if ($list && ($ids || isset($_GET['category_id'])))
 
 			foreach ($pages as $page)
 			{
-				if ($this->has_access('read', $page['page_id']) !== true)
+				if ($this->has_access('read', Ut::integer($page['page_id'])) !== true)
 				{
 					continue;
 				}
 				else
 				{
-					$tpl->l_link	= $this->link('/' . $page['tag'], '', $page['title'], '', false, true);
+					$tpl->l_link	= $this->link('/' . Ut::text($page['tag']), '', Ut::text($page['title']), '', false, true);
 
 					if ($sort == 'date')
 					{
-						$tpl->l_d_created = date('d/m/Y', strtotime($page['created']));
+						$tpl->l_d_created = date('d/m/Y', Ut::integer(strtotime(Ut::text($page['created']))));
 					}
 				}
 
@@ -222,7 +219,7 @@ if (!$ids)
 	// select category language
 	if ($this->db->multilanguage)
 	{
-		$tpl->ml_lang	= $this->show_select_lang('category_lang', $lang, false);
+		$tpl->ml_lang	= $this->show_select_lang('category_lang', Ut::text($lang), false);
 	}
 
 	// header
@@ -239,9 +236,9 @@ if (!$ids)
 	}
 
 	// categories list
-	if ($categories = $this->get_categories_list($lang, true, $tag, false))
+	if ($categories = $this->get_categories_list(Ut::text($lang), true, $tag, false))
 	{
-		$filter[]	= (int) ($_GET['category_id'] ?? null);
+		$filter[]	= Ut::integer(($_GET['category_id'] ?? null));
 		$total		= ceil(count($categories) / 4); // TODO: without subcategories!
 		$n			= 1;
 
@@ -251,9 +248,14 @@ if (!$ids)
 
 			if (isset($word['child']) && $word['child'])
 			{
-				foreach ($word['child'] as $category_id => $word)
+				foreach (Ut::array($word['child']) as $category_id => $child)
 				{
-					$tpl->l_c_l_link	= $category_link($word, $category_id, $type_id, $list, $tag, $filter);
+					if (!is_array($child))
+					{
+						continue;
+					}
+
+					$tpl->l_c_l_link	= $category_link($child, $category_id, $type_id, $list, $tag, $filter);
 				}
 			}
 

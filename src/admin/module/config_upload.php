@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Upload settings										##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['config_upload'] = [
 		'order'	=> 206,
 		'cat'	=> 'preferences',
@@ -31,7 +36,7 @@ function admin_config_upload(Wacko $engine, string $module): void
 
 	foreach ($user_groups as $group)
 	{
-		$lower = mb_strtolower($group['group_name']);
+		$lower = mb_strtolower(Ut::text($group['group_name']));
 
 		$_groups[] = $lower;
 		$groups[]  = [
@@ -40,7 +45,7 @@ function admin_config_upload(Wacko $engine, string $module): void
 		];
 	}
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title']); ?></h1>
 		<br>
 	<p>
 		<?php echo $engine->_t('UploadSettingsInfo');?>
@@ -63,7 +68,7 @@ function admin_config_upload(Wacko $engine, string $module): void
 		// validate upload parameter (0 | 1 | group_name)
 		if (!in_array($upload, [0, 1]))
 		{
-			$upload		= $engine->sanitize_username($upload);
+			$upload		= $engine->sanitize_username(Ut::text($upload));
 
 			if (!in_array($upload, $_groups))
 			{
@@ -71,7 +76,7 @@ function admin_config_upload(Wacko $engine, string $module): void
 			}
 		}
 
-		$p_allowed_exts	= trim($_POST['upload_allowed_exts'] ?? '');
+		$p_allowed_exts	= trim(Ut::text($_POST['upload_allowed_exts'] ?? ''));
 
 		// validate upload_allowed_exts parameter, e.g (png, ogg, mp4)
 		$sanitize_exts = function($extensions) use ($engine)
@@ -82,7 +87,7 @@ function admin_config_upload(Wacko $engine, string $module): void
 			}
 
 			$banned_exts	= $engine->get_filetype_list($engine->db->upload_banned_exts);
-			$allowed_exts	= $engine->get_filetype_list($extensions);
+			$allowed_exts	= $engine->get_filetype_list(Ut::text($extensions));
 			$allowed		= [];
 
 			foreach ($allowed_exts as $ext)
@@ -111,21 +116,21 @@ function admin_config_upload(Wacko $engine, string $module): void
 
 		// The size of the form is a number of a unit: the number has to be
 		// a number before it is multiplied with the factor.
-		$config['upload']					= (string) $upload;
-		$config['upload_max_size']			= (int) ((float) $_POST['upload_max_size']			* $binary_factor[(int) $_POST['upload_max_size_factor']]);
-		$config['upload_quota']				= (int) ((float) $_POST['upload_quota']				* $binary_factor[(int) $_POST['upload_quota_factor']]);
-		$config['upload_quota_per_user']	= (int) ((float) $_POST['upload_quota_per_user']	* $binary_factor[(int) $_POST['upload_quota_per_user_factor']]);
-		$config['upload_translit']			= (int) $_POST['upload_translit'];
-		$config['upload_translit_lower']	= (int) $_POST['upload_translit_lower'];
-		$config['upload_images_only']		= (int) ($_POST['upload_images_only'] ?? 0);
+		$config['upload']					= Ut::text($upload);
+		$config['upload_max_size']			= (int) ((float) Ut::text($_POST['upload_max_size'] ?? '')			* ($binary_factor[Ut::integer($_POST['upload_max_size_factor'] ?? 0)] ?? 1));
+		$config['upload_quota']				= (int) ((float) Ut::text($_POST['upload_quota'] ?? '')				* ($binary_factor[Ut::integer($_POST['upload_quota_factor'] ?? 0)] ?? 1));
+		$config['upload_quota_per_user']	= (int) ((float) Ut::text($_POST['upload_quota_per_user'] ?? '')	* ($binary_factor[Ut::integer($_POST['upload_quota_per_user_factor'] ?? 0)] ?? 1));
+		$config['upload_translit']			= Ut::integer($_POST['upload_translit']);
+		$config['upload_translit_lower']	= Ut::integer($_POST['upload_translit_lower']);
+		$config['upload_images_only']		= Ut::integer(($_POST['upload_images_only'] ?? 0));
 		$config['upload_allowed_exts']		= (string) $allowed_exts;
-		$config['check_mimetype']			= (int) $_POST['check_mimetype'];
-		$config['svg_sanitizer']			= (int) $_POST['svg_sanitizer'];
-		$config['create_thumbnail']			= (int) $_POST['create_thumbnail'];
-		$config['image_quality']			= (int) $_POST['image_quality'];
-		$config['max_image_area']			= (int) $_POST['max_image_area'];
-		$config['max_thumb_width']			= (int) $_POST['max_thumb_width'];
-		$config['max_image_width']			= (int) $_POST['max_image_width'];
+		$config['check_mimetype']			= Ut::integer($_POST['check_mimetype']);
+		$config['svg_sanitizer']			= Ut::integer($_POST['svg_sanitizer']);
+		$config['create_thumbnail']			= Ut::integer($_POST['create_thumbnail']);
+		$config['image_quality']			= Ut::integer($_POST['image_quality']);
+		$config['max_image_area']			= Ut::integer($_POST['max_image_area']);
+		$config['max_thumb_width']			= Ut::integer($_POST['max_thumb_width']);
+		$config['max_image_width']			= Ut::integer($_POST['max_image_width']);
 
 		$engine->db->_set($config);
 
@@ -159,7 +164,7 @@ function admin_config_upload(Wacko $engine, string $module): void
 
 						foreach ($groups as $group)
 						{
-							echo '<option value="' . $group['value'] . '"' . ((string) $engine->db->upload === $group['value'] ? ' selected' : '') . '>' . $group['name'] . '</option>';
+							echo '<option value="' . Ut::text($group['value']) . '"' . (Ut::text((string) $engine->db->upload === $group['value'] ? ' selected' : '')) . '>' . Ut::text($group['name']) . '</option>';
 						}
 
 						echo '<option value="1"' . ((string) $engine->db->upload === '1' ? ' selected' : '') . '>' . $engine->_t('RegisteredUsers') . '</option>';
@@ -179,9 +184,9 @@ function admin_config_upload(Wacko $engine, string $module): void
 					<input type="number" min="0" maxlength="15" size="8" id="upload_max_size" name="upload_max_size" value="<?php echo (int) $engine->factor_multiples((int) $engine->db->upload_max_size, 'binary', true, true, false);?>">
 					<?php $x = $engine->multiples_factor($engine->db->upload_max_size, 'binary'); ?>
 					<select name="upload_max_size_factor" id="upload_max_size_factor">
-						<option value="0" <?php echo ($x == 0 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[0];?></option>
-						<option value="1" <?php echo ($x == 1 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[1];?></option>
-						<option value="2" <?php echo ($x == 2 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[2];?></option>
+						<option value="0" <?php echo (Ut::text($x == 0 ? ' selected' : ''));?> ><?php echo Ut::text($engine->_t_set('ByteBinaryShort')[0]);?></option>
+						<option value="1" <?php echo (Ut::text($x == 1 ? ' selected' : ''));?> ><?php echo Ut::text($engine->_t_set('ByteBinaryShort')[1]);?></option>
+						<option value="2" <?php echo (Ut::text($x == 2 ? ' selected' : ''));?> ><?php echo Ut::text($engine->_t_set('ByteBinaryShort')[2]);?></option>
 					</select>
 				</td>
 			</tr>
@@ -202,10 +207,10 @@ function admin_config_upload(Wacko $engine, string $module): void
 					<input type="number" min="0" maxlength="15" size="8" id="upload_quota" name="upload_quota" value="<?php echo (int) $engine->factor_multiples((int) $engine->db->upload_quota, 'binary', true, true, false);?>">
 					<?php $x = $engine->multiples_factor($engine->db->upload_quota, 'binary'); ?>
 					<select name="upload_quota_factor" id="upload_quota_factor">
-						<option value="0" <?php echo ($x == 0 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[0];?></option>
-						<option value="1" <?php echo ($x == 1 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[1];?></option>
-						<option value="2" <?php echo ($x == 2 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[2];?></option>
-						<option value="3" <?php echo ($x == 3 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[3];?></option>
+						<option value="0" <?php echo (Ut::text($x == 0 ? ' selected' : ''));?> ><?php echo Ut::text($engine->_t_set('ByteBinaryShort')[0]);?></option>
+						<option value="1" <?php echo (Ut::text($x == 1 ? ' selected' : ''));?> ><?php echo Ut::text($engine->_t_set('ByteBinaryShort')[1]);?></option>
+						<option value="2" <?php echo (Ut::text($x == 2 ? ' selected' : ''));?> ><?php echo Ut::text($engine->_t_set('ByteBinaryShort')[2]);?></option>
+						<option value="3" <?php echo (Ut::text($x == 3 ? ' selected' : ''));?> ><?php echo Ut::text($engine->_t_set('ByteBinaryShort')[3]);?></option>
 					</select>
 				</td>
 			</tr>
@@ -221,10 +226,10 @@ function admin_config_upload(Wacko $engine, string $module): void
 					<input type="number" min="0" maxlength="15" size="8" id="upload_quota_per_user" name="upload_quota_per_user" value="<?php echo (int) $engine->factor_multiples((int) $engine->db->upload_quota_per_user, 'binary', true, true, false);?>">
 					<?php $x = $engine->multiples_factor($engine->db->upload_quota_per_user, 'binary'); ?>
 					<select name="upload_quota_per_user_factor" id="upload_quota_per_user_factor">
-						<option value="0" <?php echo ($x == 0 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[0];?></option>
-						<option value="1" <?php echo ($x == 1 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[1];?></option>
-						<option value="2" <?php echo ($x == 2 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[2];?></option>
-						<option value="3" <?php echo ($x == 3 ? ' selected' : '');?> ><?php echo $engine->_t_set('ByteBinaryShort')[3];?></option>
+						<option value="0" <?php echo (Ut::text($x == 0 ? ' selected' : ''));?> ><?php echo Ut::text($engine->_t_set('ByteBinaryShort')[0]);?></option>
+						<option value="1" <?php echo (Ut::text($x == 1 ? ' selected' : ''));?> ><?php echo Ut::text($engine->_t_set('ByteBinaryShort')[1]);?></option>
+						<option value="2" <?php echo (Ut::text($x == 2 ? ' selected' : ''));?> ><?php echo Ut::text($engine->_t_set('ByteBinaryShort')[2]);?></option>
+						<option value="3" <?php echo (Ut::text($x == 3 ? ' selected' : ''));?> ><?php echo Ut::text($engine->_t_set('ByteBinaryShort')[3]);?></option>
 					</select>
 				</td>
 			</tr>

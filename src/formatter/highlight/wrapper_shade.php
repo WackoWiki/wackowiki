@@ -32,16 +32,19 @@ $options['wrapper_type']	??= 'default';
 $options['wrapper_title']	??= null;
 $options['col']				??= false;
 
-if (in_array($options['wrapper_type'], $types))
+$type	= Ut::text($options['wrapper_type']);
+$col	= Ut::integer($options['col']);
+
+if (in_array($type, $types, true))
 {
 	// wrapper type-* in wacko.css
-	$type_class = ' type-' . $options['wrapper_type'];
+	$type_class = ' type-' . $type;
 }
 
-$col_class	= $options['col'] ? ' wrapper-col' . (int) $options['col'] : '';
+$col_class	= $col ? ' wrapper-col' . $col : '';
 
 // output wrapper
 $tpl->type		= $type_class;
 $tpl->col		= $col_class;
-$tpl->t_title	= $options['wrapper_title'] ?? null;
+$tpl->t_title	= Ut::nullable_text($options['wrapper_title'] ?? null);
 $tpl->text		= $text;

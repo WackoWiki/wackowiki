@@ -48,13 +48,23 @@ $page			??= '';
 $system			??= 1;
 $title			??= 0;
 
+$anchor		= Ut::text($anchor);
+$counter	= Ut::flag($counter);
+$lang		= Ut::text($lang);
+$legend		= Ut::text($legend);
+$max		= $max !== null ? Ut::integer($max) : null;
+$nomark		= Ut::flag($nomark);
+$page		= Ut::text($page);
+$system		= Ut::flag($system);
+$title		= Ut::integer($title);
+
 if ($help)
 {
 	$tpl->help	= $this->help($info, 'mostpopular');
 	return;
 }
 
-$tag				= $this->unwrap_link($page);
+$tag				= $this->unwrap_link(Ut::text($page));
 $prefix				= $this->prefix;
 
 if (!$max)				$max = 25;
@@ -86,7 +96,7 @@ $selector =
 		? 'AND owner_id <> ' . (int) $user_id . ' '
 		: '') .
 	($lang
-		? 'AND page_lang = ' . $this->db->q($lang) . ' '
+		? 'AND page_lang = ' . $this->db->q(Ut::nullable_text($lang)) . ' '
 		: '');
 
 $sql_count	=
@@ -99,21 +109,22 @@ $sql	=
 	'ORDER BY hits DESC ';
 
 // we're using a parameter token here to sort out multiple instances (must be unique and static)
-$param_token	= substr(hash('sha1', $anchor . $page . $nomark . $lang . $max), 0, 8);
+$param_token	= substr(hash('sha1', $anchor . Ut::text($page) . Ut::text($nomark) . Ut::text($lang) . Ut::text($max)), 0, 8);
 
 $count			= $this->db->load_single($sql_count, true) ?? [];
-$pagination		= $this->pagination($count['n'], $max, 'm', ['#' => $param_token]);
+$pagination		= $this->pagination(Ut::integer($count['n']), $max, 'm', ['#' => $param_token]);
 $pages			= $this->db->load_all($sql . $pagination['limit'], true);
 
-$num			= $pagination['offset'] ;
+$num			= Ut::integer($pagination['offset']);
+$page_ids		= [];
 
 if (!empty($pages))
 {
 	foreach ($pages as $page)
 	{
-		$page_ids[] = (int) $page['page_id'];
+		$page_ids[] = Ut::integer($page['page_id']);
 
-		$this->page_id_cache[$page['tag']] = $page['page_id'];
+		$this->page_id_cache[Ut::text($page['tag'])] = Ut::integer($page['page_id']);
 		$this->cache_page($page, true);
 	}
 
@@ -126,7 +137,7 @@ if (!empty($pages))
 
 		if ($legend)
 		{
-			$tpl->mark_legend	= $this->link($ppage, '', $legend);
+			$tpl->mark_legend	= $this->link($ppage, '', Ut::text($legend));
 		}
 
 		$tpl->emark			= true;
@@ -137,7 +148,7 @@ if (!empty($pages))
 
 	foreach ($pages as $page)
 	{
-		if ($this->db->hide_locked && !$this->has_access('read', $page['page_id']))
+		if ($this->db->hide_locked && !$this->has_access('read', Ut::integer($page['page_id'])))
 		{
 			continue;
 		}
@@ -146,11 +157,11 @@ if (!empty($pages))
 
 		if ($title == 1)
 		{
-			$_link = $this->link('/' . $page['tag'], '', $page['title'], '', false, true, false);
+			$_link = $this->link('/' . Ut::text($page['tag']), '', Ut::text($page['title']), '', false, true, false);
 		}
 		else
 		{
-			$_link = $this->link('/' . $page['tag'], '', $page['tag'], $page['title'], false, true, false);
+			$_link = $this->link('/' . Ut::text($page['tag']), '', Ut::text($page['tag']), Ut::text($page['title']), false, true, false);
 		}
 
 		$tpl->l_num		= $num;

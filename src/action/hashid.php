@@ -49,21 +49,21 @@ if (    $this->db->show_permalink == 1
 	}
 	else if (isset($this->page['version_id']))
 	{
-		$version_id = $this->page['version_id'];
+		$version_id = Ut::integer($this->page['version_id']);
 	}
 	else
 	{
 		$old_version = $this->db->load_single(
 			'SELECT version_id ' .
 			'FROM ' . $this->prefix . 'revision ' .
-			'WHERE page_id = ' . (int) $this->page['page_id'] . ' ' .
+			'WHERE page_id = ' . Ut::integer($this->page['page_id'] ?? 0) . ' ' .
 			'ORDER BY version_id DESC ' .
 			'LIMIT 1') ?? [];
-		$version_id = $old_version['version_id'] + 1;
+		$version_id = Ut::integer($old_version['version_id'] ?? 0) + 1;
 	}
 
-	$page_id	= (int) $this->page['page_id'];
-	$version_id	= (int) $version_id;
+	$page_id	= Ut::integer($this->page['page_id'] ?? 0);
+	$version_id	= Ut::integer($version_id);
 	$hash		= 0;
 
 	sscanf(hash('sha1', $page_id . $this->db->hashid_seed . $version_id), '%7x', $hash);

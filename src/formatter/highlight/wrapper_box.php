@@ -39,32 +39,37 @@ $options['wrapper_width']	??= '250px';
 $options['clear']			??= false;
 $options['col']				??= false;
 
-if (in_array($options['wrapper_align'], ['center', 'left', 'right']))
+$align	= Ut::text($options['wrapper_align']);
+$type	= Ut::text($options['wrapper_type']);
+$width	= Ut::text($options['wrapper_width']);
+$col	= Ut::integer($options['col']);
+
+if (in_array($align, ['center', 'left', 'right'], true))
 {
 	// wrapper-* align in wacko.css
-	$align_class = ' wrapper-' . $options['wrapper_align'];
+	$align_class = ' wrapper-' . $align;
 }
 
-if (in_array($options['wrapper_type'], $types))
+if (in_array($type, $types, true))
 {
 	// wrapper type-* in wacko.css
-	$type_class = ' type-' . $options['wrapper_type'];
+	$type_class = ' type-' . $type;
 }
 
-if (!preg_match('/^(?:\d+|0\.\d+)(?:px|%|em|rem)$/', $options['wrapper_width']))
+if (!preg_match('/^(?:\d+|0\.\d+)(?:px|%|em|rem)$/', $width))
 {
 	// legacy fallback
-	$options['wrapper_width'] = (int) $options['wrapper_width'] . 'px';
+	$width = Ut::integer($width) . 'px';
 }
 
-$col_class	= $options['col'] ? ' wrapper-col' . (int) $options['col'] : '';
+$col_class	= $col ? ' wrapper-col' . $col : '';
 
 // output wrapper
 $tpl->type		= $type_class;
 $tpl->align		= $align_class;
 $tpl->col		= $col_class;
-$tpl->width		= $options['wrapper_width'];
-$tpl->t_title	= $options['wrapper_title'] ?? null;
+$tpl->width		= $width;
+$tpl->t_title	= Ut::nullable_text($options['wrapper_title'] ?? null);
 $tpl->text		= $text;
 
 if ($options['clear'])

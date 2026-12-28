@@ -22,4 +22,4 @@ $result = include Ut::file_path(FORMATTER_DIR, 'wiki.php');
 // The result is returned, it is not written into the output buffer of the
 // engine: a string that is already in memory must not be copied a second
 // time through the buffer.
-return '<!--noinclude-->' . $result . '<!--/noinclude-->';
+return '<!--noinclude-->' . Ut::text($result) . '<!--/noinclude-->';

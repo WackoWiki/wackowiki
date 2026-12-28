@@ -41,6 +41,9 @@ if ($help)
 // Param name
 if (isset($href))
 {
+	$href		= Ut::text($href);
+	$text		= Ut::text($text);
+	$title		= Ut::text($title);
 	$text		= str_replace('~', $href, $text);
 
 	$tpl->href	= $href;

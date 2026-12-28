@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Users												##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['user_users'] = [
 	'order'	=> 401,
 	'cat'	=> 'users',
@@ -89,14 +94,14 @@ final class UserUsersAdmin
 	{
 		$selected_ids = self::collect_selected_ids();
 
-		$user_id = (int) ($_REQUEST['user_id'] ?? 0);
+		$user_id = Ut::integer(($_REQUEST['user_id'] ?? 0));
 		$user    = $user_id > 0 ? self::load_user($engine, $user_id) : null;
 
 		// 1. process pending POST action (may redirect / repaint)
 		self::dispatch_action($engine, $user, $user_id, $selected_ids);
 
 		// 2. render header
-		echo '<h1>' . $engine->_t_set($module)['title'] . '</h1>' . "\n";
+		echo '<h1>' . Ut::text($engine->_t_set($module)['title']) . '</h1>' . "\n";
 		echo '<br>' . "\n";
 		echo '<p>' . $engine->_t('UsersInfo') . '</p>' . "\n";
 		echo '<br>' . "\n";
@@ -123,7 +128,7 @@ final class UserUsersAdmin
 		int    $user_id,
 		array  &$selected_ids
 		): void {
-			$action = (string) ($_POST['_action'] ?? '');
+			$action = Ut::text(($_POST['_action'] ?? ''));
 
 			match (true) {
 				$action === self::ACTION_ADD       => self::process_add($engine),
@@ -178,7 +183,7 @@ final class UserUsersAdmin
 		// pass-through from previous step
 		if (!empty($_REQUEST['ids']))
 		{
-			foreach (explode('-', (string) $_REQUEST['ids']) as $id)
+			foreach (explode('-', Ut::text($_REQUEST['ids'])) as $id)
 			{
 				$id = trim($id);
 
@@ -194,7 +199,7 @@ final class UserUsersAdmin
 		{
 			foreach ($_POST['id'] as $val)
 			{
-				$val = (string) $val;
+				$val = Ut::text($val);
 
 				if ($val !== '' && !in_array($val, $set, true))
 				{
@@ -208,9 +213,9 @@ final class UserUsersAdmin
 		{
 			$set = [];
 
-			foreach (($_POST['id'] ?? []) as $val)
+			foreach (Ut::array($_POST['id'] ?? []) as $val)
 			{
-				$val = (string) $val;
+				$val = Ut::text($val);
 
 				if ($val !== '')
 				{
@@ -309,15 +314,15 @@ final class UserUsersAdmin
 
 	private static function process_add(Wacko $engine): void
 	{
-		$user_name     = $engine->sanitize_username($_POST['user_name'] ?? '');
-		$real_name     = (string) $engine->sanitize_text_field($_POST['realname'] ?? '', true);
+		$user_name     = $engine->sanitize_username(Ut::text($_POST['user_name'] ?? ''));
+		$real_name     = (string) $engine->sanitize_text_field(Ut::text($_POST['realname'] ?? ''), true);
 		$email         = Ut::strip_spaces($_POST['email'] ?? '');
-		$password      = (string) ($_POST['password'] ?? '');
-		$conf_password = (string) ($_POST['conf_password'] ?? '');
-		$user_lang     = $engine->validate_language($_POST['user_lang'] ?? '');
-		$notify_signup = (int) ($_POST['notify_signup'] ?? 0);
+		$password      = Ut::text(($_POST['password'] ?? ''));
+		$conf_password = Ut::text(($_POST['conf_password'] ?? ''));
+		$user_lang     = $engine->validate_language(Ut::nullable_text($_POST['user_lang'] ?? ''));
+		$notify_signup = Ut::integer(($_POST['notify_signup'] ?? 0));
 		$verify_email  = (bool) ($_POST['verify_email'] ?? 0);
-		$enabled       = (int) ($_POST['enabled'] ?? 0);
+		$enabled       = Ut::integer(($_POST['enabled'] ?? 0));
 
 		$error = self::validate_new_credentials(
 			$engine, $user_name, $email, $password, $conf_password,
@@ -350,7 +355,7 @@ final class UserUsersAdmin
 			'SELECT user_id FROM ' . $prefix . 'user '
 			. 'WHERE user_name = ' . $db->q($user_name) . ' LIMIT 1'
 			);
-		$new_id  = (int) ($new_row['user_id'] ?? 0);
+		$new_id  = Ut::integer(($new_row['user_id'] ?? 0));
 
 		$db->sql_query(
 			'INSERT INTO ' . $prefix . 'user_setting ('
@@ -429,13 +434,13 @@ final class UserUsersAdmin
 			return;
 		}
 
-		$user_name     = $engine->sanitize_username($_POST['user_name'] ?? '');
-		$real_name     = (string) $engine->sanitize_text_field($_POST['realname'] ?? '', true);
+		$user_name     = $engine->sanitize_username(Ut::text($_POST['user_name'] ?? ''));
+		$real_name     = (string) $engine->sanitize_text_field(Ut::text($_POST['realname'] ?? ''), true);
 		$email         = Ut::strip_spaces($_POST['email'] ?? '');
-		$user_lang     = $engine->validate_language($_POST['user_lang'] ?? '');
-		$theme         = $engine->validate_theme($_POST['theme'] ?? '');
-		$enabled       = (int) ($_POST['enabled'] ?? 0);
-		$account_status= (int) ($_POST['account_status'] ?? 0);
+		$user_lang     = $engine->validate_language(Ut::nullable_text($_POST['user_lang'] ?? ''));
+		$theme         = $engine->validate_theme(Ut::text($_POST['theme'] ?? ''));
+		$enabled       = Ut::integer(($_POST['enabled'] ?? 0));
+		$account_status= Ut::integer(($_POST['account_status'] ?? 0));
 
 		$error = self::validate_new_credentials(
 			$engine, $user_name, $email, '', '',
@@ -500,13 +505,13 @@ final class UserUsersAdmin
 			return;
 		}
 
-		$password      = (string) ($_POST['password'] ?? '');
-		$conf_password = (string) ($_POST['conf_password'] ?? '');
+		$password      = Ut::text(($_POST['password'] ?? ''));
+		$conf_password = Ut::text(($_POST['conf_password'] ?? ''));
 
 		$error = self::validate_new_credentials(
 			$engine,
-			user_name: $user['user_name'],
-			email: $user['email'],
+			user_name: Ut::text($user['user_name']),
+			email: Ut::text($user['email']),
 			password: $password,
 			conf_password: $conf_password,
 			check_username: false,
@@ -564,8 +569,8 @@ final class UserUsersAdmin
 	{
 		if ($user)
 		{
-			$engine->approve_user($user, $user['account_status']);
-			$engine->add_user_page($user['user_name'], $user['user_lang']);
+			$engine->approve_user($user, Ut::integer($user['account_status']));
+			$engine->add_user_page(Ut::text($user['user_name']), Ut::nullable_text($user['user_lang']));
 		}
 	}
 
@@ -612,7 +617,7 @@ final class UserUsersAdmin
 					);
 			}
 
-			$user_space = $db->users_page . '/' . $user_name;
+			$user_space = $db->users_page . '/' . Ut::text($user_name);
 
 			$engine->remove_referrers				($user_space, true);
 			$engine->remove_links					($user_space, true);
@@ -649,12 +654,12 @@ final class UserUsersAdmin
 
 	private static function render_create_form(Wacko $engine): void
 	{
-		$user_name     = (string) ($_POST['user_name']     ?? '');
-		$real_name     = (string) ($_POST['realname']      ?? '');
-		$email         = (string) ($_POST['email']         ?? '');
-		$password      = (string) ($_POST['password']      ?? '');
-		$conf_password = (string) ($_POST['conf_password'] ?? '');
-		$user_lang     = (string) ($_POST['user_lang']     ?? $engine->db->language);
+		$user_name     = Ut::text(($_POST['user_name']     ?? ''));
+		$real_name     = Ut::text(($_POST['realname']      ?? ''));
+		$email         = Ut::text(($_POST['email']         ?? ''));
+		$password      = Ut::text(($_POST['password']      ?? ''));
+		$conf_password = Ut::text(($_POST['conf_password'] ?? ''));
+		$user_lang     = Ut::text(($_POST['user_lang']     ?? $engine->db->language));
 		$enabled       = isset($_POST['enabled']);
 		$notify_signup = isset($_POST['notify_signup']);
 		$verify_email  = isset($_POST['verify_email']);
@@ -769,19 +774,19 @@ final class UserUsersAdmin
 		$max        = (int) $engine->db->username_chars_max;
 		$pattern    = $engine::PATTERN['USER_NAME'];
 
-		$user_name  = (string) ($_POST['user_name']      ?? $user['user_name']);
-		$real_name  = (string) ($_POST['realname']       ?? $user['real_name']);
-		$email      = (string) ($_POST['email']          ?? $user['email']);
-		$user_lang  = (string) ($_POST['user_lang']      ?? $user['user_lang']);
-		$theme      = (string) ($_POST['theme']          ?? $user['theme']);
+		$user_name  = Ut::text(($_POST['user_name']      ?? $user['user_name']));
+		$real_name  = Ut::text(($_POST['realname']       ?? $user['real_name']));
+		$email      = Ut::text(($_POST['email']          ?? $user['email']));
+		$user_lang  = Ut::text(($_POST['user_lang']      ?? $user['user_lang']));
+		$theme      = Ut::text(($_POST['theme']          ?? $user['theme']));
 		$enabled    = array_key_exists('enabled', $_POST)
 			? (bool) ($_POST['enabled'] ?? 0)
 			: (bool) $user['enabled'];
-		$acc_status = (int) ($_POST['account_status']    ?? $user['account_status']);
+		$acc_status = Ut::integer(($_POST['account_status']    ?? $user['account_status']));
 
 		echo $engine->form_open(self::ACTION_EDIT);
 		?>
-		<input type="hidden" name="user_id" value="<?php echo (int) $user['user_id']; ?>">
+		<input type="hidden" name="user_id" value="<?php echo Ut::integer($user['user_id']); ?>">
 		<table class="formation lined">
 			<tr>
 				<th class="label">
@@ -890,13 +895,13 @@ final class UserUsersAdmin
 	private static function render_reset_password_form(Wacko $engine, array $user): void
 	{
 		$pwd          = (int) $engine->db->pwd_min_chars;
-		$password     = (string) ($_POST['password']      ?? '');
-		$conf_password= (string) ($_POST['conf_password'] ?? '');
+		$password     = Ut::text(($_POST['password']      ?? ''));
+		$conf_password= Ut::text(($_POST['conf_password'] ?? ''));
 
 		echo '<h2>' . $engine->_t('YouWantChangePassword') . '</h2>';
 		echo $engine->form_open(self::ACTION_RESET_PWD);
 		?>
-		<input type="hidden" name="user_id" value="<?php echo (int) $user['user_id']; ?>">
+		<input type="hidden" name="user_id" value="<?php echo Ut::integer($user['user_id']); ?>">
 		<table class="formation lined">
 			<tr>
 				<th class="label">
@@ -954,9 +959,9 @@ final class UserUsersAdmin
 	{
 		$ids = $selected_ids;
 
-		if ($user && !in_array((string) $user['user_id'], $ids, true))
+		if ($user && !in_array(Ut::text($user['user_id']), $ids, true))
 		{
-			$ids[] = (string) $user['user_id'];
+			$ids[] = Ut::text($user['user_id']);
 		}
 
 		$names = [];
@@ -1018,7 +1023,7 @@ final class UserUsersAdmin
 		echo '<h2>' . Ut::html($user['user_name']) . '</h2>';
 		echo $engine->form_open('get_user');
 		?>
-		<input type="hidden" name="user_id" value="<?php echo (int) $user['user_id']; ?>">
+		<input type="hidden" name="user_id" value="<?php echo Ut::integer($user['user_id']); ?>">
 		<table class="formation lined">
 			<tr>
 				<th class="label"><?php echo $engine->_t('UserName'); ?></th>
@@ -1042,11 +1047,11 @@ final class UserUsersAdmin
 			</tr>
 			<tr>
 				<th class="label"><?php echo $engine->_t('Enabled'); ?></th>
-				<td><?php echo (int) $user['enabled']; ?></td>
+				<td><?php echo Ut::integer($user['enabled']); ?></td>
 			</tr>
 			<tr>
 				<th class="label"><?php echo $engine->_t('AccountStatus'); ?></th>
-				<td><?php echo Ut::html($status[$user['account_status']] ?? ''); ?></td>
+				<td><?php echo Ut::html($status[Ut::text($user['account_status'])] ?? ''); ?></td>
 			</tr>
 			<?php if (!empty($user['email_confirm'])): ?>
 				<tr>
@@ -1079,26 +1084,26 @@ final class UserUsersAdmin
 	 */
 	private static function render_user_list(Wacko $engine, string $module, array $selected_ids): void
 	{
-		$order = (string) ($_GET['order'] ?? '');
+		$order = Ut::text(($_GET['order'] ?? ''));
 
 		// ---- WHERE clause ----
 		// The filters of the list work together: a search for a name and
 		// a state of the account narrow the same list down.
 		$conditions = [];
 
-		if (!empty($_GET['user']) && mb_strlen((string) $_GET['user']) > 2)
+		if (!empty($_GET['user']) && mb_strlen(Ut::text($_GET['user'])) > 2)
 		{
-			$conditions[] = 'u.user_name LIKE ' . $engine->db->q('%' . trim((string) $_GET['user']) . '%');
+			$conditions[] = 'u.user_name LIKE ' . $engine->db->q('%' . trim(Ut::text($_GET['user'])) . '%');
 		}
 
 		if (isset($_GET['account_status']))
 		{
-			$conditions[] = 'u.account_status = ' . (int) $_GET['account_status'];
+			$conditions[] = 'u.account_status = ' . Ut::integer($_GET['account_status']);
 		}
 
 		if (isset($_GET['user_lang']))
 		{
-			$conditions[] = 's.user_lang = ' . $engine->db->q((string) $_GET['user_lang']);
+			$conditions[] = 's.user_lang = ' . $engine->db->q(Ut::text($_GET['user_lang']));
 		}
 
 		$where = $conditions ? 'WHERE ' . implode(' AND ', $conditions) . ' ' : '';
@@ -1119,7 +1124,7 @@ final class UserUsersAdmin
 		// ---- pagination ----
 		$order_pagination = $order !== '' ? ['order' => $order] : [];
 		$pagination       = $engine->pagination(
-			(int) ($count['n'] ?? 0),
+			Ut::integer(($count['n'] ?? 0)),
 			self::PAGE_LIMIT,
 			'p',
 			['mode' => $module] + $order_pagination,
@@ -1150,7 +1155,7 @@ final class UserUsersAdmin
 		<span class="search-box-right">
 			<?php echo $engine->_t('UsersSearch'); ?>:
 			<input type="search" name="user" maxlength="40" size="30"
-				value="<?php echo Ut::html(trim((string) ($_GET['user'] ?? ''))); ?>">
+				value="<?php echo Ut::html(trim(Ut::text(($_GET['user'] ?? '')))); ?>">
 			<button type="submit"><?php echo $engine->_t('SearchButton'); ?></button>
 		</span>
 		<?php
@@ -1224,25 +1229,25 @@ final class UserUsersAdmin
 			<tbody>
 			<?php if ($users): ?>
 				<?php foreach ($users as $n => $row): ?>
-					<?php $checked = in_array((string) $row['user_id'], $selected_ids, true) ? ' checked' : ''; ?>
+					<?php $checked = in_array(Ut::text($row['user_id']), $selected_ids, true) ? ' checked' : ''; ?>
 					<tr>
 						<td class="label">
-							<input type="checkbox" name="id[<?php echo $n; ?>]" value="<?php echo (int) $row['user_id']; ?>"<?php echo $checked; ?>>
+							<input type="checkbox" name="id[<?php echo $n; ?>]" value="<?php echo Ut::integer($row['user_id']); ?>"<?php echo $checked; ?>>
 						</td>
 						<td>
-							<input type="radio" name="user_id" value="<?php echo (int) $row['user_id']; ?>">
+							<input type="radio" name="user_id" value="<?php echo Ut::integer($row['user_id']); ?>">
 						</td>
-						<td><?php echo (int) $row['user_id']; ?></td>
+						<td><?php echo Ut::integer($row['user_id']); ?></td>
 						<td>
 							<a href="<?php echo $engine->href('', '', ['user_id' => $row['user_id']]); ?>">
 								<?php echo Ut::html($row['user_name']); ?>
 							</a>
 						</td>
 						<td><?php echo Ut::html($row['email']); ?></td>
-						<td><?php echo (int) $row['total_pages']; ?></td>
-						<td><?php echo (int) $row['total_comments']; ?></td>
-						<td><?php echo (int) $row['total_revisions']; ?></td>
-						<td><?php echo (int) $row['total_uploads']; ?></td>
+						<td><?php echo Ut::integer($row['total_pages']); ?></td>
+						<td><?php echo Ut::integer($row['total_comments']); ?></td>
+						<td><?php echo Ut::integer($row['total_revisions']); ?></td>
+						<td><?php echo Ut::integer($row['total_uploads']); ?></td>
 						<td>
 							<small>
 								<a href="<?php echo $engine->href('', '', ['user_lang' => $row['user_lang']]); ?>">
@@ -1250,14 +1255,14 @@ final class UserUsersAdmin
 								</a>
 							</small>
 						</td>
-						<td><?php echo (int) $row['enabled']; ?></td>
+						<td><?php echo Ut::integer($row['enabled']); ?></td>
 						<td>
 							<a href="<?php echo $engine->href('', '', ['account_status' => $row['account_status']]); ?>">
-								<?php echo Ut::html($status_array[$row['account_status']] ?? ''); ?>
+								<?php echo Ut::html($status_array[Ut::text($row['account_status'])] ?? ''); ?>
 							</a>
 						</td>
-						<td><small><?php echo Ut::html($engine->sql_time_format($row['signup_time'])); ?></small></td>
-						<td><small><?php echo Ut::html($engine->sql_time_format($row['last_visit'])); ?></small></td>
+						<td><small><?php echo Ut::html($engine->sql_time_format(Ut::text($row['signup_time']))); ?></small></td>
+						<td><small><?php echo Ut::html($engine->sql_time_format(Ut::text($row['last_visit']))); ?></small></td>
 					</tr>
 				<?php endforeach; ?>
 			<?php else: ?>

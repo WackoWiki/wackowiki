@@ -24,6 +24,21 @@ class Http implements ResponseLayer
 	 * response. A code that is not in the table is a mistake of the caller
 	 * and ends the request.
 	 */
+	/**
+	 * The modes of the policy of the referrer.
+	 */
+	private const REFERRER_POLICIES = [
+		0	=> '',
+		1	=> 'no-referrer',
+		2	=> 'no-referrer-when-downgrade',
+		3	=> 'same-origin',
+		4	=> 'origin',
+		5	=> 'strict-origin',
+		6	=> 'origin-when-cross-origin',
+		7	=> 'strict-origin-when-cross-origin',
+		8	=> 'unsafe-url'
+	];
+
 	public const STATUS_TEXT = [
 		100	=> 'Continue',
 		101	=> 'Switching Protocols',
@@ -131,6 +146,13 @@ class Http implements ResponseLayer
 	private int		$output_buffer_level;
 
 	/**
+	 * The cached types of the files of the wiki.
+	 *
+	 * @var array<string, string>|null
+	 */
+	private static ?array $mime_type_cache = null;
+
+	/**
 	 * The response layer of the wiki.
 	 *
 	 * @param Settings   $db The configuration of the wiki.
@@ -202,7 +224,7 @@ class Http implements ResponseLayer
 			// relative addressing
 			if (!preg_match('/^(https?):\/\/([^\\s\"<>]+)$/', $url))
 			{
-				$url = 'https://' . $_SERVER['SERVER_NAME'] . $url;
+				$url = 'https://' . Ut::text($_SERVER['SERVER_NAME'] ?? null) . $url;
 			}
 
 			$this->redirect(str_replace('http://', 'https://', $url));
@@ -352,7 +374,12 @@ class Http implements ResponseLayer
 
 				foreach ($params as $param)
 				{
-					$file	= $this->construct_id($page, $param['method'], $param['query'], $param['cache_lang']);
+					$file	= $this->construct_id(
+						$page,
+						Ut::text($param['method'] ?? null),
+						Ut::text($param['query'] ?? null),
+						Ut::text($param['cache_lang'] ?? null)
+					);
 					$x		= @touch($file, $past); // touching is faster than unlinking
 
 					if ($x)
@@ -442,7 +469,7 @@ class Http implements ResponseLayer
 			return '[' . implode(',', $items) . ']';
 		}
 
-		return (string) $value;
+		return Ut::text($value);
 	}
 
 	private function construct_id(string $page, string $method, string $query, string $lang): string
@@ -488,8 +515,12 @@ class Http implements ResponseLayer
 		if (in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true))
 		{
 			$this->cache_hit = true;
-			$client_etag			= !empty($_SERVER['HTTP_IF_NONE_MATCH'])		? trim($_SERVER['HTTP_IF_NONE_MATCH'])		: null;
-			$client_last_modified	= !empty($_SERVER['HTTP_IF_MODIFIED_SINCE'])	? trim($_SERVER['HTTP_IF_MODIFIED_SINCE'])	: null;
+			$client_etag			= !empty($_SERVER['HTTP_IF_NONE_MATCH'])
+				? trim(Ut::text($_SERVER['HTTP_IF_NONE_MATCH']))
+				: null;
+			$client_last_modified	= !empty($_SERVER['HTTP_IF_MODIFIED_SINCE'])
+				? trim(Ut::text($_SERVER['HTTP_IF_MODIFIED_SINCE']))
+				: null;
 
 			$server_last_modified	= Ut::http_date($mtime);
 			$document_end			= $this->document_end();
@@ -594,6 +625,18 @@ class Http implements ResponseLayer
 	public function is_cacheable_response(): bool
 	{
 		return $this->caching && !$this->is_authenticated();
+	}
+
+	#[\Override]
+	public function request_method(): ?string
+	{
+		return $this->method;
+	}
+
+	#[\Override]
+	public function client_ip(): string
+	{
+		return $this->ip;
 	}
 
 	/**
@@ -832,19 +875,7 @@ class Http implements ResponseLayer
 
 			if ($referrer_policy)
 			{
-				static $policy = [
-					0	=> '',
-					1	=> 'no-referrer',
-					2	=> 'no-referrer-when-downgrade',
-					3	=> 'same-origin',
-					4	=> 'origin',
-					5	=> 'strict-origin',
-					6	=> 'origin-when-cross-origin',
-					7	=> 'strict-origin-when-cross-origin',
-					8	=> 'unsafe-url'
-				];
-
-				$value = $policy[is_numeric($referrer_policy) ? (int) $referrer_policy : 0] ?? '';
+				$value = self::REFERRER_POLICIES[Ut::integer($referrer_policy)] ?? '';
 
 				// A mode that is not known has no policy, an empty header
 				// would only confuse the browser.
@@ -1023,7 +1054,7 @@ class Http implements ResponseLayer
 		foreach (['x-gzip', 'gzip'] as $candidate)
 		{
 			if (isset($_SERVER['HTTP_ACCEPT_ENCODING'])
-				&& str_contains($_SERVER['HTTP_ACCEPT_ENCODING'], $candidate))
+				&& str_contains(Ut::text($_SERVER['HTTP_ACCEPT_ENCODING']), $candidate))
 			{
 				return $candidate;
 			}
@@ -1184,7 +1215,7 @@ class Http implements ResponseLayer
 			hash_update($context, $suffix);
 		}
 
-		hash_update($context, $_SERVER['HTTP_ACCEPT_ENCODING'] ?? '');
+		hash_update($context, Ut::text($_SERVER['HTTP_ACCEPT_ENCODING'] ?? null));
 		hash_update($context, $identifier);
 
 		return hash_final($context);
@@ -1243,7 +1274,7 @@ class Http implements ResponseLayer
 	{
 		if (!headers_sent())
 		{
-			header(($_SERVER['SERVER_PROTOCOL'] ?? 'HTTP/1.1') . ' ' . $code . ' ' . $reason, true, $code);
+			header(Ut::text($_SERVER['SERVER_PROTOCOL'] ?? null, 'HTTP/1.1') . ' ' . $code . ' ' . $reason, true, $code);
 		}
 	}
 
@@ -1369,7 +1400,7 @@ class Http implements ResponseLayer
 			$this->ww_set_response_header('ETag', '"' . $digest . '"');
 
 			$client_etag = !empty($_SERVER['HTTP_IF_NONE_MATCH'])
-				? trim($_SERVER['HTTP_IF_NONE_MATCH'])
+				? trim(Ut::text($_SERVER['HTTP_IF_NONE_MATCH']))
 				: null;
 
 			if ($this->etag_matches($client_etag, $digest))
@@ -1429,6 +1460,7 @@ class Http implements ResponseLayer
 	}
 
 	// negotiate language with user's browser
+	#[\Override]
 	function user_agent_language(): string
 	{
 		$lang = $this->db->language;
@@ -1440,7 +1472,7 @@ class Http implements ResponseLayer
 			// https://www.rfc-editor.org/rfc/rfc9110.html#section-12.5.4
 			preg_match_all('/([[:alpha:]]{1,8})(-([[:alpha:]|-]{1,8}))?' .
 				'(\s*;\s*q\s*=\s*(1\.0{0,3}|0\.\d{0,3}))?\s*(,|$)/',
-					strtolower($_SERVER['HTTP_ACCEPT_LANGUAGE']),
+					strtolower(Ut::text($_SERVER['HTTP_ACCEPT_LANGUAGE'])),
 					$matches, PREG_SET_ORDER);
 
 			$best = 0;
@@ -1630,9 +1662,9 @@ class Http implements ResponseLayer
 			return false;
 		}
 
-		$forwarded_proto = strtolower(trim(explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''))[0]));
-		$forwarded_ssl = strtolower(trim(explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_SSL'] ?? ''))[0]));
-		$forwarded_port = trim(explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_PORT'] ?? ''))[0]);
+		$forwarded_proto = strtolower(trim(explode(',', Ut::text($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? null))[0]));
+		$forwarded_ssl = strtolower(trim(explode(',', Ut::text($_SERVER['HTTP_X_FORWARDED_SSL'] ?? null))[0]));
+		$forwarded_port = trim(explode(',', Ut::text($_SERVER['HTTP_X_FORWARDED_PORT'] ?? null))[0]);
 
 		return $forwarded_proto === 'https'
 			|| $forwarded_ssl === 'on'
@@ -1679,9 +1711,7 @@ class Http implements ResponseLayer
 	 */
 	function mime_types(): array
 	{
-		static $types = null;
-
-		if ($types === null)
+		if (self::$mime_type_cache === null)
 		{
 			$conf_file	= Ut::file_path(CONFIG_DIR, 'mime.types');
 			$cache_file	= Ut::file_path(CACHE_CONFIG_DIR, 'mime.types');
@@ -1726,9 +1756,11 @@ class Http implements ResponseLayer
 				@file_put_contents($cache_file, $text);
 				@chmod($cache_file, CHMOD_FILE);
 			}
+
+			self::$mime_type_cache = $types;
 		}
 
-		return $types;
+		return self::$mime_type_cache;
 	}
 
 	/**
@@ -1899,7 +1931,8 @@ class Http implements ResponseLayer
 		{
 			$this->ww_set_response_header('Last-Modified', Ut::http_date($mtime));
 
-			if (!empty($_SERVER['HTTP_IF_MODIFIED_SINCE']) && strtotime($_SERVER['HTTP_IF_MODIFIED_SINCE']) == $mtime)
+			if (!empty($_SERVER['HTTP_IF_MODIFIED_SINCE'])
+				&& strtotime(Ut::text($_SERVER['HTTP_IF_MODIFIED_SINCE'])) == $mtime)
 			{
 				# Ut::dbg('not modified');
 				$this->add_vary('Accept-Encoding');
@@ -1909,7 +1942,7 @@ class Http implements ResponseLayer
 
 			if (isset($_SERVER['HTTP_RANGE']))
 			{
-				if (!preg_match('@^bytes=(\d*)-(\d*)(,\d*-\d*)*$@', $_SERVER['HTTP_RANGE'], $m)
+				if (!preg_match('@^bytes=(\d*)-(\d*)(,\d*-\d*)*$@', Ut::text($_SERVER['HTTP_RANGE']), $m)
 					|| ($m[1] === '' && $m[2] === '')
 					|| ($m[1] !== '' && $m[2] !== '' && (int) $m[1] > (int) $m[2])
 					|| ($m[1] !== '' && $m[1] > $size)
@@ -2093,7 +2126,7 @@ class Http implements ResponseLayer
 		// the URL of the site.
 		$base = trim($base['path'] ?? '', '/');
 
-		$uri = explode('?', $_SERVER['REQUEST_URI'], 2);
+		$uri = explode('?', Ut::text($_SERVER['REQUEST_URI'] ?? null), 2);
 		$path = rawurldecode($uri[0]); // %xx not yet decoded in REQUEST_URI
 
 		// sanitize uri wacko-style:
@@ -2161,7 +2194,8 @@ class Http implements ResponseLayer
 
 		foreach (['x-gzip', 'gzip'] as $x)
 		{
-			if (isset($_SERVER['HTTP_ACCEPT_ENCODING']) && str_contains($_SERVER['HTTP_ACCEPT_ENCODING'], $x))
+			if (isset($_SERVER['HTTP_ACCEPT_ENCODING'])
+				&& str_contains(Ut::text($_SERVER['HTTP_ACCEPT_ENCODING']), $x))
 			{
 				$body = ob_get_contents();
 

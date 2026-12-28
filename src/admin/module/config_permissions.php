@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Permissions settings								##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['config_permissions'] = [
 		'order'	=> 203,
 		'cat'	=> 'preferences',
@@ -19,8 +24,10 @@ $module['config_permissions'] = [
 
 function admin_config_permissions(Wacko $engine, string $module): void
 {
+	$module_messages = $engine->_t_set($module);
+	$module_title = $module_messages['title'] ?? '';
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo is_string($module_title) ? $module_title : ''; ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('PermissionsSettingsInfo');?>
@@ -32,12 +39,12 @@ function admin_config_permissions(Wacko $engine, string $module): void
 	// update settings
 	if ($action == 'permissions')
 	{
-		$read_acl		= $engine->sanitize_acl_syntax($_POST['default_read_acl']);
-		$write_acl		= $engine->sanitize_acl_syntax($_POST['default_write_acl']);
-		$comment_acl	= $engine->sanitize_acl_syntax($_POST['default_comment_acl']);
-		$create_acl		= $engine->sanitize_acl_syntax($_POST['default_create_acl']);
-		$upload_acl		= $engine->sanitize_acl_syntax($_POST['default_upload_acl']);
-		$rename_acl		= $engine->sanitize_acl_syntax($_POST['rename_global_acl']);
+		$read_acl		= $engine->sanitize_acl_syntax(Ut::text($_POST['default_read_acl'] ?? ''));
+		$write_acl		= $engine->sanitize_acl_syntax(Ut::text($_POST['default_write_acl'] ?? ''));
+		$comment_acl	= $engine->sanitize_acl_syntax(Ut::text($_POST['default_comment_acl'] ?? ''));
+		$create_acl		= $engine->sanitize_acl_syntax(Ut::text($_POST['default_create_acl'] ?? ''));
+		$upload_acl		= $engine->sanitize_acl_syntax(Ut::text($_POST['default_upload_acl'] ?? ''));
+		$rename_acl		= $engine->sanitize_acl_syntax(Ut::text($_POST['rename_global_acl'] ?? ''));
 
 		if ($engine->validate_acl_syntax($read_acl, 'read'))
 		{
@@ -69,12 +76,12 @@ function admin_config_permissions(Wacko $engine, string $module): void
 			$config['rename_global_acl']		= (string) $rename_acl;
 		}
 
-		$config['acl_lock']						= (int) ($_POST['acl_lock'] ?? 0);
-		$config['hide_locked']					= (int) ($_POST['hide_locked'] ?? 0);
-		$config['remove_onlyadmins']			= (int) ($_POST['remove_onlyadmins'] ?? 0);
-		$config['owners_can_remove_comments']	= (int) ($_POST['owners_can_remove_comments'] ?? 0);
-		$config['categories_handler']			= (int) ($_POST['categories_handler'] ?? 0);
-		$config['moders_can_edit']				= (int) $_POST['moders_can_edit'];
+		$config['acl_lock']						= Ut::integer($_POST['acl_lock'] ?? 0);
+		$config['hide_locked']					= Ut::integer($_POST['hide_locked'] ?? 0);
+		$config['remove_onlyadmins']			= Ut::integer($_POST['remove_onlyadmins'] ?? 0);
+		$config['owners_can_remove_comments']	= Ut::integer($_POST['owners_can_remove_comments'] ?? 0);
+		$config['categories_handler']			= Ut::integer($_POST['categories_handler'] ?? 0);
+		$config['moders_can_edit']				= Ut::integer($_POST['moders_can_edit'] ?? 0);
 
 		$engine->db->_set($config);
 

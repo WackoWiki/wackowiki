@@ -48,20 +48,20 @@ write_config_hidden_nodes($config_parameters);
 		{
 			// SHOW reports the numeric server version without the vendor
 			// suffix that SELECT version() adds on PostgreSQL.
-			$db_version		= (string) ($db->load_single('SHOW server_version')['server_version'] ?? '');
+			$db_version		= Ut::text($db->load_single('SHOW server_version')['server_version'] ?? '');
 			$db_type		= 'PostgreSQL';
 			$min_db_version	= DB_MIN_VERSION['pgsql'];
 		}
 		else if (in_array($config['db_driver'], ['sqlite', 'sqlite_pdo']))
 		{
-			$db_version		= (string) ($db->load_single('SELECT sqlite_version() AS version')['version'] ?? '');
+			$db_version		= Ut::text($db->load_single('SELECT sqlite_version() AS version')['version'] ?? '');
 			$db_type			= 'SQLite';
 			$min_db_version		= DB_MIN_VERSION['sqlite'];
 		}
 		else
 		{
 			// get MariaDB / mysql version
-			$_db_version		= (string) ($db->load_single('SELECT version() AS version')['version'] ?? '');
+			$_db_version		= Ut::text($db->load_single('SELECT version() AS version')['version'] ?? '');
 			$db_version			= explode('-', $_db_version, 2)[0];
 			[$db_type, $min_db_version] = installer_database_type($_db_version);
 		}
@@ -205,7 +205,7 @@ write_config_hidden_nodes($config_parameters);
 	$file_permissions_result = true;
 
 	// If the cache directory is writable then we can enable caching as default
-	echo '<input type="hidden" name="config[cache]" value="' . Ut::html((string) (is_writable(CACHE_PAGE_DIR) ? '1' : $config['cache'])) . '">' . "\n";
+	echo '<input type="hidden" name="config[cache]" value="' . Ut::html(Ut::text(is_writable(CACHE_PAGE_DIR) ? '1' : ($config['cache'] ?? ''))) . '">' . "\n";
 	?>
 <h2><?php echo _t('Permissions'); ?></h2>
 <ul class="column-3">

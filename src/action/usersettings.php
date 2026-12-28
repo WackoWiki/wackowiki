@@ -38,7 +38,7 @@ $tabs			= [
 					'navigation'	=> 'UserSettingsNavigation',
 					'extended'		=> 'UserSettingsExtended',
 				];
-$mode			= $_GET[$mod_selector] ?? (@$_POST['_user_menu'] ? 'menu' : '');
+$mode			= Ut::text($_GET[$mod_selector] ?? (@$_POST['_user_menu'] ? 'menu' : ''));
 
 if (!array_key_exists($mode, $tabs))
 {
@@ -54,7 +54,7 @@ $this->hide_article_header	= true;
 // email confirmation
 if (isset($_GET['confirm']))
 {
-	$this->user_email_confirm_check($_GET['confirm']);
+	$this->user_email_confirm_check(Ut::text($_GET['confirm']));
 }
 else if (@$_GET['action'] === 'logout')
 {
@@ -64,11 +64,11 @@ else if (@$_GET['action'] === 'logout')
 else if ($user = $this->get_user())
 {
 	$email_changed	= false;
-	$user			= $this->load_user('', $user['user_id']) ?? [];
+	$user			= $this->load_user('', Ut::integer($user['user_id'])) ?? [];
 	$action			= $_POST['_action'] ?? null;
-	$real_name		= $this->sanitize_text_field(($_POST['real_name'] ?? ''), true);
+	$real_name		= $this->sanitize_text_field(Ut::text(($_POST['real_name'] ?? '')), true);
 	$email			= $_POST['email'] ?? '';
-	$resend_code	= (int) ($_GET['resend_code'] ?? null);
+	$resend_code	= Ut::integer(($_GET['resend_code'] ?? null));
 	$sql			= '';
 
 	$this->set_page_lang($this->user_lang);
@@ -78,7 +78,7 @@ else if ($user = $this->get_user())
 	{
 		$error = '';
 
-		if ($message = $this->validate_email($email, false))
+		if ($message = $this->validate_email(Ut::text($email), false))
 		{
 			$error .= $message;
 		}
@@ -99,8 +99,8 @@ else if ($user = $this->get_user())
 				$this->db->sql_query(
 					'UPDATE ' . $this->prefix . 'user SET ' .
 						'real_name		= ' . $this->db->q(trim($real_name)) . ', ' .
-						'email			= ' . $this->db->q($email) . ' ' .
-					'WHERE user_id = ' . (int) $user['user_id'] . ' ' .
+						'email			= ' . $this->db->q(Ut::nullable_text($email)) . ' ' .
+					'WHERE user_id = ' . Ut::integer($user['user_id']) . ' ' .
 					$this->db->limit());
 
 				// log event
@@ -116,23 +116,23 @@ else if ($user = $this->get_user())
 		'show_comments		= ' . (int) isset($_POST['show_comments']) . ', ' .
 		'show_spaces		= ' . (int) isset($_POST['show_spaces']) . ', ' .
 		'numerate_links		= ' . (int) isset($_POST['numerate_links']) . ', ' .
-		'diff_mode			= ' . (int) $_POST['diff_mode'] . ', ' .
+		'diff_mode			= ' . Ut::integer($_POST['diff_mode']) . ', ' .
 		'dont_redirect		= ' . (int) isset($_POST['dont_redirect']) . ', ' .
 		'show_files			= ' . (int) isset($_POST['show_files']) . ', ' .
 		'hide_lastsession	= ' . (int) isset($_POST['hide_lastsession']) . ', ' .
 		'validate_ip		= ' . (int) isset($_POST['validate_ip']) . ', ' .
 		'noid_pubs			= ' . (int) isset($_POST['noid_pubs']) . ', ' .
-		'session_length		= ' . (int) @$_POST['session_length'] . ' '; // @ to normalize possible discrepancy
+		'session_length		= ' . Ut::integer(@$_POST['session_length']) . ' '; // @ to normalize possible discrepancy
 	}
 	else if ($action == 'user_settings_navigation')
 	{
 		// the mode of the rails: 0 = automatic, 1 = outside, 2 = inside
 		$mode_map = ['auto' => 0, 'outside' => 1, 'inside' => 2];
 		$rail_mode = $_POST['sticky_rail_mode'] ?? 0;
-		$rail_mode = $mode_map[$rail_mode] ?? (int) $rail_mode;
+		$rail_mode = $mode_map[Ut::text($rail_mode)] ?? Ut::integer($rail_mode);
 		$rail_mode = max(0, min(2, (int) $rail_mode));
 
-		$neighbours = (int) ($_POST['sticky_toc_neighbours'] ?? 5);
+		$neighbours = Ut::integer(($_POST['sticky_toc_neighbours'] ?? 5));
 		$neighbours = max(0, min(50, $neighbours));
 
 		$sql =
@@ -150,8 +150,21 @@ else if ($user = $this->get_user())
 	else if ($action == 'user_settings_editor')
 	{
 		// the data is passed as a JSON string
-		$toolbar		= json_decode((string) ($_POST['wikiedit_toolbar'] ?? ''), true);
-		[$toolbar, ]	= $this->validate_toolbar(is_array($toolbar)? $toolbar : []);
+		$toolbar_data	= json_decode(Ut::text(($_POST['wikiedit_toolbar'] ?? '')), true);
+		$toolbar_input	= [];
+
+		if (is_array($toolbar_data))
+		{
+			foreach ($toolbar_data as $toolbar_item)
+			{
+				if (is_string($toolbar_item))
+				{
+					$toolbar_input[] = $toolbar_item;
+				}
+			}
+		}
+
+		[$toolbar, ]	= $this->validate_toolbar($toolbar_input);
 		$toolbar		= json_encode($toolbar) ?: '';
 
 		$sql =
@@ -159,7 +172,7 @@ else if ($user = $this->get_user())
 		'autocomplete		= ' . (int) isset($_POST['autocomplete']) . ', ' .
 		'wikiedit_toolbar	= ' . $this->db->q($toolbar) . ', ' .
 		'autosave_draft		= ' . (int) isset($_POST['autosave_draft']) . ', ' .
-		'editor_height		= ' . (int) ($_POST['editor_height'] ?? 400) . ', ' .
+		'editor_height		= ' . Ut::integer(($_POST['editor_height'] ?? 400)) . ', ' .
 		'syntax_highlighting = ' . (int) isset($_POST['syntax_highlighting']) . ', ' .
 		'zenmode			= ' . (int) isset($_POST['zenmode']) . ', ' .
 		'widescreen_mode 	= ' . (int) isset($_POST['widescreen_mode']) . ', ' .
@@ -171,27 +184,27 @@ else if ($user = $this->get_user())
 		'send_watchmail		= ' . (int) isset($_POST['send_watchmail']) . ', ' .
 		'allow_intercom		= ' . (int) isset($_POST['allow_intercom']) . ', ' .
 		'notify_minor_edit	= ' . (int) isset($_POST['notify_minor_edit']) . ', ' .
-		'notify_page		= ' . (int) @$_POST['notify_page'] . ', ' .		// @ to notify possible discrepancy
-		'notify_comment		= ' . (int) @$_POST['notify_comment'] . ', ' .	// @ to notify possible discrepancy
+		'notify_page		= ' . Ut::integer(@$_POST['notify_page']) . ', ' .		// @ to notify possible discrepancy
+		'notify_comment		= ' . Ut::integer(@$_POST['notify_comment']) . ', ' .	// @ to notify possible discrepancy
 		'allow_massemail	= ' . (int) isset($_POST['allow_massemail']) . ' ';
 	}
 	else if ($action == 'user_settings_general')
 	{
-		$user_lang	= $this->validate_language($_POST['user_lang']);
-		$theme		= $this->validate_theme($_POST['theme']);
-		$timezone	= $this->validate_timezone($_POST['timezone']);
+		$user_lang	= $this->validate_language(Ut::nullable_text($_POST['user_lang']));
+		$theme		= $this->validate_theme(Ut::text($_POST['theme']));
+		$timezone	= $this->validate_timezone(Ut::text($_POST['timezone']));
 		$preference = $_POST['date_preference'];
 
 		$sql =
 		'user_lang			= ' . $this->db->q($user_lang) . ', ' .
 		'theme				= ' . $this->db->q($theme) . ', ' .
-		'color_scheme		= ' . (int) $_POST['color_scheme'] . ', ' .
+		'color_scheme		= ' . Ut::integer($_POST['color_scheme']) . ', ' .
 		'timezone			= ' . $this->db->q($timezone) . ', ' .
-		'date_preference	= ' . $this->db->q($preference) . ', ' .
-		'sorting_comments	= ' . (int) $_POST['sorting_comments'] . ', ' .
-		'comments_offset	= ' . (int) $_POST['comments_offset'] . ', ' .
-		'menu_items			= ' . (int) $_POST['menu_items'] . ', ' .
-		'list_count			= ' . (int) $_POST['list_count'] . ' ';
+		'date_preference	= ' . $this->db->q(Ut::nullable_text($preference)) . ', ' .
+		'sorting_comments	= ' . Ut::integer($_POST['sorting_comments']) . ', ' .
+		'comments_offset	= ' . Ut::integer($_POST['comments_offset']) . ', ' .
+		'menu_items			= ' . Ut::integer($_POST['menu_items']) . ', ' .
+		'list_count			= ' . Ut::integer($_POST['list_count']) . ' ';
 	}
 
 	if ($sql)
@@ -200,7 +213,7 @@ else if ($user = $this->get_user())
 		$this->db->sql_query(
 			'UPDATE ' . $this->prefix . 'user_setting SET ' .
 				$sql .
-			'WHERE user_id = ' . (int) $user['user_id'] . ' ' .
+			'WHERE user_id = ' . Ut::integer($user['user_id']) . ' ' .
 			$this->db->limit());
 
 		// log event
@@ -221,17 +234,17 @@ else if ($user = $this->get_user())
 	// reload user data
 	if ($sql || $resend_code)
 	{
-		$user = $this->load_user('', $user['user_id']) ?? [];
+		$user = $this->load_user('', Ut::integer($user['user_id'])) ?? [];
 		$this->set_user($user);
 		// the date pattern of the visitor follows the preference that the
 		// visitor has stored (the form of the general tab may change it)
-		$preference = (string) ($user['date_preference'] ?? '');
+		$preference = Ut::text(($user['date_preference'] ?? ''));
 		$this->sess->date_pattern[$this->user_lang] = $this->available_date_formats()[$preference] ?? $this->db->date_format;
 
 		// The language of the visitor: the form of the general tab carries it,
 		// the other tabs do not. The message is shown in the language of the
 		// visitor when the form does not carry one.
-		$this->set_message($this->_t('UserSettingsStored', (string) ($_POST['user_lang'] ?? '')), 'success');
+		$this->set_message($this->_t('UserSettingsStored', Ut::text(($_POST['user_lang'] ?? ''))), 'success');
 
 		// forward
 		if ($action == 'user_settings_extended')
@@ -321,16 +334,16 @@ else if ($user = $this->get_user())
 
 		// the settings of the visitor, the settings of the wiki when the
 		// visitor has none of them
-		$tpl->rails			= (int) ($user['sticky_rails'] ?? $this->db->sticky_rails ?? 0);
-		$tpl->railmode		= (int) ($user['sticky_rail_mode'] ?? $this->db->sticky_rail_mode ?? 0);
-		$tpl->toc			= (int) ($user['sticky_toc'] ?? $this->db->sticky_toc ?? 1);
-		$tpl->tree			= (int) ($user['sticky_tree'] ?? $this->db->sticky_tree ?? 1);
-		$tpl->neighbours	= (int) ($user['sticky_toc_neighbours'] ?? $this->db->sticky_toc_neighbours ?? 5);
-		$tpl->toccomments	= (int) ($user['sticky_toc_comments'] ?? $this->db->sticky_toc_comments ?? 1);
-		$tpl->parent		= (int) ($user['sticky_tree_parent'] ?? $this->db->sticky_tree_parent ?? 1);
-		$tpl->siblings		= (int) ($user['sticky_tree_siblings'] ?? $this->db->sticky_tree_siblings ?? 1);
-		$tpl->children		= (int) ($user['sticky_tree_children'] ?? $this->db->sticky_tree_children ?? 1);
-		$tpl->ancestors		= (int) ($user['sticky_tree_ancestors'] ?? $this->db->sticky_tree_ancestors ?? 0);
+		$tpl->rails			= Ut::integer(($user['sticky_rails'] ?? $this->db->sticky_rails ?? 0));
+		$tpl->railmode		= Ut::integer(($user['sticky_rail_mode'] ?? $this->db->sticky_rail_mode ?? 0));
+		$tpl->toc			= Ut::integer(($user['sticky_toc'] ?? $this->db->sticky_toc ?? 1));
+		$tpl->tree			= Ut::integer(($user['sticky_tree'] ?? $this->db->sticky_tree ?? 1));
+		$tpl->neighbours	= Ut::integer(($user['sticky_toc_neighbours'] ?? $this->db->sticky_toc_neighbours ?? 5));
+		$tpl->toccomments	= Ut::integer(($user['sticky_toc_comments'] ?? $this->db->sticky_toc_comments ?? 1));
+		$tpl->parent		= Ut::integer(($user['sticky_tree_parent'] ?? $this->db->sticky_tree_parent ?? 1));
+		$tpl->siblings		= Ut::integer(($user['sticky_tree_siblings'] ?? $this->db->sticky_tree_siblings ?? 1));
+		$tpl->children		= Ut::integer(($user['sticky_tree_children'] ?? $this->db->sticky_tree_children ?? 1));
+		$tpl->ancestors		= Ut::integer(($user['sticky_tree_ancestors'] ?? $this->db->sticky_tree_ancestors ?? 0));
 
 		$tpl->leave(); // nav_
 	}
@@ -375,11 +388,11 @@ else if ($user = $this->get_user())
 		$code = $this->db->load_single(
 			'SELECT email_confirm ' .
 			'FROM ' . $this->prefix . 'user ' .
-			'WHERE user_id = ' . (int) $user['user_id'] . ' ' .
+			'WHERE user_id = ' . Ut::integer($user['user_id']) . ' ' .
 			'LIMIT 1') ?? [];
 
 		$tpl->user			= $user; // array
-		$tpl->userlink		= $this->user_link($user['user_name'], true, false);
+		$tpl->userlink		= $this->user_link(Ut::nullable_text($user['user_name']), true, false);
 		$tpl->realname		= $user['real_name'];
 		$tpl->href			= $this->href('', $this->db->password_page);
 		$tpl->email			= $user['email'];
@@ -401,7 +414,7 @@ else if ($user = $this->get_user())
 		}
 
 		$user_lang			= $user['user_lang'] ?: $this->db->language;
-		$tpl->lang			= $this->show_select_lang('user_lang', $user_lang, false);
+		$tpl->lang			= $this->show_select_lang('user_lang', Ut::text($user_lang), false);
 
 		$a_theme		= $user['theme'] ?: $this->db->theme;
 		$themes			= $this->available_themes();
@@ -441,18 +454,18 @@ else if ($user = $this->get_user())
 		$tpl->logout		= $this->href('', '', ['action' => 'logout']);
 
 		$percentage			= 0 . '%';
-		$upload_quota		= $this->upload_quota($user['user_id']);
+		$upload_quota		= $this->upload_quota(Ut::integer($user['user_id']));
 
 		if ($this->db->upload_quota_per_user)
 		{
 			$tpl->percentage = ' (' . round(($upload_quota / (($this->db->upload_quota_per_user) / 100)) ) . '%)';
 		}
 
-		$tpl->userpage		= $this->href('', ($this->db->users_page . '/' . $user['user_name']));
+		$tpl->userpage		= $this->href('', ($this->db->users_page . '/' . Ut::text($user['user_name'])));
 		$tpl->quota			= $this->factor_multiples($upload_quota, 'binary', true, true);
-		$tpl->pages			= $this->href('', $this->db->users_page, 'profile=' . $user['user_name'], false, 'pages');
-		$tpl->comments		= $this->href('', $this->db->users_page, 'profile=' . $user['user_name'], false, 'comments');
-		$tpl->uploads		= $this->href('', $this->db->users_page, 'profile=' . $user['user_name'], false, 'uploads');
+		$tpl->pages			= $this->href('', $this->db->users_page, 'profile=' . Ut::text($user['user_name']), false, 'pages');
+		$tpl->comments		= $this->href('', $this->db->users_page, 'profile=' . Ut::text($user['user_name']), false, 'comments');
+		$tpl->uploads		= $this->href('', $this->db->users_page, 'profile=' . Ut::text($user['user_name']), false, 'uploads');
 
 		$tpl->leave();
 	}

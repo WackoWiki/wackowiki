@@ -40,7 +40,8 @@ if ($help)
 	return;
 }
 
-$tag = $page ? $this->unwrap_link($page) : (string) $this->tag;
+$page = is_string($page) ? $page : '';
+$tag = $page ? $this->unwrap_link($page) : $this->tag;
 
 if (!$nomark)
 {
@@ -50,7 +51,9 @@ if (!$nomark)
 
 // The size of the list is the size of the wiki when the visitor does not ask
 // for a size of his own.
-$max = $max !== null ? (int) $max : null;
+$max = $max !== null
+	? (is_int($max) ? $max : (is_numeric($max) ? (int) $max : null))
+	: null;
 
 $linked	= $this->load_pages_linking($tag, '', $max);
 
@@ -62,9 +65,15 @@ if ($linked)
 
 	foreach ($pages as $page)
 	{
-		$page_ids[] = (int) $page['page_id'];
+		$page_id_value = $page['page_id'] ?? 0;
+		$page_id = is_int($page_id_value)
+			? $page_id_value
+			: (is_string($page_id_value) && is_numeric($page_id_value) ? (int) $page_id_value : 0);
+		$page_tag = is_string($page['tag'] ?? null) ? $page['tag'] : '';
 
-		$this->page_id_cache[$page['tag']] = $page['page_id'];
+		$page_ids[] = $page_id;
+
+		$this->page_id_cache[$page_tag] = $page_id;
 		$this->cache_page($page, true);
 	}
 
@@ -74,22 +83,31 @@ if ($linked)
 	$anchor = 'a-' . $this->get_page_id($tag);
 
 	// display navigation
+	$offset = is_int($pagination['offset'] ?? null) ? $pagination['offset'] : 0;
+
 	$tpl->pagination_text	= $pagination['text'];
-	$tpl->offset			= $pagination['offset'] + 1;
+	$tpl->offset			= $offset + 1;
 
 	foreach ($pages as $page)
 	{
-		if ($page['tag'])
+		$page_id_value = $page['page_id'] ?? 0;
+		$page_id = is_int($page_id_value)
+			? $page_id_value
+			: (is_string($page_id_value) && is_numeric($page_id_value) ? (int) $page_id_value : 0);
+		$page_tag = is_string($page['tag'] ?? null) ? $page['tag'] : '';
+		$page_title = is_string($page['title'] ?? null) ? $page['title'] : '';
+
+		if ($page_tag)
 		{
-			if (!$this->db->hide_locked || $this->has_access('read', $page['page_id']))
+			if (!$this->db->hide_locked || $this->has_access('read', $page_id))
 			{
 				if ($title)
 				{
-					$link = $this->link('/' . $page['tag'] . '#' . $anchor, '', $page['title']);
+					$link = $this->link('/' . $page_tag . '#' . $anchor, '', $page_title);
 				}
 				else
 				{
-					$link = $this->link('/' . $page['tag'] . '#' . $anchor, '', $page['tag'], $page['title']);
+					$link = $this->link('/' . $page_tag . '#' . $anchor, '', $page_tag, $page_title);
 				}
 
 				if (mb_strpos($link, 'span class="missingpage"') === false)

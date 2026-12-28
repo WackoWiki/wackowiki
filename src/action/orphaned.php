@@ -26,7 +26,7 @@ Options:
 	[max=Number]
 EOD;
 
-$load_orphaned_pages = function ($tag, $limit, $deleted = false)
+$load_orphaned_pages = function (string $tag, ?int $limit, bool $deleted = false)
 {
 	$pagination	= $this->pagination(0, $limit);
 	$orphaned	= [];
@@ -52,7 +52,11 @@ $load_orphaned_pages = function ($tag, $limit, $deleted = false)
 		$selector
 		, true))
 	{
-		$pagination = $this->pagination($count['n'], $limit);
+		$total = $count['n'] ?? 0;
+		$total = is_int($total)
+			? $total
+			: (is_string($total) && is_numeric($total) ? (int) $total : 0);
+		$pagination = $this->pagination($total, $limit);
 
 		$orphaned = $this->db->load_all(
 			'SELECT DISTINCT page_id, owner_id, tag, title ' .
@@ -75,6 +79,10 @@ if ($help)
 	return;
 }
 
+$page = is_string($page) ? $page : '';
+$max = $max !== null
+	? (is_int($max) ? $max : (is_numeric($max) ? (int) $max : null))
+	: null;
 $tag	= $page ? $this->unwrap_link($page) : $this->tag;
 
 $user	= $this->get_user();
@@ -87,9 +95,15 @@ if ($pages)
 
 	foreach ($pages as $page)
 	{
-		$page_ids[] = (int) $page['page_id'];
+		$page_id_value = $page['page_id'] ?? 0;
+		$page_id = is_int($page_id_value)
+			? $page_id_value
+			: (is_string($page_id_value) && is_numeric($page_id_value) ? (int) $page_id_value : 0);
+		$page_tag = is_string($page['tag'] ?? null) ? $page['tag'] : '';
 
-		$this->page_id_cache[$page['tag']] = $page['page_id'];
+		$page_ids[] = $page_id;
+
+		$this->page_id_cache[$page_tag] = $page_id;
 		$this->cache_page($page, true);
 	}
 
@@ -101,9 +115,15 @@ if ($pages)
 
 	foreach ($pages as $page)
 	{
-		if (!$this->db->hide_locked || $this->has_access('read', $page['page_id']))
+		$page_id_value = $page['page_id'] ?? 0;
+		$page_id = is_int($page_id_value)
+			? $page_id_value
+			: (is_string($page_id_value) && is_numeric($page_id_value) ? (int) $page_id_value : 0);
+		$page_tag = is_string($page['tag'] ?? null) ? $page['tag'] : '';
+
+		if (!$this->db->hide_locked || $this->has_access('read', $page_id))
 		{
-			$tpl->l_link = $this->link('/' . $page['tag'], '', '', '', false);
+			$tpl->l_link = $this->link('/' . $page_tag, '', '', '', false);
 		}
 	}
 }

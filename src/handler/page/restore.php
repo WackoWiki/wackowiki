@@ -18,8 +18,8 @@ $param = [];
 if ($this->db->store_deleted_pages
 	&& $this->is_admin())
 {
-	$page_id		= $this->page['page_id'];
-	$revision_id	= (int) ($_POST['revision_id'] ?? null);
+	$page_id		= Ut::integer($this->page['page_id'] ?? 0);
+	$revision_id	= Ut::integer($_POST['revision_id'] ?? 0);
 	$message		= '';
 
 	if ($revision_id)

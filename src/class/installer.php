@@ -60,13 +60,11 @@ class Installer
 			$lines		= file(SETUP_LOCK);
 			$lock_pw	= is_array($lines) ? trim($lines[0] ?? '') : '';
 
-			if (isset($_POST['config']['auth']))
-			{
-				$auth_token = $_POST['config']['auth'];
-			}
+			$config_post = Ut::array($_POST['config'] ?? null);
+			$auth_token = Ut::text($config_post['auth'] ?? '');
 
 			// Check for auth token
-			if (!empty($auth_token))
+			if ($auth_token !== '')
 			{
 				if (validate_token($auth_token, $lock_pw))
 				{
@@ -94,7 +92,7 @@ class Installer
 			}
 		}
 
-		$install_action = trim((string) ($_REQUEST['installAction'] ?? ''));
+		$install_action = trim(Ut::text($_REQUEST['installAction'] ?? ''));
 
 		// call installer
 		if (!$logged_in)

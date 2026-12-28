@@ -52,11 +52,12 @@ else
 {
 	$tpl->enter('embed_');
 
-	$tpl->url		= $url;
-	$tpl->width		= (int) $width;
-	$tpl->height	= (int) $height;
+	$tpl->url		= Ut::text($url);
+	$tpl->width		= Ut::integer($width);
+	$tpl->height	= Ut::integer($height);
+	$align			= Ut::text($align);
 
-	if (in_array($align, ['left', 'center', 'right']))
+	if (in_array($align, ['left', 'center', 'right'], true))
 	{
 		$tpl->align = ' class="media-' . $align . '"';
 	}

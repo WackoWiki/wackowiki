@@ -47,6 +47,13 @@ $page		??= '';
 $system		??= 1;
 $title		??= 0;
 
+$lang		= Ut::text($lang);
+$letter	= Ut::text($letter);
+$max		= $max !== null ? Ut::integer($max) : null;
+$page		= Ut::text($page);
+$system	= Ut::flag($system);
+$title	= Ut::integer($title);
+
 if ($help)
 {
 	$tpl->help	= $this->help($info, 'pageindex');
@@ -57,19 +64,19 @@ $system
 	? $user_id		= null
 	: $user_id		= $this->db->system_user_id;
 
-if ($lang && !$this->known_language($lang))
+if ($lang && !$this->known_language(Ut::nullable_text($lang)))
 {
 	$lang = '';
 	#$this->set_message($this->_t('FilterLangNotAvailable'));
 }
 
-$tag		= $this->unwrap_link($page);
-$title		= (int) $title;
+$tag		= $this->unwrap_link(Ut::text($page));
+$title		= Ut::integer($title);
 $_alnum		= '/' . Wacko::PATTERN['ALPHANUM'] . '/uS';
 
 $get_letter	= function ($ch) use (&$_alnum) // hope "it" will cache compiled regex
 {
-	$ch = mb_strtoupper(mb_substr($ch, 0, 1));
+	$ch = mb_strtoupper(mb_substr(Ut::text($ch), 0, 1));
 
 	if ($ch !== '' && !preg_match($_alnum, $ch))
 	{
@@ -90,8 +97,8 @@ if (!isset($letters)
 	|| $this->sess->pi_title	!= $title
 	|| time() > $this->sess->pi_time)
 {
-	$this->sess->pi_for		= $page;
-	$this->sess->pi_lang	= $lang;
+	$this->sess->pi_for		= Ut::text($page);
+	$this->sess->pi_lang	= Ut::text($lang);
 	$this->sess->pi_title	= $title;
 	$this->sess->pi_time	= time() + 600;
 
@@ -107,7 +114,7 @@ if (!isset($letters)
 				? 'AND owner_id <> ' . (int) $user_id . ' '
 				: '') .
 			($lang
-				? 'AND page_lang = ' . $this->db->q($lang) . ' '
+				? 'AND page_lang = ' . $this->db->q(Ut::nullable_text($lang)) . ' '
 				: '') .
 		'ORDER BY ' .
 			($title
@@ -147,7 +154,7 @@ $selector =
 			? 'AND owner_id <> ' . (int) $user_id . ' '
 			: '') .
 		($lang
-			? 'AND page_lang = ' . $this->db->q($lang) . ' '
+			? 'AND page_lang = ' . $this->db->q(Ut::nullable_text($lang)) . ' '
 			: '') .
 		($letter !== ''
 			? 'AND ' .
@@ -165,7 +172,7 @@ $count = $this->db->load_single(
 
 if (!$count) return;
 
-$pagination = $this->pagination($count['n'], $max, 'p', ($letter !== ''? ['letter' => $letter] : []));
+$pagination = $this->pagination(Ut::integer($count['n']), $max, 'p', ($letter !== ''? ['letter' => $letter] : []));
 
 // collect data for index
 $pages_to_display	= [];
@@ -179,9 +186,9 @@ if ($pages = $this->db->load_all(
 {
 	foreach ($pages as $page)
 	{
-		$page_ids[] = (int) $page['page_id'];
+		$page_ids[] = Ut::integer($page['page_id']);
 
-		$this->page_id_cache[$page['tag']] = $page['page_id'];
+		$this->page_id_cache[Ut::text($page['tag'])] = Ut::integer($page['page_id']);
 		$this->cache_page($page, true);
 	}
 
@@ -190,7 +197,7 @@ if ($pages = $this->db->load_all(
 
 	foreach ($pages as $page)
 	{
-		if (!$this->db->hide_locked || $this->has_access('read', $page['page_id']))
+		if (!$this->db->hide_locked || $this->has_access('read', Ut::integer($page['page_id'])))
 		{
 			if (($ch = $get_letter($title ? $page['title'] : $page['tag'])) !== '')
 			{
@@ -199,7 +206,7 @@ if ($pages = $this->db->load_all(
 					$letters[$ch] = 1;
 				}
 
-				$pages_to_display[$page['page_id']] = $page;
+				$pages_to_display[Ut::text($page['page_id'])] = $page;
 			}
 		}
 	}
@@ -252,10 +259,10 @@ foreach ($pages_to_display as $page)
 
 	if ($title)
 	{
-		$tpl->page_l_link = $this->link('/' . $page['tag'], '', $page['title'], '', false, true, false);
+		$tpl->page_l_link = $this->link('/' . Ut::text($page['tag']), '', Ut::text($page['title']), '', false, true, false);
 	}
 	else
 	{
-		$tpl->page_l_link = $this->link('/' . $page['tag'], '', $page['tag'], $page['title'], false, true, false);
+		$tpl->page_l_link = $this->link('/' . Ut::text($page['tag']), '', Ut::text($page['tag']), Ut::text($page['title']), false, true, false);
 	}
 }

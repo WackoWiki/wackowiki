@@ -37,6 +37,13 @@ $revision_id	??= null;
 $track			??= 0;
 // notoc=1 gets processed via regex in Paragrafica class
 
+$first_anchor	= Ut::text($first_anchor);
+$last_anchor	= Ut::text($last_anchor);
+$nomark			= Ut::integer($nomark);
+$nowarning		= Ut::integer($nowarning);
+$revision_id	= $revision_id !== null ? Ut::integer($revision_id) : null;
+$track			= Ut::flag($track);
+
 if ($help)
 {
 	$tpl->help	= $this->help($info, 'include');
@@ -48,7 +55,7 @@ if (!isset($page))
 	return;
 }
 
-$tag = $this->unwrap_link($page);
+$tag = $this->unwrap_link(Ut::text($page));
 
 if ($track && $this->link_tracking())
 {
@@ -86,12 +93,12 @@ else
 	{
 		if (!empty($inc_page['body_r']))
 		{
-			$body = (string) $inc_page['body_r'];
+			$body = Ut::text($inc_page['body_r']);
 		}
 		else
 		{
 			// recompile body, build HTML body
-			$body = $this->compile_body((string) $inc_page['body'], 0, false, false) ?? '';
+			$body = $this->compile_body(Ut::text($inc_page['body']), 0, false, false) ?? '';
 		}
 
 		// cleaning up
@@ -111,25 +118,25 @@ else
 
 			if ($this->page['page_lang'] != $inc_page['page_lang'])
 			{
-				$tpl->mark_lang	= ' lang="' . $inc_page['page_lang'] . '"';
-				$tpl->mark_dir	= ' dir="' . $this->get_direction($inc_page['page_lang']) . '"';
+				$tpl->mark_lang	= ' lang="' . Ut::text($inc_page['page_lang']) . '"';
+				$tpl->mark_dir	= ' dir="' . $this->get_direction(Ut::text($inc_page['page_lang'])) . '"';
 			}
 
 			$tpl->emark		= true;
 
 			// show page link
-			$tpl->nav_link = $this->link('/' . $inc_page['tag']);
+			$tpl->nav_link = $this->link('/' . Ut::text($inc_page['tag']));
 
 			// show edit link
 			if ($this->has_access('write', $page_id))
 			{
-				$tpl->nav_edit_href = $this->href('edit', $inc_page['tag']);
+				$tpl->nav_edit_href = $this->href('edit', Ut::nullable_text($inc_page['tag']));
 			}
 		}
 
 		// body
 		$this->stop_link_tracking();
-		$this->context[++$this->current_context] = $inc_page['tag'];
+		$this->context[++$this->current_context] = Ut::text($inc_page['tag']);
 
 		$tpl->data = $this->format($body, 'post_wacko');
 

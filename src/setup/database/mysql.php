@@ -13,10 +13,33 @@
  TODO: add COMMENT 'field description'
  */
 
-$pref		= $config['table_prefix'];
-$charset	= 'DEFAULT CHARSET=' . $config['db_charset'];
-$collation	= 'COLLATE ' . $config['db_collation'];
-$engine		= 'ENGINE=' . $config['db_engine'];
+$mysql_table_prefix = $config['table_prefix'] ?? null;
+if (!is_string($mysql_table_prefix))
+{
+	throw new UnexpectedValueException('The MySQL table prefix must be a string.');
+}
+$pref = $mysql_table_prefix;
+
+$mysql_db_charset = $config['db_charset'] ?? null;
+if (!is_string($mysql_db_charset))
+{
+	throw new UnexpectedValueException('The MySQL database charset must be a string.');
+}
+$charset = 'DEFAULT CHARSET=' . $mysql_db_charset;
+
+$mysql_db_collation = $config['db_collation'] ?? null;
+if (!is_string($mysql_db_collation))
+{
+	throw new UnexpectedValueException('The MySQL database collation must be a string.');
+}
+$collation = 'COLLATE ' . $mysql_db_collation;
+
+$mysql_db_engine = $config['db_engine'] ?? null;
+if (!is_string($mysql_db_engine))
+{
+	throw new UnexpectedValueException('The MySQL database engine must be a string.');
+}
+$engine = 'ENGINE=' . $mysql_db_engine;
 
 $tbl_acl =
 	"CREATE TABLE {$pref}acl (
@@ -495,11 +518,44 @@ $tbl_word =
 	) {$engine} COMMENT='' {$charset} {$collation}";
 
 // The machine stream captures row mutations in the same database statement.
-$config['db_driver'] ??= 'mysqli';
+$mysql_db_driver = $config['db_driver'] ?? 'mysqli';
+if (!is_string($mysql_db_driver))
+{
+	throw new UnexpectedValueException('The MySQL database driver must be a string.');
+}
+$config['db_driver'] = $mysql_db_driver;
+
 $machine_event = require __DIR__ . '/machine_events.php';
-$machine_event_triggers = $machine_event['triggers'];
-$machine_event_trigger_drops = $machine_event['drops'];
-$create_trigger = $machine_event['create_trigger'];
+if (!is_array($machine_event))
+{
+	throw new UnexpectedValueException('The machine event definitions must be an array.');
+}
+
+$machine_event_statement_validator = static function (mixed $statements): array
+{
+	if (!is_array($statements))
+	{
+		throw new UnexpectedValueException('Machine event statements must be an array.');
+	}
+
+	$validated_statements = [];
+	foreach ($statements as $name => $statement)
+	{
+		if (!is_string($name) || !is_string($statement))
+		{
+			throw new UnexpectedValueException('Machine event names and statements must be strings.');
+		}
+
+		$validated_statements[$name] = $statement;
+	}
+
+	return $validated_statements;
+};
+
+$machine_event_triggers = $machine_event_statement_validator($machine_event['triggers'] ?? null);
+$machine_event_trigger_drops = $machine_event_statement_validator($machine_event['drops'] ?? null);
+$create_trigger = $machine_event_statement_validator($machine_event['create_trigger'] ?? null);
+unset($machine_event_statement_validator);
 
 /*
  Wacko Wiki MySQL Table Deletion Script

@@ -43,10 +43,12 @@ if ($this->is_admin())
 	{
 		// passing vars from user input
 		$user_name			= $this->get_user_name() ?? '';
-		$tpl->password		=
-		$password			= $_POST['recovery_password'];
-		$tpl->confpassword	=
-		$confpassword		= $_POST['confpassword'];
+		$password_value		= $_POST['recovery_password'] ?? '';
+		$password			= is_string($password_value) ? $password_value : '';
+		$confpassword_value	= $_POST['confpassword'] ?? '';
+		$confpassword		= is_string($confpassword_value) ? $confpassword_value : '';
+		$tpl->password		= $password;
+		$tpl->confpassword	= $confpassword;
 		$complexity			= $this->password_complexity($user_name, $password);
 
 		// confirmed password mismatch

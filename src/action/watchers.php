@@ -35,6 +35,8 @@ if ($help)
 	return;
 }
 
+$page = is_string($page) ? $page : '';
+
 if ($page)
 {
 	$tag		= $this->unwrap_link($page);
@@ -43,7 +45,10 @@ if ($page)
 else
 {
 	$tag		= $this->tag;
-	$page_id	= $this->page['page_id'];
+	$page_id_value = $this->page['page_id'] ?? 0;
+	$page_id = is_int($page_id_value)
+		? $page_id_value
+		: (is_string($page_id_value) && is_numeric($page_id_value) ? (int) $page_id_value : 0);
 }
 
 if ($this->is_owner($page_id) || $this->is_admin())
@@ -66,7 +71,8 @@ if ($this->is_owner($page_id) || $this->is_admin())
 	{
 		foreach ($watchers as $watcher)
 		{
-			$tpl->l_link = $this->user_link($watcher['user_name'], true, false);
+			$user_name = is_string($watcher['user_name'] ?? null) ? $watcher['user_name'] : '';
+			$tpl->l_link = $this->user_link($user_name, true, false);
 		}
 	}
 	else

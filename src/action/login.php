@@ -60,7 +60,7 @@ if ($user = $this->get_user())
 {
 	// user is logged in; display logout form
 	$tpl->u_href	= $this->href();
-	$tpl->u_link	= $this->compose_link_to_page($this->db->users_page . '/' . $user['user_name'], '', $user['user_name']);
+	$tpl->u_link	= $this->compose_link_to_page($this->db->users_page . '/' . Ut::text($user['user_name'] ?? ''), '', Ut::text($user['user_name'] ?? ''));
 
 	$message = '';
 
@@ -69,14 +69,14 @@ if ($user = $this->get_user())
 	{
 		$message .= $this->_t('LastVisit') .
 			' <code>' .
-			$this->sql_time_format($user['last_visit']) .
+			$this->sql_time_format(Ut::text($user['last_visit'] ?? '')) .
 			'</code>' . "<br>\n";
 	}
 
 	// show IP address restriction for user session
 	$message .= $this->_t('BindSessionIp') . ' ' .
 		($user['validate_ip']
-			? Ut::perc_replace($this->_t('BindSessionIpOn'), '<code>' . $user['ip'] . '</code>')
+			? Ut::perc_replace($this->_t('BindSessionIpOn'), '<code>' . Ut::text($user['ip'] ?? '') . '</code>')
 			: '<code>' . $this->_t('Off') . '</code>') .
 		"<br>\n";
 
@@ -89,7 +89,7 @@ if ($user = $this->get_user())
 			(isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on'
 				? $this->_t('On') .
 					(isset($_SERVER['SSL_PROTOCOL'])
-						? ', '. $_SERVER['SSL_PROTOCOL'] . ' (' . ($_SERVER['SSL_CIPHER'] ?? '') . ')'
+						? ', '. Ut::text($_SERVER['SSL_PROTOCOL']) . ' (' . Ut::text($_SERVER['SSL_CIPHER'] ?? '') . ')'
 						: '')
 				: $this->_t('Off')
 			) .
@@ -116,10 +116,10 @@ else // login
 	{
 		++$logins;
 
-		$user_name	= Ut::strip_spaces(($_POST['user_name'] ?? ''));
-		$password	= (string)	($_POST['password'] ?? '');
-		$email		= (string)	($_POST['email'] ?? null);
-		$persistent	= (bool)	($_POST['persistent'] ?? false);
+		$user_name	= Ut::strip_spaces(Ut::text($_POST['user_name'] ?? ''));
+		$password	= Ut::text($_POST['password'] ?? '');
+		$email		= Ut::text($_POST['email'] ?? '');
+		$persistent	= Ut::flag($_POST['persistent'] ?? false);
 
 		if (($this->sess->login_captcha ?? 0) && !$this->validate_captcha())
 		{
@@ -138,7 +138,7 @@ else // login
 			// check email dummy field in search for bots
 			if (!$email && ($user = $this->load_user($user_name)))
 			{
-				if (($n = $user['failed_login_count']) > $logins)
+				if (($n = Ut::integer($user['failed_login_count'] ?? 0)) > $logins)
 				{
 					$logins = $n;
 				}
@@ -146,7 +146,7 @@ else // login
 				// check password
 				if (!$this->password_verify($user, $password))
 				{
-					$this->set_failed_login_count($user['user_id']);
+					$this->set_failed_login_count(Ut::integer($user['user_id'] ?? 0));
 				}
 				else
 				{
@@ -170,7 +170,7 @@ else // login
 
 						$this->log(3, Ut::perc_replace($this->_t('LogUserLoginOK', SYSTEM_LANG), $user['user_name']));
 
-						$this->go_back($this->db->users_page . '/' . $user['user_name']);
+						$this->go_back($this->db->users_page . '/' . Ut::text($user['user_name'] ?? ''));
 					}
 				}
 			}

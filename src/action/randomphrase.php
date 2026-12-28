@@ -35,8 +35,9 @@ if ($help)
 	return;
 }
 
-$use_empty_string	= (int) ($useemptystring ?? 0);
-$revision_id		= (int) ($_GET['revision_id'] ?? 0);
+$use_empty_string	= Ut::integer($useemptystring ?? 0);
+$revision_id		= Ut::integer($_GET['revision_id'] ?? 0);
+$page				= Ut::text($page);
 
 $tag				= $this->unwrap_link($page);
 $page_id			= $this->get_page_id($tag);
@@ -53,7 +54,7 @@ else
 	}
 	else
 	{
-		$strings		= preg_replace('/\{\{[^\}]+\}\}/u', '', (string) $phrase_page['body']) ?? '';
+		$strings		= preg_replace('/\{\{[^\}]+\}\}/u', '', Ut::text($phrase_page['body'] ?? '')) ?? '';
 		$strings		= $this->format($strings);
 		$strings		= $this->format($strings, 'post_wacko');
 		$split_expr		= '|<br>|';

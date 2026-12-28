@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Appearance settings									##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['config_appearance'] = [
 		'order'	=> 201,
 		'cat'	=> 'preferences',
@@ -17,10 +22,38 @@ $module['config_appearance'] = [
 
 ##########################################################
 
+/**
+ * Read and validate the description of an uploaded file.
+ *
+ * @return array{name: string, tmp_name: string, size: int}|null
+ */
+function admin_config_appearance_upload(mixed $upload): ?array
+{
+	if (!is_array($upload))
+	{
+		return null;
+	}
+
+	$name = $upload['name'] ?? null;
+	$tmp_name = $upload['tmp_name'] ?? null;
+	$size = $upload['size'] ?? null;
+
+	if (!is_string($name) || !is_string($tmp_name))
+	{
+		return null;
+	}
+
+	return [
+		'name' => $name,
+		'tmp_name' => $tmp_name,
+		'size' => is_int($size) ? $size : Ut::integer($size),
+	];
+}
+
 function admin_config_appearance(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title'] ?? ''); ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('AppearanceSettingsInfo');?>
@@ -30,8 +63,10 @@ function admin_config_appearance(Wacko $engine, string $module): void
 	$action = $_POST['_action'] ?? null;
 
 	// functions
-	$valid_color = function ($color)
+	$valid_color = function (mixed $color): string
 	{
+		$color = Ut::text($color);
+
 		if (preg_match('/^(
 			(\#([a-fA-F\d]{3}|[a-fA-F\d]{6}))|        # color value
 				(rgb\((\d{1,3}%?,){2}\d{1,3}%?\))        # rgb triplet
@@ -39,17 +74,19 @@ function admin_config_appearance(Wacko $engine, string $module): void
 		{
 			return $color;
 		}
+
+		return '';
 	};
 
-	$remove_file = function ($file) use ($engine)
+	$remove_file = function (string $file) use ($engine): void
 	{
 		if (!in_array($file, ['favicon', 'logo']))
 		{
 			return;
 		}
 
-		$yeah['favicon']	= $engine->db->site_favicon;
-		$yeah['logo']		= $engine->db->site_logo;
+		$yeah['favicon']	= Ut::text($engine->db->site_favicon);
+		$yeah['logo']		= Ut::text($engine->db->site_logo);
 
 		$file_name = Ut::file_path(IMAGE_DIR, $yeah[$file]);
 
@@ -83,16 +120,24 @@ function admin_config_appearance(Wacko $engine, string $module): void
 		}
 	};
 
-	$upload_file = function ($file) use ($engine, $remove_file)
+	$upload_file = function (string $file) use ($engine, $remove_file): void
 	{
-		if (!in_array($file, ['favicon', 'logo']))
+		if (!in_array($file, ['favicon', 'logo'], true))
 		{
 			return;
 		}
 
+		$upload = admin_config_appearance_upload($_FILES[$file] ?? null);
+
+		if ($upload === null)
+		{
+			$engine->set_message($engine->_t('UploadNotAPicture'), 'error');
+			return;
+		}
+
 		$error		= '';
-		$orig_name	= basename($_FILES[$file]['name']);
-		$tmp_name	= $_FILES[$file]['tmp_name'];
+		$orig_name	= basename($upload['name']);
+		$tmp_name	= $upload['tmp_name'];
 
 		// 1. check out $data
 		$_data	= explode('.', $orig_name);
@@ -102,8 +147,12 @@ function admin_config_appearance(Wacko $engine, string $module): void
 		// 3. extensions
 		$ext					= strtolower($ext);
 
+		$engine_extensions = $engine::EXT;
 		$image['favicon']		= ['gif', 'ico' , 'jpeg', 'jpe', 'jpg', 'png', 'svg'];
-		$image['logo']			= $engine::EXT['bitmap'];
+		$image['logo']			= array_values(array_map(
+			static fn(mixed $extension): string => Ut::text($extension),
+			Ut::array($engine_extensions['bitmap'] ?? [])
+		));
 		// calculate reasonable filesize: Pixels * Bit Depth
 		// - GIF/PNG palette-based images (up to 8-bit)
 		// - Non-palette images (JPEG/PNG/TIFF/SVG) are 0, 8, or 16.
@@ -114,7 +163,7 @@ function admin_config_appearance(Wacko $engine, string $module): void
 		{
 			if (is_writable(IMAGE_DIR . '/'))
 			{
-				if ($_FILES[$file]['size'] > ($max_size[$file]))
+				if ($upload['size'] > ($max_size[$file]))
 				{
 					$error = $engine->_t('UploadMaxSizeReached');
 				}
@@ -129,22 +178,24 @@ function admin_config_appearance(Wacko $engine, string $module): void
 					$error	= $engine->_t('UploadNotAPicture');
 				}
 
-				if ($file == 'logo')
+				if ($file === 'favicon')
 				{
-					$config['logo_width']			= (int) $size['width'];
-					$config['logo_height']			= (int) $size['height'];
+					if ($size['width'] > 64 || $size['height'] > 64)
+					{
+						$error = $engine->_t('SiteFaviconTooBig') . ' <code>' . $size['width'] . ' × ' . $size['height'] . $engine->_t('UnitPixel') . '</code>';
+					}
 				}
-				else if ($file == 'favicon'
-					&& ($size['width'] > 64 || $size['height'] > 64))
+				else
 				{
-					$error = $engine->_t('SiteFaviconTooBig') . ' <code>' . (int) $size['width'] . ' × ' . (int) $size['height'] . $engine->_t('UnitPixel') . '</code>';
+					$config['logo_width']			= $size['width'];
+					$config['logo_height']			= $size['height'];
 				}
 
 				if (!$error)
 				{
 					// remove old image from FS, extension of new file may differ
-					$yeah['favicon']	= $engine->db->site_favicon;
-					$yeah['logo']		= $engine->db->site_logo;
+					$yeah['favicon']	= Ut::text($engine->db->site_favicon);
+					$yeah['logo']		= Ut::text($engine->db->site_logo);
 
 					if ($yeah[$file])
 					{
@@ -201,58 +252,65 @@ function admin_config_appearance(Wacko $engine, string $module): void
 	// update settings
 	if ($action == 'appearance')
 	{
-		if (isset($_FILES['logo']['tmp_name']) && is_uploaded_file($_FILES['logo']['tmp_name']))
+		$logo_upload = admin_config_appearance_upload($_FILES['logo'] ?? null);
+		$logo_tmp_name = $logo_upload['tmp_name'] ?? null;
+
+		if (is_string($logo_tmp_name) && is_uploaded_file($logo_tmp_name))
 		{
 			$upload_file('logo');
 		}
 		else
 		{
-			$config['logo_height']			= (int) ($_POST['logo_height']	?? null);
-			$config['logo_width']			= (int) ($_POST['logo_width']	?? null);
+			$config['logo_height']			= Ut::integer($_POST['logo_height'] ?? null);
+			$config['logo_width']			= Ut::integer($_POST['logo_width'] ?? null);
 		}
 
-		if (isset($_FILES['favicon']['tmp_name']) && is_uploaded_file($_FILES['favicon']['tmp_name']))
+		$favicon_upload = admin_config_appearance_upload($_FILES['favicon'] ?? null);
+		$favicon_tmp_name = $favicon_upload['tmp_name'] ?? null;
+
+		if (is_string($favicon_tmp_name) && is_uploaded_file($favicon_tmp_name))
 		{
 			$upload_file('favicon');
 		}
 
-		$config['logo_display']				= (int) ($_POST['logo_display'] ?? null);
-		$config['theme_color']				= (string) $valid_color(($_POST['theme_color'] ?? null));
-		$config['theme']					= (string) $engine->validate_theme(($_POST['theme'] ?? null));
-		$config['color_scheme']				= max(0, min(2, (int) ($_POST['color_scheme'] ?? 0)));
+		$config['logo_display']				= Ut::integer($_POST['logo_display'] ?? null);
+		$config['theme_color']				= $valid_color($_POST['theme_color'] ?? null);
+		$config['theme']					= $engine->validate_theme(Ut::text($_POST['theme'] ?? null));
+		$config['color_scheme']				= max(0, min(2, Ut::integer($_POST['color_scheme'] ?? 0)));
 
 		$config['sticky_rails']				= (int) isset($_POST['sticky_rails']);
-		$config['sticky_rail_mode']			= max(0, min(2, (int) ($_POST['sticky_rail_mode'] ?? 0)));
-		$config['sticky_rail_width']		= max(120, min(400, (int) ($_POST['sticky_rail_width'] ?? 220)));
+		$config['sticky_rail_mode']			= max(0, min(2, Ut::integer($_POST['sticky_rail_mode'] ?? 0)));
+		$config['sticky_rail_width']		= max(120, min(400, Ut::integer($_POST['sticky_rail_width'] ?? 220)));
 		$config['sticky_toc']				= (int) isset($_POST['sticky_toc']);
 		$config['sticky_tree']				= (int) isset($_POST['sticky_tree']);
-		$config['sticky_toc_neighbours']	= max(0, min(50, (int) ($_POST['sticky_toc_neighbours'] ?? 5)));
-		$config['sticky_toc_min']			= max(1, min(20, (int) ($_POST['sticky_toc_min'] ?? 2)));
+		$config['sticky_toc_neighbours']	= max(0, min(50, Ut::integer($_POST['sticky_toc_neighbours'] ?? 5)));
+		$config['sticky_toc_min']			= max(1, min(20, Ut::integer($_POST['sticky_toc_min'] ?? 2)));
 		$config['sticky_toc_comments']		= (int) isset($_POST['sticky_toc_comments']);
 		$config['sticky_tree_parent']		= (int) isset($_POST['sticky_tree_parent']);
 		$config['sticky_tree_siblings']		= (int) isset($_POST['sticky_tree_siblings']);
 		$config['sticky_tree_children']		= (int) isset($_POST['sticky_tree_children']);
 		$config['sticky_tree_ancestors']	= (int) isset($_POST['sticky_tree_ancestors']);
-		$config['sticky_tree_depth']		= max(1, min(5, (int) ($_POST['sticky_tree_depth'] ?? 1)));
+		$config['sticky_tree_depth']		= max(1, min(5, Ut::integer($_POST['sticky_tree_depth'] ?? 1)));
 
 		if (isset($_POST['allow_themes']) && is_array($_POST['allow_themes']))
 		{
 			$allow_themes = array_map(
-				function($theme) use ($engine) {
-					return $engine->validate_theme($theme);
-				},
-				$_POST['allow_themes']
+				static fn(string $theme): string => $engine->validate_theme($theme),
+				array_values(array_map(
+					static fn(mixed $theme): string => Ut::text($theme),
+					Ut::array($_POST['allow_themes'])
+				))
 			);
 			$allow_themes = array_unique($allow_themes);
 
-			$config['allow_themes'] = (string) implode(',', $allow_themes);
+			$config['allow_themes'] = implode(',', $allow_themes);
 		}
 		else
 		{
 			$config['allow_themes'] = '0';
 		}
 
-		$config['allow_themes_per_page']	= (int) ($_POST['themes_per_page'] ?? null);
+		$config['allow_themes_per_page']	= Ut::integer($_POST['themes_per_page'] ?? null);
 
 		$engine->db->_set($config);
 

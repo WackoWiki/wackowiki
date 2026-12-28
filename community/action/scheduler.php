@@ -66,6 +66,9 @@ $create_table = function() use ($prefix): void
 	}
 };
 
+$user = $this->get_user();
+$locale = Ut::text($user['user_lang'] ?? ($this->lang['locale'] ?? 'en'));
+
 // FIXME: leading zero patch
 $zero_prefix = function(int|string $string): string
 {
@@ -78,10 +81,10 @@ $zero_prefix = function(int|string $string): string
 		$number;
 };
 
-$weekdays = function(string $pattern = 'EEEE'): array
+$weekdays = function(string $pattern = 'EEEE') use ($locale): array
 {
 	$formatter = new IntlDateFormatter(
-		$this->get_user()['user_lang'] ?? $this->lang['locale'] ?? 'en',
+		$locale,
 		IntlDateFormatter::NONE,
 		IntlDateFormatter::NONE,
 		'UTC',
@@ -97,10 +100,10 @@ $weekdays = function(string $pattern = 'EEEE'): array
 	);
 };
 
-$months = function(string $pattern = 'MMMM'): array
+$months = function(string $pattern = 'MMMM') use ($locale): array
 {
 	$formatter = IntlDateFormatter::create(
-		$this->get_user()['user_lang'] ?? $this->lang['locale'] ?? 'en',
+		$locale,
 		IntlDateFormatter::LONG,
 		IntlDateFormatter::NONE,
 		'UTC',
@@ -236,7 +239,7 @@ $result = $this->db->load_single(
 		AND date	= " . $this->db->q($date) . "
 	LIMIT 1");
 
-$schedule	= (string) ($result['schedule'] ?? '');
+$schedule	= Ut::text($result['schedule'] ?? '');
 
 // dates
 $prev_day		= $year . '-' . $month . '-' . $zero_prefix((($day - 1) < 1) ? $last_day : $day - 1);
@@ -320,7 +323,7 @@ else if ($mode == 'month')
 
 	foreach ($results as $record)
 	{
-		$schedule_map[(string) $record['date']] = (string) $record['schedule'];
+		$schedule_map[Ut::text($record['date'] ?? '')] = Ut::text($record['schedule'] ?? '');
 	}
 
 	$tpl->enter('d_');

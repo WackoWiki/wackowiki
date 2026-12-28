@@ -29,7 +29,7 @@ $edit_note	= Ut::perc_replace($this->_t('ClonedFrom'), $this->tag);
 
 if (@$_POST['_action'] === 'clone_page')
 {
-	$to = (string) ($_POST['clone_name'] ?? '');
+	$to = Ut::text(($_POST['clone_name'] ?? ''));
 
 	if ($error = $this->sanitize_new_page_tag($to, $from))
 	{
@@ -46,7 +46,7 @@ if (@$_POST['_action'] === 'clone_page')
 
 	if (isset($_POST['edit_note']))
 	{
-		$edit_note = (string) $_POST['edit_note'];
+		$edit_note = Ut::text($_POST['edit_note']);
 	}
 
 	$jump = $to;
@@ -61,6 +61,11 @@ if (@$_POST['_action'] === 'clone_page')
 	{
 		//massclone
 		$log = $tpl->massLog();
+
+		if (!$log instanceof \Templatest\TemplatestUser)
+		{
+			throw new RuntimeException('The clone log template is not available.');
+		}
 
 		$pages = $this->db->load_all(
 			'SELECT page_id, tag ' .
@@ -82,21 +87,21 @@ if (@$_POST['_action'] === 'clone_page')
 			$pos = 0;
 			$i = $slashes;
 
-			while (($found = mb_strpos($src, '/', $pos)) !== false && $i--)
+			while (($found = mb_strpos(Ut::text($src), '/', $pos)) !== false && $i--)
 			{
 				$pos = $found + 1;
 			}
 
-			$dst = $to . ($found !== false? mb_substr($src, $found) : '');
+			$dst = $to . ($found !== false? mb_substr(Ut::text($src), $found) : '');
 
 			if ($this->load_page($dst, 0, null, LOAD_CACHE, LOAD_META))
 			{
 				$log->err_a_error = Ut::perc_replace($this->_t('AlreadyExists'), '<strong>' . $this->compose_link_to_page($dst, '', '') . '</strong>');
 			}
-			else if (!$this->has_access('read', $page['page_id']))
+			else if (!$this->has_access('read', Ut::integer($page['page_id'])))
 			{
 				$this->set_message(
-					Ut::perc_replace($this->_t('CloneCannotRead'), '<strong>' . $this->compose_link_to_page($src, '', '') . '</strong>'),
+					Ut::perc_replace($this->_t('CloneCannotRead'), '<strong>' . $this->compose_link_to_page(Ut::nullable_text($src), '', '') . '</strong>'),
 					'error');
 
 				if ($dst === $to)
@@ -111,12 +116,12 @@ if (@$_POST['_action'] === 'clone_page')
 				$log->err_a_error = Ut::perc_replace($this->_t('CloneCannotCreate'), '<strong>' . $this->compose_link_to_page($dst, '', '') . '</strong>');
 			}
 
-			$work[$src] = $dst;
+			$work[Ut::text($src)] = $dst;
 		}
 
 		if ($log->err_a)
 		{
-			$this->set_message($log, 'error');
+			$this->set_message((string) $log, 'error');
 			$this->reload_me();
 		}
 
@@ -133,7 +138,7 @@ if (@$_POST['_action'] === 'clone_page')
 		}
 	}
 
-	$this->set_message($log);
+	$this->set_message((string) $log);
 
 	// jump to new clone
 	$this->http->redirect($this->href('', $jump));
@@ -149,7 +154,7 @@ if ($this->check_acl($this->get_user_name(), $this->db->rename_global_acl))
 		'WHERE (tag LIKE ' . $this->db->q($from . '/%') . ') ' .
 			'AND comment_on_id = 0') ?? [];
 
-	if ((int) $klusterwerks['n'])
+	if (Ut::integer($klusterwerks['n']))
 	{
 		$tpl->doCluster = true;
 	}

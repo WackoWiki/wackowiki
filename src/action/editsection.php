@@ -47,7 +47,8 @@ if (   ($this->has_access('write') && !isset($this->comment_id))
 	|| $this->is_admin()
 	|| (isset($this->comment_id) && $this->is_owner($this->comment_id)))
 {
-	$section	= (int) $section;
+	$section	= Ut::integer($section);
+	$page		= Ut::text($page);
 	$tag		= $page ? $this->unwrap_link($page) : $this->tag;
 	$href		= $this->href('edit', $tag, ['section' => $section]);
 

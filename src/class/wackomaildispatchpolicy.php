@@ -58,25 +58,29 @@ final class WackoMailDispatchPolicy implements MailRecipientPolicy
 		if ($kind->requires_current_recipient())
 		{
 			if (!$this->db->get_int('enable_email_notification')
-				|| !(int) $user['enabled']
-				|| (int) $user['account_status'] !== 0
-				|| (string) $user['email_confirm'] !== ''
-				|| trim((string) $user['email']) === '')
+				|| !Ut::flag($user['enabled'] ?? null)
+				|| Ut::integer($user['account_status'] ?? null) !== 0
+				|| Ut::text($user['email_confirm'] ?? null) !== ''
+				|| trim(Ut::text($user['email'] ?? null)) === '')
 			{
 				return null;
 			}
 
-			if (($kind === MailKind::WATCH || $kind === MailKind::MODERATOR) && !(int) $user['send_watchmail'])
+			if (($kind === MailKind::WATCH || $kind === MailKind::MODERATOR) && !Ut::flag($user['send_watchmail'] ?? null))
 			{
 				return null;
 			}
 
-			if ($kind === MailKind::MASS_MAIL && !(int) $user['allow_massemail'])
+			if ($kind === MailKind::MASS_MAIL && !Ut::flag($user['allow_massemail'] ?? null))
 			{
 				return null;
 			}
 
-			$message = $message->with_recipient((string) $user['email'], (string) $user['user_name'], (string) ($user['user_lang'] ?? '') ?: null);
+			$message = $message->with_recipient(
+				Ut::text($user['email'] ?? null),
+				Ut::text($user['user_name'] ?? null),
+				Ut::text($user['user_lang'] ?? null) ?: null
+			);
 		}
 
 		if (!$this->credential_valid($message, $user))
@@ -85,8 +89,8 @@ final class WackoMailDispatchPolicy implements MailRecipientPolicy
 		}
 
 		$recipient = [
-			'user_id' => (int) $user['user_id'],
-			'user_name' => (string) $user['user_name'],
+			'user_id' => Ut::integer($user['user_id'] ?? null),
+			'user_name' => Ut::text($user['user_name'] ?? null),
 		];
 
 		if ($kind->requires_read_acl() && !$this->objects_allow($message, $recipient))
@@ -109,7 +113,7 @@ final class WackoMailDispatchPolicy implements MailRecipientPolicy
 			return true;
 		}
 
-		if (mb_strtolower((string) $user['email']) !== mb_strtolower($message->email_to))
+		if (mb_strtolower(Ut::text($user['email'] ?? null)) !== mb_strtolower($message->email_to))
 		{
 			return false;
 		}
@@ -117,8 +121,8 @@ final class WackoMailDispatchPolicy implements MailRecipientPolicy
 		$is_reset = $kind === MailKind::PASSWORD_RESET;
 		$key = $is_reset ? 'password_reset_hash' : 'email_confirmation_hash';
 		$field = $is_reset ? 'change_password' : 'email_confirm';
-		$expected = (string) ($message->context[$key] ?? '');
-		$current = (string) $user[$field];
+		$expected = Ut::text($message->context[$key] ?? null);
+		$current = Ut::text($user[$field] ?? null);
 
 		return $expected !== '' && $current !== '' && hash_equals($current, $expected);
 	}
@@ -138,7 +142,7 @@ final class WackoMailDispatchPolicy implements MailRecipientPolicy
 			return true;
 		}
 
-		$type = (string) ($message->context['object_type'] ?? 'page');
+		$type = Ut::text($message->context['object_type'] ?? null, 'page');
 
 		if ($type === 'file')
 		{
@@ -147,8 +151,8 @@ final class WackoMailDispatchPolicy implements MailRecipientPolicy
 			);
 
 			return $file !== null
-				&& !(int) $file['deleted']
-				&& (!$message->page_id || (int) $file['page_id'] === $message->page_id);
+				&& !Ut::flag($file['deleted'] ?? null)
+				&& (!$message->page_id || Ut::integer($file['page_id'] ?? null) === $message->page_id);
 		}
 
 		return $type === 'page' && $this->access->can_read($message->object_id, $user);

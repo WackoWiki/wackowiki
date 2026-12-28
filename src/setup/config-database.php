@@ -20,7 +20,7 @@ if ($is_pgsql)
 {
 	$config = normalize_pgsql_config($config);
 
-	if (empty($config['is_update']) && (string) ($config['table_prefix'] ?? '') === '')
+	if (empty($config['is_update']) && Ut::text($config['table_prefix'] ?? '') === '')
 	{
 		$config['table_prefix'] = 'wacko_';
 	}
@@ -225,12 +225,12 @@ if ($is_mysql)
 			<?php echo $separator; ?>
 			<label class="label_top" for="db_host"><?php echo _t('DbHost');?></label>
 			<p class="notop"><?php echo _t('DbHostDesc'); ?></p>
-			<input type="text" maxlength="1000" id="db_host" name="config[db_host]" value="<?php echo Ut::html((string) $config['db_host']) ?>" placeholder="localhost" class="text_input" required>
+			<input type="text" maxlength="1000" id="db_host" name="config[db_host]" value="<?php echo Ut::html(Ut::text($config['db_host'] ?? '')) ?>" placeholder="localhost" class="text_input" required>
 			<br>
 			<?php echo $separator; ?>
 			<label class="label_top" for="db_port"><?php echo _t('DbPort');?></label>
 			<p class="notop"><?php echo _t('DbPortDesc'); ?></p>
-			<input type="number" maxlength="10" id="db_port" name="config[db_port]" value="<?php echo Ut::html((string) $config['db_port']) ?>" class="text_input">
+			<input type="number" maxlength="10" id="db_port" name="config[db_port]" value="<?php echo Ut::html(Ut::text($config['db_port'] ?? '')) ?>" class="text_input">
 			<br>
 			<?php echo $separator;
 		}
@@ -258,7 +258,7 @@ if ($is_mysql)
 		{
 			?>
 			<p class="notop"><?php echo _t('DbNameDesc'); ?></p>
-			<input type="text" maxlength="64" id="db_name" name="config[db_name]" value="<?php echo Ut::html((string) $config['db_name']) ?>" class="text_input" required>
+			<input type="text" maxlength="64" id="db_name" name="config[db_name]" value="<?php echo Ut::html(Ut::text($config['db_name'] ?? '')) ?>" class="text_input" required>
 			<?php
 		}
 		?>
@@ -278,17 +278,17 @@ if ($is_mysql)
 			?>
 			<label class="label_top" for="db_user"><?php echo _t('DbUser');?></label>
 			<p class="notop"><?php echo _t('DbUserDesc'); ?></p>
-			<input type="text" maxlength="50" id="db_user" name="config[db_user]" value="<?php echo Ut::html((string) $config['db_user']) ?>" class="text_input" required>
+			<input type="text" maxlength="50" id="db_user" name="config[db_user]" value="<?php echo Ut::html(Ut::text($config['db_user'] ?? '')) ?>" class="text_input" required>
 			<br>
 			<?php echo $separator; ?>
 			<label class="label_top" for="db_password"><?php echo _t('DbPassword');?></label>
 			<p class="notop"><?php echo _t('DbPasswordDesc'); ?></p>
-			<input type="password" maxlength="50" id="db_password" name="config[db_password]" autocomplete="off" value="<?php echo Ut::html((string) $config['db_password']) ?>" class="text_input">
+			<input type="password" maxlength="50" id="db_password" name="config[db_password]" autocomplete="off" value="<?php echo Ut::html(Ut::text($config['db_password'] ?? '')) ?>" class="text_input">
 			<br>
 			<?php echo $separator; ?>
 			<label class="label_top" for="table_prefix"><?php echo _t('Prefix');?></label>
 			<p class="notop"><?php echo _t('PrefixDesc'); ?></p>
-			<input type="text" maxlength="<?php echo $prefix_length ?>" id="table_prefix" name="config[table_prefix]" value="<?php echo Ut::html((string) $config['table_prefix']) ?>" pattern="<?php echo Ut::html($prefix_pattern) ?>" class="text_input"<?php echo $is_pgsql ? ' required' : '' ?>>
+			<input type="text" maxlength="<?php echo $prefix_length ?>" id="table_prefix" name="config[table_prefix]" value="<?php echo Ut::html(Ut::text($config['table_prefix'] ?? '')) ?>" pattern="<?php echo Ut::html($prefix_pattern) ?>" class="text_input"<?php echo $is_pgsql ? ' required' : '' ?>>
 			<br>
 			<?php echo $separator;
 		}

@@ -9,14 +9,6 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
-/*
- * The character list of the native trim(). The multibyte functions of PHP
- * 8.4 remove every Unicode space by default, the wiki keeps the smaller list
- * of the native trim() so that a page name is trimmed the same way as
- * before.
- */
-const WACKO_TRIM_CHARACTERS = " \t\n\r\0\x0B";
-
 /**
  * UTF-8 aware replacement for wordwrap().
  *
@@ -47,186 +39,20 @@ function utf8_wordwrap(string $string, int $width = 75, string $break = "\n", bo
 }
 
 /**
- * UTF-8 aware replacement for ltrim().
- *
- * The character list holds literal characters. The range syntax of the
- * native ltrim() is not supported, a range is read as the characters it is
- * written with.
- *
- * @see https://php.net/ltrim
- */
-function utf8_ltrim(?string $str, string|false $charlist = false): string
-{
-	$str ??= '';
-
-	if ($charlist === false)
-	{
-		return mb_ltrim($str, WACKO_TRIM_CHARACTERS);
-	}
-
-	return mb_ltrim($str, $charlist);
-}
-
-/**
- * UTF-8 aware replacement for rtrim().
- *
- * The character list holds literal characters. The range syntax of the
- * native rtrim() is not supported, a range is read as the characters it is
- * written with.
- *
- * @see https://php.net/rtrim
- */
-function utf8_rtrim(?string $str, string|false $charlist = false): string
-{
-	$str ??= '';
-
-	if ($charlist === false)
-	{
-		return mb_rtrim($str, WACKO_TRIM_CHARACTERS);
-	}
-
-	return mb_rtrim($str, $charlist);
-}
-
-/**
- * UTF-8 aware replacement for str_pad().
- *
- * The padding may contain multibyte characters. The padding of the type
- * STR_PAD_BOTH is split evenly, the odd character goes to the right side.
- *
- * @see https://php.net/str_pad
- */
-function utf8_str_pad(string $input, int $length, string $pad_str = ' ', int $type = STR_PAD_RIGHT): string
-{
-	$input_len = mb_strlen($input);
-
-	if ($length <= $input_len)
-	{
-		return $input;
-	}
-
-	if ($pad_str === '')
-	{
-		return $input;
-	}
-
-	$pad_strlen	= mb_strlen($pad_str);
-	$pad_len	= $length - $input_len;
-
-	if ($type == STR_PAD_LEFT)
-	{
-		$repeat_times = (int) ceil($pad_len / $pad_strlen);
-
-		return mb_substr(str_repeat($pad_str, $repeat_times), 0, $pad_len) . $input;
-	}
-
-	if ($type == STR_PAD_BOTH)
-	{
-		$pad_len /= 2;
-		$pad_amount_left	= (int) floor($pad_len);
-		$pad_amount_right	= (int) ceil($pad_len);
-		$repeat_times_left	= (int) ceil($pad_amount_left / $pad_strlen);
-		$repeat_times_right	= (int) ceil($pad_amount_right / $pad_strlen);
-
-		$padding_left		= mb_substr(str_repeat($pad_str, $repeat_times_left), 0, $pad_amount_left);
-		$padding_right	= mb_substr(str_repeat($pad_str, $repeat_times_right), 0, $pad_amount_right);
-
-		return $padding_left . $input . $padding_right;
-	}
-
-	if ($type != STR_PAD_RIGHT)
-	{
-		throw new ValueError('utf8_str_pad: Unknown padding type (' . $type . ')');
-	}
-
-	$repeat_times = (int) ceil($pad_len / $pad_strlen);
-
-	return mb_substr($input . str_repeat($pad_str, $repeat_times), 0, $length);
-}
-
-/**
- * UTF-8 aware replacement for trim().
- *
- * The character list holds literal characters. The range syntax of the
- * native trim() is not supported, a range is read as the characters it is
- * written with.
- *
- * @see https://php.net/trim
- */
-function utf8_trim(?string $str, string|false $charlist = false): string
-{
-	$str ??= '';
-
-	if ($charlist === false)
-	{
-		return mb_trim($str, WACKO_TRIM_CHARACTERS);
-	}
-
-	return mb_trim($str, $charlist);
-}
-
-/**
- * UTF-8 aware alternative to ucfirst().
- *
- * Make a string's first character uppercase.
- */
-function utf8_ucfirst(string $str): string
-{
-	switch (mb_strlen($str))
-	{
-		case 0:
-			return '';
-		case 1:
-			return mb_strtoupper($str);
-		default:
-			if (preg_match('/^(.)(.*)$/us', $str, $matches))
-			{
-				return mb_strtoupper($matches[1]) . $matches[2];
-			}
-
-			return mb_strtoupper($str);
-	}
-}
-
-/**
  * UTF-8 aware alternative to ucwords().
  *
- * Uppercase the first character of each word in a string.
+ * Uppercase the first character of each word in a string. A word is a run of
+ * characters that are not whitespace; the whitespace characters are the same
+ * ones the native ucwords() uses (form feed, horizontal tab, vertical tab,
+ * line feed, carriage return, space).
  *
  * @see https://php.net/ucwords
  */
 function utf8_ucwords(string $str): string
 {
-	// Note: [\x0c\x09\x0b\x0a\x0d\x20] matches;
-	// form feeds, horizontal tabs, vertical tabs, linefeeds and carriage returns
-	// This corresponds to the definition of a "word" defined at http://www.php.net/ucwords
-	$pattern = '/(^|([\x0c\x09\x0b\x0a\x0d\x20]+))([^\x0c\x09\x0b\x0a\x0d\x20]{1})[^\x0c\x09\x0b\x0a\x0d\x20]*/u';
-
-	return preg_replace_callback($pattern, static function (array $matches): string {
-		$leadingws	= $matches[2];
-		$ucfirst	= mb_strtoupper($matches[3]);
-		$ucword		= utf8_substr_replace(ltrim($matches[0]), $ucfirst, 0, 1);
-
-		return $leadingws . $ucword;
+	return preg_replace_callback('/[^\x0c\x09\x0b\x0a\x0d\x20]+/u', static function (array $matches): string {
+		return mb_ucfirst($matches[0]);
 	}, $str) ?? $str;
-}
-
-/**
- * UTF-8 aware substr_replace().
- */
-function utf8_substr_replace(string $str, string $repl, int $start, ?int $length = null): string
-{
-	preg_match_all('/./us', $str, $ar);
-	preg_match_all('/./us', $repl, $rar);
-
-	if ($length === null)
-	{
-		$length = mb_strlen($str);
-	}
-
-	array_splice($ar[0], $start, $length, $rar[0]);
-
-	return implode('', $ar[0]);
 }
 
 /**

@@ -39,7 +39,8 @@ if ($help)
 	return;
 }
 
-if (empty($page))		$page		= $this->db->category_page;
+$page = is_string($page ?? null) ? $page : $this->db->category_page;
+$type_id = is_int($type_id) ? $type_id : OBJECT_PAGE;
 
 $i			= 0;
 
@@ -71,7 +72,14 @@ if (isset($this->categories))
 		}
 	}
 
-	foreach ($this->categories[$type_id] as $category_id => $category)
+	$category_map = $this->categories[$type_id] ?? null;
+
+	if (!is_array($category_map))
+	{
+		return;
+	}
+
+	foreach ($category_map as $category_id => $category)
 	{
 		$href	= $this->href('', $page, ['category_id' => $category_id, 'type_id' => $type_id]);
 		$title	= Ut::perc_replace($this->_t('TaggedWithTip'), $category);

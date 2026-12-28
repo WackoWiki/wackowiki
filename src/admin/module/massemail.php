@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Messages settings									##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['massemail'] = [
 		'order'	=> 700,
 		'cat'	=> 'messages',
@@ -21,7 +26,7 @@ function admin_massemail(Wacko $engine, string $module): void
 {
 	$prefix		= $engine->prefix;
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title'] ?? ''); ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('MassemailInfo');?>
@@ -29,20 +34,20 @@ function admin_massemail(Wacko $engine, string $module): void
 	<br>
 	<?php
 	$action			= $_POST['_action'] ?? null;
-	$mail_subject	= (string) ($_POST['mail_subject'] ?? '');
-	$mail_body		= (string) ($_POST['mail_body'] ?? '');
+	$mail_subject	= Ut::text($_POST['mail_subject'] ?? '');
+	$mail_body		= Ut::text($_POST['mail_body'] ?? '');
 
 	// send massmail
 	if ($action == 'massemail')
 	{
-		$group_id		= (int) ($_POST['group_id'] ?? 0);
+		$group_id		= Ut::integer($_POST['group_id'] ?? 0);
 		$user_ids		= [];
 
 		if (isset($_POST['user_id']))
 		{
 			foreach ((array) $_POST['user_id'] as $user_id)
 			{
-				$user_id = (int) $user_id;
+				$user_id = Ut::integer($user_id);
 
 				// The list of the users holds a placeholder without a
 				// user: the placeholder is not a recipient.
@@ -191,7 +196,7 @@ function admin_massemail(Wacko $engine, string $module): void
 			{
 				foreach ($users as $user)
 				{
-					echo '<option value="' . $user['user_id'] . '">' . Ut::html($user['user_name']) . "</option>\n";
+					echo '<option value="' . Ut::integer($user['user_id'] ?? 0) . '">' . Ut::html(Ut::text($user['user_name'] ?? '')) . "</option>\n";
 				}
 			}
 ?>
@@ -214,7 +219,7 @@ function admin_massemail(Wacko $engine, string $module): void
 			{
 				foreach ($available_groups as $group)
 				{
-					echo '<option value="' . $group['group_id'] . '">' . Ut::html($group['group_name']) . "</option>\n";
+					echo '<option value="' . Ut::integer($group['group_id'] ?? 0) . '">' . Ut::html(Ut::text($group['group_name'] ?? '')) . "</option>\n";
 				}
 			}
 

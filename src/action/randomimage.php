@@ -29,11 +29,12 @@ Options:
 EOD;
 
 // set defaults
-$caption	??= 0;
-$category	??= '';
-$global		??= 0;	// global attachments
-$help		??= 0;
-$owner		??= '';
+$caption	= Ut::flag($caption ?? null);
+$category	= Ut::text($category ?? '');
+$global		= Ut::flag($global ?? null);	// global attachments
+$help		= Ut::flag($help ?? null);
+$owner		= Ut::text($owner ?? '');
+$param		= [];
 
 if ($help)
 {
@@ -59,7 +60,7 @@ $selector =
 		: '') .
 	($global
 		? 'AND f.page_id = 0 '
-		: 'AND f.page_id = ' . (int) $this->page['page_id'] . ' ');
+		: 'AND f.page_id = ' . Ut::integer($this->page['page_id'] ?? 0) . ' ');
 
 	if ($category)
 	{
@@ -80,7 +81,7 @@ if ($count['n'])
 			'LEFT JOIN  ' . $prefix . 'page p ON (f.page_id = p.page_id) ' .
 			'INNER JOIN ' . $prefix . 'user u ON (f.user_id = u.user_id) ' .
 		$selector .
-		'LIMIT 1 OFFSET ' . Ut::rand(0, $count['n'] - 1)
+		'LIMIT 1 OFFSET ' . Ut::rand(0, Ut::integer($count['n']) - 1)
 		, true) ?? [];
 
 	$path1	= 'file:/';
@@ -89,7 +90,7 @@ if ($count['n'])
 	if ($file['page_id'])
 	{
 		// absolute file path: file:/path/
-		$path2	= $path1 . $file['tag'] . '/';
+		$path2	= $path1 . Ut::text($file['tag'] ?? '') . '/';
 	}
 	else
 	{
@@ -98,7 +99,7 @@ if ($count['n'])
 	}
 
 	// TODO: allow adding media parameters
-	$file_name	= $file['file_name'] . '';
+	$file_name	= Ut::text($file['file_name'] ?? '');
 	$link		= $this->link($path2 . $file_name, '', '', '', $track);
 
 	// display file

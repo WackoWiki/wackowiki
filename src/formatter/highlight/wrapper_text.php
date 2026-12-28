@@ -32,18 +32,21 @@ $options['wrapper_align']	??= 'left';
 $options['clear']			??= false;
 $options['col']				??= false;
 
-if (in_array($options['wrapper_align'], ['center', 'justify', 'left', 'right']))
+$align	= Ut::text($options['wrapper_align']);
+$col	= Ut::integer($options['col']);
+
+if (in_array($align, ['center', 'justify', 'left', 'right'], true))
 {
-	if ($options['wrapper_align'] != 'justify')
+	if ($align !== 'justify')
 	{
 		// wrapper-* align in wacko.css
-		$align_class = 'wrapper-' . $options['wrapper_align'];
+		$align_class = 'wrapper-' . $align;
 	}
 
-	$text_align		= ' style="text-align: ' . $options['wrapper_align'] . ';"';
+	$text_align		= ' style="text-align: ' . $align . ';"';
 }
 
-$col_class	= $options['col'] ? ' wrapper-col' . (int) $options['col'] : '';
+$col_class	= $col ? ' wrapper-col' . $col : '';
 
 // output wrapper
 $tpl->align		= $align_class;

@@ -38,6 +38,7 @@ if ($help)
 }
 
 $permanent = !$temporary;
+$to	= Ut::text($to);
 
 if ($page = $this->unwrap_link($to))
 {
@@ -55,7 +56,7 @@ if ($page = $this->unwrap_link($to))
 				$this->set_message(
 					Ut::perc_replace(
 						$this->_t('RedirectedFrom'),
-						$this->compose_link_to_page($this->tag, '', $this->page['title'], $this->tag, false, ['redirect' => 'no'])
+						$this->compose_link_to_page($this->tag, '', Ut::text($this->page['title'] ?? ''), $this->tag, false, ['redirect' => 'no'])
 					));
 			}
 

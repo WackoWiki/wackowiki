@@ -147,7 +147,7 @@ final class MailQueue
 	{
 		foreach ($this->due($now, $limit) as $candidate)
 		{
-			$claimed = $this->claim((int) $candidate['queue_id'], $lease_owner, $now, $lease_seconds);
+			$claimed = $this->claim(Ut::integer($candidate['queue_id'] ?? null), $lease_owner, $now, $lease_seconds);
 
 			if ($claimed !== null)
 			{
@@ -176,7 +176,10 @@ final class MailQueue
 
 		foreach ($rows as $row)
 		{
-			$key = $row['recipient_email'] . "\0" . $row['digest_key'] . "\0" . $row['kind'] . "\0" . ($row['locale'] ?? '');
+			$key = Ut::text($row['recipient_email'] ?? null) . "\0" .
+				Ut::text($row['digest_key'] ?? null) . "\0" .
+				Ut::text($row['kind'] ?? null) . "\0" .
+				Ut::text($row['locale'] ?? null);
 
 			if (!isset($groups[$key]))
 			{
@@ -184,7 +187,7 @@ final class MailQueue
 			}
 
 			$position = count($groups[$key]['rows']);
-			$eligible = in_array((int) $row['status'], [self::PENDING, self::RETRY, self::LEASED], true)
+			$eligible = in_array(Ut::integer($row['status'] ?? null), [self::PENDING, self::RETRY, self::LEASED], true)
 				&& $row['available_at'] <= $this->db->date($now)
 				&& ($row['lease_expires'] === null || $row['lease_expires'] <= $this->db->date($now))
 				&& ($row['expires_at'] === null || $row['expires_at'] > $this->db->date($now));
@@ -231,7 +234,7 @@ final class MailQueue
 					'lease_owner = ' . $this->db->q($lease_owner) . ', ' .
 					'lease_expires = ' . $this->db->q($this->db->date($now + $lease_seconds)) . ', ' .
 					'attempts = attempts + 1 ' .
-				'WHERE queue_id = ' . (int) $row['queue_id'] . ' ' .
+				'WHERE queue_id = ' . Ut::integer($row['queue_id'] ?? null) . ' ' .
 					'AND status IN (' . self::PENDING . ', ' . self::RETRY . ', ' . self::LEASED . ') ' .
 					'AND available_at <= ' . $this->db->q($this->db->date($now)) . ' ' .
 					'AND (lease_expires IS NULL OR lease_expires <= ' . $this->db->q($this->db->date($now)) . ') ' .
@@ -330,7 +333,7 @@ final class MailQueue
 
 		foreach ($candidates as $candidate)
 		{
-			$queue_id = (int) $candidate['queue_id'];
+			$queue_id = Ut::integer($candidate['queue_id'] ?? null);
 			$this->db->sql_query(
 				'UPDATE ' . $this->table() . ' SET ' .
 					'status = ' . self::EXPIRED . ', ' .
@@ -392,7 +395,7 @@ final class MailQueue
 
 		foreach ($this->db->load_all('SELECT status, COUNT(*) AS n FROM ' . $this->table() . ' GROUP BY status') as $row)
 		{
-			$counts[(int) $row['status']] = (int) $row['n'];
+			$counts[Ut::integer($row['status'] ?? null)] = Ut::integer($row['n'] ?? null);
 		}
 
 		return $counts;
@@ -460,7 +463,7 @@ final class MailQueue
 			return 'stopped';
 		}
 
-		$heartbeat = isset($worker['heartbeat']) ? strtotime($worker['heartbeat'] . ' UTC') : false;
+		$heartbeat = isset($worker['heartbeat']) ? strtotime(Ut::text($worker['heartbeat']) . ' UTC') : false;
 
 		if ($heartbeat === false || $heartbeat <= $now - max(1, $lease_seconds) * 2)
 		{
@@ -518,7 +521,7 @@ final class MailQueue
 
 		return [
 			'counts' => $this->count_by_status(),
-			'oldest_pending' => $oldest['oldest'] ?? null,
+			'oldest_pending' => Ut::nullable_text($oldest['oldest'] ?? null),
 			'workers' => $this->workers(),
 		];
 	}
@@ -594,7 +597,7 @@ final class MailQueue
 			return (string) $value;
 		}
 
-		return $this->db->q((string) $value);
+		return $this->db->q(Ut::text($value));
 	}
 
 	private function uuid(): string

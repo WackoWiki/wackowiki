@@ -36,13 +36,13 @@ if (!empty($this->db->news_cluster))
 	if (isset($_GET['category_id']))
 	{
 		$mode			= 'category';
-		$category_id	= (int) $_GET['category_id'];
+		$category_id	= Ut::integer($_GET['category_id']);
 	}
 
 	// set defaults
 	$date				??= $_GET['date'] ?? '';
-	$help				??= 0;
 	$max				??= 10;
+	$help				??= 0;
 	$mode				??= 'latest';
 	$noxml				??= 0;
 	$order				??= '';
@@ -54,14 +54,18 @@ if (!empty($this->db->news_cluster))
 		return;
 	}
 
+	$date		= Ut::text($date);
+	$max		= Ut::integer($max);
+
 	$pages				= [];
 	$p_mode				= [];
+	$category_title		= [];
 	$prefix				= $this->prefix;
 	$news_cluster		= $this->db->news_cluster;
 	$news_levels		= $this->db->news_levels;
 	$action				= $_POST['_action'] ?? null;
 
-	if ($date && !$this->validate_date($date))
+	if ($date && !$this->validate_date(Ut::text($date)))
 	{
 		$date			= '';
 	}
@@ -83,7 +87,7 @@ if (!empty($this->db->news_cluster))
 
 		if (isset($_POST['title']))
 		{
-			$name		= utf8_trim($_POST['title'], ". \t");
+			$name		= mb_trim(Ut::text($_POST['title']), ". \t");
 			$namehead	= $name;
 			$name		= utf8_ucwords($name);
 			$this->sanitize_page_tag($name);
@@ -233,7 +237,7 @@ if (!empty($this->db->news_cluster))
 	}
 
 	$count		= $this->db->load_single($sql_count, true);
-	$pagination	= $this->pagination(($count['n'] ?? null), $max, 'p', $p_mode);
+	$pagination	= $this->pagination(Ut::integer($count['n'] ?? 0), $max, 'p', $p_mode);
 	$pages		= $this->db->load_all($sql_mode . $pagination['limit'], true);
 
 	// start output
@@ -245,7 +249,7 @@ if (!empty($this->db->news_cluster))
 
 		if (isset($category_title))
 		{
-			$_category_title = ' ' . $this->_t('For') . ' ' . $this->_t('Category') . ' «' . $category_title['category'] . '»';
+			$_category_title = ' ' . Ut::text($this->_t('For')) . ' ' . Ut::text($this->_t('Category')) . ' «' . Ut::text($category_title['category'] ?? '') . '»';
 		}
 		else
 		{
@@ -265,7 +269,7 @@ if (!empty($this->db->news_cluster))
 	}
 
 	// displaying XML icon
-	if (!(int) $noxml)
+	if (!Ut::integer($noxml))
 	{
 		$tpl->n_xml_href = $this->get_xml_file('news');
 	}
@@ -276,10 +280,13 @@ if (!empty($this->db->news_cluster))
 		// pagination
 		$tpl->n_pagination_text = $pagination['text'];
 
+		$page_ids = [];
+
 		foreach ($pages as $page)
 		{
-			$page_ids[]	= $page['page_id'];
-			$this->page_id_cache[$page['tag']] = $page['page_id'];
+			$page_id = Ut::integer($page['page_id']);
+			$page_ids[]	= $page_id;
+			$this->page_id_cache[Ut::text($page['tag'])] = $page_id;
 		}
 
 		// cache acls
@@ -291,22 +298,22 @@ if (!empty($this->db->news_cluster))
 
 		foreach ($pages as $page)
 		{
-			$_category		= $this->get_categories($page['page_id'], OBJECT_PAGE);
+			$_category		= $this->get_categories(Ut::integer($page['page_id']), OBJECT_PAGE);
 			$_category		= !empty($_category) ? $_category . ' | ' : '';
 
 			$tpl->page		= $page;
-			$tpl->href		= $this->href('', $page['tag'], '');
-			$tpl->user		= $this->user_link($page['owner'], true, false);
-			$tpl->include	= $this->action('include', ['page' => '/' . $page['tag'], 'notoc' => 0, 'nomark' => 1], true);
+			$tpl->href		= $this->href('', Ut::nullable_text($page['tag']), '');
+			$tpl->user		= $this->user_link(Ut::nullable_text($page['owner']), true, false);
+			$tpl->include	= $this->action('include', ['page' => '/' . Ut::text($page['tag']), 'notoc' => 0, 'nomark' => 1], true);
 			$tpl->icon		= !empty($_category);
 			$tpl->category	= $_category;
-			$tpl->comments	= $this->href('', $page['tag'], ['show_comments' => 1]);
+			$tpl->comments	= $this->href('', Ut::nullable_text($page['tag']), ['show_comments' => 1]);
 
 			// show edit link & button
-			if ($this->has_access('write', $page['page_id']))
+			if ($this->has_access('write', Ut::integer($page['page_id'])))
 			{
-				$tpl->edit		= $this->compose_link_to_page($page['tag'], 'edit', $this->_t('EditText')) . ' | ';
-				$tpl->b_href	= $this->href('edit', $page['tag']);
+				$tpl->edit		= $this->compose_link_to_page(Ut::nullable_text($page['tag']), 'edit', $this->_t('EditText')) . ' | ';
+				$tpl->b_href	= $this->href('edit', Ut::nullable_text($page['tag']));
 			}
 
 			unset ($_category);

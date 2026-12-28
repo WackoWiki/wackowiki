@@ -31,13 +31,13 @@ if ($help)
 $prefix			= $this->prefix;
 $collation		= 'utf8mb4_unicode_520_ci';
 
-
-
 echo '<h2>Upgrade Utilities</h2>';
 
-$sys_info[] = ['WackoWiki version', $this->format('**!!(green)' . $this->db->wacko_version . '!!**', 'wacko')];
-$sys_info[] = ['Database charset', $this->db->db_charset];
-$sys_info[] = ['Database collation', $this->db->db_collation];
+$sys_info = [
+	['WackoWiki version', $this->format('**!!(green)' . Ut::text($this->db->wacko_version) . '!!**', 'wacko')],
+	['Database charset', Ut::text($this->db->db_charset)],
+	['Database collation', Ut::text($this->db->db_collation)],
+];
 
 echo '<table style="max-width:800px; border-spacing: 1px; border-collapse: separate; padding: 4px;" class="formation lined">' . "\n";
 
@@ -90,30 +90,33 @@ if ($this->is_admin())
 
 			foreach ($pages as $page)
 			{
+				$page_id = Ut::integer($page['page_id'] ?? 0);
+				$tag = Ut::text($page['tag'] ?? '');
+				$acl_count = Ut::integer($page['n'] ?? 0);
 				$acl	= [];
 				// load acls
-				$acl['read']	= $this->load_acl($page['page_id'], 'read',		true, false);
-				$acl['write']	= $this->load_acl($page['page_id'], 'write',	true, false);
-				$acl['comment']	= $this->load_acl($page['page_id'], 'comment',	true, false);
-				$acl['create']	= $this->load_acl($page['page_id'], 'create',	true, false);
-				$acl['upload']	= $this->load_acl($page['page_id'], 'upload',	true, false);
+				$acl['read']	= $this->load_acl($page_id, 'read',		true, false);
+				$acl['write']	= $this->load_acl($page_id, 'write',	true, false);
+				$acl['comment']	= $this->load_acl($page_id, 'comment',	true, false);
+				$acl['create']	= $this->load_acl($page_id, 'create',	true, false);
+				$acl['upload']	= $this->load_acl($page_id, 'upload',	true, false);
 
 				// saving acls
-				$this->save_acl($page['page_id'], 'read',		$acl['read']['list']);
-				$this->save_acl($page['page_id'], 'write',		$acl['write']['list']);
-				$this->save_acl($page['page_id'], 'comment',	$acl['comment']['list']);
-				$this->save_acl($page['page_id'], 'create',		$acl['create']['list']);
-				$this->save_acl($page['page_id'], 'upload',		$acl['upload']['list']);
+				$this->save_acl($page_id, 'read',		Ut::text($acl['read']['list'] ?? ''));
+				$this->save_acl($page_id, 'write',		Ut::text($acl['write']['list'] ?? ''));
+				$this->save_acl($page_id, 'comment',	Ut::text($acl['comment']['list'] ?? ''));
+				$this->save_acl($page_id, 'create',		Ut::text($acl['create']['list'] ?? ''));
+				$this->save_acl($page_id, 'upload',		Ut::text($acl['upload']['list'] ?? ''));
 
 				echo '<tr>
-						<td>' . $page['page_id'] . '</td>
-						<td>' . $page['tag'] . '</td>
-						<td>' . $page['n'] . '</td>
+						<td>' . $page_id . '</td>
+						<td>' . $tag . '</td>
+						<td>' . $acl_count . '</td>
 					</tr>
 					<tr>
-						<td>create: ' . $acl['create']['list'] . '</td>
-						<td>upload: ' . $acl['upload']['list'] . '</td>
-						<td>' . $page['n'] . '</td>
+						<td>create: ' . Ut::text($acl['create']['list'] ?? '') . '</td>
+						<td>upload: ' . Ut::text($acl['upload']['list'] ?? '') . '</td>
+						<td>' . $acl_count . '</td>
 					</tr>' . "\n";
 			}
 
@@ -160,12 +163,16 @@ if ($this->is_admin())
 
 		foreach ($files as $file)
 		{
+			$file_id = Ut::integer($file['file_id'] ?? 0);
+			$page_id = Ut::integer($file['page_id'] ?? 0);
+			$file_name = Ut::text($file['file_name'] ?? '');
+			$file_ext = Ut::text($file['file_ext'] ?? '');
 			$file_path = Ut::file_path(
-					($file['page_id']? UPLOAD_LOCAL_DIR : UPLOAD_GLOBAL_DIR),
-					($file['page_id']
-						? '@' . $file['page_id'] . '@'
+					($page_id ? UPLOAD_LOCAL_DIR : UPLOAD_GLOBAL_DIR),
+					($page_id
+						? '@' . $page_id . '@'
 						: '') .
-					$file['file_name']);
+					$file_name);
 
 			$mime_type = mime_content_type($file_path) ?: '';
 
@@ -175,17 +182,17 @@ if ($this->is_admin())
 				$this->db->sql_query(
 					'UPDATE ' . $prefix . 'file SET ' .
 						'mime_type	= ' . $this->db->q($mime_type) . ' ' .
-					'WHERE file_id = ' . (int) $file['file_id']);
+					'WHERE file_id = ' . $file_id);
 			}
 			else
 			{
 				echo
 					'<tr class="userrow">
-						<td>' . $file['file_id'] .	'</td>
-						<td>' . $file['file_name'] . '</td>
+						<td>' . $file_id .	'</td>
+						<td>' . $file_name . '</td>
 						<td>' . $file_path . '</td>
-						<td>' . $file['page_id'] . '</td>
-						<td>' . $file['file_ext'] . '</td>
+						<td>' . $page_id . '</td>
+						<td>' . $file_ext . '</td>
 						<td>' . $mime_type . '</td>
 					</tr>' . "\n";
 			}
@@ -235,14 +242,18 @@ if ($this->is_admin())
 
 		foreach ($files as $file)
 		{
+			$file_id = Ut::integer($file['file_id'] ?? 0);
+			$page_id = Ut::integer($file['page_id'] ?? 0);
+			$file_name = Ut::text($file['file_name'] ?? '');
+
 			if (isset($_POST['set_file_hash']))
 			{
 				$file_path = Ut::file_path(
-					($file['page_id']? UPLOAD_LOCAL_DIR : UPLOAD_GLOBAL_DIR),
-					($file['page_id']
-						? '@' . $file['page_id'] . '@'
+					($page_id ? UPLOAD_LOCAL_DIR : UPLOAD_GLOBAL_DIR),
+					($page_id
+						? '@' . $page_id . '@'
 						: '') .
-					$file['file_name']);
+					$file_name);
 
 				$file_hash = sha1_file($file_path);
 
@@ -256,15 +267,15 @@ if ($this->is_admin())
 				$this->db->sql_query(
 					'UPDATE ' . $prefix . 'file SET ' .
 						'file_hash	= ' . $this->db->q($file_hash) . ' ' .
-					'WHERE file_id = ' . (int) $file['file_id']);
+					'WHERE file_id = ' . $file_id);
 			}
 			else
 			{
 				echo
 					'<tr class="userrow">
-						<td>' . $file['file_id'] .	'</td>
-						<td>' . $file['file_name'] . '</td>
-						<td>' . $file['page_id'] . '</td>
+						<td>' . $file_id .	'</td>
+						<td>' . $file_name . '</td>
+						<td>' . $page_id . '</td>
 					</tr>' . "\n";
 			}
 		}
@@ -372,12 +383,12 @@ if ($this->is_admin())
 			foreach ($wrong_parents as $page)
 			{
 				echo '<tr class="userrow">
-						<td>' . $page['page_id'] . '</td>
-						<td>' . $page['tag'] . '</td>
-						<td>' . $page['parent_id'] . '</td>
-						<td>' . $page['new_parent_id'] . '</td>
-						<td>' . $page['depth'] . '</td>
-						<td>' . $page['new_depth'] . '</td>
+						<td>' . Ut::integer($page['page_id'] ?? 0) . '</td>
+						<td>' . Ut::text($page['tag'] ?? '') . '</td>
+						<td>' . Ut::integer($page['parent_id'] ?? 0) . '</td>
+						<td>' . Ut::integer($page['new_parent_id'] ?? 0) . '</td>
+						<td>' . Ut::integer($page['depth'] ?? 0) . '</td>
+						<td>' . Ut::integer($page['new_depth'] ?? 0) . '</td>
 					</tr>' . "\n";
 			}
 

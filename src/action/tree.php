@@ -50,6 +50,16 @@ $system		??= 0;
 $title		??= 1;
 $select_mode	??= 0;   // option for forms
 
+$depth		= Ut::integer($depth);
+$lang		= Ut::text($lang);
+$legend		= Ut::text($legend);
+$nomark		= Ut::flag($nomark);
+$page		= Ut::text($page);
+$sort		= Ut::text($sort);
+$system		= Ut::flag($system);
+$title		= Ut::integer($title);
+$select_mode	= Ut::flag($select_mode);
+
 if ($help)
 {
 	echo $this->help($info, 'tree');
@@ -60,14 +70,14 @@ $system
 	? $user_id		= $this->db->system_user_id
 	: $user_id		= null;
 
-if ($lang && !$this->known_language($lang))
+if ($lang && !$this->known_language(Ut::nullable_text($lang)))
 {
 	$lang = '';
 	#$this->set_message($this->_t('FilterLangNotAvailable'));
 }
 
 if ($page == '/')		$page	= '';
-$tag	= $this->unwrap_link($page);
+$tag	= $this->unwrap_link(Ut::text($page));
 $root	= $tag . '/';
 
 /*
@@ -82,7 +92,7 @@ if (!$depth || $depth < 1)
 }
 else
 {
-	$depth	= (int) $depth;
+	$depth	= Ut::integer($depth);
 }
 
 // collect pages
@@ -97,7 +107,7 @@ if ($pages = $this->db->load_all(
 			? 'AND owner_id <> ' . (int) $user_id . ' '
 			: '') .
 		($lang
-			? 'AND page_lang = ' . $this->db->q($lang) . ' '
+			? 'AND page_lang = ' . $this->db->q(Ut::nullable_text($lang)) . ' '
 			: '') .
 		'AND deleted <> 1 ' .
 	'ORDER BY tag COLLATE ' . $this->db->collate() . ' ' .
@@ -122,10 +132,10 @@ if ($pages = $this->db->load_all(
 		{
 			$k = key($pages);
 
-			if (mb_substr_count($pages[$k]['tag'], '/') < $max_level)
+			if (mb_substr_count(Ut::text($pages[$k]['tag']), '/') < $max_level)
 			{
 				$_pages[]	= $pages[$k];
-				$page_ids[]	= $pages[$k]['page_id'];
+				$page_ids[]	= Ut::integer($pages[$k]['page_id']);
 			}
 		}
 
@@ -146,7 +156,7 @@ if ($pages = $this->db->load_all(
 		{
 			foreach ($links as $link)
 			{
-				$this->page_id_cache[$link['tag']] = $link['page_id'];
+				$this->page_id_cache[Ut::text($link['tag'])] = Ut::integer($link['page_id']);
 				$this->cache_page($link, true);
 			}
 		}
@@ -161,7 +171,7 @@ if ($pages = $this->db->load_all(
 			{
 				if ($legend)
 				{
-					$legend = $this->format($legend);
+					$legend = $this->format(Ut::text($legend));
 				}
 				else
 				{
@@ -188,19 +198,19 @@ if ($pages = $this->db->load_all(
 
 			$i	= 0;
 			$ul	= 0;
+			$prev_level = 0;
 
 			foreach ($pages as $page)
 			{
 				// check read privilege and current page tag
 				if ($page['tag'] == $tag
-					|| ($this->db->hide_locked && !$this->has_access('read', $page['page_id'])))
+					|| ($this->db->hide_locked && !$this->has_access('read', Ut::integer($page['page_id']))))
 				{
 					continue;
 				}
 
 				// check page level
-				$cur_level	= mb_substr_count($page['tag'], '/');
-				$prev_level	??= 0;
+				$cur_level	= mb_substr_count(Ut::text($page['tag']), '/');
 
 				// indents (sublevels)
 				if ($i > 0)
@@ -238,25 +248,25 @@ if ($pages = $this->db->load_all(
 				// Checkbox support for page selection
 				if ($select_mode)
 				{
-					$checkbox_id = 'sub_' . md5($page['tag']);
-					echo '<input type="checkbox" name="selected_subpages[]" id="' . $checkbox_id . '" value="' . htmlspecialchars($page['tag']) . '"> ';
+					$checkbox_id = 'sub_' . md5(Ut::text($page['tag']));
+					echo '<input type="checkbox" name="selected_subpages[]" id="' . $checkbox_id . '" value="' . htmlspecialchars(Ut::text($page['tag'])) . '"> ';
 					echo '<label for="' . $checkbox_id . '">';
 				}
 
 				// displaying only the last word of tag OR title
-				$position	= mb_strrpos($page['tag'], '/');
+				$position	= mb_strrpos(Ut::text($page['tag']), '/');
 				$link_text	= ($title == 0)
-					? ($position === false ? $page['tag'] : mb_substr($page['tag'], $position + 1))
+					? ($position === false ? $page['tag'] : mb_substr(Ut::text($page['tag']), $position + 1))
 					: $page['title'];
 
 				if ($this->tag == $page['tag'])
 				{
 					// do not link the page to itself
-					echo $page['title'] ?? $page['tag'];
+					echo Ut::text($page['title'] ?? $page['tag']);
 				}
 				else
 				{
-					echo $this->link('/' . $page['tag'], '', $link_text, '', false, true, false);
+					echo $this->link('/' . Ut::text($page['tag']), '', Ut::text($link_text), '', false, true, false);
 				}
 
 				if ($select_mode)
@@ -265,7 +275,7 @@ if ($pages = $this->db->load_all(
 				}
 
 				// recheck page level
-				$prev_level	= mb_substr_count($page['tag'], '/');
+				$prev_level	= mb_substr_count(Ut::text($page['tag']), '/');
 
 				$i++;
 			}

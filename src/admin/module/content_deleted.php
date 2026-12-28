@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Recently deleted pages controls						##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['content_deleted'] = [
 		'order'	=> 301,
 		'cat'	=> 'content',
@@ -20,7 +25,7 @@ $module['content_deleted'] = [
 function admin_content_deleted(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title'] ?? ''); ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('DeletedObjectsInfo');?>
@@ -28,7 +33,7 @@ function admin_content_deleted(Wacko $engine, string $module): void
 	<?php
 
 	$mode_selector	= 'type';
-	$mode			= $_GET[$mode_selector] ?? '';
+	$mode			= Ut::text($_GET[$mode_selector] ?? '');
 
 	// navigation
 	$tabs	= [
@@ -46,11 +51,11 @@ function admin_content_deleted(Wacko $engine, string $module): void
 	echo '<h2>' . $engine->_t($tabs[$mode]) . '</h2>';
 	echo '<p>' . $engine->tab_menu($tabs, $mode, '', [], $mode_selector) . '</p><br>';
 
-	$type			= (int)		($_GET['type']			?? 0);
-	$action			= (string)	($_GET['action']		?? null);
-	$page_id		= (int)		($_GET['page_id']		?? null);
-	$revision_id	= (int)		($_GET['revision_id']	?? null);
-	$file_id		= (int)		($_GET['file_id']		?? null);
+	$type			= Ut::integer($_GET['type'] ?? 0);
+	$action			= Ut::text($_GET['action'] ?? '');
+	$page_id		= Ut::integer($_GET['page_id'] ?? 0);
+	$revision_id	= Ut::integer($_GET['revision_id'] ?? 0);
+	$file_id		= Ut::integer($_GET['file_id'] ?? 0);
 
 	if ($type == OBJECT_PAGE && $page_id)
 	{
@@ -128,9 +133,9 @@ function admin_content_deleted(Wacko $engine, string $module): void
 			'FROM ' . $engine->prefix . 'file ' .
 			'WHERE deleted = 1 LIMIT 1');
 
-		$results[] = [$engine->href('', '', ['type' => OBJECT_PAGE]),		$engine->_t('UsersPages'),		$count_pages['n'] ?? 0];
-		$results[] = [$engine->href('', '', ['type' => OBJECT_REVISION]),	$engine->_t('UsersRevisions'),	$count_revisions['n'] ?? 0];
-		$results[] = [$engine->href('', '', ['type' => OBJECT_FILE]),		$engine->_t('Files'),			$count_files['n'] ?? 0];
+		$results[] = [$engine->href('', '', ['type' => OBJECT_PAGE]),		$engine->_t('UsersPages'),		Ut::integer($count_pages['n'] ?? 0)];
+		$results[] = [$engine->href('', '', ['type' => OBJECT_REVISION]),	$engine->_t('UsersRevisions'),	Ut::integer($count_revisions['n'] ?? 0)];
+		$results[] = [$engine->href('', '', ['type' => OBJECT_FILE]),		$engine->_t('Files'),			Ut::integer($count_files['n'] ?? 0)];
 		?>
 		<table class="formation">
 			<colgroup>
@@ -168,8 +173,15 @@ function admin_content_deleted(Wacko $engine, string $module): void
 
 		foreach ($pages as $page)
 		{
+			$page_id = Ut::integer($page['page_id'] ?? 0);
+			$comment_on_id = Ut::integer($page['comment_on_id'] ?? 0);
+			$tag = Ut::text($page['tag'] ?? '');
+			$title = Ut::text($page['title'] ?? '');
+
 			// day header
-			$engine->sql2datetime($page['modified'], $day, $time);
+			$engine->sql2datetime(Ut::text($page['modified'] ?? ''), $day, $time);
+			$day = Ut::text($day);
+			$time = Ut::text($time);
 
 			if ($day != $curday)
 			{
@@ -186,10 +198,10 @@ function admin_content_deleted(Wacko $engine, string $module): void
 			echo '<tr>' .
 					'<td class="lined">' .
 						'<small>' . $time . ' - ' .
-						' [ <a href="' . $engine->href('', '', ['action' => 'delete', 'page_id' => $page['page_id'], 'type' => OBJECT_PAGE]) . '">' . $engine->_t('DeleteButton') . '</a> ]' .
-						# ' [ <a href="' . $engine->href('', '', ['action' => 'archive', 'page_id' => $page['page_id'], 'type' => OBJECT_PAGE]) . '">' . $engine->_t('ArchiveButton') . '</a> ]' .
-						' [ <a href="' . $engine->href('', '', ['action' => 'restore', 'page_id' => $page['page_id'], 'type' => OBJECT_PAGE]) . '">' . $engine->_t('RestoreButton') . '</a> ]</small> ' .
-						$engine->compose_link_to_page($page['tag'], ($page['comment_on_id'] ? '' : 'revisions'), '', $page['title']) .
+						' [ <a href="' . $engine->href('', '', ['action' => 'delete', 'page_id' => $page_id, 'type' => OBJECT_PAGE]) . '">' . $engine->_t('DeleteButton') . '</a> ]' .
+						# ' [ <a href="' . $engine->href('', '', ['action' => 'archive', 'page_id' => $page_id, 'type' => OBJECT_PAGE]) . '">' . $engine->_t('ArchiveButton') . '</a> ]' .
+						' [ <a href="' . $engine->href('', '', ['action' => 'restore', 'page_id' => $page_id, 'type' => OBJECT_PAGE]) . '">' . $engine->_t('RestoreButton') . '</a> ]</small> ' .
+						$engine->compose_link_to_page($tag, ($comment_on_id ? '' : 'revisions'), '', $title) .
 					'</td>' .
 				"</tr>\n";
 		}
@@ -208,8 +220,16 @@ function admin_content_deleted(Wacko $engine, string $module): void
 
 		foreach ($revisions as $revision)
 		{
+			$revision_page_id = Ut::integer($revision['page_id'] ?? 0);
+			$revision_id = Ut::integer($revision['revision_id'] ?? 0);
+			$version_id = Ut::integer($revision['version_id'] ?? 0);
+			$tag = Ut::text($revision['tag'] ?? '');
+			$title = Ut::text($revision['title'] ?? '');
+
 			// day header
-			$engine->sql2datetime($revision['modified'], $day, $time);
+			$engine->sql2datetime(Ut::text($revision['modified'] ?? ''), $day, $time);
+			$day = Ut::text($day);
+			$time = Ut::text($time);
 
 			if ($day != $curday)
 			{
@@ -226,10 +246,10 @@ function admin_content_deleted(Wacko $engine, string $module): void
 			echo '<tr>' .
 					'<td class="lined">' .
 						'<small>' . $time . ' - ' .
-						' [ <a href="' . $engine->href('', '', ['action' => 'delete', 'page_id' => $revision['page_id'], 'revision_id' => $revision['revision_id'], 'type' => OBJECT_REVISION]) . '">' . $engine->_t('DeleteButton') . '</a> ]' .
-						# ' [ <a href="' . $engine->href('', '', ['action' => 'archive', 'page_id' => $revision['page_id'], 'revision_id' => $revision['revision_id'], 'type' => OBJECT_REVISION]) . '">' . $engine->_t('ArchiveButton') . '</a> ]' .
-						' [ <a href="' . $engine->href('', '', ['action' => 'restore', 'page_id' => $revision['page_id'], 'revision_id' => $revision['revision_id'], 'type' => OBJECT_REVISION]) . '">' . $engine->_t('RestoreButton') . '</a> ]</small> ' .
-						$engine->compose_link_to_page($revision['tag'], '', '', $revision['title'], false, ['revision_id' => $revision['revision_id']]) . ' (' . $engine->_t('Version') . ' <strong>' . $revision['version_id'] . '</strong>)' .
+						' [ <a href="' . $engine->href('', '', ['action' => 'delete', 'page_id' => $revision_page_id, 'revision_id' => $revision_id, 'type' => OBJECT_REVISION]) . '">' . $engine->_t('DeleteButton') . '</a> ]' .
+						# ' [ <a href="' . $engine->href('', '', ['action' => 'archive', 'page_id' => $revision_page_id, 'revision_id' => $revision_id, 'type' => OBJECT_REVISION]) . '">' . $engine->_t('ArchiveButton') . '</a> ]' .
+						' [ <a href="' . $engine->href('', '', ['action' => 'restore', 'page_id' => $revision_page_id, 'revision_id' => $revision_id, 'type' => OBJECT_REVISION]) . '">' . $engine->_t('RestoreButton') . '</a> ]</small> ' .
+						$engine->compose_link_to_page($tag, '', '', $title, false, ['revision_id' => $revision_id]) . ' (' . $engine->_t('Version') . ' <strong>' . $version_id . '</strong>)' .
 					'</td>' .
 				"</tr>\n";
 		}
@@ -248,8 +268,14 @@ function admin_content_deleted(Wacko $engine, string $module): void
 
 		foreach ($files as $file)
 		{
+			$file_id = Ut::integer($file['file_id'] ?? 0);
+			$file_description = Ut::text($file['file_description'] ?? '');
+			$file_name = Ut::text($file['file_name'] ?? '');
+
 			// day header
-			$engine->sql2datetime($file['modified'], $day, $time);
+			$engine->sql2datetime(Ut::text($file['modified'] ?? ''), $day, $time);
+			$day = Ut::text($day);
+			$time = Ut::text($time);
 
 			if ($day != $curday)
 			{
@@ -266,10 +292,10 @@ function admin_content_deleted(Wacko $engine, string $module): void
 			echo '<tr>' .
 					'<td class="lined">' .
 						'<small>' . $time . ' - ' .
-						' [ <a href="' . $engine->href('', '', ['action' => 'delete', 'file_id' => $file['file_id'], 'type' => OBJECT_FILE]) . '">' . $engine->_t('DeleteButton') . '</a> ]' .
-						# ' [ <a href="' . $engine->href('', '', ['action' => 'archive', 'file_id' => $file['file_id'], 'type' => OBJECT_FILE]) . '">' . $engine->_t('ArchiveButton') . '</a> ]' .
-						' [ <a href="' . $engine->href('', '', ['action' => 'restore', 'file_id' => $file['file_id'], 'type' => OBJECT_FILE]) . '">' . $engine->_t('RestoreButton') . '</a> ]</small> ' .
-						'<span title="' . $file['file_description'] . '">' . $file['file_name'] . '</span>' .
+						' [ <a href="' . $engine->href('', '', ['action' => 'delete', 'file_id' => $file_id, 'type' => OBJECT_FILE]) . '">' . $engine->_t('DeleteButton') . '</a> ]' .
+						# ' [ <a href="' . $engine->href('', '', ['action' => 'archive', 'file_id' => $file_id, 'type' => OBJECT_FILE]) . '">' . $engine->_t('ArchiveButton') . '</a> ]' .
+						' [ <a href="' . $engine->href('', '', ['action' => 'restore', 'file_id' => $file_id, 'type' => OBJECT_FILE]) . '">' . $engine->_t('RestoreButton') . '</a> ]</small> ' .
+						'<span title="' . $file_description . '">' . $file_name . '</span>' .
 					'</td>' .
 				"</tr>\n";
 		}

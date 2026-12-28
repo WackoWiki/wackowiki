@@ -40,6 +40,7 @@ EOD;
 // set defaults
 $help		??= 0;
 $mute		??= 1;
+$mute		= Ut::flag($mute, true);
 
 if ($help)
 {
@@ -49,7 +50,7 @@ if ($help)
 
 if ($this->is_admin())
 {
-	$cluster	= $_POST['_to'] ?? '';
+	$cluster	= Ut::text($_POST['_to'] ?? '');
 
 	// show FORM
 	if (empty($_POST['_to']))
@@ -65,10 +66,15 @@ if ($this->is_admin())
 	}
 	else
 	{
-		if ($_FILES['_import']['error'] == 0
-			&& $fd = fopen($_FILES['_import']['tmp_name'], 'r'))
+		$upload		= Ut::array($_FILES['_import'] ?? null);
+		$upload_error	= Ut::integer($upload['error'] ?? -1);
+		$upload_name	= Ut::text($upload['tmp_name'] ?? '');
+
+		if ($upload_error === 0
+			&& $upload_name !== ''
+			&& $fd = fopen($upload_name, 'r'))
 		{
-			$size = filesize($_FILES['_import']['tmp_name']);
+			$size = filesize($upload_name);
 
 			if ($size === false || $size < 1)
 			{
@@ -95,11 +101,11 @@ if ($this->is_admin())
 
 			if ($items)
 			{
-				$sanitize_tag = function ($tag)
+				$sanitize_tag = function (string $tag): string
 				{
 					$this->sanitize_page_tag($tag);
 
-					return utf8_trim($tag, '/ ');
+					return mb_trim($tag, '/ ');
 				};
 
 				$root_tag	= $sanitize_tag($cluster);

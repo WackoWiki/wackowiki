@@ -40,21 +40,30 @@ Options:
 	[scope=one of ("pages", "all")]
 EOD;
 
-$full_text_search = function ($phrase, $tag, $limit, $scope, $filter = [], $deleted = false)
+$full_text_search = /**
+ * @param string $phrase
+ * @param string $tag
+ * @param int|null $limit
+ * @param bool $scope
+ * @param array{category_id: int, lang: string} $filter
+ * @param bool $deleted
+ * @return array{list<array<string, mixed>>, array, int}
+ */
+function (string $phrase, string $tag, ?int $limit, bool $scope, array $filter = [], bool $deleted = false)
 {
 	$prefix			= $this->prefix;
 
 	// The filter of the search holds the category and the language of the
 	// visitor: the values of the filter must not be lost.
-	$category_id	= (int) ($filter['category_id'] ?? 0);
-	$lang			= (string) ($filter['lang'] ?? '');
+	$category_id	= Ut::integer(($filter['category_id'] ?? 0));
+	$lang			= Ut::text(($filter['lang'] ?? ''));
 
 	// Escape the phrase for FTS5 MATCH: wrap in double quotes and escape internal quotes
 	$fts_phrase = '"' . str_replace('"', '""', $phrase) . '"';
 
 	$is_pgsql = $this->db->db_driver === 'pgsql';
 	$pg_vector = "to_tsvector('simple', coalesce(a.title, '') || ' ' || coalesce(a.body, ''))";
-	$pg_query = "websearch_to_tsquery('simple', " . $this->db->q($phrase) . ')';
+	$pg_query = "websearch_to_tsquery('simple', " . $this->db->q(Ut::nullable_text($phrase)) . ')';
 	$pg_match = $pg_vector . ' @@ ' . $pg_query;
 	$pg_score = 'ts_rank(' . $pg_vector . ', ' . $pg_query . ')';
 
@@ -76,30 +85,30 @@ $full_text_search = function ($phrase, $tag, $limit, $scope, $filter = [], $dele
 		'WHERE (' .
 			($is_pgsql
 				? '(' . $pg_match . ' ' .
-					'OR lower(a.title) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ') ' .
-					'OR lower(a.tag) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ') ' .
-					'OR lower(a.description) LIKE lower('	. $this->db->q('%' . $phrase . '%') . ') ' .
-					'OR lower(a.keywords) LIKE lower('		. $this->db->q('%' . $phrase . '%') . ') ' .
+					'OR lower(a.title) LIKE lower('			. $this->db->q('%' . Ut::text($phrase) . '%') . ') ' .
+					'OR lower(a.tag) LIKE lower('			. $this->db->q('%' . Ut::text($phrase) . '%') . ') ' .
+					'OR lower(a.description) LIKE lower('	. $this->db->q('%' . Ut::text($phrase) . '%') . ') ' .
+					'OR lower(a.keywords) LIKE lower('		. $this->db->q('%' . Ut::text($phrase) . '%') . ') ' .
 					') '
 				: (!$this->db->is_sqlite
 					? '(MATCH
-							(a.body) AGAINST(' . $this->db->q($phrase) . ' IN BOOLEAN MODE) ' .
-							'OR lower(a.title) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ') ' .
-							'OR lower(a.tag) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ') ' .
-							'OR lower(a.description) LIKE lower('	. $this->db->q('%' . $phrase . '%') . ') ' .
-							'OR lower(a.keywords) LIKE lower('		. $this->db->q('%' . $phrase . '%') . ') ' .
+							(a.body) AGAINST(' . $this->db->q(Ut::nullable_text($phrase)) . ' IN BOOLEAN MODE) ' .
+							'OR lower(a.title) LIKE lower('			. $this->db->q('%' . Ut::text($phrase) . '%') . ') ' .
+							'OR lower(a.tag) LIKE lower('			. $this->db->q('%' . Ut::text($phrase) . '%') . ') ' .
+							'OR lower(a.description) LIKE lower('	. $this->db->q('%' . Ut::text($phrase) . '%') . ') ' .
+							'OR lower(a.keywords) LIKE lower('		. $this->db->q('%' . Ut::text($phrase) . '%') . ') ' .
 						') '
-					: '(lower(a.title) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ') ' .
-						'OR lower(a.tag) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ') ' .
-						'OR lower(a.description) LIKE lower('	. $this->db->q('%' . $phrase . '%') . ') ' .
-						'OR lower(a.keywords) LIKE lower('		. $this->db->q('%' . $phrase . '%') . ') ' .
+					: '(lower(a.title) LIKE lower('			. $this->db->q('%' . Ut::text($phrase) . '%') . ') ' .
+						'OR lower(a.tag) LIKE lower('			. $this->db->q('%' . Ut::text($phrase) . '%') . ') ' .
+						'OR lower(a.description) LIKE lower('	. $this->db->q('%' . Ut::text($phrase) . '%') . ') ' .
+						'OR lower(a.keywords) LIKE lower('		. $this->db->q('%' . Ut::text($phrase) . '%') . ') ' .
 						'OR f.rowid IS NOT NULL ' .
 						') '
 				)
 			) .
 			($tag
-				? 'AND (a.tag LIKE '	. $this->db->q($tag . '/%') . ' ' .
-				  'OR b.tag LIKE '		. $this->db->q($tag . '/%') . ') '
+				? 'AND (a.tag LIKE '	. $this->db->q(Ut::text($tag) . '/%') . ' ' .
+				  'OR b.tag LIKE '		. $this->db->q(Ut::text($tag) . '/%') . ') '
 				: '') .
 			($scope
 				? 'AND a.comment_on_id = 0 '
@@ -123,7 +132,7 @@ $full_text_search = function ($phrase, $tag, $limit, $scope, $filter = [], $dele
 		'FROM ' . $prefix . 'page a ' .
 		$selector, true) ?? [];
 
-	$pagination = $this->pagination($count['n'], $limit, 'p', ['phrase' => $phrase]
+	$pagination = $this->pagination(Ut::integer($count['n'] ?? 0), $limit, 'p', ['phrase' => $phrase]
 		+ (!empty($lang)			? ['lang'			=> $lang]			: []));
 
 	// load search results
@@ -132,7 +141,7 @@ $full_text_search = function ($phrase, $tag, $limit, $scope, $filter = [], $dele
 			($is_pgsql
 				? $pg_score . ' AS score, '
 				: (!$this->db->is_sqlite
-					? 'MATCH(a.body) AGAINST(' . $this->db->q($phrase) . ' IN BOOLEAN MODE) AS score, '
+					? 'MATCH(a.body) AGAINST(' . $this->db->q(Ut::nullable_text($phrase)) . ' IN BOOLEAN MODE) AS score, '
 					: ''
 				)
 			) .
@@ -150,8 +159,9 @@ $full_text_search = function ($phrase, $tag, $limit, $scope, $filter = [], $dele
 	foreach ($results as $result)
 	{
 		$this->cache_page($result, true);
-		$page_ids[]	= $result['page_id'];
-		$this->page_id_cache[$result['tag']] = $result['page_id'];
+		$page_id = Ut::integer($result['page_id']);
+		$page_ids[]	= $page_id;
+		$this->page_id_cache[Ut::text($result['tag'])] = $page_id;
 	}
 
 	if (!empty($page_ids))
@@ -163,14 +173,23 @@ $full_text_search = function ($phrase, $tag, $limit, $scope, $filter = [], $dele
 	return [$results, $pagination, $count['n']];
 };
 
-$tag_search = function ($phrase, $tag, $limit, $scope, $filter = [], $deleted = false)
+$tag_search = /**
+ * @param string $phrase
+ * @param string $tag
+ * @param int|null $limit
+ * @param bool $scope
+ * @param array{category_id: int, lang: string} $filter
+ * @param bool $deleted
+ * @return array{list<array<string, mixed>>, array, int}
+ */
+function (string $phrase, string $tag, ?int $limit, bool $scope, array $filter = [], bool $deleted = false)
 {
 	$prefix			= $this->prefix;
 
 	// The filter of the search holds the category and the language of the
 	// visitor: the values of the filter must not be lost.
-	$category_id	= (int) ($filter['category_id'] ?? 0);
-	$lang			= (string) ($filter['lang'] ?? '');
+	$category_id	= Ut::integer(($filter['category_id'] ?? 0));
+	$lang			= Ut::text(($filter['lang'] ?? ''));
 
 	$selector =
 		($category_id
@@ -179,11 +198,11 @@ $tag_search = function ($phrase, $tag, $limit, $scope, $filter = [], $deleted = 
 		($tag
 			? 'LEFT JOIN ' . $prefix . 'page b ON (a.comment_on_id = b.page_id) '
 			: '') .
-		'WHERE ( lower(a.tag) LIKE lower('	. $this->db->q('%' . $phrase . '%') . ') ' .
-			'OR lower(a.title) LIKE lower('			. $this->db->q('%' . $phrase . '%') . ')) ' .
+		'WHERE ( lower(a.tag) LIKE lower('	. $this->db->q('%' . Ut::text($phrase) . '%') . ') ' .
+			'OR lower(a.title) LIKE lower('			. $this->db->q('%' . Ut::text($phrase) . '%') . ')) ' .
 		($tag
-			? 'AND (a.tag LIKE '	. $this->db->q($tag . '/%') . ' ' .
-			  'OR b.tag LIKE '		. $this->db->q($tag . '/%') . ') '
+			? 'AND (a.tag LIKE '	. $this->db->q(Ut::text($tag) . '/%') . ' ' .
+			  'OR b.tag LIKE '		. $this->db->q(Ut::text($tag) . '/%') . ') '
 			: '') .
 		($scope
 			? 'AND a.comment_on_id = 0 '
@@ -206,7 +225,7 @@ $tag_search = function ($phrase, $tag, $limit, $scope, $filter = [], $deleted = 
 		'FROM ' . $prefix . 'page a ' .
 		$selector, true) ?? [];
 
-	$pagination = $this->pagination($count['n'], $limit, 'p', ['phrase' => $phrase, 'topic' => 'on', 'lang' => $lang]);
+	$pagination = $this->pagination(Ut::integer($count['n'] ?? 0), $limit, 'p', ['phrase' => $phrase, 'topic' => 'on', 'lang' => $lang]);
 
 	// load search results
 	$results = $this->db->load_all(
@@ -223,15 +242,23 @@ $tag_search = function ($phrase, $tag, $limit, $scope, $filter = [], $deleted = 
 };
 
 // return context around first keyword match
-$get_context = function($phrase, $string, $position, $padding, $hellip = true)
+$get_context = /**
+ * @param string $phrase
+ * @param string $string
+ * @param int $position
+ * @param int $padding
+ * @param bool $hellip
+ * @return string
+ */
+function(string $phrase, string $string, int $position, int $padding, bool $hellip = true)
 {
-	$clength	= mb_strlen($string);
+	$clength	= mb_strlen(Ut::text($string));
 
 	// get start point
 	$_start		= $position - $padding;
 	$start		= $_start < 0
 					? 0
-					: mb_strpos($string, ' ', $_start);
+					: mb_strpos(Ut::text($string), ' ', $_start);
 
 	if ($start === false)
 	{
@@ -240,13 +267,13 @@ $get_context = function($phrase, $string, $position, $padding, $hellip = true)
 		$start = 0;
 	}
 
-	$_length	= (mb_strlen($phrase) + $padding * 2);
+	$_length	= (mb_strlen(Ut::text($phrase)) + $padding * 2);
 
 	// get endpoint
 	$_end		= $start + $_length;
 	$end		= $_end > $clength
 					? $clength
-					: mb_strpos($string, ' ', $_end);
+					: mb_strpos(Ut::text($string), ' ', $_end);
 
 	if ($end === false)
 	{
@@ -255,7 +282,7 @@ $get_context = function($phrase, $string, $position, $padding, $hellip = true)
 	}
 
 	$length		= $end - $start;
-	$context	= mb_substr($string, $start, $length);
+	$context	= mb_substr(Ut::text($string), $start, $length);
 	$_hellip	= $hellip ? ($_end < $clength ? ' ... ' : '') : '';
 
 	return $context . $_hellip;
@@ -268,7 +295,7 @@ $strpos_array = function($content, $keywords, $offset = 0)
 
 	foreach ($keywords as $keyword)
 	{
-		if (($position = mb_stripos($content, $keyword, $offset)) !== false)
+		if (($position = mb_stripos(Ut::text($content), Ut::text($keyword), Ut::integer($offset))) !== false)
 		{
 			return $position; // stop on first true result
 		}
@@ -278,10 +305,10 @@ $strpos_array = function($content, $keywords, $offset = 0)
 };
 
 // return the part of the content where the keyword was matched
-$get_line_with_phrase = function ($content, $phrase, $padding = 75, $insensitive = true) use ($get_context, $strpos_array)
+$get_line_with_phrase = function (string $content, string $phrase, int $padding = 75, bool $insensitive = true) use ($get_context, $strpos_array)
 {
-	$keywords	= explode(' ', $phrase);
-	$lines		= explode("\n", $content);
+	$keywords	= explode(' ', Ut::text($phrase));
+	$lines		= explode("\n", Ut::text($content));
 	$result		= '';
 	$matches	= 0;
 
@@ -304,7 +331,7 @@ $get_line_with_phrase = function ($content, $phrase, $padding = 75, $insensitive
 // TODO: cut new line at the end without present keyword, e.g. ... stump text
 $preview_text = function ($text, $limit, $hellip = true)
 {
-	$text = trim($text);
+	$text = trim(Ut::text($text));
 
 	// if mb_strlen is smaller than limit return
 	if (mb_strlen($text) < $limit)
@@ -313,7 +340,7 @@ $preview_text = function ($text, $limit, $hellip = true)
 	}
 	else
 	{
-		$length		= mb_strpos($text, ' ', $limit);
+		$length		= mb_strpos($text, ' ', Ut::integer($limit));
 		$cut		= $length === false;
 
 		if ($cut)
@@ -333,7 +360,7 @@ $highlight_terms = function ($text, $words)
 {
 	$boundaries		= '[\\p{Z}\\p{P}\\p{C}]';
 	$text			= Ut::html($text);
-	$words			= trim($words);
+	$words			= trim(Ut::text($words));
 	$words_array	= array_values(array_filter(explode(' ', $words), fn ($word) => $word !== ''));
 
 	if ($words_array)
@@ -358,7 +385,7 @@ $highlight_simple = function ($text, $words)
 {
 	$hl_words		= [];
 	$text			= Ut::html($text);
-	$words			= trim($words);
+	$words			= trim(Ut::text($words));
 	$words_array	= array_values(array_filter(explode(' ', $words), fn ($word) => $word !== ''));
 
 	if ($words_array)
@@ -383,9 +410,11 @@ $help		??= 0;
 $hl_simple	??= 0;
 $lang		??= '';
 $max		??= 10;	// (null) 50 -> 10 overwrites system default value!
+$max	= Ut::integer($max);
 $nomark		??= 0;
 $options	??= 1;
 $padding	??= 75;
+$padding	= Ut::integer($padding);
 $page		??= '';
 $phrase		??= '';
 $scope		??= '';
@@ -399,7 +428,7 @@ if ($help)
 	return;
 }
 
-$lang		= (string) ($_GET['lang'] ?? $lang);
+$lang		= Ut::text(($_GET['lang'] ?? $lang));
 
 if ($lang && !$this->known_language($lang))
 {
@@ -407,8 +436,8 @@ if ($lang && !$this->known_language($lang))
 	$this->set_message($this->_t('FilterLangNotAvailable'));
 }
 
-$tag			= $this->unwrap_link($page);
-$category_id	= (int) ($_GET['category_id'] ?? 0);
+$tag			= $this->unwrap_link(Ut::text($page));
+$category_id	= Ut::integer(($_GET['category_id'] ?? 0));
 $mode			= ($topic || isset($_GET['topic']))? 'topic' : 'full';
 
 $filter = [
@@ -435,7 +464,8 @@ else
 	$form	= 1;
 }
 
-$phrase || $phrase = trim(($_GET['phrase'] ?? ''));
+$phrase || $phrase = trim(Ut::text(($_GET['phrase'] ?? '')));
+$phrase	= Ut::text($phrase);
 
 if ($form)
 {
@@ -471,7 +501,7 @@ if ($form)
 
 $n = 0;
 
-if (mb_strlen($phrase) >= 3)
+if (mb_strlen(Ut::text($phrase)) >= 3)
 {
 	if ($mode == 'topic')
 	{
@@ -489,11 +519,12 @@ if (mb_strlen($phrase) >= 3)
 		$tpl->s_pagination_text	= $pagination['text'];
 		$tpl->s_ol_offset		= $pagination['offset'] + 1;
 
-		$tpl->enter('s_' . $style . '_l_');
+		$tpl->enter('s_' . Ut::text($style) . '_l_');
 
 		foreach ($pages as $page)
 		{
-			if (!$this->db->hide_locked || $this->has_access('read', $page['page_id']))
+			$page_id = Ut::integer($page['page_id']);
+			if (!$this->db->hide_locked || $this->has_access('read', $page_id))
 			{
 				// Don't show it if it's a comment, and we're hiding comments from this user
 				if (!$page['comment_on_id'] || $this->user_allowed_comments())
@@ -503,23 +534,23 @@ if (mb_strlen($phrase) >= 3)
 					$context	= '';
 
 					// generate preview
-					if ($mode !== 'topic' && $this->has_access('read', $page['page_id']))
+					if ($mode !== 'topic' && $this->has_access('read', $page_id))
 					{
-						$body		= $this->format($page['body'], 'cleanwacko');
+						$body		= $this->format(Ut::text($page['body']), 'cleanwacko');
 
 						$context	= $get_line_with_phrase($body, $phrase, $padding);
 						$context	= $preview_text($context, 500, 0);
 						$context	= $hl_simple ? $highlight_simple($context, $phrase) : $highlight_terms($context, $phrase);
 					}
 
-					$tpl->l_link		= $this->link('/' . $page['tag'], '', ($title ? $page['title'] : $page['tag']), '', false);
-					$tpl->l_userlink	= $this->user_link($page['user_name'], false, false);
+					$tpl->l_link		= $this->link('/' . Ut::text($page['tag']), '', Ut::text(($title ? $page['title'] : $page['tag'])), '', false);
+					$tpl->l_userlink	= $this->user_link(Ut::nullable_text($page['user_name']), false, false);
 					$tpl->l_mtime		= $page['modified'];
-					$tpl->l_psize		= $this->factor_multiples($page['page_size'], 'binary', true, true);
+					$tpl->l_psize		= $this->factor_multiples(Ut::text($page['page_size']), 'binary', true, true);
 
 					if ($this->db->multilanguage)
 					{
-						$tpl->l_lang		= '- ' . $page['page_lang'];
+						$tpl->l_lang		= '- ' . Ut::text($page['page_lang']);
 					}
 
 					if ($page['comments'])
@@ -527,7 +558,7 @@ if (mb_strlen($phrase) >= 3)
 						$tpl->l_comments_n	= $page['comments'];
 					}
 
-					$tpl->l_category	= $this->get_categories($page['page_id'], OBJECT_PAGE, '', '', ['phrase' => $phrase]);
+					$tpl->l_category	= $this->get_categories(Ut::integer($page['page_id']), OBJECT_PAGE, '', '', ['phrase' => $phrase]);
 
 					if ($mode != 'topic')
 					{

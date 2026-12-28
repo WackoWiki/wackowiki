@@ -42,10 +42,10 @@ if (   $this->is_owner()
 	if ($_POST)
 	{
 		$action					= $_POST['_action'] ?? null;
-		$parent_id				= (int) ($_POST['parent_id'] ?? null);
-		$category_id			= (int) ($_POST['category_id'] ?? null);
-		$category				= $this->sanitize_text_field(($_POST['category'] ?? ''), true);
-		$category_description	= $this->sanitize_text_field(($_POST['category_description'] ?? ''));
+		$parent_id				= Ut::integer(($_POST['parent_id'] ?? null));
+		$category_id			= Ut::integer(($_POST['category_id'] ?? null));
+		$category				= $this->sanitize_text_field(Ut::text(($_POST['category'] ?? '')), true);
+		$category_description	= $this->sanitize_text_field(Ut::text(($_POST['category_description'] ?? '')));
 
 		/////////////////////////////////////////////
 		//   list change/update
@@ -55,13 +55,13 @@ if (   $this->is_owner()
 		if (isset($_POST['save']))
 		{
 			// clear old list
-			$this->remove_category_assignments($this->page['page_id'], OBJECT_PAGE);
+			$this->remove_category_assignments(Ut::integer($this->page['page_id']), OBJECT_PAGE);
 
 			// save new list
-			$this->save_categories_list($this->page['page_id'], OBJECT_PAGE);
+			$this->save_categories_list(Ut::integer($this->page['page_id']), OBJECT_PAGE);
 
 			$this->set_message($this->_t('CategoriesUpdated'), 'success');
-			$this->log(4, Ut::perc_replace($this->_t('LogCategoriesUpdated', SYSTEM_LANG), $this->tag . ' ' . $this->page['title']));
+			$this->log(4, Ut::perc_replace($this->_t('LogCategoriesUpdated', SYSTEM_LANG), $this->tag . ' ' . Ut::text($this->page['title'])));
 
 			$this->http->redirect($this->href('properties'));
 		}
@@ -74,7 +74,7 @@ if (   $this->is_owner()
 					'SELECT category_id, parent_id, category ' .
 					'FROM ' . $prefix . 'category ' .
 					'WHERE category_id = ' . (int) $category_id . ' ' .
-						'AND category_lang = ' . $this->db->q($this->page['page_lang']) . ' ' .
+						'AND category_lang = ' . $this->db->q(Ut::nullable_text($this->page['page_lang'])) . ' ' .
 					'LIMIT 1') ?? [];
 			}
 
@@ -86,7 +86,7 @@ if (   $this->is_owner()
 					'SELECT category_id ' .
 					'FROM ' . $prefix . 'category ' .
 					'WHERE category = ' . $this->db->q($category) . ' ' .
-						'AND category_lang = ' . $this->db->q($this->page['page_lang']) . ' ' .
+						'AND category_lang = ' . $this->db->q(Ut::nullable_text($this->page['page_lang'])) . ' ' .
 					'LIMIT 1'))
 				{
 					$this->set_message(Ut::perc_replace($this->_t('CategoriesAlreadyExists'), '<code>' . $category . '</code>'));
@@ -105,12 +105,12 @@ if (   $this->is_owner()
 							'category_description)' .
 						'VALUES (' .
 							($category_id && $_POST['group'] == 1
-								? ((int) $word['parent_id'] != 0
-									? (int) $word['parent_id']
-									: (int) $word['category_id'] ) . ', '
+								? (Ut::integer($word['parent_id']) != 0
+									? Ut::integer($word['parent_id'])
+									: Ut::integer($word['category_id']) ) . ', '
 								: ''
 							) .
-							$this->db->q($this->page['page_lang']) . ', ' .
+							$this->db->q(Ut::nullable_text($this->page['page_lang'])) . ', ' .
 							$this->db->q($category) . ', ' .
 							$this->db->q($category_description) . ')'
 						);
@@ -129,7 +129,7 @@ if (   $this->is_owner()
 					'SELECT category_id ' .
 					'FROM ' . $prefix . 'category ' .
 					'WHERE category = ' . $this->db->q($category) . ' ' .
-						'AND category_lang = ' . $this->db->q($this->page['page_lang']) . ' ' .
+						'AND category_lang = ' . $this->db->q(Ut::nullable_text($this->page['page_lang'])) . ' ' .
 						'AND category_id <> ' . (int) $category_id . ' ' .
 					'LIMIT 1'))
 				{
@@ -243,13 +243,13 @@ if (   $this->is_owner()
 				}
 
 				$tpl->n_header		= true;
-				$tpl->n_parentid	= (int)		$parent_id;
+				$tpl->n_parentid	= Ut::integer($parent_id);
 				$tpl->n_category	= (string)	$category;
 				$tpl->n_cancel		= true;
 
 				if ($parent_id)
 				{
-					$tpl->n_p_category = (string) ($word['category'] ?? '');
+					$tpl->n_p_category = Ut::text(($word['category'] ?? ''));
 				}
 			}
 			// rename item
@@ -282,8 +282,8 @@ if (   $this->is_owner()
 						'SELECT category_id, category ' .
 						'FROM ' . $prefix . 'category ' .
 						'WHERE parent_id = 0 ' .
-							'AND category_lang = ' . $this->db->q($word['category_lang']) . ' ' .
-							'AND category_id <> ' . (int) $word['category_id'] . ' ' .
+							'AND category_lang = ' . $this->db->q(Ut::nullable_text($word['category_lang'])) . ' ' .
+							'AND category_id <> ' . Ut::integer($word['category_id']) . ' ' .
 						'ORDER BY category ASC');
 
 					$tpl->g_header		= true;
@@ -348,7 +348,7 @@ if (   $this->is_owner()
 			}
 		}
 
-		$tpl->a_form	= $this->show_category_form($this->page['page_lang'], $this->page['page_id'], OBJECT_PAGE, $can_edit);
+		$tpl->a_form	= $this->show_category_form(Ut::text($this->page['page_lang']), Ut::integer($this->page['page_id']), OBJECT_PAGE, $can_edit);
 	}
 }
 else

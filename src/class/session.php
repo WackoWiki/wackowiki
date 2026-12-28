@@ -42,7 +42,7 @@
  * @property bool	$menu_default	Whether the menu of the visitor is the default menu of the wiki.
  * @property string	$menu_lang	The language of the menu of the visitor.
  * @property list<int>	$menu_page_id	The ids of the pages of the menu of the visitor.
- * @property list<mixed>	$menu	The menu of the visitor.
+ * @property list<list<mixed>>	$menu	The menu of the visitor.
  * @property array<int, bool|null>	$show_comments	Whether the visitor wants to see the comments of a page.
  * @property array<string, mixed>|null	$user_profile	The profile of the visitor of the request.
  * @property list<array{int, string, string}>	$user_trail	The pages that the visitor has visited.
@@ -89,6 +89,16 @@
  */
 abstract class Session extends ArrayObject // for concretization extend by some SessionStoreInterface'd class
 {
+	/**
+	 * The bound of the fuzzy comparison of the user agents of the session.
+	 *
+	 * The cost of the fuzzy comparison of two texts grows with their length
+	 * without a bound, and the user agent of the request is a text that the
+	 * visitor chooses: a user agent above the bound is never compared
+	 * fuzzily, the exact comparison stays the fast path of the common case.
+	 */
+	private const USER_AGENT_FUZZY_LIMIT = 256;
+
 	private bool	$active					= false;
 	private int		$regenerated			= 0;
 	private string	$name					= '';		// NB [0-9a-zA-Z]+ -- should be short and descriptive (i.e. for users with enabled cookie warnings)
@@ -335,7 +345,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		$id_from_cookie = (!$id && ($id = $this->get_cookie($this->name)));
 
 		if ($id && $this->cf_referer_check
-			&& !str_contains((string) ($_SERVER['HTTP_REFERER'] ?? ''), $this->cf_referer_check))
+			&& !str_contains(Ut::text($_SERVER['HTTP_REFERER'] ?? null), $this->cf_referer_check))
 		{
 			$id = null;
 		}
@@ -422,7 +432,7 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 				$message = 'max_idle';
 				$destroy = 2;
 			}
-			else if (!similar_text($this->__user_agent, $this->user_agent, $perc) || $perc < 95)
+			else if (!$this->user_agent_matches(Ut::text($this->__user_agent)))
 			{
 				$message = 'ua';
 				$destroy = 2;
@@ -465,6 +475,34 @@ abstract class Session extends ArrayObject // for concretization extend by some 
 		$this->populate();
 
 		return $this->active;
+	}
+
+	/**
+	 * The user agent of the request matches the user agent of the session.
+	 *
+	 * The comparison has an exact fast path (the common case: the visitor
+	 * did not change the browser) and a bounded fuzzy comparison: the cost
+	 * of the fuzzy comparison of two texts grows with their length without a
+	 * bound, so a text above the bound is never compared fuzzily.
+	 *
+	 * @param string	$previous	The user agent that the session holds.
+	 */
+	private function user_agent_matches(string $previous): bool
+	{
+		if ($previous === $this->user_agent)
+		{
+			return true;
+		}
+
+		if (strlen($previous) > self::USER_AGENT_FUZZY_LIMIT
+			|| strlen($this->user_agent) > self::USER_AGENT_FUZZY_LIMIT)
+		{
+			return false;
+		}
+
+		similar_text($previous, $this->user_agent, $percent);
+
+		return $percent >= 95;
 	}
 
 	/**

@@ -24,11 +24,11 @@ if (!function_exists('recursive_move'))
 	 * @param Wacko	$engine	The engine of the wiki.
 	 * @param string|null	$root		The name of the cluster.
 	 * @param string		$new_root	The new name of the cluster.
-	 * @param mixed		$log		The log of the rename.
+	 * @param \Templatest\TemplatestUser	$log	The log of the rename.
 	 */
-	function recursive_move(Wacko &$engine, ?string $root, string $new_root, mixed $log): void
+	function recursive_move(Wacko &$engine, ?string $root, string $new_root, \Templatest\TemplatestUser $log): void
 	{
-		$new_root	= utf8_trim($new_root, '/');
+		$new_root	= mb_trim($new_root, '/');
 
 		if ($root == '/')
 		{
@@ -49,7 +49,7 @@ if (!function_exists('recursive_move'))
 			$log->log_n_h	= $page['tag'];
 
 			// $new_tag = str_replace( $root, $new_root, $page['tag'] );
-			$new_tag = (string) preg_replace('/' . preg_quote($_root, '/') . '/', preg_quote($new_root), $page['tag'], 1);
+			$new_tag = (string) preg_replace('/' . preg_quote($_root, '/') . '/', preg_quote($new_root), Ut::text($page['tag']), 1);
 
 			// FIXME: preg_quote is not universally suitable for escaping the replacement string. A single . will become \. and the preg_replace call will not undo the escaping.
 			$new_tag = stripslashes($new_tag);
@@ -67,18 +67,18 @@ if (!function_exists('move'))
 	 * @param Wacko					$engine	The engine of the wiki.
 	 * @param array<string, mixed>	$old_page	The row of the page that is moved.
 	 * @param string					$new_tag	The new name of the page.
-	 * @param mixed					$log		The log of the rename.
+	 * @param \Templatest\TemplatestUser	$log	The log of the rename.
 	 */
-	function move(Wacko &$engine, array $old_page, string $new_tag, mixed $log): void
+	function move(Wacko &$engine, array $old_page, string $new_tag, \Templatest\TemplatestUser $log): void
 	{
 		$user		= $engine->get_user();
 		$user_id	= $engine->get_user_id();
 		// The name of the page that is moved: the row of the page holds
 		// the name as a text.
-		$old_tag	= (string) $old_page['tag'];
+		$old_tag	= Ut::text($old_page['tag']);
 
-		if ($engine->check_acl((string) ($user['user_name'] ?? ''), $engine->db->rename_global_acl)
-		|| $engine->get_page_owner_id((int) $old_page['page_id']) == $user_id)
+		if ($engine->check_acl(Ut::text(($user['user_name'] ?? '')), $engine->db->rename_global_acl)
+		|| $engine->get_page_owner_id(Ut::integer($old_page['page_id'])) == $user_id)
 		{
 			if (!preg_match('/^([' . $engine::PATTERN['TAG_P'] . ']+)$/u', $new_tag))
 			{
@@ -166,7 +166,7 @@ else
 if ($registered
 	&&
 	($this->check_acl($user_name, $this->db->rename_global_acl)
-		|| $this->get_page_owner_id($this->page['page_id']) == $user_id)
+		|| $this->get_page_owner_id(Ut::integer($this->page['page_id'] ?? 0)) == $user_id)
 )
 {
 	if (!$this->page)
@@ -179,18 +179,24 @@ if ($registered
 		if (@$_POST['_action'] === 'rename_page')
 		{
 			$log		= $tpl->massLog();
+
+			if (!$log instanceof \Templatest\TemplatestUser)
+			{
+				throw new RuntimeException('The rename log template is not available.');
+			}
+
 			$new_tag	= $_POST['new_tag'] ?? '';
 			$old_tag	= $this->page['tag'];
 
 			// CamelCase each segment if it contains spaces
 			if ($new_tag !== '')
 			{
-				$new_tag = utf8_trim($new_tag, '/ ');   // clean outer slashes/spaces
+				$new_tag = mb_trim(Ut::text($new_tag), '/ ');   // clean outer slashes/spaces
 
 				$parts = explode('/', $new_tag);
 				foreach ($parts as &$part)
 				{
-					$part = utf8_trim($part);   // clean each segment
+					$part = mb_trim($part);   // clean each segment
 
 					// Only uppercase when there are at least two words separated by space(s)
 					if (preg_match('/^\w+( +\w+)+$/u', $part))
@@ -203,7 +209,7 @@ if ($registered
 				$new_tag = implode('/', $parts);
 			}
 
-			$selected_subpages	= $_POST['selected_subpages'] ?? [];
+			$selected_subpages	= Ut::array($_POST['selected_subpages'] ?? []);
 			$is_selective		= isset($_POST['selectiverename']) && !empty($selected_subpages);
 			$is_mass			= isset($_POST['massrename']);
 
@@ -260,22 +266,22 @@ if ($registered
 
 				foreach ($selected_subpages as $sub_tag)
 				{
-					if ($sub_page = $this->load_page($sub_tag, 0, null, LOAD_CACHE, LOAD_META))
+					if ($sub_page = $this->load_page(Ut::text($sub_tag), 0, null, LOAD_CACHE, LOAD_META))
 					{
 						$log->log_n_h = $sub_page['tag'];
 
  						if ($new_tag === '' || $new_tag === '/')
 						{
 							// move to root: keep only the last segment
-							$new_sub_tag = mb_substr($sub_page['tag'], mb_strrpos($sub_page['tag'], '/') + 1);
+							$new_sub_tag = mb_substr(Ut::text($sub_page['tag']), mb_strrpos(Ut::text($sub_page['tag']), '/') + 1);
 						}
 						else
 						{
 							// normal prefix replacement
-							$new_sub_tag = preg_replace(
-								'/^' . preg_quote($old_tag, '/') . '/',
+							$new_sub_tag = (string) preg_replace(
+								'/^' . preg_quote(Ut::text($old_tag), '/') . '/',
 								preg_quote($new_tag, '/'),
-								$sub_page['tag'],
+								Ut::text($sub_page['tag']),
 								1
 							);
 							$new_sub_tag = stripslashes($new_sub_tag);
@@ -294,7 +300,7 @@ if ($registered
 			$this->db->invalidate_sql_cache();
 			$this->update_sitemap();
 
-			$this->set_message($log, 'success');
+			$this->set_message((string) $log, 'success');
 			$this->http->redirect($this->href('', $new_tag));   // redirect to new parent
 		}
 		else

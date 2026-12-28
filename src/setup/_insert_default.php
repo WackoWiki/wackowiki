@@ -8,9 +8,9 @@
  */
 
 // Generic Default Inserts
-$pref					= $config['table_prefix'];
+$pref					= Ut::text($config['table_prefix']);
 
-$password_hashed		= $config['admin_name'] . (string) ($_POST['password'] ?? '');
+$password_hashed		= Ut::text($config['admin_name']) . Ut::text(($_POST['password'] ?? ''));
 $password_hashed		= password_hash(
 								base64_encode(
 										hash('sha256', $password_hashed, true)
@@ -19,7 +19,7 @@ $password_hashed		= password_hash(
 								);
 
 // sub-select query for user_id
-$q_user_id	= "SELECT user_id FROM {$pref}user WHERE user_name = '" . _q($config['admin_name']) . "' LIMIT 1";
+$q_user_id	= "SELECT user_id FROM {$pref}user WHERE user_name = '" . _q(Ut::nullable_text($config['admin_name'])) . "' LIMIT 1";
 
 // user 'system' holds all default pages
 $insert_user_system =
@@ -64,9 +64,9 @@ $insert_admin =
 		signup_time
 	)
 	VALUES (
-		'" . _q($config['admin_name']) . "',
+		'" . _q(Ut::nullable_text($config['admin_name'])) . "',
 		'" . _q($password_hashed) . "',
-		'" . _q($config['admin_email']) . "',
+		'" . _q(Ut::nullable_text($config['admin_email'])) . "',
 		" . utc_dt() . "
 	)";
 
@@ -78,8 +78,8 @@ $insert_admin_setting =
 	)
 	VALUES (
 		(" . $q_user_id . "),
-		'" . _q($config['theme']) . "',
-		'" . _q($config['language']) . "'
+		'" . _q(Ut::nullable_text($config['theme'])) . "',
+		'" . _q(Ut::nullable_text($config['language'])) . "'
 	)";
 
 // default groups
@@ -152,7 +152,7 @@ $insert_reviewer_group =
 // ──────────────────────────────────────────────
 if ($version == '0')
 {
-	$file_path	= Ut::file_path(UPLOAD_GLOBAL_DIR, $config['site_logo']);
+	$file_path	= Ut::file_path(UPLOAD_GLOBAL_DIR, Ut::text($config['site_logo']));
 	$image_size	= Ut::get_image_dimensions($file_path);
 	$file_size	= @filesize($file_path);
 	$file_hash	= @sha1_file($file_path);
@@ -192,8 +192,8 @@ if ($version == '0')
 		VALUES (
 			0,
 			(" . $q_user_id . "),
-			'" . _q($config['site_logo']) . "',
-			'" . _q($config['language']) . "',
+			'" . _q(Ut::nullable_text($config['site_logo'])) . "',
+			'" . _q(Ut::nullable_text($config['language'])) . "',
 			'WackoWiki',
 			" . utc_dt() . ",
 			" . utc_dt() . ",

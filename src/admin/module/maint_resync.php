@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	DB Synchronization									##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['maint_resync'] = [
 		'order'	=> 601,
 		'cat'	=> 'maintenance',
@@ -22,7 +27,7 @@ function admin_maint_resync(Wacko $engine, string $module): void
 	$prefix		= $engine->prefix;
 	$batches	= [10, 20, 30, 50, 100, 200, 300, 500];
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title']); ?></h1>
 	<br>
 <?php
 	if (isset($_REQUEST['start']))
@@ -248,9 +253,9 @@ function admin_maint_resync(Wacko $engine, string $module): void
 					$file_path = Ut::file_path(
 						($file['page_id']? UPLOAD_LOCAL_DIR : UPLOAD_GLOBAL_DIR),
 						($file['page_id']
-							? '@' . $file['page_id'] . '@'
+							? '@' . Ut::text($file['page_id']) . '@'
 							: '') .
-						$file['file_name']);
+						Ut::text($file['file_name']));
 
 					$file_hash = sha1_file($file_path);
 
@@ -265,7 +270,7 @@ function admin_maint_resync(Wacko $engine, string $module): void
 					$engine->db->sql_query(
 						'UPDATE ' . $prefix . 'file SET ' .
 							'file_hash	= ' . $engine->db->q($file_hash) . ' ' .
-						'WHERE file_id = ' . (int) $file['file_id']);
+						'WHERE file_id = ' . Ut::integer($file['file_id']));
 				}
 
 				$engine->log(1, $engine->_t('LogAttachmentsSynched', SYSTEM_LANG));
@@ -333,7 +338,7 @@ function admin_maint_resync(Wacko $engine, string $module): void
 
 			if (isset($_POST['page_limit']))
 			{
-				$page_limit					= (int) $_POST['page_limit'];
+				$page_limit					= Ut::integer($_POST['page_limit']);
 				$engine->sess->resync_limit	= (in_array($page_limit, $batches)) ? $page_limit : 30;
 			}
 
@@ -354,7 +359,7 @@ function admin_maint_resync(Wacko $engine, string $module): void
 
 			if (isset($_REQUEST['i']))
 			{
-				$i		= (int) $_REQUEST['i'];
+				$i		= Ut::integer($_REQUEST['i']);
 			}
 			else
 			{
@@ -412,7 +417,7 @@ function admin_maint_resync(Wacko $engine, string $module): void
 				foreach ($pages as $n => $page)
 				{
 					$record = (($i * $limit) + $n + 1);
-					$engine->sess->resync_links .=  $record . '. ' . $page['tag'] . "\n";
+					$engine->sess->resync_links .=  $record . '. ' . Ut::text($page['tag']) . "\n";
 
 					// find last rendered page
 					#Diag::dbg('GOLD', $record, $page['tag']);
@@ -435,18 +440,18 @@ function admin_maint_resync(Wacko $engine, string $module): void
 					}
 
 					// setting context
-					$engine->context[++$engine->current_context] = ($page['comment_on_id'] ? $page['comment_on_tag'] : $page['tag']);
+					$engine->context[++$engine->current_context] = Ut::text($page['comment_on_id'] ? $page['comment_on_tag'] : $page['tag']);
 
 					// recompile if necessary
 					if ($page['body_r'] == '')
 					{
-						$engine->resync_page_lang	= $page['page_lang'];
+						$engine->resync_page_lang	= Ut::nullable_text($page['page_lang']);
 						$paragrafica				= !$page['comment_on_id'];
-						$page['body_r']				= $engine->compile_body($page['body'], $page['page_id'], $paragrafica, true);
+						$page['body_r']				= $engine->compile_body(Ut::text($page['body']), Ut::integer($page['page_id']), $paragrafica, true);
 					}
 
 					// rendering links
-					$engine->update_link_table($page['page_id'], $page['body_r']);
+					$engine->update_link_table(Ut::integer($page['page_id']), Ut::nullable_text($page['body_r']));
 					$engine->current_context--;
 				}
 

@@ -24,27 +24,30 @@ Options:
 		Global default bookmarks are displayed for administrators to edit.
 EOD;
 
-$menu_sorting = function ($a, $b)
+$menu_sorting = function (array $a, array $b): int
 {
-	if ($a['menu_position'] == $b['menu_position'])
+	$a_position = Ut::integer($a['menu_position'] ?? 0);
+	$b_position = Ut::integer($b['menu_position'] ?? 0);
+
+	if ($a_position == $b_position)
 	{
 		return 0;
 	}
 
-	return ($a['menu_position'] < $b['menu_position'])
+	return ($a_position < $b_position)
 		? -1
 		: 1;
 };
 
-$load_user_menu = function ($user_id, $lang = '')
+$load_user_menu = function (int $user_id, string $lang = ''): array
 {
 	return $this->db->load_all(
 		'SELECT p.tag, p.title, m.menu_id, m.user_id, m.menu_title, m.menu_lang, m.menu_position ' .
 		'FROM ' . $this->prefix . 'menu m ' .
 			'LEFT JOIN ' . $this->prefix . 'page p ON (m.page_id = p.page_id) ' .
-		'WHERE m.user_id = ' . (int) $user_id . ' ' .
+		'WHERE m.user_id = ' . Ut::integer($user_id) . ' ' .
 			($lang
-				? 'AND m.menu_lang = ' . $this->db->q($lang) . ' '
+				? 'AND m.menu_lang = ' . $this->db->q(Ut::nullable_text($lang)) . ' '
 				: '') .
 		'ORDER BY m.menu_position', false);
 };
@@ -71,9 +74,9 @@ if ($this->is_admin() && $system)
 	$_user_id		= $this->db->system_user_id;
 	$default_menu	= true;
 
-	$menu_lang = ($this->db->multilanguage? @$_REQUEST['menu_lang'] : '');
+	$menu_lang = ($this->db->multilanguage ? Ut::text($_REQUEST['menu_lang'] ?? '') : '');
 
-	if (!$this->known_language($menu_lang))
+	if (!$this->known_language(Ut::nullable_text($menu_lang)))
 	{
 		$menu_lang = $this->db->language;
 	}
@@ -81,7 +84,7 @@ if ($this->is_admin() && $system)
 else
 {
 	$user		= $this->get_user() ?? [];
-	$_user_id	= (int) ($user['user_id'] ?? 0);
+	$_user_id	= Ut::integer(($user['user_id'] ?? 0));
 }
 
 /// Processing of our special form
@@ -93,11 +96,11 @@ if (isset($_POST['_user_menu']))
 
 	foreach ($a as $k => $v)
 	{
-		$b[$k]['user_id']		= $v['user_id'];
-		$b[$k]['menu_id']		= $v['menu_id'];
-		$b[$k]['menu_position']	= $v['menu_position'];
-		$b[$k]['menu_title']	= $v['menu_title'];
-		$b[$k]['tag']			= $v['tag'];
+		$b[$k]['user_id']		= Ut::integer($v['user_id']);
+		$b[$k]['menu_id']		= Ut::integer($v['menu_id']);
+		$b[$k]['menu_position']	= Ut::integer($v['menu_position']);
+		$b[$k]['menu_title']	= Ut::text($v['menu_title']);
+		$b[$k]['tag']			= Ut::text($v['tag']);
 	}
 
 	$data_menu = & $b;
@@ -111,7 +114,7 @@ if (isset($_POST['_user_menu']))
 		{
 			$data[] = [
 				'menu_id'		=> $item['menu_id'],
-				'menu_position'	=> 1 * $_POST['pos_' . $item['menu_id']]
+				'menu_position'	=> Ut::integer($_POST['pos_' . Ut::text($item['menu_id'])] ?? 0)
 			];
 		}
 
@@ -125,14 +128,14 @@ if (isset($_POST['_user_menu']))
 		// save
 		foreach ($data as $item)
 		{
-			$menu_title		= $this->sanitize_text_field($_POST['title_' . $item['menu_id']], true);
+			$menu_title		= $this->sanitize_text_field(Ut::text($_POST['title_' . Ut::text($item['menu_id'])]), true);
 			$menu_title		= mb_substr(trim($menu_title), 0, 250);
 
 			$this->db->sql_query(
 				'UPDATE ' . $prefix . 'menu SET ' .
-					'menu_position	= ' . (int) $item['menu_position'] . ', ' .
+					'menu_position	= ' . Ut::integer($item['menu_position']) . ', ' .
 					'menu_title		= ' . $this->db->q($menu_title) . ' ' .
-				'WHERE menu_id		= ' . (int) $item['menu_id'] . ' ' .
+				'WHERE menu_id		= ' . Ut::integer($item['menu_id']) . ' ' .
 				$this->db->limit());
 		}
 	}
@@ -141,7 +144,7 @@ if (isset($_POST['_user_menu']))
 		// process input
 		if (!empty($_POST['tag']))
 		{
-			$new_tag = utf8_trim($_POST['tag'], '/ ');
+			$new_tag = mb_trim(Ut::text($_POST['tag']), '/ ');
 			$new_tag = trim($new_tag); // again, strip whitespace
 
 			// check target page existence
@@ -157,11 +160,11 @@ if (isset($_POST['_user_menu']))
 					if ($this->db->load_single(
 						'SELECT menu_id ' .
 						'FROM ' . $prefix . 'menu ' .
-						'WHERE user_id = ' . (int) $_user_id . ' ' .
+						'WHERE user_id = ' . Ut::integer($_user_id) . ' ' .
 							($default_menu
-								? 'AND menu_lang = ' . $this->db->q($_user_lang) . ' '
+								? 'AND menu_lang = ' . $this->db->q(Ut::nullable_text($_user_lang)) . ' '
 								: '') .
-							'AND page_id = ' . (int) $_page_id. ' ' .
+							'AND page_id = ' . Ut::integer($_page_id) . ' ' .
 						'LIMIT 1'))
 					{
 						$message .= $this->_t('BookmarkAlreadyExists');
@@ -172,9 +175,9 @@ if (isset($_POST['_user_menu']))
 						$_menu_position = $this->db->load_all(
 							'SELECT menu_id ' .
 							'FROM ' . $prefix . 'menu ' .
-							'WHERE user_id = ' . (int) $_user_id . ' ' .
+							'WHERE user_id = ' . Ut::integer($_user_id) . ' ' .
 								($default_menu
-									? 'AND menu_lang = ' . $this->db->q($_user_lang) . ' '
+									? 'AND menu_lang = ' . $this->db->q(Ut::nullable_text($_user_lang)) . ' '
 									: '')
 								, false);
 
@@ -190,10 +193,10 @@ if (isset($_POST['_user_menu']))
 								'menu_lang, ' .
 								'menu_position) ' .
 							'VALUES (' .
-								(int) $_user_id . ', ' .
-								(int) $_page_id. ', ' .
-								$this->db->q($_menu_lang) . ', ' .
-								(int)($_menu_item_count + 1) . ')'
+								Ut::integer($_user_id) . ', ' .
+								Ut::integer($_page_id) . ', ' .
+								$this->db->q(Ut::nullable_text($_menu_lang)) . ', ' .
+								Ut::integer($_menu_item_count + 1) . ')'
 							);
 
 
@@ -226,9 +229,9 @@ if (isset($_POST['_user_menu']))
 
 		foreach ($data_menu as $item)
 		{
-			if (isset($_POST['delete_' . $item['menu_id']]))
+			if (isset($_POST['delete_' . Ut::text($item['menu_id'])]))
 			{
-				$menu_ids[] = $item['menu_id'];
+				$menu_ids[] = Ut::integer($item['menu_id']);
 			}
 		}
 
@@ -259,7 +262,7 @@ if ($_user_id)
 
 		if ($default_menu)
 		{
-			$tpl->lang_select	= $this->show_select_lang('menu_lang', $menu_lang, true);
+			$tpl->lang_select	= $this->show_select_lang('menu_lang', Ut::text($menu_lang), true);
 		}
 
 		$tpl->enter('l_');
@@ -285,7 +288,7 @@ if ($_user_id)
 	{
 		$tpl->enter('default_');
 
-		$tpl->lang_select	= $this->show_select_lang('lang_new', $menu_lang, false);
+		$tpl->lang_select	= $this->show_select_lang('lang_new', Ut::text($menu_lang), false);
 		$tpl->menulang		= $menu_lang;
 
 		$tpl->leave(); // default_

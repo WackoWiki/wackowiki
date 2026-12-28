@@ -27,7 +27,7 @@ if (!($this->is_owner() || $this->is_admin()))
 if (@$_POST['_action'] === 'purge_data')
 {
 	$dontkeep	= (isset($_POST['dontkeep']) && $this->is_admin());
-	$title		= $this->tag . ' ' . $this->page['title'];
+	$title		= $this->tag . ' ' . Ut::text($this->page['title'] ?? '');
 
 	// The list of the notices of the purge: the page may have no comment,
 	// no file and no revision, and the cache of the page may be empty.
@@ -50,7 +50,7 @@ if (@$_POST['_action'] === 'purge_data')
 	if (isset($_POST['revisions']) && $this->is_admin())
 	{
 		$this->remove_revisions($this->tag, false, $dontkeep);
-		$this->update_revisions_count($this->page['page_id']);
+		$this->update_revisions_count(Ut::integer($this->page['page_id'] ?? 0));
 		$this->log(1, Ut::perc_replace($this->_t('LogRemovedAllRevisions', SYSTEM_LANG), $title));
 		$message[] = $this->_t('RevisionsPurged');
 	}

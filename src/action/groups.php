@@ -34,14 +34,17 @@ if ($help)
 }
 
 // args:
-$max			= (int) @$max;
+$max			= is_int($max) ? $max : (is_numeric($max) ? (int) $max : 0);
 $logged_in		= $this->get_user();
 
 $param			= [];
 $groups			= '';
 
 // display usergroup profile
-if ($group = @$_GET['profile'])
+$requested_group = $_GET['profile'] ?? '';
+$group = is_string($requested_group) ? $requested_group : '';
+
+if ($group)
 {
 	// hide article H1 header
 	$this->hide_article_header = true;
@@ -54,10 +57,13 @@ if ($group = @$_GET['profile'])
 	}
 	else
 	{
+		$group_name = is_string($usergroup['group_name'] ?? null) ? $usergroup['group_name'] : '';
+		$group_id = is_int($usergroup['group_id'] ?? null) ? $usergroup['group_id'] : 0;
+
 		$tpl->p_group		= $usergroup;
 		$tpl->p_link		= $this->href();
-		$tpl->p_groupspace	= $this->href('', $this->db->groups_page . '/' . $usergroup['group_name']);
-		$tpl->p_include		= $this->action('users', ['max' => $max, 'group_id' => $usergroup['group_id']]);
+		$tpl->p_groupspace	= $this->href('', $this->db->groups_page . '/' . $group_name);
+		$tpl->p_include		= $this->action('users', ['max' => $max, 'group_id' => $group_id]);
 	}
 }
 // display whole usergroup list instead of the particular profile
@@ -69,7 +75,10 @@ else
 
 	// defining WHERE and ORDER clauses
 	// $param is passed to the pagination links
-	if ($group = (string) @$_GET['group'])
+	$requested_group = $_GET['group'] ?? '';
+	$group = is_string($requested_group) ? $requested_group : '';
+
+	if ($group)
 	{
 		// goto usergroup profile directly if so desired
 		if (isset($_GET['gotoprofile']) && $this->load_usergroup($group))
@@ -83,7 +92,8 @@ else
 		$param['group'] = $group;
 	}
 
-	$_sort = $_GET['sort'] ?? '';
+	$requested_sort = $_GET['sort'] ?? '';
+	$_sort = is_string($requested_sort) ? $requested_sort : '';
 	$sort_modes	=
 	[
 		'name'			=> 'g.group_name',
@@ -93,7 +103,8 @@ else
 
 	if (isset($sort_modes[$_sort]))
 	{
-		$_order			= $_GET['order'] ?? '';
+		$requested_order = $_GET['order'] ?? '';
+		$_order = is_string($requested_order) ? $requested_order : '';
 		$order_modes	=
 		[
 			'asc'	=> 'ASC',
@@ -119,8 +130,10 @@ else
 		'SELECT COUNT(group_name) AS n ' .
 		'FROM ' . $this->prefix . 'usergroup ' .
 		$where) ?? [];
+	$total = $count['n'] ?? 0;
+	$total = is_int($total) || is_string($total) ? $total : 0;
 
-	$pagination = $this->pagination($count['n'], $max, 'p', $param);
+	$pagination = $this->pagination($total, $max, 'p', $param);
 
 	// collect data
 	$groups = $this->db->load_all(
@@ -144,7 +157,7 @@ else
 	$tpl->pagination_text = $pagination['text'];
 
 	// change sorting order navigation bar
-	$sort_link = function ($sort, $text) use ($params, &$tpl)
+	$sort_link = function (string $sort, string $text) use ($params, &$tpl)
 	{
 		$tpl->s_what	= $this->_t($text);
 		$order			= 'asc';

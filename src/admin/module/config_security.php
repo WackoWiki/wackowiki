@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Security settings									##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['config_security'] = [
 		'order'	=> 204,
 		'cat'	=> 'preferences',
@@ -20,7 +25,7 @@ $module['config_security'] = [
 function admin_config_security(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title']); ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('SecuritySettingsInfo');?>
@@ -32,38 +37,38 @@ function admin_config_security(Wacko $engine, string $module): void
 	// update settings
 	if ($action == 'security')
 	{
-		$config['allow_registration']			= (int) ($_POST['allow_registration'] ?? 0);
-		$config['approve_new_user']				= (int) $_POST['approve_new_user'];
-		$config['enable_captcha']				= (int) $_POST['enable_captcha'];
-		$config['captcha_new_comment']			= (int) ($_POST['captcha_new_comment'] ?? 0);
-		$config['captcha_new_page']				= (int) ($_POST['captcha_new_page'] ?? 0);
-		$config['captcha_edit_page']			= (int) ($_POST['captcha_edit_page'] ?? 0);
-		$config['captcha_registration']			= (int) ($_POST['captcha_registration'] ?? 0);
-		$config['allow_persistent_cookie']		= (int) ($_POST['allow_persistent_cookie'] ?? 0);
-		$config['disable_wikiname']				= (int) ($_POST['disable_wikiname'] ?? 0);
-		$config['allow_email_reuse']			= (int) ($_POST['allow_email_reuse'] ?? 0);
-		$config['email_confirmation']			= (int) ($_POST['email_confirmation'] ?? 0);
-		$config['allowed_email_domains']		= (string) ($_POST['allowed_email_domains'] ?? '');
-		$config['forbidden_email_domains']		= (string) ($_POST['forbidden_email_domains'] ?? '');
-		$config['tls']							= (int) ($_POST['tls'] ?? 0);
-		$config['tls_implicit']					= (int) ($_POST['tls_implicit'] ?? 0);
-		$config['pwd_admin_min_chars']			= (int) $_POST['pwd_admin_min_chars'];
-		$config['pwd_min_chars']				= (int) $_POST['pwd_min_chars'];
-		$config['pwd_char_classes']				= (int) $_POST['pwd_char_classes'];
-		$config['pwd_unlike_login']				= (int) $_POST['pwd_unlike_login'];
-		$config['session_length']				= (int) $_POST['session_length'];
-		$config['comment_delay']				= (int) $_POST['comment_delay'];
-		$config['intercom_delay']				= (int) $_POST['intercom_delay'];
-		$config['enable_security_headers']		= (int) $_POST['enable_security_headers'];
-		$config['csp']							= (int) $_POST['csp'];
-		$config['permissions_policy']			= (int) $_POST['permissions_policy'];
-		$config['referrer_policy']				= (int) $_POST['referrer_policy'];
-		$config['max_login_attempts']			= (int) $_POST['max_login_attempts'];
-		$config['ip_login_limit_max']			= (int) $_POST['ip_login_limit_max'];
-		$config['username_chars_min']			= (int) $_POST['username_chars_min'];
-		$config['username_chars_max']			= (int) $_POST['username_chars_max'];
-		$config['form_token_time']				= (int) $_POST['form_token_time'];
-		$config['registration_delay']			= (int) $_POST['registration_delay'];
+		$config['allow_registration']			= Ut::integer(($_POST['allow_registration'] ?? 0));
+		$config['approve_new_user']				= Ut::integer($_POST['approve_new_user']);
+		$config['enable_captcha']				= Ut::integer($_POST['enable_captcha']);
+		$config['captcha_new_comment']			= Ut::integer(($_POST['captcha_new_comment'] ?? 0));
+		$config['captcha_new_page']				= Ut::integer(($_POST['captcha_new_page'] ?? 0));
+		$config['captcha_edit_page']			= Ut::integer(($_POST['captcha_edit_page'] ?? 0));
+		$config['captcha_registration']			= Ut::integer(($_POST['captcha_registration'] ?? 0));
+		$config['allow_persistent_cookie']		= Ut::integer(($_POST['allow_persistent_cookie'] ?? 0));
+		$config['disable_wikiname']				= Ut::integer(($_POST['disable_wikiname'] ?? 0));
+		$config['allow_email_reuse']			= Ut::integer(($_POST['allow_email_reuse'] ?? 0));
+		$config['email_confirmation']			= Ut::integer(($_POST['email_confirmation'] ?? 0));
+		$config['allowed_email_domains']		= Ut::text(($_POST['allowed_email_domains'] ?? ''));
+		$config['forbidden_email_domains']		= Ut::text(($_POST['forbidden_email_domains'] ?? ''));
+		$config['tls']							= Ut::integer(($_POST['tls'] ?? 0));
+		$config['tls_implicit']					= Ut::integer(($_POST['tls_implicit'] ?? 0));
+		$config['pwd_admin_min_chars']			= Ut::integer($_POST['pwd_admin_min_chars']);
+		$config['pwd_min_chars']				= Ut::integer($_POST['pwd_min_chars']);
+		$config['pwd_char_classes']				= Ut::integer($_POST['pwd_char_classes']);
+		$config['pwd_unlike_login']				= Ut::integer($_POST['pwd_unlike_login']);
+		$config['session_length']				= Ut::integer($_POST['session_length']);
+		$config['comment_delay']				= Ut::integer($_POST['comment_delay']);
+		$config['intercom_delay']				= Ut::integer($_POST['intercom_delay']);
+		$config['enable_security_headers']		= Ut::integer($_POST['enable_security_headers']);
+		$config['csp']							= Ut::integer($_POST['csp']);
+		$config['permissions_policy']			= Ut::integer($_POST['permissions_policy']);
+		$config['referrer_policy']				= Ut::integer($_POST['referrer_policy']);
+		$config['max_login_attempts']			= Ut::integer($_POST['max_login_attempts']);
+		$config['ip_login_limit_max']			= Ut::integer($_POST['ip_login_limit_max']);
+		$config['username_chars_min']			= Ut::integer($_POST['username_chars_min']);
+		$config['username_chars_max']			= Ut::integer($_POST['username_chars_max']);
+		$config['form_token_time']				= Ut::integer($_POST['form_token_time']);
+		$config['registration_delay']			= Ut::integer($_POST['registration_delay']);
 
 		$engine->db->_set($config);
 
@@ -314,7 +319,7 @@ function admin_config_security(Wacko $engine, string $module): void
 
 						foreach ($csp_modes as $mode => $csp_mode)
 						{
-							echo '<option value="' . $mode . '" ' . ( (int) $engine->db->csp === $mode ? 'selected' : '') . '>' . $mode . ': ' . $csp_mode . '</option>' . "\n";
+							echo '<option value="' . Ut::text($mode) . '" ' . ( Ut::text((int) $engine->db->csp === $mode ? 'selected' : '')) . '>' . Ut::text($mode) . ': ' . Ut::text($csp_mode) . '</option>' . "\n";
 						}
 					?>
 					</select>
@@ -362,7 +367,7 @@ function admin_config_security(Wacko $engine, string $module): void
 
 						foreach ($pp_modes as $mode => $pp_mode)
 						{
-							echo '<option value="' . $mode . '" ' . ( (int) $engine->db->permissions_policy === $mode ? 'selected' : '') . '>' . $mode . ': ' . $pp_mode . '</option>' . "\n";
+							echo '<option value="' . Ut::text($mode) . '" ' . ( Ut::text((int) $engine->db->permissions_policy === $mode ? 'selected' : '')) . '>' . Ut::text($mode) . ': ' . Ut::text($pp_mode) . '</option>' . "\n";
 						}
 					?>
 					</select>
@@ -410,7 +415,7 @@ function admin_config_security(Wacko $engine, string $module): void
 
 						foreach ($referrer_modes as $mode => $referrer_mode)
 						{
-							echo '<option value="' . $mode . '" ' . ( (int) $engine->db->referrer_policy === $mode ? 'selected' : '') . '>' . $mode . ': ' . $referrer_mode . '</option>' . "\n";
+							echo '<option value="' . Ut::text($mode) . '" ' . ( Ut::text((int) $engine->db->referrer_policy === $mode ? 'selected' : '')) . '>' . Ut::text($mode) . ': ' . Ut::text($referrer_mode) . '</option>' . "\n";
 						}
 					?>
 					</select>
@@ -457,7 +462,7 @@ function admin_config_security(Wacko $engine, string $module): void
 
 						foreach ($pwd_char_classes as $mode => $pwd_char_class)
 						{
-							echo '<option value="' . $mode . '" ' . ( (int) $engine->db->pwd_char_classes === $mode ? 'selected' : '') . '>' . $mode . ': ' . $pwd_char_class . '</option>' . "\n";
+							echo '<option value="' . Ut::text($mode) . '" ' . ( Ut::text((int) $engine->db->pwd_char_classes === $mode ? 'selected' : '')) . '>' . Ut::text($mode) . ': ' . Ut::text($pwd_char_class) . '</option>' . "\n";
 						}
 					?>
 					</select>
@@ -477,7 +482,7 @@ function admin_config_security(Wacko $engine, string $module): void
 
 						foreach ($pwd_unlikes as $mode => $pwd_unlike)
 						{
-							echo '<option value="' . $mode . '" ' . ( (int) $engine->db->pwd_unlike_login === $mode ? 'selected' : '') . '>' . $mode . ': ' . $pwd_unlike . '</option>' . "\n";
+							echo '<option value="' . Ut::text($mode) . '" ' . ( Ut::text((int) $engine->db->pwd_unlike_login === $mode ? 'selected' : '')) . '>' . Ut::text($mode) . ': ' . Ut::text($pwd_unlike) . '</option>' . "\n";
 						}
 					?>
 					</select>

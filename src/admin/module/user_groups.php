@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	User Groups											##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['user_groups'] = [
 	'order'	=> 402,
 	'cat'	=> 'users',
@@ -30,15 +35,15 @@ function admin_user_groups(Wacko $engine, string $module): void
 
 	$_order			= $_GET['order'] ?? null;
 	$action			= $_POST['_action'] ?? null;
-	$group_id		= (int) ($_GET['group_id'] ?? $_POST['group_id'] ?? 0);
+	$group_id		= Ut::integer(($_GET['group_id'] ?? $_POST['group_id'] ?? 0));
 	// The group of the list is chosen with the radio button "change_id",
 	// the forms of the group send their group with "group_id".
-	$change_id		= (int) ($_POST['change_id'] ?? $_POST['group_id'] ?? 0);
-	$p_group_id		= (int) ($_POST['group_id'] ?? 0);
-	$p_user_id		= (int) ($_POST['member_id'] ?? 0);
-	$open			= (int) ($_POST['open']		?? 0);
-	$active			= (int) ($_POST['active']	?? 0);
-	$moderator_id	= (int) ($_POST['moderator_id'] ?? 0);
+	$change_id		= Ut::integer(($_POST['change_id'] ?? $_POST['group_id'] ?? 0));
+	$p_group_id		= Ut::integer(($_POST['group_id'] ?? 0));
+	$p_user_id		= Ut::integer(($_POST['member_id'] ?? 0));
+	$open			= Ut::integer(($_POST['open']		?? 0));
+	$active			= Ut::integer(($_POST['active']	?? 0));
+	$moderator_id	= Ut::integer(($_POST['moderator_id'] ?? 0));
 	$new_group_name	= $_POST['new_group_name'] ?? '';
 	$description	= $_POST['description'] ?? '';
 
@@ -50,7 +55,7 @@ function admin_user_groups(Wacko $engine, string $module): void
 	 * These are groups created by you or another admin on this wiki. You can manage memberships as well as edit group properties or even delete the group.
 	 */
 	?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title']); ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('GroupsInfo');?>
@@ -93,12 +98,12 @@ function admin_user_groups(Wacko $engine, string $module): void
 						'user_id)' .
 					'VALUES (' .
 						(int) $p_group_id . ', ' .
-						(int) $member['user_id'] . ')'
+						Ut::integer($member['user_id']) . ')'
 					);
 
 				$engine->db->invalidate_config_cache();
 				$engine->show_message($engine->_t('MembersAdded'), 'success');
-				$engine->log(4, Ut::perc_replace($engine->_t('LogMemberAdded', SYSTEM_LANG), (string) ($member['user_name'] ?? ''), (string) ($usergroup['group_name'] ?? '')));
+				$engine->log(4, Ut::perc_replace($engine->_t('LogMemberAdded', SYSTEM_LANG), Ut::text(($member['user_name'] ?? '')), Ut::text(($usergroup['group_name'] ?? ''))));
 				unset($_POST['add_member']);
 			}
 			// remove member from group
@@ -108,11 +113,11 @@ function admin_user_groups(Wacko $engine, string $module): void
 					'DELETE ' .
 					'FROM ' . $prefix . 'usergroup_member ' .
 					'WHERE group_id = ' . (int) $p_group_id . ' ' .
-						'AND user_id = ' . (int) $member['user_id']);
+						'AND user_id = ' . Ut::integer($member['user_id']));
 
 				$engine->db->invalidate_config_cache();
 				$engine->show_message($engine->_t('MembersRemoved'), 'success');
-				$engine->log(4, Ut::perc_replace($engine->_t('LogMemberRemoved', SYSTEM_LANG), (string) ($member['user_name'] ?? ''), (string) ($usergroup['group_name'] ?? '')));
+				$engine->log(4, Ut::perc_replace($engine->_t('LogMemberRemoved', SYSTEM_LANG), Ut::text(($member['user_name'] ?? '')), Ut::text(($usergroup['group_name'] ?? ''))));
 			}
 
 			/////////////////////////////////////////////
@@ -154,7 +159,7 @@ function admin_user_groups(Wacko $engine, string $module): void
 						{
 							foreach ($available_users as $user)
 							{
-								echo '<option value="' . $user['user_id'] . '">' . Ut::html($user['user_name']) . "</option>\n";
+								echo '<option value="' . Ut::text($user['user_id']) . '">' . Ut::html($user['user_name']) . "</option>\n";
 							}
 						}
 
@@ -180,7 +185,7 @@ function admin_user_groups(Wacko $engine, string $module): void
 				if ($member = $engine->db->load_single(
 					'SELECT user_id, user_name ' .
 					'FROM ' . $prefix . 'user ' .
-					'WHERE user_id = ' . (int) $_POST['change_member_id'] . ' ' .
+					'WHERE user_id = ' . Ut::integer($_POST['change_member_id']) . ' ' .
 					'LIMIT 1'))
 				{
 					echo '<h2>' . $engine->_t('GroupRemoveMember') . '</h2>';
@@ -188,7 +193,7 @@ function admin_user_groups(Wacko $engine, string $module): void
 
 					echo
 						'<input type="hidden" name="group_id" value="' . (int) $group_id . '">' .
-						'<input type="hidden" name="member_id" value="' . (int) $member['user_id'] . '">' . "\n" .
+						'<input type="hidden" name="member_id" value="' . Ut::integer($member['user_id']) . '">' . "\n" .
 					'<table class="formation">' .
 						'<tr>
 							<td>' .
@@ -211,8 +216,8 @@ function admin_user_groups(Wacko $engine, string $module): void
 		// add group
 		if ($action == 'add_group' && $new_group_name)
 		{
-			$group_name		= $engine->sanitize_username($new_group_name);
-			$description	= $engine->sanitize_text_field($description);
+			$group_name		= $engine->sanitize_username(Ut::text($new_group_name));
+			$description	= $engine->sanitize_text_field(Ut::text($description));
 
 			// checking for identical name (case-insensitive, not BINARY)
 			if ($engine->db->load_single(
@@ -255,8 +260,8 @@ function admin_user_groups(Wacko $engine, string $module): void
 			&&  $p_group_id
 			&& ($new_group_name || isset($_POST['moderator_id'])))
 		{
-			$group_name		= $engine->sanitize_username($new_group_name);
-			$description	= $engine->sanitize_text_field($description);
+			$group_name		= $engine->sanitize_username(Ut::text($new_group_name));
+			$description	= $engine->sanitize_text_field(Ut::text($description));
 
 			// do we have identical names?
 			if ($engine->db->load_single(
@@ -282,7 +287,7 @@ function admin_user_groups(Wacko $engine, string $module): void
 					$engine->db->limit());
 
 				$engine->show_message($engine->_t('GroupsRenamed'));
-				$engine->log(4, Ut::perc_replace($engine->_t('LogGroupRenamed', SYSTEM_LANG), (string) ($usergroup['group_name'] ?? ''), $new_group_name));
+				$engine->log(4, Ut::perc_replace($engine->_t('LogGroupRenamed', SYSTEM_LANG), Ut::text(($usergroup['group_name'] ?? '')), $new_group_name));
 			}
 		}
 		// delete group
@@ -300,15 +305,15 @@ function admin_user_groups(Wacko $engine, string $module): void
 				$engine->db->sql_query(
 					'DELETE ' .
 					'FROM ' . $prefix . 'usergroup ' .
-					'WHERE group_id = ' . (int) $usergroup['group_id']);
+					'WHERE group_id = ' . Ut::integer($usergroup['group_id']));
 
 				$engine->db->sql_query(
 					'DELETE ' .
 					'FROM ' . $prefix . 'usergroup_member ' .
-					'WHERE group_id = ' . (int) $usergroup['group_id']);
+					'WHERE group_id = ' . Ut::integer($usergroup['group_id']));
 
 				$engine->db->invalidate_config_cache();
-				$engine->show_message(Ut::perc_replace($engine->_t('GroupsDeleted'), '<code>' . $usergroup['group_name'] . '</code>'), 'success');
+				$engine->show_message(Ut::perc_replace($engine->_t('GroupsDeleted'), '<code>' . Ut::text($usergroup['group_name']) . '</code>'), 'success');
 				$engine->log(4, Ut::perc_replace($engine->_t('LogGroupRemoved', SYSTEM_LANG), $usergroup['group_name']));
 			}
 
@@ -361,7 +366,7 @@ function admin_user_groups(Wacko $engine, string $module): void
 				{
 					foreach ($users as $user)
 					{
-						echo '<option value="' . $user['user_id'] . '">' . Ut::html($user['user_name']) . "</option>\n";
+						echo '<option value="' . Ut::text($user['user_id']) . '">' . Ut::html($user['user_name']) . "</option>\n";
 					}
 				}
 
@@ -438,7 +443,7 @@ function admin_user_groups(Wacko $engine, string $module): void
 				{
 					foreach ($users as $user)
 					{
-						echo '<option value="' . $user['user_id'] . '" ' . ($usergroup['moderator_id'] == $user['user_id'] ? ' selected' : '') . '>' . $user['user_name'] . "</option>\n";
+						echo '<option value="' . Ut::text($user['user_id']) . '" ' . (Ut::text($usergroup['moderator_id'] == $user['user_id'] ? ' selected' : '')) . '>' . Ut::text($user['user_name']) . "</option>\n";
 					}
 				}
 
@@ -521,7 +526,7 @@ function admin_user_groups(Wacko $engine, string $module): void
 		'WHERE group_id = ' . (int) $group_id . ' ' .
 		'LIMIT 1')))
 	{
-		echo '<h2>' . $engine->_t('GroupsMembersFor') . ': ' . $usergroup['group_name'] . '</h2>';
+		echo '<h2>' . Ut::text($engine->_t('GroupsMembersFor')) . ': ' . Ut::text($usergroup['group_name']) . '</h2>';
 
 		$members = $engine->db->load_all(
 			'SELECT m.user_id, u.user_name ' .
@@ -553,9 +558,9 @@ function admin_user_groups(Wacko $engine, string $module): void
 			echo
 				'<tr>' . "\n" .
 					'<td>
-						<input type="radio" name="change_member_id" value="' . $member['user_id'] . '"></td>' .
-					'<td>' . $member['user_id'] . '</td>' .
-					'<td><strong><a href="' . $engine->href('', '', ['mode' => 'user_users', 'user_id' => $member['user_id']]) . '">' . $member['user_name'] . '</a></strong></td>' .
+						<input type="radio" name="change_member_id" value="' . Ut::text($member['user_id']) . '"></td>' .
+					'<td>' . Ut::text($member['user_id']) . '</td>' .
+					'<td><strong><a href="' . Ut::text($engine->href('', '', ['mode' => 'user_users', 'user_id' => $member['user_id']])) . '">' . Ut::text($member['user_name']) . '</a></strong></td>' .
 				'</tr>';
 		}
 			?>
@@ -612,7 +617,7 @@ function admin_user_groups(Wacko $engine, string $module): void
 		// filter
 		if (isset($_GET['moderator_id']))
 		{
-			$where = 'WHERE g.moderator_id = ' . (int) $_GET['moderator_id'] . ' ';
+			$where = 'WHERE g.moderator_id = ' . Ut::integer($_GET['moderator_id']) . ' ';
 		}
 
 		// entries to display
@@ -625,7 +630,7 @@ function admin_user_groups(Wacko $engine, string $module): void
 			($where ?: ''));
 
 		$order_pagination	= $_order ? ['order' => Ut::html($_order)] : [];
-		$pagination			= $engine->pagination($count['n'] ?? 0, $limit, 'p', ['mode' => $module] + $order_pagination, '', 'admin.php');
+		$pagination			= $engine->pagination(Ut::integer($count['n'] ?? 0), $limit, 'p', ['mode' => $module] + $order_pagination, '', 'admin.php');
 
 		$groups = $engine->db->load_all(
 			'SELECT g.group_id, g.group_name, g.description, g.moderator_id, g.open, g.active, g.created, u.user_name, COUNT(m.user_id) AS members ' .
@@ -690,15 +695,15 @@ function admin_user_groups(Wacko $engine, string $module): void
 			{
 				echo
 					'<tr>' . "\n" .
-						'<td><input type="radio" name="change_id" value="' . $row['group_id'] . '"></td>' .
-						'<td>' . $row['group_id'] . '</td>' .
-						'<td><a href="' . $engine->href('', '', ['group_id' => $row['group_id']]) . '">' . $row['group_name'] . '</a></td>' .
-						'<td>' . $row['description'] . '</td>' .
-						'<td><small><a href="' . $engine->href('', '', ['moderator' => $row['moderator_id']]) . '">' . $row['user_name'] . '</a></small></td>' .
-						'<td>' . $row['members'] . '</td>' .
-						'<td>' . $row['open'] . '</td>' .
-						'<td>' . $row['active'] . '</td>' .
-						'<td><small>' . $engine->sql_time_format($row['created']) . '</small></td>' .
+						'<td><input type="radio" name="change_id" value="' . Ut::text($row['group_id']) . '"></td>' .
+						'<td>' . Ut::text($row['group_id']) . '</td>' .
+						'<td><a href="' . Ut::text($engine->href('', '', ['group_id' => $row['group_id']])) . '">' . Ut::text($row['group_name']) . '</a></td>' .
+						'<td>' . Ut::text($row['description']) . '</td>' .
+						'<td><small><a href="' . Ut::text($engine->href('', '', ['moderator' => $row['moderator_id']])) . '">' . Ut::text($row['user_name']) . '</a></small></td>' .
+						'<td>' . Ut::text($row['members']) . '</td>' .
+						'<td>' . Ut::text($row['open']) . '</td>' .
+						'<td>' . Ut::text($row['active']) . '</td>' .
+						'<td><small>' . Ut::text($engine->sql_time_format(Ut::text($row['created']))) . '</small></td>' .
 					'</tr>';
 			}
 		}

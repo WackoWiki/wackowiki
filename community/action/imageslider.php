@@ -39,15 +39,15 @@ Options:
 EOD;
 
 // set defaults
-$global		??= 0;
-$help		??= 0;
-$max		??= null;
-$media		??= 1;
-$order		??= '';
-$owner		??= '';
-$page		??= '';
-$track		??= 0;
-$direction	??= 'left';
+$global		= Ut::flag($global ?? null);
+$help		= Ut::flag($help ?? null);
+$max		= $max ?? null;
+$media		= Ut::flag($media ?? null, true);
+$order		= Ut::text($order ?? null);
+$owner		= Ut::text($owner ?? null);
+$page		= Ut::text($page ?? null);
+$track		= Ut::flag($track ?? null);
+$direction	= Ut::text($direction ?? null, 'left');
 
 if ($help)
 {
@@ -99,7 +99,7 @@ if (!$global)
 	if ($page == '')
 	{
 		$tag		= $this->tag;
-		$page_id	= $this->page['page_id'];
+		$page_id	= Ut::integer($this->page['page_id'] ?? 0);
 	}
 	else
 	{
@@ -138,7 +138,7 @@ if ($can_view)
 	$selector =
 		"FROM " . $this->prefix . "file f " .
 			"INNER JOIN " . $this->prefix . "user u ON (f.user_id = u.user_id) " .
-		"WHERE f.page_id = " . ($global ? 0 : (int) $filepage['page_id']) . " " .
+		"WHERE f.page_id = " . ($global ? 0 : Ut::integer($filepage['page_id'] ?? 0)) . " " .
 			"AND f.picture_w <> 0 " .
 			($owner
 				? "AND u.user_name = " . $this->db->q($owner) . " "
@@ -149,7 +149,7 @@ if ($can_view)
 		"SELECT COUNT(f.file_id) AS n " .
 		$selector, true) ?? [];
 
-	$pagination = $this->pagination($count['n'] ?? 0, $limit, 'f');
+	$pagination = $this->pagination(Ut::integer($count['n'] ?? 0), $limit, 'f');
 
 	// load files list
 	$files = $this->db->load_all(
@@ -313,19 +313,19 @@ EOD;
 
 				$this->cache_file($file);
 
-				$desc		= $this->format($file['file_description'], 'typografica', ['lang' => $file['file_lang']]);
+				$desc		= $this->format(Ut::text($file['file_description'] ?? ''), 'typografica', ['lang' => Ut::text($file['file_lang'] ?? '')]);
 
 				if ($desc == '')
 				{
 					$desc = NBSP;	// No-Break Space
 				}
 
-				$file_name		= $file['file_name'];
+				$file_name		= Ut::text($file['file_name'] ?? '');
 				$text			= $media ? '' : $file_name;
 
 				$tpl->image		= $this->link($path2 . $file_name, '', $text, '', $track);
 				$tpl->n			= $n;
-				$tpl->count		= $count['n'] ?? 0;
+				$tpl->count		= Ut::integer($count['n'] ?? 0);
 				$tpl->desc		= $desc;
 			}
 		}

@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	System Information									##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['system_info'] = [
 		'order'	=> 102,
 		'cat'	=> 'basics',
@@ -20,7 +25,7 @@ $module['system_info'] = [
 function admin_system_info(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title']); ?></h1>
 	<br>
 	<?php echo $engine->_t('SysInfo');?><br>
 	<br>
@@ -37,7 +42,7 @@ function admin_system_info(Wacko $engine, string $module): void
 	{
 		if (is_array($value))
 		{
-			return implode(', ', array_map('strval', $value));
+			return implode(', ', array_map(static fn(mixed $item): string => Ut::text($item), $value));
 		}
 
 		return $value === false ? '' : $value;
@@ -47,7 +52,7 @@ function admin_system_info(Wacko $engine, string $module): void
 	$tls_mode				= (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] == 'on'
 									? $engine->_t('On') .
 										(isset($_SERVER['SSL_PROTOCOL'])
-											? ', '. $_SERVER['SSL_PROTOCOL'] . ' (' . ($_SERVER['SSL_CIPHER'] ?? '') . ')'
+											? ', '. Ut::text($_SERVER['SSL_PROTOCOL']) . ' (' . (Ut::text($_SERVER['SSL_CIPHER'] ?? '')) . ')'
 											: '')
 									: $engine->_t('Off')
 								);
@@ -59,12 +64,12 @@ function admin_system_info(Wacko $engine, string $module): void
 	if ($engine->db->is_sqlite)
 	{
 		$_db_version			= $engine->db->load_single('SELECT sqlite_version() AS version');
-		$db_version				= 'SQLite ' . (string) ($_db_version['version'] ?? '');
+		$db_version				= 'SQLite ' . Ut::text(($_db_version['version'] ?? ''));
 	}
 	else if (admin_database_is_postgresql($engine))
 	{
 		$_db_version = $engine->db->load_single('SELECT version() AS version');
-		$version_text = (string) ($_db_version['version'] ?? '');
+		$version_text = Ut::text(($_db_version['version'] ?? ''));
 		$db_version = 'PostgreSQL';
 
 		if (preg_match('/^PostgreSQL\s+(\S+)/', $version_text, $matches))
@@ -80,7 +85,7 @@ function admin_system_info(Wacko $engine, string $module): void
 	{
 		// get MariaDB / mysql version
 		$_db_version			= $engine->db->load_single('SELECT version() AS version');
-		$db_version				= (string) ($_db_version['version'] ?? '');
+		$db_version				= Ut::text(($_db_version['version'] ?? ''));
 		$db_version				= (preg_match('/MariaDB/', $db_version, $matches)
 									? 'MariaDB '
 									: 'MySQL '
@@ -88,15 +93,18 @@ function admin_system_info(Wacko $engine, string $module): void
 
 		// get SQL mode
 		$_sql_mode				= $engine->db->load_single('SELECT @@GLOBAL.sql_mode, @@SESSION.sql_mode');
-		$sql_mode_global		= (string) ($_sql_mode['@@GLOBAL.sql_mode'] ?? '');
-		$sql_mode_session		= (string) ($_sql_mode['@@SESSION.sql_mode'] ?? '');
+		$sql_mode_global		= Ut::text(($_sql_mode['@@GLOBAL.sql_mode'] ?? ''));
+		$sql_mode_session		= Ut::text(($_sql_mode['@@SESSION.sql_mode'] ?? ''));
 	}
 	else
 	{
 		throw new RuntimeException('The database engine is not supported by the system information module.');
 	}
 
-	$unicode_version		= implode('.', array_slice(IntlChar::getUnicodeVersion(), 0, 2));
+	$unicode_version		= implode('.', array_map(
+		static fn(mixed $part): string => Ut::text($part),
+		array_slice(IntlChar::getUnicodeVersion(), 0, 2)
+	));
 
 	// get_cfg_var()		-> returns whatever is in php.ini
 	// ini_get()			-> returns runtime settings
@@ -159,15 +167,18 @@ function admin_system_info(Wacko $engine, string $module): void
 
 	if ( function_exists( 'apache_get_modules' ) )
 	{
-		$sysinfo['apache_modules']		= [$engine->_t('ApacheModules'), implode(', ', apache_get_modules())];
+		$sysinfo['apache_modules']		= [$engine->_t('ApacheModules'), implode(', ', array_map(
+			static fn(mixed $module): string => Ut::text($module),
+			apache_get_modules() ?: []
+		))];
 	}
 
 	foreach ($sysinfo as $value)
 	{
 		echo
 			'<tr>' .
-				'<td class="label"><strong>' . $value[0] . '</strong></td>' .
-				'<td>' . $value[1] . '</td>' .
+				'<td class="label"><strong>' . Ut::text($value[0]) . '</strong></td>' .
+				'<td>' . Ut::text($value[1]) . '</td>' .
 			'</tr>' . "\n";
 	}
 ?>

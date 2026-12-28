@@ -32,9 +32,9 @@ if ($this->has_access('comment') && $this->has_access('read'))
 
 		if ($_body !== '')
 		{
-			$text_chars = $this->number_format(mb_strlen($_body));
+			$text_chars = $this->number_format(mb_strlen(Ut::text($_body)));
 
-			$preview = $this->format($_body, 'pre_wacko');
+			$preview = $this->format(Ut::text($_body), 'pre_wacko');
 			$preview = $this->format($preview, 'wacko');
 			$preview = $this->format($preview, 'post_wacko', ['strip_marker' => true]);
 		}
@@ -66,12 +66,12 @@ if ($this->has_access('comment') && $this->has_access('read'))
 		exit;
 	}
 
-	$body				= str_replace("\r", '', rtrim(($_POST['body'] ?? '')));
+	$body				= str_replace("\r", '', rtrim(Ut::text(($_POST['body'] ?? ''))));
 	$error				= '';
-	$title				= trim(($_POST['title'] ?? ''));
-	$parent_id			= (int) ($_POST['parent_id'] ?? 0);
-	$watchpage			= (int) ($_POST['watchpage'] ?? 0);
-	$noid_publication	= (int) ($_POST['noid_publication'] ?? 0);
+	$title				= trim(Ut::text(($_POST['title'] ?? '')));
+	$parent_id			= Ut::integer(($_POST['parent_id'] ?? 0));
+	$watchpage			= Ut::integer(($_POST['watchpage'] ?? 0));
+	$noid_publication	= Ut::integer(($_POST['noid_publication'] ?? 0));
 
 	$user		= $this->get_user();
 
@@ -97,7 +97,7 @@ if ($this->has_access('comment') && $this->has_access('read'))
 		ORDER BY page_id DESC
 		LIMIT 1'))
 	{
-		preg_match('/^Comment(\d+)$/', $latest_comment['tag'], $matches);
+		preg_match('/^Comment(\d+)$/', Ut::text($latest_comment['tag']), $matches);
 		$num = isset($matches[1])? $matches[1] + 1 : 1;
 	}
 	else
@@ -112,7 +112,7 @@ if ($this->has_access('comment') && $this->has_access('read'))
 		&& $user
 		&& !$this->is_watched)
 	{
-		$this->set_watch($user['user_id'], $this->page['page_id']);
+		$this->set_watch(Ut::integer($user['user_id']), Ut::integer($this->page['page_id']));
 	}
 
 	if (!$body)
@@ -211,10 +211,10 @@ if ($this->has_access('comment') && $this->has_access('read'))
 			$this->new_comment	= true;
 
 			// store new comment
-			$body_r = $this->save_page($tag, $body, $title, '', false, 0, $comment_on_id, $parent_id);
+			$body_r = $this->save_page($tag, $body, $title, '', false, 0, Ut::integer($comment_on_id), $parent_id);
 
 			// log event
-			$this->log(5, Ut::perc_replace($this->_t('LogCommentPosted', SYSTEM_LANG), $tag, $this->tag . ' ' . $this->page['title']));
+			$this->log(5, Ut::perc_replace($this->_t('LogCommentPosted', SYSTEM_LANG), $tag, $this->tag . ' ' . Ut::text($this->page['title'])));
 
 			// restore username after anonymous publication
 			if ($noid_publication == $this->page['page_id'])

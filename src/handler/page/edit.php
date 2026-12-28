@@ -57,18 +57,18 @@ if ($this->has_access('read')
 	// is comment?
 	if ($is_comment)
 	{
-		$comment_on = $this->load_page('', $this->page['comment_on_id'], null, null, LOAD_META) ?? [];
+		$comment_on = $this->load_page('', Ut::integer($this->page['comment_on_id']), null, null, LOAD_META) ?? [];
 
 		// formatter needs these values from parent page
-		$this->db->allow_rawhtml	= $comment_on['allow_rawhtml'];
-		$this->db->disable_safehtml	= $comment_on['disable_safehtml'];
+		$this->db->allow_rawhtml	= Ut::integer($comment_on['allow_rawhtml']);
+		$this->db->disable_safehtml	= Ut::integer($comment_on['disable_safehtml']);
 
 		// comment header
 		$message = $this->msg_is_comment_on(
-			$comment_on['tag'],
-			$comment_on['title'],
-			$this->page['user_name'],
-			$this->page['modified']);
+			Ut::text($comment_on['tag']),
+			Ut::text($comment_on['title']),
+			Ut::text($this->page['user_name']),
+			Ut::text($this->page['modified']));
 		$tpl->message = $this->show_message($message, 'comment-info', false);
 	}
 
@@ -79,8 +79,8 @@ if ($this->has_access('read')
 			$this->_t('RevisionHint'),
 			$this->href(),
 			$this->tag,
-			$this->sql_time_format($this->page['modified']),
-			$this->user_link($this->page['user_name'], true, false));
+			$this->sql_time_format(Ut::text($this->page['modified'])),
+			$this->user_link(Ut::nullable_text($this->page['user_name']), true, false));
 		$tpl->message = $this->show_message($message, 'revision-info', false);
 		$tpl->warning = $this->show_message($this->_t('EditingRevisionWarning'), 'warning', false);
 	}
@@ -90,18 +90,23 @@ if ($this->has_access('read')
 	{
 		$log	= $tpl->similarTags();
 
+		if (!$log instanceof \Templatest\TemplatestUser)
+		{
+			throw new RuntimeException('The similar pages template is not available.');
+		}
+
 		foreach ($results as $result)
 		{
 			if ($result['tag'] != $this->tag)
 			{
-				$log->l_page	= $this->link('/' . $result['tag']);
+				$log->l_page	= $this->link('/' . Ut::text($result['tag']));
 			}
 		}
 
 		$message = Ut::perc_replace(
 			$this->_t('SimilarPagesExists'),
 			'<code>' . $this->tag . '</code>') .
-			'<br>' . $log;
+			'<br>' . (string) $log;
 		$tpl->message = $this->show_message($message, 'notice', false);
 	}
 
@@ -112,16 +117,16 @@ if ($this->has_access('read')
 		{
 			$_body		= $_POST['body'] ?? '';
 			$title		= $_POST['title'] ?? ($this->page['title'] ?? $this->get_page_title($this->tag));
-			$section_id	= (int) ($_POST['section'] ?? 0);
+			$section_id	= Ut::integer(($_POST['section'] ?? 0));
 
 			$preview = '';
 			$text_chars = '0';
 
 			if ($_body !== '')
 			{
-				$text_chars = $this->number_format(mb_strlen($_body));
+				$text_chars = $this->number_format(mb_strlen(Ut::text($_body)));
 
-				$preview = $this->format($_body, 'pre_wacko');
+				$preview = $this->format(Ut::text($_body), 'pre_wacko');
 				$preview = $this->format($preview, 'wacko');
 				$preview = $this->format($preview, 'post_wacko', ['strip_marker' => true]);
 			}
@@ -155,7 +160,7 @@ if ($this->has_access('read')
 
 		$anchor		= [];
 		$_body		= $_POST['body'] ?? '';
-		$section_id	= (int) ($_POST['section'] ?? 0);
+		$section_id	= Ut::integer(($_POST['section'] ?? 0));
 
 		// watch page
 		if ($this->page
@@ -164,22 +169,22 @@ if ($this->has_access('read')
 			&& $user
 			&& !$this->is_watched)
 		{
-			$this->set_watch($user['user_id'], $this->page['page_id']);
+			$this->set_watch(Ut::integer($user['user_id']), Ut::integer($this->page['page_id']));
 			$this->is_watched = true;
 		}
 
 		// only if saving:
 		if (isset($_POST['save']) && $_body)
 		{
-			$edit_note	= trim(		($_POST['edit_note']	?? ''));
+			$edit_note	= trim(		Ut::text(($_POST['edit_note']	?? '')));
 			$minor_edit	= (bool)	($_POST['minor_edit']	?? false);
-			$reviewed	= (int)		($_POST['reviewed']		?? 0);
-			$text_size	= strlen($_body);
-			$_title		= trim(		($_POST['title']		?? $this->page['title']));
+			$reviewed	= Ut::integer(($_POST['reviewed']		?? 0));
+			$text_size	= strlen(Ut::text($_body));
+			$_title		= trim(		Ut::text(($_POST['title']		?? $this->page['title'])));
 
 			if ($section_id)
 			{
-				$title		= trim($this->page['title']);
+				$title		= trim(Ut::text($this->page['title']));
 				$sec_title	= $_title;
 			}
 			else
@@ -227,7 +232,7 @@ if ($this->has_access('read')
 				$error = true;
 			}
 
-			$body = str_replace("\r", '', $_body);
+			$body = str_replace("\r", '', Ut::text($_body));
 
 			// You're not allowed to have empty comments as they would be kinda pointless.
 			if (!$body && $this->page['comment_on_id'])
@@ -259,12 +264,12 @@ if ($this->has_access('read')
 				// update section
 				if ($this->db->section_edit && $section_id)
 				{
-					$body	= $this->replace_section($this->page['body'], $section_id, ['title' => $sec_title, 'body' => $body]);
-					$anchor	= ['#' => 'h' . $this->page['page_id'] . '-' . $section_id];
+					$body	= $this->replace_section(Ut::text($this->page['body']), $section_id, ['title' => $sec_title, 'body' => $body]);
+					$anchor	= ['#' => 'h' . Ut::text($this->page['page_id']) . '-' . Ut::text($section_id)];
 				}
 
 				// add page (revisions)
-				$body_r = $this->save_page($this->tag, $body, $title, $edit_note, $minor_edit, $reviewed, ($this->page['comment_on_id'] ?? 0));
+				$body_r = $this->save_page($this->tag, $body, $title, $edit_note, $minor_edit, $reviewed, Ut::integer(($this->page['comment_on_id'] ?? 0)));
 
 				// new page created
 				if (!$this->page)
@@ -289,20 +294,20 @@ if ($this->has_access('read')
 				}
 
 				// now we render it internally to the update the link tables.
-				$this->update_link_table((int) $this->page['page_id'], $body_r);
+				$this->update_link_table(Ut::integer($this->page['page_id']), $body_r);
 
 				// forward to show handler
 				if ($is_comment && $this->db->section_edit && $section_id)
 				{
 					// comment section edit → jump straight to parent page + section anchor
-					$p = $this->get_comment_page($this->page['comment_on_id'], $this->page['created'], $this->page['page_id']);
+					$p = $this->get_comment_page(Ut::integer($this->page['comment_on_id']), Ut::text($this->page['created']), Ut::integer($this->page['page_id']));
 
-					if ($parent_tag = $this->get_page_tag($this->page['comment_on_id']))
+					if ($parent_tag = $this->get_page_tag(Ut::integer($this->page['comment_on_id'])))
 					{
 						$this->http->redirect($this->href('', $parent_tag, [
 							'show_comments'	=> 1,
 							'p'				=> $p,
-							'#'				=> 'h' . $this->page['page_id'] . '-' . $section_id
+							'#'				=> 'h' . Ut::text($this->page['page_id']) . '-' . Ut::text($section_id)
 						]));
 					}
 				}
@@ -321,7 +326,7 @@ if ($this->has_access('read')
 	// is section?
 	if ($this->db->section_edit && isset($_GET['section']))
 	{
-		$section_id = (int) $_GET['section'];
+		$section_id = Ut::integer($_GET['section']);
 	}
 
 	// section header
@@ -331,14 +336,14 @@ if ($this->has_access('read')
 			Ut::perc_replace(
 				$this->_t('EditSectionHint'),
 				$section_id,
-				$this->compose_link_to_page($this->tag, '', $this->page['title'], $this->tag)
+				$this->compose_link_to_page($this->tag, '', Ut::text($this->page['title']), $this->tag)
 			), 'section-info');
 	}
 
 	// section edit
 	if ($this->db->section_edit && isset($_GET['section']))
 	{
-		$section = $this->get_section($this->page['body'], $section_id);
+		$section = $this->get_section(Ut::text($this->page['body']), $section_id);
 
 		if ($section)
 		{
@@ -353,7 +358,7 @@ if ($this->has_access('read')
 	// fetch fields
 	$previous	= $_POST['previous']	?? ($this->page['modified']	?? null);
 	$body		= isset($_POST['body'])
-					? "\n" . $_POST['body']					// hack! : adds \n again, it strips the first empty line feed from body
+					? "\n" . Ut::text($_POST['body'])					// hack! : adds \n again, it strips the first empty line feed from body
 					: ($this->page['body']		?? null);
 	$title		= $_POST['title']
 					?? $this->page['title']
@@ -362,10 +367,10 @@ if ($this->has_access('read')
 							: $this->get_page_title($this->tag)
 						);
 
-	$section_id	= (int)		($_POST['section']		?? $section_id);
-	$edit_note	= (string)	($_POST['edit_note']	?? '');
-	$minor_edit	= (int)		($_POST['minor_edit']	?? 0);
-	$level		= (int)		($_POST['h_level']		?? ($s_level ?? 1));
+	$section_id	= Ut::integer(($_POST['section']		?? $section_id));
+	$edit_note	= Ut::text(($_POST['edit_note']	?? ''));
+	$minor_edit	= Ut::integer(($_POST['minor_edit']	?? 0));
+	$level		= Ut::integer(($_POST['h_level']		?? ($s_level ?? 1)));
 
 	// page h1, sections h2 - h6
 	$h_level	= in_array($level, range(1, 6)) ? $level : 1;
@@ -392,8 +397,8 @@ if ($this->has_access('read')
 	// preview?
 	if (isset($_POST['preview']))
 	{
-		$text_chars			= $this->number_format(mb_strlen($_body));
-		$preview			= $this->format($_body,		'pre_wacko');
+		$text_chars			= $this->number_format(mb_strlen(Ut::text($_body)));
+		$preview			= $this->format(Ut::text($_body),		'pre_wacko');
 		$preview			= $this->format($preview,	'wacko');
 		$preview			= $this->format($preview,	'post_wacko', ['strip_marker' => true]);
 

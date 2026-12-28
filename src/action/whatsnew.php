@@ -36,7 +36,8 @@ $help		??= 0;
 $max		??= null;
 $noxml		??= 0;
 $page		??= '';
-$printed	??= [];
+/** @var array<string, string> $printed */
+$printed	= [];
 
 if ($help)
 {
@@ -51,7 +52,7 @@ $tabs			= [
 	'comments'	=> 'Comments',
 	'files'		=> 'Files'
 ];
-$mode			= $_GET[$mod_selector] ?? '';
+$mode			= Ut::text($_GET[$mod_selector] ?? '');
 
 if (!array_key_exists($mode, $tabs))
 {
@@ -60,8 +61,10 @@ if (!array_key_exists($mode, $tabs))
 
 if (!$max || $max > 100) $max = 100;
 
+$max	= Ut::integer($max);
+
 $prefix	= $this->prefix;
-$tag	= $this->unwrap_link($page);
+$tag	= $this->unwrap_link(Ut::text($page));
 $user	= $this->get_user();
 
 // process 'mark read'
@@ -141,7 +144,7 @@ $tpl->h_tabs	= $this->tab_menu($tabs, $mode, '', [], $mod_selector);
 if ($pages = array_merge($pages1, $pages2, $comments, $files))
 {
 	// sort by dates
-	$sort_dates = function($a, $b)
+	$sort_dates = function(array $a, array $b)
 	{
 		if ($a['date'] == $b['date'])
 		{
@@ -160,7 +163,7 @@ if ($pages = array_merge($pages1, $pages2, $comments, $files))
 		$tpl->mark_href = $this->href('', '', ['markread' => 1]);
 	}
 
-	if (!(int) $noxml)
+	if (!Ut::integer($noxml))
 	{
 		$tpl->xml_href = $this->get_xml_file('changes');
 	}
@@ -176,28 +179,33 @@ if ($pages = array_merge($pages1, $pages2, $comments, $files))
 	// preload and cache
 	foreach ($pages as $page)
 	{
-		if ($page['page_id'])
+		$page_id = Ut::integer($page['page_id']);
+		$page_tag = Ut::text($page['tag']);
+		$page_ctype = Ut::integer($page['ctype']);
+		$page_comment_on_id = Ut::integer($page['comment_on_id']);
+
+		if ($page_id)
 		{
-			$page_ids[] = $page['page_id'];
-			$this->page_id_cache[$page['tag']] = $page['page_id'];
+			$page_ids[] = $page_id;
+			$this->page_id_cache[$page_tag] = $page_id;
 		}
 
 		// file it is
-		if ($page['ctype'] == 2)
+		if ($page_ctype == 2)
 		{
-			$file_ids[]		= $page['comment_on_id'];
+			$file_ids[]		= $page_comment_on_id;
 
-			if ($page['page_id'] && !in_array($page['page_id'], $xt_page_ids))
+			if ($page_id && !in_array($page_id, $xt_page_ids, true))
 			{
-				$xt_page_ids[]	= $page['page_id'];
+				$xt_page_ids[]	= $page_id;
 			}
 		}
 		else
 		{
-			if ($page['comment_on_id'])
+			if ($page_comment_on_id)
 			{
-				$page_ids[]		= $page['comment_on_id'];
-				$xt_page_ids[]	= $page['comment_on_id'];
+				$page_ids[]		= $page_comment_on_id;
+				$xt_page_ids[]	= $page_comment_on_id;
 			}
 
 			$this->cache_page($page, true);
@@ -245,12 +253,12 @@ if ($pages = array_merge($pages1, $pages2, $comments, $files))
 	$get_cluster = function ($page_tag) use ($tag)
 	{
 		// adapt base to cluster context
-		if ($tag && mb_substr($page_tag, 0, mb_strlen($tag)) == $tag)
+		if ($tag && mb_substr(Ut::text($page_tag), 0, mb_strlen($tag)) == $tag)
 		{
-			$page_tag = utf8_trim(mb_substr($page_tag, mb_strlen($tag)), '/');
+			$page_tag = mb_trim(mb_substr(Ut::text($page_tag), mb_strlen($tag)), '/');
 		}
 
-		preg_match('/^[^\/]+/u', $page_tag, $sub_tag);
+		preg_match('/^[^\/]+/u', Ut::text($page_tag), $sub_tag);
 
 		$cluster = $sub_tag[0] ?? '';
 
@@ -266,14 +274,24 @@ if ($pages = array_merge($pages1, $pages2, $comments, $files))
 
 	foreach ($pages as $page)
 	{
-		// avoid null as an array offset (global file)
-		$page['tag'] ??= '';
+		$page_id		= Ut::integer($page['page_id']);
+		$page_tag		= Ut::text($page['tag']);
+		$page_ctype		= Ut::integer($page['ctype']);
+		$page_comment_on_id	= Ut::integer($page['comment_on_id']);
+		$page_title		= Ut::text($page['title']);
+		$page_date		= Ut::text($page['date']);
+		$page_user_name	= Ut::nullable_text($page['user_name']);
+		$page_comment_on_page = Ut::nullable_text($page['comment_on_page']);
+		$page_title_on_page	= Ut::nullable_text($page['title_on_page']);
+		$page_deleted		= Ut::integer($page['deleted']);
+		$page_created		= Ut::text($page['created']);
+		$page_edit_note	= Ut::nullable_text($page['edit_note']);
 
 		if ($this->db->hide_locked)
 		{
-			$access = ($page['comment_on_id'] && $page['ctype'] != 2
-				? $this->has_access('read', $page['comment_on_id'])
-				: $this->has_access('read', $page['page_id']));
+			$access = ($page_comment_on_id && $page_ctype != 2
+				? $this->has_access('read', $page_comment_on_id)
+				: $this->has_access('read', $page_id));
 		}
 		else
 		{
@@ -283,19 +301,21 @@ if ($pages = array_merge($pages1, $pages2, $comments, $files))
 		// duplicate suppression key: for files the file id (or the file name) has to be
 		// part of the key, because several files of the same page can be uploaded
 		// within the same second and would be suppressed as duplicates otherwise
-		$key = ($page['ctype'] == 2)
-			? $page['tag'] . '/' . ($page['comment_on_id'] ?: $page['title'])
-			: $page['tag'];
+		$key = ($page_ctype == 2)
+			? Ut::text($page_tag . '/') . (Ut::text($page_comment_on_id ?: $page_title))
+			: $page_tag;
 
 		$printed[$key] ??= '';
 
 		if ($access
-			&& $printed[$key] != $page['date']
+			&& $printed[$key] != $page_date
 			&& ($count++ < $max))
 		{
-			$printed[$key] = $page['date'];	// ignore duplicates
+			$printed[$key] = $page_date;	// ignore duplicates
 
-			$this->sql2datetime($page['date'], $day, $time);
+			$day = '';
+			$time = '';
+			$this->sql2datetime(Ut::text($page_date), $day, $time);
 
 			// day header
 			if ($day != $curday)
@@ -306,31 +326,31 @@ if ($pages = array_merge($pages1, $pages2, $comments, $files))
 			// print entry
 			$tpl->enter('l_');
 
-			$tpl->user			= $this->user_link($page['user_name'], true, false);
+			$tpl->user			= $this->user_link(Ut::nullable_text($page_user_name), true, false);
 			$tpl->viewed		= (isset($user['last_mark']) && $user['last_mark']
-									&& $page['user_name'] != $user['user_name']
-									&& $page['date'] > $user['last_mark']
+									&& $page_user_name != $user['user_name']
+									&& $page_date > $user['last_mark']
 										? ' class="viewed"'
 										: '' );
-			$tpl->revisions		= ($page['ctype'] != 2)
-									? ($this->hide_revisions || $page['comment_on_id']
+			$tpl->revisions		= ($page_ctype != 2)
+									? ($this->hide_revisions || $page_comment_on_id
 										? $time
-										: $this->compose_link_to_page($page['tag'], 'revisions', $time, $this->_t('RevisionTip')))
-									: $this->compose_link_to_page($page['tag'], 'filemeta', $time, $this->_t('FileViewPropertiesTip'), false, ['m' => 'show', 'file_id' => $page['comment_on_id']]);
+										: $this->compose_link_to_page(Ut::nullable_text($page_tag), 'revisions', $time, $this->_t('RevisionTip')))
+									: $this->compose_link_to_page(Ut::nullable_text($page_tag), 'filemeta', $time, $this->_t('FileViewPropertiesTip'), false, ['m' => 'show', 'file_id' => $page_comment_on_id]);
 
-			if ($page['edit_note'])
+			if ($page_edit_note)
 			{
-				$tpl->edit_note = $page['edit_note'];
+				$tpl->edit_note = $page_edit_note;
 			}
 
 			// new file
-			if ($page['ctype'] == 2)
+			if ($page_ctype == 2)
 			{
-				if ($page['page_id']) // !$global
+				if ($page_id) // !$global
 				{
-					$path2				= '_file:/' . $page['tag'] . '/';
-					$tpl->to_link		= $this->link('/' . $page['comment_on_page'], '', $page['title_on_page'], '', false, true);
-					$tpl->cluster_link	= $get_cluster($page['comment_on_page']);
+					$path2				= '_file:/' . Ut::text($page_tag) . '/';
+					$tpl->to_link		= $this->link('/' . Ut::text($page_comment_on_page), '', Ut::text($page_title_on_page), '', false, true);
+					$tpl->cluster_link	= $get_cluster($page_comment_on_page);
 				}
 				else
 				{
@@ -338,41 +358,41 @@ if ($pages = array_merge($pages1, $pages2, $comments, $files))
 					$tpl->cluster_link	= $this->_t('UploadGlobal');
 				}
 
-				$tpl->i_title		= $page['deleted'] ? $this->_t('FileDeleted') : $this->_t('NewFileAdded');
+				$tpl->i_title		= $page_deleted ? $this->_t('FileDeleted') : $this->_t('NewFileAdded');
 				$tpl->i_alt			= 'file';
-				$tpl->i_class		= $page['deleted'] ? 'ico-delete ico-sm' : 'ico-attachment ico-sm';
-				$tpl->link			= $this->link($path2 . $page['title'], '', Ut::shorten_string($page['title']), '', false, true);
+				$tpl->i_class		= $page_deleted ? 'ico-delete ico-sm' : 'ico-attachment ico-sm';
+				$tpl->link			= $this->link($path2 . Ut::text($page_title), '', Ut::shorten_string(Ut::text($page_title)), '', false, true);
 			}
 			// deleted
-			else if ($page['deleted'])
+			else if ($page_deleted)
 			{
-				$title = $page['comment_on_page']
-					? $page['tag'] . ' → ' . $page['title_on_page']
+				$title = $page_comment_on_page
+					? Ut::text($page_tag . ' → ') . Ut::text($page_title_on_page)
 					: '';
 
-				$tpl->i_title		= $page['comment_on_page'] ? $this->_t('CommentDeleted') : $this->_t('PageDeleted');
+				$tpl->i_title		= $page_comment_on_page ? $this->_t('CommentDeleted') : $this->_t('PageDeleted');
 				$tpl->i_alt			= 'deleted';
 				$tpl->i_class		= 'ico-delete ico-sm';
-				$tpl->link			= $this->link('/' . $page['tag'], '', $page['title'], $title, false, true);
-				$tpl->cluster_link	= $get_cluster($page['comment_on_page'] ?? $page['tag']);
+				$tpl->link			= $this->link('/' . Ut::text($page_tag), '', Ut::text($page_title), $title, false, true);
+				$tpl->cluster_link	= $get_cluster($page_comment_on_page ?? $page_tag);
 			}
 			// new comment
-			else if ($page['comment_on_id'])
+			else if ($page_comment_on_id)
 			{
 				$tpl->i_title		= $this->_t('NewCommentAdded');
 				$tpl->i_alt			= 'comment';
 				$tpl->i_class		= 'ico-comment ico-sm';
-				$tpl->link			= $this->link('/' . $page['tag'], '', $page['title'], $page['tag'] . ' → ' . $page['title_on_page'], false, true);
-				$tpl->cluster_link	= $get_cluster($page['comment_on_page']);
+				$tpl->link			= $this->link('/' . Ut::text($page_tag), '', Ut::text($page_title), Ut::text($page_tag . ' → ') . Ut::text($page_title_on_page), false, true);
+				$tpl->cluster_link	= $get_cluster($page_comment_on_page);
 			}
 			// new page
-			else if ($page['created'] == $page['date'])
+			else if ($page_created == $page_date)
 			{
 				$tpl->i_title		= $this->_t('NewPageCreated');
 				$tpl->i_alt			= 'new';
 				$tpl->i_class		= 'ico-add-page ico-sm';
-				$tpl->link			= $this->link('/' . $page['tag'], '', $page['title'], '', false, true);
-				$tpl->cluster_link	= $get_cluster($page['tag']);
+				$tpl->link			= $this->link('/' . Ut::text($page_tag), '', Ut::text($page_title), '', false, true);
+				$tpl->cluster_link	= $get_cluster($page_tag);
 			}
 			// new revision
 			else
@@ -380,8 +400,8 @@ if ($pages = array_merge($pages1, $pages2, $comments, $files))
 				$tpl->i_title		= $this->_t('NewRevisionAdded');
 				$tpl->i_alt			= 'changed';
 				$tpl->i_class		= 'ico-edit ico-sm';
-				$tpl->link			= $this->link('/' . $page['tag'], '', $page['title'], '', false, true);
-				$tpl->cluster_link	= $get_cluster($page['tag']);
+				$tpl->link			= $this->link('/' . Ut::text($page_tag), '', Ut::text($page_title), '', false, true);
+				$tpl->cluster_link	= $get_cluster($page_tag);
 			}
 
 			$tpl->leave();	// l_

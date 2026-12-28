@@ -18,9 +18,9 @@ if (!isset($_GET['get']) || (!isset($_GET['global']) && !$this->page))
 
 $file_path		= '';
 $directory		= '';
-$file_name		= $_GET['get'];
-$page_id		= isset($_GET['global'])? 0 : $this->page['page_id'];
-$thumbnail		= $_GET['tbn'] ?? '';
+$file_name		= Ut::text($_GET['get'] ?? '');
+$page_id		= isset($_GET['global']) ? 0 : Ut::integer($this->page['page_id'] ?? 0);
+$thumbnail		= Ut::text($_GET['tbn'] ?? '');
 
 if (!preg_match('/^([' . Wacko::PATTERN['ALPHANUM_P'] . '\.]+)$/u', $file_name))
 {
@@ -33,7 +33,7 @@ if (!preg_match('/^([' . Wacko::PATTERN['ALPHANUM_P'] . '\.]+)$/u', $file_name))
 $file = $this->db->load_single(
 	'SELECT file_id, user_id, file_name, file_ext ' .
 	'FROM ' . $this->prefix . 'file ' .
-	'WHERE page_id = ' . (int) $page_id . ' ' .
+	'WHERE page_id = ' . $page_id . ' ' .
 		'AND file_name = ' . $this->db->q($file_name) . ' ' .
 		'AND deleted <> 1 ' .
 	'LIMIT 1') ?? [];
@@ -57,19 +57,33 @@ if (   $this->is_admin()
 
 	if ($thumbnail)
 	{
-		[$width, $height]	= array_map('intval', explode('x', $thumbnail));
-		$file_name			= $this->thumb_name($file['file_name'], $width, $height, $file['file_ext']);
-		$directory			= $page_id ? THUMB_LOCAL_DIR : THUMB_DIR;
+		$dimensions = explode('x', $thumbnail);
+
+		if (count($dimensions) !== 2)
+		{
+			$this->http->sendfile(404);
+			$this->http->terminate();
+		}
+
+		$width = Ut::integer($dimensions[0]);
+		$height = Ut::integer($dimensions[1]);
+		$file_name = $this->thumb_name(
+			Ut::text($file['file_name']),
+			$width,
+			$height,
+			Ut::text($file['file_ext'])
+		);
+		$directory = $page_id ? THUMB_LOCAL_DIR : THUMB_DIR;
 	}
 	else
 	{
-		$file_name			= $file['file_name'];
+		$file_name = Ut::text($file['file_name']);
 		$directory			= $page_id ? UPLOAD_LOCAL_DIR : UPLOAD_GLOBAL_DIR;
 	}
 
 	$file_path = Ut::file_path(
 		$directory,
-		($page_id ? '@' . $this->page['page_id'] . '@' : '') .
+		($page_id ? '@' . $page_id . '@' : '') .
 		$file_name);
 }
 else

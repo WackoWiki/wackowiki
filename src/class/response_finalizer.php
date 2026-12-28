@@ -25,8 +25,10 @@ final class ResponseFinalizer
 	 * The configuration of the wiki is a `Settings` in the wiki itself. The
 	 * worker does not know more of it than the log of the queries and the
 	 * diagnostics.
+	 *
+	 * @var ArrayAccess<string, mixed>|array<string, mixed>
 	 */
-	private mixed $db;
+	private ArrayAccess|array $db;
 
 	/**
 	 * The response layer of the wiki.
@@ -44,12 +46,12 @@ final class ResponseFinalizer
 	private string $cwd;
 
 	/**
-	 * @param mixed			$db		The configuration of the wiki.
+	 * @param ArrayAccess<string, mixed>|array<string, mixed>	$db		The configuration of the wiki.
 	 * @param ResponseLayer	$http	The response layer of the wiki.
 	 * @param object|null	$engine	The engine of the wiki, null when the request did not build one.
 	 * @param string			$cwd		The working directory of the request.
 	 */
-	public function __construct(mixed $db, ResponseLayer $http, ?object $engine, string $cwd)
+	public function __construct(ArrayAccess|array $db, ResponseLayer $http, ?object $engine, string $cwd)
 	{
 		$this->db = $db;
 		$this->http = $http;
@@ -74,9 +76,9 @@ final class ResponseFinalizer
 
 			// Full disclosure has rendered the SQL trace. The trace is no longer
 			// needed and can retain substantial backtrace data.
-			if (is_object($this->db) && isset($this->db->query_log))
+			if ($this->db instanceof DiagnosticsConfiguration)
 			{
-				$this->db->query_log = [];
+				$this->db->clear_diagnostic_query_log();
 			}
 
 			// Inject debug console data before the closing tags.

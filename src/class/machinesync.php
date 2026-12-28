@@ -44,7 +44,7 @@ final class MachineSync
 			'SELECT COALESCE(MAX(event_id), 0) AS cursor FROM ' . $this->engine->prefix . 'machine_event'
 		);
 
-		return (int) ($row['cursor'] ?? 0);
+		return Ut::integer($row['cursor'] ?? 0);
 	}
 
 	/**

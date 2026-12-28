@@ -30,14 +30,14 @@ Options:
 EOD;
 
 // set defaults
-$bg_color			??= '#ffa';
-$border_color		??= '#000';
-$border_width		??= '1px';
-$help				??= 0;
-$spec				??= 1;
-$text				??= '';
-$text_color			??= '#000';
-$width				??= '200px';
+$bg_color			= Ut::text($bg_color ?? null, '#ffa');
+$border_color		= Ut::text($border_color ?? null, '#000');
+$border_width		= Ut::text($border_width ?? null, '1px');
+$help				= Ut::flag($help ?? null);
+$spec				= Ut::flag($spec ?? null, true);
+$text				= Ut::text($text ?? null);
+$text_color			= Ut::text($text_color ?? null, '#000');
+$width				= Ut::text($width ?? null, '200px');
 
 if ($help)
 {
@@ -92,6 +92,8 @@ $tpl->s_bdcolor		= $bdcolor;
 $tpl->s_width		= $width;
 $tpl->s_color		= $color;
 $tpl->text			= $this->format($text);
+
+$css = [];
 
 if ($spec)
 {

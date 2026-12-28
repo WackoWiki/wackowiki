@@ -34,6 +34,11 @@ class UriRouter
 	private array $config		= [];
 
 	/**
+	 * The decoder of the hash identifiers of the wiki.
+	 */
+	private ?Hashids $hashids = null;
+
+	/**
 	 * The configuration of the wiki.
 	 *
 	 * The property carries no native type: the tests of the wiki put their
@@ -150,14 +155,7 @@ class UriRouter
 				{
 					foreach ($patch as $varidx => $val)
 					{
-						if ($val === null)
-						{
-							unset($GLOBALS[$varname][$varidx]);
-						}
-						else
-						{
-							$GLOBALS[$varname][$varidx] = $val;
-						}
+						self::patch_global($varname, $varidx, $val);
 					}
 				}
 			}
@@ -165,6 +163,53 @@ class UriRouter
 		}
 
 		return $vars;
+	}
+
+	/**
+	 * Write a changed value into the superglobal that the router changed.
+	 *
+	 * @param string		$varname	The name of the superglobal.
+	 * @param string|int	$varidx		The name of the parameter.
+	 * @param mixed		$value		The value of the parameter, null removes it.
+	 */
+	private static function patch_global(string $varname, string|int $varidx, mixed $value): void
+	{
+		if ($varname === '_GET')
+		{
+			if ($value === null)
+			{
+				unset($_GET[$varidx]);
+			}
+			else
+			{
+				$_GET[$varidx] = $value;
+			}
+
+			return;
+		}
+
+		if ($varname === '_POST')
+		{
+			if ($value === null)
+			{
+				unset($_POST[$varidx]);
+			}
+			else
+			{
+				$_POST[$varidx] = $value;
+			}
+
+			return;
+		}
+
+		if ($value === null)
+		{
+			unset($_SERVER[$varidx]);
+		}
+		else
+		{
+			$_SERVER[$varidx] = $value;
+		}
 	}
 
 	/**
@@ -346,9 +391,11 @@ class UriRouter
 
 								[$varname, $varidx] = $this->parse_var($name);
 
-								if (isset($env[$varname][$varidx]))
+								$value = self::env_text($env, $varname, $varidx);
+
+								if ($value !== null)
 								{
-									return (string) $env[$varname][$varidx];
+									return $value;
 								}
 
 								if ($x[0][0] == '@')
@@ -406,8 +453,8 @@ class UriRouter
 					switch ($func)
 					{
 						case 'int':
-							$var = (int) $var;
-							$val = (int) $val;
+							$var = Ut::integer($var);
+							$val = Ut::integer($val);
 							break;
 					}
 
@@ -425,18 +472,18 @@ class UriRouter
 
 							if ($exp[0] == 'hashid')
 							{
-								static $hashids;
 								$seed = $this->config('hashid_seed');
 								$seed = is_string($seed) ? $seed : '';
 
-								if (!isset($hashids))
+								if ($this->hashids === null)
 								{
-									$hashids = new Hashids($seed);
+									$this->hashids = new Hashids($seed);
 								}
 
-								$ids = $hashids->decode(preg_replace('#[^a-zA-Z\d]+#', '', (string) $var) ?? '');
+								$decoded = $this->hashids->decode(preg_replace('#[^a-zA-Z\d]+#', '', Ut::text($var)) ?? '');
+								$ids = array_map(static fn (int $id): string => (string) $id, $decoded);
 
-								if (($n = count($ids)) == (int) ($exp[1] ?? 0) + 1)
+								if (($n = count($ids)) == Ut::integer($exp[1] ?? null) + 1)
 								{
 									$match2 = array_slice($ids, 0, $n - 1);
 									$hash = ($n == 2)? $ids[0] . $seed : implode($seed, $match2);
@@ -451,7 +498,7 @@ class UriRouter
 							}
 							else
 							{
-								$ok = preg_match((string) $val, (string) $var, $match2);
+								$ok = preg_match(Ut::text($val), Ut::text($var), $match2);
 							}
 
 							if ($ok && $op == '~')
@@ -675,6 +722,25 @@ class UriRouter
 		}
 
 		return $config;
+	}
+
+	/**
+	 * The text of a value of the environment of the router.
+	 *
+	 * @param RouterEnv		$env		The environment of the request.
+	 * @param string			$varname	The name of the variable.
+	 * @param string|int		$varidx		The name of the parameter.
+	 */
+	private static function env_text(array $env, string $varname, string|int $varidx): ?string
+	{
+		$container = $env[$varname] ?? null;
+
+		if (!is_array($container) || !isset($container[$varidx]))
+		{
+			return null;
+		}
+
+		return Ut::text($container[$varidx]);
 	}
 
 	/**

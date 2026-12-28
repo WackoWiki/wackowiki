@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	DB Restore											##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['db_restore'] = [
 		'order'	=> 501,
 		'cat'	=> 'database',
@@ -28,7 +33,7 @@ $module['db_restore'] = [
 function admin_db_restore(Wacko $engine, string $module, array $tables = [], array $directories = []): void
 {
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title']); ?></h1>
 	<br>
 <?php
 	$logs			= [];
@@ -36,15 +41,15 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 	$ifiles			= '';
 	$backup_dir		= BACKUP_DIR . '/';
 
-	$backup_id		= $_POST['backup_id'] ?? ($_GET['backup_id'] ?? false);
+	$backup_id		= Ut::text($_POST['backup_id'] ?? ($_GET['backup_id'] ?? ''));
 
 	// validate directory format 2022_0208_145128
 	if (!preg_match('/^(\d{4}_\d{4}_\d{6})$/', $backup_id))
 	{
-		$backup_id = false;
+		$backup_id = '';
 	}
 
-	$show_package = function ($log, $select = true, $id = 0) use ($engine, $tables, $directories)
+	$show_package = function (array $log, bool $select = true, int $id = 0) use ($engine, $tables, $directories)
 	{
 		// pack
 		echo
@@ -54,43 +59,43 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 						<tr>' .
 							'<td class="label">' .
 							($select
-								? '<input type="radio" id="pack_' . $id . '" name="backup_id" value="' . $log['pack'] . '">'
+								? '<input type="radio" id="pack_' . Ut::text($id) . '" name="backup_id" value="' . Ut::text($log['pack']) . '">'
 								: '' ) .
 							'</td>
 							<th class="t-left nowrap">' .
-								($select ? '<label for="pack_' . $id . '">' : '') .
-									$engine->date_format($log['time'], $engine->db->date_format . ' ' . $engine->db->time_format_seconds) .
-								($select ? '</label>' : '') .
+								($select ? '<label for="pack_' . Ut::text($id) . '">' : '') .
+									Ut::text($engine->date_format(Ut::integer($log['time']), $engine->db->date_format . ' ' . $engine->db->time_format_seconds)) .
+								(Ut::text($select ? '</label>' : '')) .
 							'</th>
 						</tr>
 						<tr>
 							<td></td>
 							<td>
-								' . ($log['wacko_version'] ?? null) . '
+								' . (Ut::text($log['wacko_version'] ?? null)) . '
 							</td>
 						</tr>
 						<tr>
 							<td></td>
 							<td>
-								' . ($log['db_engine'] ?? null) . '
+								' . (Ut::text($log['db_engine'] ?? null)) . '
 							</td>
 						</tr>
 						<tr>
 							<td></td>
 							<td>
-								' . (isset($log['size']) ? $engine->factor_multiples($log['size'], 'binary', true, true) : null) . '
+								' . (Ut::text(isset($log['size']) ? $engine->factor_multiples(Ut::text($log['size']), 'binary', true, true) : null)) . '
 							</td>
 						</tr>
 						<tr>
 							<td></td>
 							<td>
-								' . ($log['note'] ? '<br><div class="msg comment">' . Ut::html($log['note']) . '</div>' : null) . '
+								' . (Ut::text($log['note'] ? '<br><div class="msg comment">' . Ut::html($log['note']) . '</div>' : null)) . '
 							</td>
 						</tr>
 						<tr>
 							<td></td>
 							<td>
-								<br><a href="' . $engine->href('', '', ['remove' => 1, 'backup_id' => Ut::html($log['pack'])]) . '">' . $engine->_t('DeleteButton') . '</a>
+								<br><a href="' . Ut::text($engine->href('', '', ['remove' => 1, 'backup_id' => Ut::html($log['pack'])])) . '">' . Ut::text($engine->_t('DeleteButton')) . '</a>
 							</td>
 						</tr>
 					</table>' .
@@ -101,30 +106,30 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 				// cluster root
 				'<tr>' .
 					'<th colspan="3" class="t-left nowrap">' .
-						$engine->_t('BackupCluster') . ' ' . ($log['cluster'] ?: '<em class="grey">' . $engine->_t('BackupEntireSite') . '</em>' ) .
+						Ut::text($engine->_t('BackupCluster')) . ' ' . (Ut::text($log['cluster'] ?: '<em class="grey">' . $engine->_t('BackupEntireSite') . '</em>') ) .
 					'</th>' .
 				'</tr>' . "\n" .
 				// contents
 				'<tr>' .
-					'<th>' . $engine->_t('BackupStructure') . '</th>' .
-					'<th>' . $engine->_t('BackupData') . '</th>' .
-					'<th>' . $engine->_t('BackupFiles') . '</th>' .
+					'<th>' . Ut::text($engine->_t('BackupStructure')) . '</th>' .
+					'<th>' . Ut::text($engine->_t('BackupData')) . '</th>' .
+					'<th>' . Ut::text($engine->_t('BackupFiles')) . '</th>' .
 				'</tr>' . "\n" .
 				// a. structure
 				'<tr>' .
 					'<td>';
 
-				$list_structure = explode(';', $log['structure']);
+				$list_structure = explode(';', Ut::text($log['structure']));
 
 				foreach ($tables as $table)
 				{
 					if (in_array($table['name'], $list_structure))
 					{
-						echo '<strong>' . $table['name'] . '</strong><br>' . "\n";
+						echo '<strong>' . Ut::text($table['name']) . '</strong><br>' . "\n";
 					}
 					else
 					{
-						echo '<em class="grey">' . $table['name'] . '</em><br>' . "\n";
+						echo '<em class="grey">' . Ut::text($table['name']) . '</em><br>' . "\n";
 					}
 				}
 
@@ -133,17 +138,17 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 					'</td>' . "\n" .
 					'<td>';
 
-				$list_data = explode(';', $log['data'] ?? null);
+				$list_data = explode(';', Ut::text($log['data'] ?? null));
 
 				foreach ($tables as $table)
 				{
 					if (in_array($table['name'], $list_data))
 					{
-						echo '<strong>' . $table['name'] . '</strong><br>' . "\n";
+						echo '<strong>' . Ut::text($table['name']) . '</strong><br>' . "\n";
 					}
 					else
 					{
-						echo '<em class="grey">' . $table['name'] . '</em><br>';
+						echo '<em class="grey">' . Ut::text($table['name']) . '</em><br>';
 					}
 				}
 
@@ -152,7 +157,7 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 					'</td>' . "\n" .
 					'<td>';
 
-				$list_files = explode(';', $log['files'] ?? null);
+				$list_files = explode(';', Ut::text($log['files'] ?? null));
 
 				foreach ($directories as $directory)
 				{
@@ -183,7 +188,14 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 	{
 		// read backup log
 		$text				= file_get_contents(Ut::file_path(BACKUP_DIR, $backup_id, BACKUP_FILE_LOG));
-		$log				= Ut::unserialize($text);
+		$raw_log			= Ut::array(Ut::unserialize($text));
+		$log				= [];
+
+		foreach ($raw_log as $key => $value)
+		{
+			$log[Ut::text($key)] = $value;
+		}
+
 		$log['pack']		= $backup_id;
 		$log['db_engine']	??= 'InnoDB';
 
@@ -194,7 +206,7 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 
 			return;
 		}
-		else if (!admin_backup_same_engine($engine, (string) $log['db_engine']))
+		else if (!admin_backup_same_engine($engine, Ut::text($log['db_engine'])))
 		{
 			$engine->show_message(
 				Ut::perc_replace($engine->_t('DbEngineInvalid'), ' <code>' . $engine->db->db_engine . '</code>'),
@@ -284,7 +296,7 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 			if ($log['db_engine'] === 'InnoDB')
 			{
 				$results .=
-					$engine->_t('SavedCluster') . ': ' . ($log['cluster'] ?: $engine->_t('RestoreNo')) . "\n" .
+					$engine->_t('SavedCluster') . ': ' . (Ut::text($log['cluster'] ?: $engine->_t('RestoreNo'))) . "\n" .
 					"\t" . Ut::perc_replace($engine->_t(
 						($log['cluster']
 							? 'DataProtection'
@@ -302,7 +314,7 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 				{
 					$results .=
 						$engine->_t('SQLiteDatabaseRestored') . "\n" .
-						"\t" . sqlite_restore($pack, $engine->db->db_name) . "\n\n\n";
+						"\t" . sqlite_restore(Ut::text($pack), $engine->db->db_name) . "\n\n\n";
 				}
 				catch (Exception $e)
 				{
@@ -317,7 +329,7 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 
 				try
 				{
-					$results .= admin_postgresql_restore($engine, $pack, $log, $ikeys === true, $tables) . "\n\n";
+					$results .= admin_postgresql_restore($engine, Ut::text($pack), $log, $ikeys === true, $tables) . "\n\n";
 				}
 				catch (Throwable $error)
 				{
@@ -338,7 +350,7 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 					$results .= file_get_contents(Ut::file_path(BACKUP_DIR, $pack, BACKUP_FILE_STRUCTURE)) . "\n\n";
 
 					// run
-					$total = put_table($engine, $pack);
+					$total = put_table($engine, Ut::text($pack));
 
 					$results .= date('H:i:s') . ' - ' . $engine->_t('CompletedSqlQueries') . ' ' . $total . "\n\n\n";
 				}
@@ -353,7 +365,7 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 
 				if ($log['data'])
 				{
-					$list = explode(';', $log['data']);
+					$list = explode(';', Ut::text($log['data']));
 
 					// sql mode
 					if		(!$log['cluster'])	$mode = 'INSERT';
@@ -379,7 +391,7 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 						$results .= "\t" . date('H:i:s') . ' - ' . $table."\n" .
 							"\t" . '––––––––––––––––––––––––––' . "\n";
 
-						$total		= put_data($engine, $pack, $table, $mode);
+						$total		= put_data($engine, Ut::text($pack), $table, $mode);
 						$overall	+= $total;
 
 						$results .= "\t\t" . $engine->_t('RestoredRecords') . '   ' . $total . "\n\n";
@@ -411,7 +423,7 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 
 			if (isset($log['files']) && $log['files'])
 			{
-				$list = explode(';', $log['files']);
+				$list = explode(';', Ut::text($log['files']));
 
 				// rewrite mode
 				$keep = $ifiles === true;
@@ -438,7 +450,7 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 					$results .= "\t" . date('H:i:s') . ' - ' . $sub_dir . "\n" .
 						"\t" . '––––––––––––––––––––––––––' . "\n";
 
-					$total		= put_files($pack, $sub_dir, $keep) ?: [0, 0];
+					$total		= put_files(Ut::text($pack), $sub_dir, $keep) ?: [0, 0];
 
 					$overall[0]	+= $total[0];
 					$overall[1]	+= $total[1];
@@ -505,11 +517,11 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 		// archive backup
 		if (isset($_POST['archive']) && isset($_POST['backup_id']) && $backup_id)
 		{
-			$file = Ut::file_path(BACKUP_DIR, $backup_id . '.tar');
+			$file = Ut::file_path(BACKUP_DIR, Ut::text($backup_id) . '.tar');
 
 			if (!is_file($file))
 			{
-				create_archive((string) $backup_id);
+				create_archive(Ut::text($backup_id));
 
 				$engine->log(4, Ut::perc_replace($engine->_t('LogBackupArchived', SYSTEM_LANG), $backup_id));
 				$engine->show_message(
@@ -534,7 +546,7 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 		{
 			if ($backup_id)
 			{
-				remove_pack((string) $backup_id, $engine);
+				remove_pack(Ut::text($backup_id), $engine);
 
 				$engine->log(1, Ut::perc_replace($engine->_t('LogRemovedBackup', SYSTEM_LANG), $backup_id));
 				$engine->show_message($engine->_t('BackupRemoved'), 'success');
@@ -582,7 +594,7 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 						&& file_exists($file) === true)
 					{
 						$text		= file_get_contents($file);
-						$_array1	= Ut::unserialize($text);
+						$_array1	= Ut::array(Ut::unserialize($text));
 						$_array2	= ['pack' => $pack_dir];
 						// read log
 						$logs[]		= array_merge($_array1, $_array2);
@@ -603,7 +615,7 @@ function admin_db_restore(Wacko $engine, string $module, array $tables = [], arr
 						</tr>';
 
 					// sort 'creation date' descending with custom numeric comparisons function
-					usort($logs, function (array $a, array $b) { return $b['time'] - $a['time']; });
+					usort($logs, function (array $a, array $b) { return Ut::integer($b['time'] ?? 0) - Ut::integer($a['time'] ?? 0); });
 
 					foreach ($logs as $i => $log)
 					{

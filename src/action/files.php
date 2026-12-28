@@ -83,6 +83,18 @@ $track		??= 0;
 $type_id	??= null;
 $user_id	??= null;
 
+$max	= $max === null ? null : Ut::integer($max);
+$method	= Ut::text($method);
+
+$normalized_file_ids = [];
+
+foreach (Ut::array($file_ids) as $file_id)
+{
+	$normalized_file_ids[] = Ut::integer($file_id);
+}
+
+$file_ids = $normalized_file_ids;
+
 if ($help)
 {
 	$tpl->help	= $this->help($info, 'files');
@@ -90,17 +102,17 @@ if ($help)
 }
 
 // filter
-$category_id	= (int)		@$_GET['category_id'];
-$dir			= (string)	($_GET['dir']		?? $dir);
+$category_id	= Ut::integer(@$_GET['category_id']);
+$dir			= Ut::text(($_GET['dir']		?? $dir));
 $filter			= $_GET['files'] ?? null;
-$lang			= (string)	($_GET['lang']		?? $lang);
-$media			= (int)		($_GET['media']		?? $media);
-$mime			= (string)	($_GET['mime']		?? $mime);
-$options		= (int)		($_GET['options']	?? $options);
-$order			= (string)	($_GET['order']		?? $order);
-$phrase			= (string)	($_GET['phrase']	?? '');
-$type_id		= (int)		($_GET['type_id']	?? $type_id);
-$user_id		= (int)		($_GET['user_id']	?? $user_id);
+$lang			= Ut::text(($_GET['lang']		?? $lang));
+$media			= Ut::integer(($_GET['media']		?? $media));
+$mime			= Ut::text(($_GET['mime']		?? $mime));
+$options		= Ut::integer(($_GET['options']	?? $options));
+$order			= Ut::text(($_GET['order']		?? $order));
+$phrase			= Ut::text(($_GET['phrase']	?? ''));
+$type_id		= Ut::integer(($_GET['type_id']	?? $type_id));
+$user_id		= Ut::integer(($_GET['user_id']	?? $user_id));
 
 if ($lang && !$this->known_language($lang))
 {
@@ -111,7 +123,7 @@ if ($lang && !$this->known_language($lang))
 $sql_sort	= $order . ($dir == 'desc' ? '_' . $dir : '');
 
 
-$file_link			= (int)		$linked;
+$file_link			= Ut::integer($linked);
 
 $order_by = match($sql_sort) {
 	'ext'			=> 'file_ext ASC',
@@ -136,16 +148,16 @@ if (!$global)
 	if ($page == '')
 	{
 		$tag		= $this->tag;
-		$page_id	= $this->page['page_id'];
+		$page_id	= Ut::integer($this->page['page_id'] ?? 0);
 	}
 	else
 	{
-		$tag		= $this->unwrap_link($page);
+		$tag		= $this->unwrap_link(Ut::text($page));
 		$ppage		= '/' . $tag;
 
 		if ($_page_id = $this->get_page_id($tag))
 		{
-			$page_id	= $_page_id;
+			$page_id	= Ut::integer($_page_id);
 		}
 	}
 
@@ -185,7 +197,7 @@ if ($can_view)
 			? 'f.page_id IS NOT NULL '
 			: ($cluster
 				? 'p.tag LIKE ' . $this->db->q($tag . '/%') . ' '
-				: 'f.page_id = ' . ($global ? 0 : (int) $filepage['page_id']) . ' '
+				: 'f.page_id = ' . ($global ? 0 : Ut::integer($filepage['page_id'])) . ' '
 				)
 			) . ' ' .
 		($file_ids
@@ -197,7 +209,7 @@ if ($can_view)
 				'OR f.caption LIKE ' . $this->db->q('%' . $phrase . '%') . ') '
 			: '') .
 		($owner
-			? 'AND u.user_name = ' . $this->db->q($owner) . ' '
+			? 'AND u.user_name = ' . $this->db->q(Ut::nullable_text($owner)) . ' '
 			: '') .
 		($mime
 			? 'AND f.mime_type = ' . $this->db->q($mime) . ' '
@@ -220,7 +232,7 @@ if ($can_view)
 
 	if ($file_link)
 	{
-		$selector .= 'AND l.page_id = ' . (int) $filepage['page_id'] . ' ';
+		$selector .= 'AND l.page_id = ' . Ut::integer($filepage['page_id']) . ' ';
 	}
 
 	$count = $this->db->load_single(
@@ -230,15 +242,22 @@ if ($can_view)
 			'INNER JOIN ' . $prefix . 'user u ON (f.user_id = u.user_id) ' .
 		$selector, true) ?? [];
 
-	$pagination = $this->pagination($count['n'], $max, 'f',
-		  (!empty($params)			? $params								: [])
-		+ (!empty($category_id)		? ['category_id'	=> $category_id]	: [])
+	$page_params = [];
+
+	foreach (Ut::array($params) as $key => $value)
+	{
+		$page_params[Ut::text($key)] = $value;
+	}
+
+	$page_params +=
+		(!empty($category_id)		? ['category_id'	=> $category_id]	: [])
 		+ (!empty($dir)				? ['dir'			=> $dir]			: [])
 		+ (!empty($lang)			? ['lang'			=> $lang]			: [])
 		+ (!empty($mime)			? ['mime'			=> $mime]			: [])
 		+ (!empty($order)			? ['order'			=> $order]			: [])
-		+ (!empty($user_id)			? ['user_id'		=> $user_id]		: [])
-		, $method);
+		+ (!empty($user_id)			? ['user_id'		=> $user_id]		: []);
+
+	$pagination = $this->pagination(Ut::integer($count['n'] ?? 0), $max, 'f', $page_params, $method);
 
 	// load files list
 	$files = $this->db->load_all(
@@ -255,20 +274,22 @@ if ($can_view)
 
 	foreach ($files as $file)
 	{
-		if ($file['page_id'])
+		$file_page_id = Ut::integer($file['page_id']);
+
+		if ($file_page_id)
 		{
-			$page_ids[]							= $file['page_id'];
-			$this->page_id_cache[$file['tag']]	= $file['page_id'];
+			$page_ids[]							= $file_page_id;
+			$this->page_id_cache[Ut::text($file['tag'])]	= $file_page_id;
 		}
 
 		$this->cache_page([
-			'page_id'	=> $file['page_id'],
+			'page_id'	=> $file_page_id,
 			'tag'		=> $file['tag'],
 			'user_id'	=> $file['puser_id'],
 			'owner_id'	=> $file['owner_id'],
 		], true);
 
-		$object_ids[]												= $file['file_id'];
+		$object_ids[]	= Ut::integer($file['file_id']);
 		$this->cache_file($file);
 	}
 
@@ -397,8 +418,8 @@ if ($can_view)
 	{
 		$tpl->mark			= true;
 		$tpl->emark			= true;
-		$title				= $this->_t('UploadTitle' . ($global ? 'Global' : '') ) . ' ' . ($page ? $this->link($ppage, '', $legend) : '');
-		$tpl->mark_results	= $results . ' of ' . $count['n'] . ' ' . $title;
+		$title				= $this->_t('UploadTitle' . ($global ? 'Global' : '') ) . ' ' . ($page ? $this->link($ppage, '', Ut::text($legend)) : '');
+		$tpl->mark_results	= $results . ' of ' . Ut::text($count['n']) . ' ' . Ut::text($title);
 	}
 
 	if ($results)
@@ -412,20 +433,23 @@ if ($can_view)
 
 		foreach ($files as $file)
 		{
+			$file_page_id = Ut::integer($file['page_id']);
+			$picture_w = Ut::integer($file['picture_w']);
+
 			// check for local file
-			if ($file['page_id'])
+			if ($file_page_id)
 			{
 				// skip if user has no access rights for page
 				if ($all
-					&& !($this->has_access('read', $file['page_id'])
+					&& !($this->has_access('read', $file_page_id)
 						|| $this->is_admin()
-						|| $this->is_owner($file['page_id'])))
+						|| $this->is_owner($file_page_id)))
 				{
 					continue;
 				}
 
 				// absolute file path: file:/path/
-				$path2	= $path1 . ($file['tag']) . '/';
+				$path2	= $path1 . (Ut::text($file['tag'])) . '/';
 				$page	= $file['tag'];
 			}
 			else
@@ -434,8 +458,8 @@ if ($can_view)
 				$path2	= $path1;
 			}
 
-			$created	= $this->sql_time_format($file['created']);
-			$desc		= $this->format($file['file_description'], 'typografica', ['lang' => $file['file_lang']]);
+			$created	= $this->sql_time_format(Ut::text($file['created']));
+			$desc		= $this->format(Ut::text($file['file_description']), 'typografica', ['lang' => $file['file_lang']]);
 
 			if ($desc == '')
 			{
@@ -448,22 +472,22 @@ if ($can_view)
 			if ($this->db->create_thumbnail
 				&& $media
 				&& in_array($file['file_ext'], Wacko::EXT['bitmap'])
-				&& $file['picture_w'] > 500)
+				&& $picture_w > 500)
 			{
 				$thumb = '?450';
 			}
 
 			$file_id	= $file['file_id'];
 			$file_name	= $file['file_name'];
-			$shown_name	= Ut::shorten_string($file_name, $file_name_maxlen);
+			$shown_name	= Ut::shorten_string(Ut::text($file_name), $file_name_maxlen);
 			$text		= ($media
-							? ($file['picture_w'] || in_array($file['file_ext'], array_merge(Wacko::EXT['audio'], Wacko::EXT['bitmap'], Wacko::EXT['drawing'], Wacko::EXT['video']))
+							? ($picture_w || in_array($file['file_ext'], array_merge(Wacko::EXT['audio'], Wacko::EXT['bitmap'], Wacko::EXT['drawing'], Wacko::EXT['video']))
 								? ''					// parses image, audio and video links into their media tags
 								: $shown_name)			// shows file link
 							: $shown_name);
-			$file_size	= $this->factor_multiples($file['file_size'], 'binary', true, true);
+			$file_size	= $this->factor_multiples(Ut::text($file['file_size']), 'binary', true, true);
 
-			$link		= $this->link($path2 . $file_name . $thumb, '', $text, '', $track);
+			$link		= $this->link($path2 . Ut::text($file_name) . Ut::text($thumb), '', $text, '', Ut::flag($track));
 
 			$tpl->enter('n_');
 
@@ -474,15 +498,15 @@ if ($can_view)
 			{
 				// display picture meta data
 				#$tpl->p_file		= $file; // result array: [ ' file.file_id ' ]
-				$tpl->p_name		= Ut::shorten_string($file['file_name'], $file_name_maxlen);
+				$tpl->p_name		= Ut::shorten_string(Ut::text($file['file_name']), $file_name_maxlen);
 				$tpl->p_desc		= $desc;
-				$tpl->p_meta		= ($file['picture_w']
-										? $this->number_format($file['picture_w']) . ' × ' . $this->number_format($file['picture_h']) . ' px'
+				$tpl->p_meta		= ($picture_w
+										? $this->number_format($picture_w) . ' × ' . $this->number_format(Ut::integer($file['picture_h'])) . ' px'
 										: '');
 				$tpl->p_size		= $file_size;
-				$tpl->p_user		= $this->user_link($file['user_name'], true, false);
+				$tpl->p_user		= $this->user_link(Ut::nullable_text($file['user_name']), true, false);
 				$tpl->p_created		= $created;
-				$tpl->p_categories	= $this->get_categories($file['file_id'], OBJECT_FILE, $method_filter, '', $param_filter);
+				$tpl->p_categories	= $this->get_categories(Ut::integer($file['file_id']), OBJECT_FILE, $method_filter, '', $param_filter);
 			}
 			else
 			{
@@ -493,6 +517,7 @@ if ($can_view)
 			}
 
 			// icons ['handler' => ['title, class]]
+			$icons				= [];
 			$icons['show']		= ['FileViewProperties', 'info'];
 
 			// display file tools
@@ -507,8 +532,8 @@ if ($can_view)
 
 			foreach ($icons as $handler => $icon)
 			{
-				$tpl->i_info		= $this->href('filemeta', $page, ['m' => $handler, 'file_id' => $file_id]);
-				$tpl->i_title		= $this->_t($icon[0]);
+				$tpl->i_info		= $this->href('filemeta', Ut::nullable_text($page), ['m' => $handler, 'file_id' => $file_id]);
+				$tpl->i_title		= $this->_t(Ut::text($icon[0]));
 				$tpl->i_class		= $icon[1];
 			}
 

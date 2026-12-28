@@ -37,7 +37,8 @@ if ($help)
 	return;
 }
 
-$title			= (int) $title;
+$title			= Ut::integer($title);
+$max			= $max !== null ? Ut::integer($max) : null;
 $profile		= ($profile? ['profile' => $profile] : []);
 $profile_mode	= Ut::html(@$_GET['mode']);
 $mod_selector	= 's';
@@ -57,7 +58,7 @@ if ($user_id = $this->get_user_id())
 				''			=> 'OrderChange',
 				'byname'	=> 'OrderABC',
 			];
-	$mode	= $_GET[$mod_selector] ?? '';
+	$mode	= Ut::text($_GET[$mod_selector] ?? '');
 
 	if (!array_key_exists($mode, $tabs))
 	{
@@ -81,7 +82,7 @@ if ($user_id = $this->get_user_id())
 
 	if ($mode == 'byname' || $byname)
 	{
-		$pagination = $this->pagination($count['n'], $max, 'p', $by('byname'));
+		$pagination = $this->pagination(Ut::integer($count['n']), $max, 'p', $by('byname'));
 
 		if ($pages = $this->db->load_all(
 			'SELECT page_id, owner_id, user_id, tag, title, modified, page_lang ' .
@@ -99,7 +100,7 @@ if ($user_id = $this->get_user_id())
 			{
 				$this->cache_page($page, true);
 
-				$first_char = mb_strtoupper(mb_substr($page['tag'], 0, 1));
+				$first_char = mb_strtoupper(mb_substr(Ut::text($page['tag']), 0, 1));
 
 				if (!preg_match('/' . Wacko::PATTERN['ALPHA'] . '/u', $first_char))
 				{
@@ -114,8 +115,8 @@ if ($user_id = $this->get_user_id())
 				$text = $page['tag'];
 
 				// print entry
-				$tpl->l_link	= $this->compose_link_to_page($page['tag'], '', $text);
-				$tpl->l_t_time	= $this->compose_link_to_page($page['tag'], 'revisions', $this->sql_time_format($page['modified']), $this->_t('RevisionTip'));
+				$tpl->l_link	= $this->compose_link_to_page(Ut::nullable_text($page['tag']), '', Ut::text($text));
+				$tpl->l_t_time	= $this->compose_link_to_page(Ut::nullable_text($page['tag']), 'revisions', $this->sql_time_format(Ut::text($page['modified'])), $this->_t('RevisionTip'));
 			}
 
 			$tpl->leave();
@@ -127,7 +128,7 @@ if ($user_id = $this->get_user_id())
 	}
 	else
 	{
-		$pagination = $this->pagination($count['n'], $max, 'p', $by('date'));
+		$pagination = $this->pagination(Ut::integer($count['n']), $max, 'p', $by('date'));
 
 		if ($pages = $this->db->load_all(
 			'SELECT page_id, owner_id, user_id, tag, title, modified, edit_note, page_lang ' .
@@ -145,7 +146,9 @@ if ($user_id = $this->get_user_id())
 			{
 				$this->cache_page($page, true);
 
-				$this->sql2datetime($page['modified'], $day, $time);
+				$day = '';
+				$time = '';
+				$this->sql2datetime(Ut::text($page['modified']), $day, $time);
 
 				if ($day != $cur_day)
 				{
@@ -155,8 +158,8 @@ if ($user_id = $this->get_user_id())
 				$text = $page['tag'];
 
 				// print entry
-				$tpl->l_link	= $this->compose_link_to_page($page['tag'], '', $text);
-				$tpl->l_t_time	= $this->compose_link_to_page($page['tag'], 'revisions', $time, $this->_t('RevisionTip'));
+				$tpl->l_link	= $this->compose_link_to_page(Ut::nullable_text($page['tag']), '', Ut::text($text));
+				$tpl->l_t_time	= $this->compose_link_to_page(Ut::nullable_text($page['tag']), 'revisions', $time, $this->_t('RevisionTip'));
 
 				if ($page['edit_note'])
 				{

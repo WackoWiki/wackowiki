@@ -55,6 +55,11 @@ $license	??= '';
 // check below asks for the license of the page with isset().
 $license_id	??= null;
 
+$icon		= Ut::flag($icon);
+$intro		= Ut::flag($intro);
+$license	= Ut::text($license);
+$license_id	= $license_id !== null ? Ut::text($license_id) : null;
+
 if ($help)
 {
 	$tpl->help	= $this->help($info, 'license');
@@ -72,11 +77,52 @@ if (empty($license) && !isset($license_id) && $this->db->enable_license)
 if ($license || $license_id)
 {
 	// id => [abbrivation, meta_id, url]
-	$licenses = $this->_t_set('LicenseIds');
+	$licenses = [];
+
+	foreach ($this->_t_set('LicenseIds') as $id => $license_data)
+	{
+		if (!is_array($license_data))
+		{
+			continue;
+		}
+
+		$abbreviation = $license_data[0] ?? null;
+		$meta_id = $license_data[1] ?? null;
+		$url = $license_data[2] ?? null;
+
+		if (!is_string($abbreviation)
+			|| (!is_int($meta_id) && !is_string($meta_id))
+			|| !is_string($url))
+		{
+			continue;
+		}
+
+		$licenses[Ut::text($id)] = [
+			$abbreviation,
+			Ut::text($meta_id),
+			$url,
+		];
+	}
 
 	// get translation arrays
-	$meta		= $this->_t_set('LicenseMeta');
-	$text		= $this->_t_set('LicenseArray');
+	$meta = [];
+	$text = [];
+
+	foreach ($this->_t_set('LicenseMeta') as $id => $value)
+	{
+		if (is_string($value))
+		{
+			$meta[Ut::text($id)] = $value;
+		}
+	}
+
+	foreach ($this->_t_set('LicenseArray') as $id => $value)
+	{
+		if (is_string($value))
+		{
+			$text[Ut::text($id)] = $value;
+		}
+	}
 
 	$tpl->enter('l_');
 
@@ -87,32 +133,37 @@ if ($license || $license_id)
 
 	if (empty($license_id))
 	{
-		$license_id	= array_search($license, array_combine(array_keys($licenses), array_column($licenses, 0)));
+		$found_license = array_search($license, array_combine(array_keys($licenses), array_column($licenses, 0)));
+
+		if ($found_license !== false)
+		{
+			$license_id = $found_license;
+		}
 	}
 
-	if (isset($licenses[$license_id]))
+	if (isset($licenses[Ut::text($license_id)]))
 	{
-		if (!empty($licenses[$license_id][2]))
+		if (!empty($licenses[Ut::text($license_id)][2]))
 		{
 			$lang = '';
 
-			if (preg_match('/https:\/\/creativecommons\.org\//', $licenses[$license_id][2]))
+			if (preg_match('/https:\/\/creativecommons\.org\//', Ut::text($licenses[Ut::text($license_id)][2])))
 			{
-				$lang = 'deed.' . ($this->get_user()['user_lang'] ?? $this->http->user_agent_language());
+				$lang = 'deed.' . (Ut::text($this->get_user()['user_lang'] ?? $this->http->user_agent_language()));
 			}
 
-			$tpl->a_href	= $licenses[$license_id][2] . $lang;
+			$tpl->a_href	= $licenses[Ut::text($license_id)][2] . $lang;
 			$tpl->ea		= true;
 		}
 
 		if ($icon)
 		{
-			$tpl->i_abbr	= $licenses[$license_id][0];
-			$tpl->i_text	= $text[$license_id];
+			$tpl->i_abbr	= $licenses[Ut::text($license_id)][0];
+			$tpl->i_text	= $text[Ut::text($license_id)] ?? '';
 		}
 
-		$tpl->text	= $text[$license_id];
-		$tpl->meta	= $meta[$licenses[$license_id][1]];
+		$tpl->text	= $text[Ut::text($license_id)] ?? '';
+		$tpl->meta	= $meta[$licenses[Ut::text($license_id)][1]] ?? '';
 
 		// TODO: rel="license"
 		#$this->link($licenses[$license][1], '', $text[$license]) . '<br>' .

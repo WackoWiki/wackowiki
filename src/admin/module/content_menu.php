@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Menu												##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['content_menu'] = [
 		'order'	=> 300,
 		'cat'	=> 'content',
@@ -20,7 +25,7 @@ $module['content_menu'] = [
 function admin_content_menu(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title'] ?? ''); ?></h1>
 	<br>
 <?php
 	echo $engine->action('menu', ['system' => 1]);

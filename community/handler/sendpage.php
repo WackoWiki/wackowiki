@@ -29,15 +29,15 @@ if ($this->has_access('write'))
 		}
 		else
 		{
-			$subject	= (string) $this->page['title'];
+			$subject	= Ut::text($this->page['title'] ?? '');
 			$user		= $this->get_user();
 			$message	=
-							$this->_t('EmailSubject') . ($user['user_name'] ?? '') . ' - ' . /* $user['email']  .*/ "\n\n" .
+							$this->_t('EmailSubject') . Ut::text($user['user_name'] ?? '') . ' - ' . /* $user['email']  .*/ "\n\n" .
 
 							$this->href('', $this->tag, [], false, '', true, true, true) . "\n\n" .
 							$subject . "\n" .
 							"----------------------------------------------------------------------\n\n" .
-							Ut::amp_decode((string) $this->page['body']) . "\n\n" .
+							Ut::amp_decode(Ut::text($this->page['body'] ?? '')) . "\n\n" .
 							"----------------------------------------------------------------------\n\n" .
 
 							$this->_t('EmailDoNotReply') . "\n\n" .
@@ -50,9 +50,9 @@ if ($this->has_access('write'))
 				name_to: $email_to,
 				subject: $subject,
 				body: $message,
-				page_id: (int) $this->page['page_id'],
-				object_id: (int) $this->page['page_id'],
-				revision_id: (int) $this->page['version_id'],
+				page_id: Ut::integer($this->page['page_id'] ?? 0),
+				object_id: Ut::integer($this->page['page_id'] ?? 0),
+				revision_id: Ut::integer($this->page['version_id'] ?? 0),
 				context: ['producer' => 'community_sendpage'],
 			);
 			$this->send_mail_message($mail);
@@ -65,7 +65,7 @@ if ($this->has_access('write'))
 	else
 	{
 		#$tpl->data = $this->format($this->page['body'], 'wiki');
-		$tpl->data = $this->format((string) $this->page['body'], 'source'); // -> [ ' data | pre ' ]
+		$tpl->data = $this->format(Ut::text($this->page['body'] ?? ''), 'source'); // -> [ ' data | pre ' ]
 	}
 }
 else

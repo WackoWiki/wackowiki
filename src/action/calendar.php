@@ -59,9 +59,14 @@ if ($help)
 }
 
 $time			= time();
-$current_year	= date('Y', $time);
-$current_month	= date('n', $time);
-$current_day	= date('j', $time);
+$current_year	= (int) date('Y', $time);
+$current_month	= (int) date('n', $time);
+$current_day	= (int) date('j', $time);
+$year = is_int($year) ? $year : (is_numeric($year) ? (int) $year : $current_year);
+$month = is_int($month) ? $month : (is_numeric($month) ? (int) $month : $current_month);
+$range = is_int($range) ? $range : (is_numeric($range) ? (int) $range : 1);
+$firstday = is_int($firstday) ? $firstday : (is_numeric($firstday) ? (int) $firstday : 1);
+$daywidth = is_int($daywidth) ? $daywidth : (is_numeric($daywidth) ? (int) $daywidth : 0);
 $highlight = Ut::text($highlight);
 
 if (!$year)
@@ -77,17 +82,27 @@ if (!$month)
 // TODO: missing context -> year, month
 if ($highlight == 'today')
 {
-	$days = [$current_day => [null, null, $current_day]];
+	$days = [$current_day => [null, null, (string) $current_day]];
 }
 else if ($highlight)
 {
+	$hdays = [];
+
 	foreach (explode(',', $highlight) as $hl)
 	{
-		$hdays[$hl] = [null, null, $hl];
+		$hl = trim($hl);
+		$day = is_numeric($hl) ? (int) $hl : 0;
+
+		if ($day)
+		{
+			$hdays[$day] = [null, null, $hl];
+		}
 	}
 
 	$days = $hdays;
 }
+
+$days = is_array($days) ? $days : [];
 
 if (!$daywidth)
 {
@@ -107,7 +122,7 @@ else
 	$_range = $range;
 }
 
-$generate_calendar = function ($year, $month, $days = [], $day_name_length = 3, $month_href = null, $first_day = 0, $pn = []) use (&$tpl)
+$generate_calendar = function (int $year, int $month, array $days = [], int $day_name_length = 3, ?string $month_href = null, int $first_day = 0, array $pn = []) use (&$tpl)
 {
 	$first_of_month = gmmktime(0, 0, 0, $month, 1, $year) ?: 0;
 	// remember that mktime will automatically correct if invalid dates are entered
@@ -122,19 +137,21 @@ $generate_calendar = function ($year, $month, $days = [], $day_name_length = 3, 
 
 	for ($n = 0, $t = (3 + $first_day) * DAYSECS; $n < 7; $n++, $t += DAYSECS) // January 4, 1970 was a Sunday
 	{
-		$day_names[$n] = utf8_ucfirst($this->date_format($t, $day_pattern));
+		$day_names[$n] = mb_ucfirst($this->date_format($t, $day_pattern));
 	}
 
 	[$year, $month_name]	= explode(',', $this->date_format($first_of_month, 'yyyy,LLLL'));
 	$weekday				= date('w', $first_of_month);
 
 	$weekday	= ($weekday + 7 - $first_day) % 7; // adjust for $first_day
-	$title		= Ut::html(utf8_ucfirst($month_name)) . NBSP . $year;
+	$title		= Ut::html(mb_ucfirst($month_name)) . NBSP . $year;
 	// begin calendar
 
 	// TODO: fix navigation array handling
-	@[$prev, $pl] = $pn;
-	@[$next, $nl] = $pn; // previous and next links, if applicable
+	$prev = is_string($pn[0] ?? null) ? $pn[0] : '';
+	$pl = is_string($pn[1] ?? null) ? $pn[1] : '';
+	$next = is_string($pn[0] ?? null) ? $pn[0] : '';
+	$nl = is_string($pn[1] ?? null) ? $pn[1] : ''; // previous and next links, if applicable
 
 	if ($prev)
 	{
@@ -169,15 +186,22 @@ $generate_calendar = function ($year, $month, $days = [], $day_name_length = 3, 
 
 	$tpl->enter('d_');
 
-	for ($day = 1, $days_in_month = gmdate('t', $first_of_month); $day <= $days_in_month; $day++, $weekday++)
+	for ($day = 1, $days_in_month = (int) gmdate('t', $first_of_month); $day <= $days_in_month; $day++, $weekday++)
 	{
-		if (isset($days[$day]) && is_array($days[$day]))
-		{
-			[$link, $class, $content] = $days[$day];
+		$day_data = $days[$day] ?? null;
 
-			if (is_null($content))
+		if (is_array($day_data))
+		{
+			$link = is_string($day_data[0] ?? null) ? $day_data[0] : '';
+			$class = is_string($day_data[1] ?? null) ? $day_data[1] : '';
+			$content_value = $day_data[2] ?? null;
+			$content = is_string($content_value)
+				? $content_value
+				: (is_int($content_value) ? (string) $content_value : '');
+
+			if (is_null($content_value))
 			{
-				$content = $day;
+				$content = (string) $day;
 			}
 
 			$tpl->class		= $class	? ' class="' . Ut::html($class) . '"' : '';

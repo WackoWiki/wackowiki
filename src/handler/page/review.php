@@ -16,7 +16,7 @@ if (!defined('IN_WACKO'))
 
 if ($this->db->review && $this->is_reviewer() && $this->page)
 {
-	$page_id = $this->page['page_id'];
+	$page_id = Ut::integer($this->page['page_id'] ?? 0);
 	$user_id = $this->get_user_id();
 
 	$this->set_review($user_id, $page_id);

@@ -39,7 +39,7 @@ $modes			= [
 					'bytime'	=> 'ViewReferrersByTime',
 					'global'	=> 'ViewReferrersGlobal'
 				];
-$mode			= $_GET[$mod_selector] ?? '';
+$mode			= Ut::text($_GET[$mod_selector] ?? '');
 
 if (!array_key_exists($mode, $modes))
 {
@@ -97,7 +97,7 @@ else
 	$query =
 		'SELECT referrer, COUNT(referrer) AS num ' .
 		'FROM ' . $prefix . 'referrer ' .
-		'WHERE page_id = ' . (int) $this->page['page_id'] . ' ' .
+		'WHERE page_id = ' . Ut::integer($this->page['page_id']) . ' ' .
 		'GROUP BY referrer ' .
 		'ORDER BY num DESC';
 }
@@ -129,7 +129,7 @@ $tpl->title = $title;
 $print_ref = function ($ref, $val, $vclass, $link = '') use (&$tpl, $url_maxlen)
 {
 	// shorten url name if too long
-	$trunc = Ut::shorten_string($ref, $url_maxlen);
+	$trunc = Ut::shorten_string(Ut::text($ref), $url_maxlen);
 
 	$tpl->l_vclass	= $vclass;
 	$tpl->l_val		= $val;
@@ -142,14 +142,21 @@ $print_ref = function ($ref, $val, $vclass, $link = '') use (&$tpl, $url_maxlen)
 	}
 };
 
-$preload_acl = function ($referrers)
+$preload_acl = function (array $referrers)
 {
 	$page_ids	= [];
 
 	foreach ($referrers as $referrer)
 	{
-		$this->cache_page($referrer, true);
-		$page_ids[]	= $referrer['page_id'];
+		$referrer_row = [];
+
+		foreach (Ut::array($referrer) as $key => $value)
+		{
+			$referrer_row[Ut::text($key)] = $value;
+		}
+
+		$this->cache_page($referrer_row, true);
+		$page_ids[]	= Ut::integer($referrer_row['page_id'] ?? 0);
 	}
 
 	$this->preload_acl($page_ids);
@@ -157,9 +164,9 @@ $preload_acl = function ($referrers)
 };
 
 // check referrer permissions, and return link to referral wikipage, or '' if none available/accessible
-$check_ref = function ($ref)
+$check_ref = function (array $ref)
 {
-	if (!($page_id = (int) $ref['page_id']))
+	if (!($page_id = Ut::integer($ref['page_id'])))
 	{
 		$link = '404';
 	}
@@ -169,9 +176,9 @@ $check_ref = function ($ref)
 	}
 	else
 	{
-		$this->page_id_cache[$ref['tag']] = $page_id;
+		$this->page_id_cache[Ut::text($ref['tag'])] = $page_id;
 
-		$link = $this->link('/' . $ref['tag'], '', $ref['title'], '', false, true, false);
+		$link = $this->link('/' . Ut::text($ref['tag']), '', Ut::text($ref['title']), '', false, true, false);
 	}
 
 	return $link;
@@ -233,7 +240,9 @@ else if ($mode == 'bytime')
 	{
 		if ($link = $check_ref($referrer))
 		{
-			$this->sql2datetime($referrer['referrer_time'], $day, $time);
+			$day = '';
+			$time = '';
+			$this->sql2datetime(Ut::text($referrer['referrer_time']), $day, $time);
 
 			if ($day != $curday)
 			{

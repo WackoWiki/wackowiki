@@ -150,6 +150,11 @@ class DbMysqli implements DbInterface
 
 	function free_result(mixed $results): void
 	{
+		if (!$results instanceof mysqli_result)
+		{
+			throw new TypeError('Expected the result of a MySQLi query');
+		}
+
 		// The function of MySQLi does not answer with a value, the siblings
 		// of the layer do not answer either.
 		mysqli_free_result($results);
@@ -164,6 +169,11 @@ class DbMysqli implements DbInterface
 	 */
 	function fetch_assoc(mixed $results): array|false
 	{
+		if (!$results instanceof mysqli_result)
+		{
+			throw new TypeError('Expected the result of a MySQLi query');
+		}
+
 		$row = mysqli_fetch_assoc($results);
 
 		// The driver answers with null when the result has no more rows.

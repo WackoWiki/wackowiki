@@ -48,10 +48,10 @@ if (!isset($_GET['a']) || !isset($_GET['b']) || !$this->page || $this->hide_revi
 	$this->http->redirect($this->href());
 }
 
-$a					= (int)		$_GET['a'];
-$b					= (int)		$_GET['b'];
-$diffmode			= (int)		($_GET['diffmode']		?? 0);
-$notification		= (int)		($_GET['notification']	?? 0);
+$a					= Ut::integer($_GET['a']);
+$b					= Ut::integer($_GET['b']);
+$diffmode			= Ut::integer(($_GET['diffmode']		?? 0));
+$notification		= Ut::integer(($_GET['notification']	?? 0));
 $minor_edit			= (bool)	($_GET['minor_edit']	?? true);
 
 if ($a < 0) $a = 0;
@@ -63,9 +63,9 @@ if ($a == $b)
 	return;
 }
 
-$page_id = (int) $this->page['page_id'];
+$page_id = Ut::integer($this->page['page_id']);
 
-$load_diff_page = function ($revision_id) use ($page_id)
+$load_diff_page = function (int $revision_id) use ($page_id)
 {
 	// extracting
 	if ($revision_id > 0)
@@ -95,29 +95,29 @@ $page_b = $load_diff_page($b);
 if ($page_a && $page_b
 	&& $this->page['page_id'] == $page_a['page_id']
 	&& $this->page['page_id'] == $page_b['page_id']
-	&& $this->has_access('read', $page_a['page_id']))
+	&& $this->has_access('read', Ut::integer($page_a['page_id'])))
 {
 	if ($notification == 0)
 	{
 		$tpl->enter('nav_');
 
-		[$revisions, $pagination] = $this->load_revisions($this->page['page_id'], $minor_edit, $this->is_admin());
+		[$revisions, $pagination] = $this->load_revisions(Ut::integer($this->page['page_id']), $minor_edit, $this->is_admin());
 
-		$revisions_menu = function ($rev, $page, $side) use ($revisions, $diffmode, $page_a, $page_b, &$tpl)
+		$revisions_menu = function (int $rev, array $page, string $side) use ($revisions, $diffmode, $page_a, $page_b, &$tpl)
 		{
-			$tpl->enter($side . '_');
+			$tpl->enter(Ut::text($side) . '_');
 
 			$tpl->href		= $this->href('', '', ($page['revision_id'] > 0? ['revision_id' => $page['revision_id']] : ''));
-			$tpl->version	= Ut::perc_replace($this->_t('RevisionAsOf'), '<strong>' . $page['version_id'] . '</strong>');
+			$tpl->version	= Ut::perc_replace($this->_t('RevisionAsOf'), '<strong>' . Ut::text($page['version_id']) . '</strong>');
 			$tpl->modified	= $page['modified'];
-			$tpl->size		= $this->factor_multiples($page['page_size'], 'binary', true, true);
+			$tpl->size		= $this->factor_multiples(Ut::text($page['page_size']), 'binary', true, true);
 
 			if ($side == 'b')
 			{
-				$tpl->delta		= $this->delta_formatted($page_b['page_size'] - $page_a['page_size']);
+				$tpl->delta		= $this->delta_formatted(Ut::integer($page_b['page_size']) - Ut::integer($page_a['page_size']));
 			}
 
-			$tpl->username	= $this->user_link($page['user_name'], true, true);
+			$tpl->username	= $this->user_link(Ut::nullable_text($page['user_name']), true, true);
 			$tpl->n_note	= $page['edit_note'] ?: null;
 			$tpl->m_minor	= $page['minor_edit'] ? 'm' : null;
 
@@ -187,8 +187,8 @@ if ($page_a && $page_b
 		{
 			$tpl->l_diffmode =
 				($diffmode != $mode
-					? '<li><a href="' . $this->href('diff', '', $params + ['diffmode' => $mode]) . '">' . $diff_modes[$mode] . '</a>'
-					: '<li class="active">' . $diff_modes[$mode]) . '</li>';
+					? '<li><a href="' . Ut::text($this->href('diff', '', $params + ['diffmode' => $mode])) . '">' . Ut::text($diff_modes[$mode]) . '</a>'
+					: '<li class="active">' . Ut::text($diff_modes[$mode])) . '</li>';
 		}
 
 		$tpl->leave();	// nav_
@@ -205,8 +205,8 @@ if ($page_a && $page_b
 
 			// This is a really cheap way to do it.
 			// prepare bodies
-			$body_a		= explode("\n", $page_a['body']);
-			$body_b		= explode("\n", $page_b['body']);
+			$body_a		= explode("\n", Ut::text($page_a['body']));
+			$body_b		= explode("\n", Ut::text($page_b['body']));
 
 			$added		= array_diff($body_b, $body_a);
 			$deleted	= array_diff($body_a, $body_b);
@@ -244,11 +244,11 @@ if ($page_a && $page_b
 
 		case 0:
 			// load pages
-			$this->preload_links([($this->page['page_id'] ?? null)], true);
+			$this->preload_links([Ut::integer($this->page['page_id'] ?? 0)], true);
 
 			// extract text from bodies
-			$text_a		= $page_a['body'] ?? '';
-			$text_b		= $page_b['body'] ?? '';
+			$text_a		= Ut::text($page_a['body']);
+			$text_b		= Ut::text($page_b['body']);
 
 			$side_a		= new \Diff\Side($text_a);
 			$side_b		= new \Diff\Side($text_b);
@@ -347,7 +347,7 @@ if ($page_a && $page_b
 			$this->add_html('header', '<link rel="stylesheet" href="' . $this->db->theme_url . 'css/diff.css">'); // STS
 
 			// using nice lib/php-diff library
-			$diff = new Diff(explode("\n", $page_a['body']), explode("\n", $page_b['body']));
+			$diff = new Diff(explode("\n", Ut::text($page_a['body'])), explode("\n", Ut::text($page_b['body'])));
 
 			$tpl->enter('m3_');
 
@@ -387,7 +387,7 @@ if ($page_a && $page_b
 
 				$tpl->diff =
 					'<pre>' .
-						htmlspecialchars($diff->render($renderer), ENT_NOQUOTES | ENT_HTML5, HTML_ENTITIES_CHARSET) .
+						htmlspecialchars(Ut::text($diff->render($renderer)), ENT_NOQUOTES | ENT_HTML5, HTML_ENTITIES_CHARSET) .
 					'</pre>';
 			}
 

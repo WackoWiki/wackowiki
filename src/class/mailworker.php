@@ -88,7 +88,7 @@ final class MailWorker
 				continue;
 			}
 
-			$status = $result->status === MailTransportResult::DEAD || $row['attempts'] >= $this->max_attempts
+			$status = $result->status === MailTransportResult::DEAD || Ut::integer($row['attempts'] ?? null) >= $this->max_attempts
 				? MailQueue::DEAD
 				: MailQueue::RETRY;
 			$outcomes[] = $this->finish($row, $status, $result->error, $result->error_class, $now);
@@ -162,7 +162,7 @@ final class MailWorker
 			return $this->finish_digest($rows, MailQueue::SENT, null, null, $now);
 		}
 
-		$status = $result->status === MailTransportResult::DEAD || $rows[0]['attempts'] >= $this->max_attempts
+		$status = $result->status === MailTransportResult::DEAD || Ut::integer($rows[0]['attempts'] ?? null) >= $this->max_attempts
 			? MailQueue::DEAD
 			: MailQueue::RETRY;
 
@@ -180,11 +180,11 @@ final class MailWorker
 		foreach ($rows as $row)
 		{
 			$next_attempt_at = $status === MailQueue::RETRY
-				? $now + self::retry_delay((int) $row['attempts'])
+				? $now + self::retry_delay(Ut::integer($row['attempts'] ?? null))
 				: null;
 			$complete = $this->queue->complete(
-				(int) $row['queue_id'],
-				(string) $row['lease_token'],
+				Ut::integer($row['queue_id'] ?? null),
+				Ut::text($row['lease_token'] ?? null),
 				$status,
 				$error,
 				$error_class,
@@ -202,7 +202,7 @@ final class MailWorker
 		];
 
 		return [
-			'queue_id' => (int) $rows[0]['queue_id'],
+			'queue_id' => Ut::integer($rows[0]['queue_id'] ?? null),
 			'status' => $complete ? $names[$status] : 'stale',
 			'error' => $error,
 		];
@@ -215,11 +215,11 @@ final class MailWorker
 	private function finish(array $row, int $status, ?string $error, ?string $error_class, int $now): array
 	{
 		$next_attempt_at = $status === MailQueue::RETRY
-			? $now + self::retry_delay((int) $row['attempts'])
+			? $now + self::retry_delay(Ut::integer($row['attempts'] ?? null))
 			: null;
 		$complete = $this->queue->complete(
-			(int) $row['queue_id'],
-			(string) $row['lease_token'],
+			Ut::integer($row['queue_id'] ?? null),
+			Ut::text($row['lease_token'] ?? null),
 			$status,
 			$error,
 			$error_class,
@@ -235,7 +235,7 @@ final class MailWorker
 		];
 
 		return [
-			'queue_id' => (int) $row['queue_id'],
+			'queue_id' => Ut::integer($row['queue_id'] ?? null),
 			'status' => $complete ? $names[$status] : 'stale',
 			'error' => $error,
 		];
@@ -246,43 +246,79 @@ final class MailWorker
 	 */
 	private function message(array $row): MailMessage
 	{
-		$context = Ut::array(json_decode($row['context_json'], true, 512, JSON_THROW_ON_ERROR);
-		$event = isset($context['event_data']) && is_array($context['event_data'])
-			? MailEvent::from_array(Ut::array($context['event_data']))
+		$context = $this->string_keyed_map(json_decode(
+			Ut::text($row['context_json'] ?? null),
+			true,
+			512,
+			JSON_THROW_ON_ERROR
+		));
+		$event_data = $context['event_data'] ?? null;
+		$event = is_array($event_data)
+			? MailEvent::from_array($this->string_keyed_map($event_data))
 			: null;
 		unset($context['event_data']);
 
+		$headers = Ut::array(json_decode(
+			Ut::text($row['headers_json'] ?? null),
+			true,
+			512,
+			JSON_THROW_ON_ERROR
+		));
+		$recipient_user_id = Ut::integer($row['recipient_user_id'] ?? null);
+
 		return new MailMessage(
-			kind: MailKind::from($row['kind']),
-			email_to: $row['recipient_email'],
-			name_to: $row['recipient_name'],
-			subject: $row['subject'],
-			body: $row['body'],
-			headers: json_decode($row['headers_json'], true, 512, JSON_THROW_ON_ERROR),
-			email_from: $row['sender_email'],
-			name_from: $row['sender_name'],
-			recipient_user_id: (int) $row['recipient_user_id'] ?: null,
-			page_id: (int) $row['page_id'],
-			object_id: (int) $row['object_id'],
-			revision_id: (int) $row['revision_id'],
-			locale: $row['locale'],
-			dedupe_key: $row['dedupe_hash'],
-			digest_key: $row['digest_key'],
-			available_at: $this->timestamp($row['available_at']),
-			expires_at: $this->timestamp($row['expires_at']),
+			kind: MailKind::from(Ut::text($row['kind'] ?? null)),
+			email_to: Ut::text($row['recipient_email'] ?? null),
+			name_to: Ut::text($row['recipient_name'] ?? null),
+			subject: Ut::text($row['subject'] ?? null),
+			body: Ut::text($row['body'] ?? null),
+			headers: $headers,
+			email_from: Ut::nullable_text($row['sender_email'] ?? null),
+			name_from: Ut::nullable_text($row['sender_name'] ?? null),
+			recipient_user_id: $recipient_user_id ?: null,
+			page_id: Ut::integer($row['page_id'] ?? null),
+			object_id: Ut::integer($row['object_id'] ?? null),
+			revision_id: Ut::integer($row['revision_id'] ?? null),
+			locale: Ut::nullable_text($row['locale'] ?? null),
+			dedupe_key: Ut::nullable_text($row['dedupe_hash'] ?? null),
+			digest_key: Ut::nullable_text($row['digest_key'] ?? null),
+			available_at: $this->timestamp($row['available_at'] ?? null),
+			expires_at: $this->timestamp($row['expires_at'] ?? null),
 			context: $context,
 			event: $event,
 		);
 	}
 
-	private function timestamp(?string $value): ?int
+	/**
+	 * Read a decoded JSON object as a map with named entries.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function string_keyed_map(mixed $value): array
 	{
-		if ($value === null)
+		$map = [];
+
+		foreach (Ut::array($value) as $key => $item)
+		{
+			if (is_string($key))
+			{
+				$map[$key] = $item;
+			}
+		}
+
+		return $map;
+	}
+
+	private function timestamp(mixed $value): ?int
+	{
+		$text = Ut::nullable_text($value);
+
+		if ($text === null)
 		{
 			return null;
 		}
 
-		$timestamp = strtotime($value . ' UTC');
+		$timestamp = strtotime($text . ' UTC');
 
 		if ($timestamp === false)
 		{

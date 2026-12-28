@@ -106,7 +106,7 @@ class Ut
 			{
 				$i = $x[0][1];
 
-				return $i < count($args)? (string) $args[(int) $i] : $x[0];
+				return $i < count($args)? self::text($args[(int) $i]) : $x[0];
 			},
 			$text
 		);
@@ -122,6 +122,7 @@ class Ut
 	// default complexity is safe alphanumeric
 	static function random_token(int $length = 10, int $token_complexity = 2): string
 	{
+		/** @var list<string> $syms */
 		static $syms = [
 			'abcdefghijklmnopqrstuvwxyz',
 			'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
@@ -497,7 +498,7 @@ class Ut
 			return '';
 		}
 
-		return htmlspecialchars($string, ENT_QUOTES  | ENT_SUBSTITUTE | ENT_HTML5, $charset, $double_encode);
+		return htmlspecialchars(self::text($string), ENT_QUOTES  | ENT_SUBSTITUTE | ENT_HTML5, $charset, $double_encode);
 	}
 
 	/**
@@ -605,6 +606,155 @@ class Ut
 		return $val === '' || $val === null || $val === false;
 	}
 
+	/**
+	 * Read a scalar value as text.
+	 *
+	 * @param mixed		$value		The value to read.
+	 * @param string	$default	The value to use for a non-scalar input.
+	 */
+	static function text(mixed $value, string $default = ''): string
+	{
+		if (is_string($value))
+		{
+			return $value;
+		}
+
+		if (is_int($value) || is_float($value) || is_bool($value))
+		{
+			return (string) $value;
+		}
+
+		return $default;
+	}
+
+	/**
+	 * Read a scalar value as text, preserving null.
+	 *
+	 * @param mixed $value The value to read.
+	 */
+	static function nullable_text(mixed $value): ?string
+	{
+		if ($value === null)
+		{
+			return null;
+		}
+
+		if (is_string($value))
+		{
+			return $value;
+		}
+
+		if (is_int($value) || is_float($value) || is_bool($value))
+		{
+			return (string) $value;
+		}
+
+		return null;
+	}
+
+	/**
+	 * Read a numeric value as an integer.
+	 *
+	 * @param mixed	$value		The value to read.
+	 * @param int		$default	The value to use for a non-numeric input.
+	 */
+	static function integer(mixed $value, int $default = 0): int
+	{
+		if (is_int($value))
+		{
+			return $value;
+		}
+
+		if (is_bool($value))
+		{
+			return $value ? 1 : 0;
+		}
+
+		if (is_float($value) && is_finite($value))
+		{
+			return (int) $value;
+		}
+
+		if (is_string($value) && is_numeric($value))
+		{
+			return (int) $value;
+		}
+
+		return $default;
+	}
+
+	/**
+	 * Read a value as a boolean.
+	 *
+	 * @param mixed	$value		The value to read.
+	 * @param bool	$default	The value to use for an unsupported input.
+	 */
+	static function flag(mixed $value, bool $default = false): bool
+	{
+		if (is_bool($value))
+		{
+			return $value;
+		}
+
+		if (is_int($value) || is_float($value))
+		{
+			return $value != 0;
+		}
+
+		if (is_string($value))
+		{
+			$flag = filter_var($value, FILTER_VALIDATE_BOOL, FILTER_NULL_ON_FAILURE);
+
+			return $flag ?? $default;
+		}
+
+		return $default;
+	}
+
+	/**
+	 * Read a value as an array.
+	 *
+	 * @param mixed				$value		The value to read.
+	 * @param array<array-key, mixed>	$default	The value to use for a non-array input.
+	 *
+	 * @return array<array-key, mixed>
+	 */
+	static function array(mixed $value, array $default = []): array
+	{
+		return is_array($value) ? $value : $default;
+	}
+
+	/**
+	 * Read a value as an array with named text values.
+	 *
+	 * Values that are not texts are not part of the result. The helper is a
+	 * boundary between an untyped document or request and the code that needs
+	 * a map of names to texts.
+	 *
+	 * @param mixed $value The value to read.
+	 *
+	 * @return array<string, string>
+	 */
+	static function string_array(mixed $value): array
+	{
+		if (!is_array($value))
+		{
+			return [];
+		}
+
+		$array = [];
+
+		foreach ($value as $key => $item)
+		{
+			if (is_string($item))
+			{
+				$array[(string) $key] = $item;
+			}
+		}
+
+		return $array;
+	}
+
 	static function intval(mixed $number, bool $fail_open = false): int
 	{
 		if (is_numeric($number))
@@ -624,7 +774,7 @@ class Ut
 
 		if ($fail_open)
 		{
-			return (int) $number;
+			return 0;
 		}
 
 		throw new TypeError('Expected an integer');
@@ -765,12 +915,12 @@ class Ut
 
 	static function strip_spaces(mixed $text): string
 	{
-		return str_replace([' ', "\t", "\r", "\n", "\x0b", "\0"], '', (string) $text);
+		return str_replace([' ', "\t", "\r", "\n", "\x0b", "\0"], '', self::text($text));
 	}
 
 	static function strip_controls(mixed $text): string
 	{
-		$text = preg_replace('/[\x00-\x1F\x7F]/', '', str_replace("\t", ' ', (string) $text));
+		$text = preg_replace('/[\x00-\x1F\x7F]/', '', str_replace("\t", ' ', self::text($text)));
 
 		return $text ?? '';
 	}
@@ -800,7 +950,7 @@ class Ut
 
 				return '';
 			},
-			(string) $text);
+			self::text($text));
 
 		return $result ?? '';
 	}
@@ -808,6 +958,7 @@ class Ut
 	// query uri part assignment encoder, strictly on rfc3986 3.4 charset, without = and & and + (possible space) and ' (possible quote:)
 	static function qencode(string $name, mixed $value): string
 	{
+		/** @var string $rfc3986 */
 		static $rfc3986 = '#[^a-zA-Z\d._~/?:@!$()*,;-]#';
 		return static::urlencode($rfc3986, $name) . '=' . static::urlencode($rfc3986, $value);
 	}

@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Maintenance setting									##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['config_system'] = [
 		'order'	=> 202,
 		'cat'	=> 'preferences',
@@ -17,10 +22,35 @@ $module['config_system'] = [
 
 ##########################################################
 
+/**
+ * Normalize the options of a message set of the panel.
+ *
+ * @return list<array{id: int|string, label: string}>
+ */
+function admin_config_system_options(mixed $options): array
+{
+	if (!is_array($options))
+	{
+		return [];
+	}
+
+	$list = [];
+
+	foreach ($options as $id => $label)
+	{
+		$list[] = [
+			'id' => $id,
+			'label' => Ut::text($label),
+		];
+	}
+
+	return $list;
+}
+
 function admin_config_system(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title'] ?? ''); ?></h1>
 	<br>
 	<p>
 			<?php echo $engine->_t('SystemSettingsInfo');?>
@@ -32,24 +62,24 @@ function admin_config_system(Wacko $engine, string $module): void
 	// update settings
 	if ($action == 'system')
 	{
-		$config['debug']					= (int) $_POST['debug'];
-		$config['debug_sql_threshold']		= (float)$_POST['debug_sql_threshold'];
-		$config['debug_admin_only']			= (int) ($_POST['debug_admin_only'] ?? 0);
-		$config['cache']					= (int) ($_POST['cache'] ?? 0);
-		$config['cache_ttl']				= (int) $_POST['cache_ttl'];
-		$config['cache_sql']				= (int) ($_POST['cache_sql'] ?? 0);
-		$config['cache_sql_ttl']			= (int) $_POST['cache_sql_ttl'];
-		$config['log_level']				= (int) $_POST['log_level'];
-		$config['log_default_show']			= (int) $_POST['log_default_show'];
-		$config['log_purge_time']			= (int) $_POST['log_purge_time'];
-		$config['login_notice']				= (int) $_POST['login_notice'];
-		$config['anonymize_ip']				= (int) $_POST['anonymize_ip'];
-		$config['session_notice']			= (int) $_POST['session_notice'];
-		$config['session_store']			= (int) $_POST['session_store'];
-		$config['rewrite_mode']				= (int) ($_POST['rewrite_mode'] ?? 0);
-		$config['reverse_proxy']			= (int) ($_POST['reverse_proxy'] ?? 0);
-		$config['reverse_proxy_header']		= (string) $_POST['reverse_proxy_header'];
-		$config['reverse_proxy_addresses']	= (string) $_POST['reverse_proxy_addresses'];
+		$config['debug']					= Ut::integer($_POST['debug'] ?? 0);
+		$config['debug_sql_threshold']		= Ut::integer($_POST['debug_sql_threshold'] ?? 0);
+		$config['debug_admin_only']			= Ut::integer($_POST['debug_admin_only'] ?? 0);
+		$config['cache']					= Ut::integer($_POST['cache'] ?? 0);
+		$config['cache_ttl']				= Ut::integer($_POST['cache_ttl'] ?? 0);
+		$config['cache_sql']				= Ut::integer($_POST['cache_sql'] ?? 0);
+		$config['cache_sql_ttl']			= Ut::integer($_POST['cache_sql_ttl'] ?? 0);
+		$config['log_level']				= Ut::integer($_POST['log_level'] ?? 0);
+		$config['log_default_show']			= Ut::integer($_POST['log_default_show'] ?? 0);
+		$config['log_purge_time']			= Ut::integer($_POST['log_purge_time'] ?? 0);
+		$config['login_notice']				= Ut::integer($_POST['login_notice'] ?? 0);
+		$config['anonymize_ip']				= Ut::integer($_POST['anonymize_ip'] ?? 0);
+		$config['session_notice']			= Ut::integer($_POST['session_notice'] ?? 0);
+		$config['session_store']			= Ut::integer($_POST['session_store'] ?? 0);
+		$config['rewrite_mode']				= Ut::integer($_POST['rewrite_mode'] ?? 0);
+		$config['reverse_proxy']			= Ut::integer($_POST['reverse_proxy'] ?? 0);
+		$config['reverse_proxy_header']		= Ut::text($_POST['reverse_proxy_header'] ?? '');
+		$config['reverse_proxy_addresses']	= Ut::text($_POST['reverse_proxy_addresses'] ?? '');
 
 		$engine->db->_set($config);
 
@@ -76,11 +106,12 @@ function admin_config_system(Wacko $engine, string $module): void
 				<td>
 					<select id="debug_mode" name="debug">
 					<?php
-						$debug_modes = $engine->_t_set('DebugModes');
+						$debug_modes = admin_config_system_options($engine->_t_set('DebugModes'));
 
-						foreach ($debug_modes as $mode => $debug_mode)
+						foreach ($debug_modes as $debug_mode)
 						{
-							echo '<option value="' . $mode . '" ' . ( (int) $engine->db->debug === $mode ? 'selected' : '') . '>' . $mode . ': ' . $debug_mode . '</option>' . "\n";
+							$mode = $debug_mode['id'];
+							echo '<option value="' . $mode . '" ' . ( (int) $engine->db->debug === $mode ? 'selected' : '') . '>' . $mode . ': ' . $debug_mode['label'] . '</option>' . "\n";
 						}
 					?>
 					</select>
@@ -174,11 +205,12 @@ function admin_config_system(Wacko $engine, string $module): void
 				<td>
 					<select id="log_level" name="log_level">
 					<?php
-						$log_thresholds = $engine->_t_set('LogThresholds');
+						$log_thresholds = admin_config_system_options($engine->_t_set('LogThresholds'));
 
-						foreach ($log_thresholds as $mode => $log_threshold)
+						foreach ($log_thresholds as $log_threshold)
 						{
-							echo '<option value="' . $mode . '" ' . ( (int) $engine->db->log_level === $mode ? 'selected' : '') . '>' . $mode . ': ' . $log_threshold . '</option>' . "\n";
+							$mode = $log_threshold['id'];
+							echo '<option value="' . $mode . '" ' . ( (int) $engine->db->log_level === $mode ? 'selected' : '') . '>' . $mode . ': ' . $log_threshold['label'] . '</option>' . "\n";
 						}
 					?>
 					</select>
@@ -195,11 +227,12 @@ function admin_config_system(Wacko $engine, string $module): void
 				<td>
 					<select id="log_default_show" name="log_default_show">
 					<?php
-						$log_modes = $engine->_t_set('LogModes');
+						$log_modes = admin_config_system_options($engine->_t_set('LogModes'));
 
-						foreach ($log_modes as $mode => $log_mode)
+						foreach ($log_modes as $log_mode)
 						{
-							echo '<option value="' . $mode . '" ' . ( (int) $engine->db->log_default_show === $mode ? 'selected' : '') . '>' . $mode . ': ' . $log_mode . '</option>' . "\n";
+							$mode = $log_mode['id'];
+							echo '<option value="' . $mode . '" ' . ( (int) $engine->db->log_default_show === $mode ? 'selected' : '') . '>' . $mode . ': ' . $log_mode['label'] . '</option>' . "\n";
 						}
 					?>
 					</select>
@@ -286,17 +319,19 @@ function admin_config_system(Wacko $engine, string $module): void
 				<td>
 					<select id="session_store" name="session_store">
 					<?php
-						$store_modes = $engine->_t_set('SessionModes');
+						$store_modes = admin_config_system_options($engine->_t_set('SessionModes'));
 
-						foreach ($store_modes as $mode => $store_mode)
+						foreach ($store_modes as $store_mode)
 						{
+							$mode = $store_mode['id'];
+
 							// SQLite allows only file sessions
 							if ($engine->db->is_sqlite && $mode !== 1)
 							{
 								continue;
 							}
 
-							echo '<option value="' . $mode . '" ' . ( (int) $engine->db->session_store === $mode ? 'selected' : '') . '>' . $mode . ': ' . $store_mode . '</option>' . "\n";
+							echo '<option value="' . $mode . '" ' . ( (int) $engine->db->session_store === $mode ? 'selected' : '') . '>' . $mode . ': ' . $store_mode['label'] . '</option>' . "\n";
 						}
 					?>
 					</select>

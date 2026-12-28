@@ -15,7 +15,8 @@ if (!defined('IN_WACKO'))
 if ($this->has_access('read'))
 {
 	// 'show files' status are stored in session
-	$show_files		= &$this->sess->show_files[$this->page['page_id']];
+	$page_id		= Ut::integer($this->page['page_id'] ?? 0);
+	$show_files		= &$this->sess->show_files[$page_id];
 	$show_files		??= (bool) $this->get_user_setting('show_files');
 
 	if (isset($_GET['show_files']))

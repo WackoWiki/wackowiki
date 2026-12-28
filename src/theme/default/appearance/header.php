@@ -22,16 +22,16 @@ if (!defined('IN_WACKO'))
 // navigation of their settings.
 $user			= $this->get_user();
 
-$rails			= (int) ($user['sticky_rails'] ?? $this->db->sticky_rails ?? 0);
-$rail_mode		= (int) ($user['sticky_rail_mode'] ?? $this->db->sticky_rail_mode ?? 0);
-$toc			= (int) ($user['sticky_toc'] ?? $this->db->sticky_toc ?? 1);
-$tree			= (int) ($user['sticky_tree'] ?? $this->db->sticky_tree ?? 1);
-$toc_neighbours	= (int) ($user['sticky_toc_neighbours'] ?? $this->db->sticky_toc_neighbours ?? 5);
-$toc_comments	= (int) ($user['sticky_toc_comments'] ?? $this->db->sticky_toc_comments ?? 1);
-$tree_parent	= (int) ($user['sticky_tree_parent'] ?? $this->db->sticky_tree_parent ?? 1);
-$tree_siblings	= (int) ($user['sticky_tree_siblings'] ?? $this->db->sticky_tree_siblings ?? 1);
-$tree_children	= (int) ($user['sticky_tree_children'] ?? $this->db->sticky_tree_children ?? 1);
-$tree_ancestors	= (int) ($user['sticky_tree_ancestors'] ?? $this->db->sticky_tree_ancestors ?? 0);
+$rails			= Ut::integer(($user['sticky_rails'] ?? $this->db->sticky_rails ?? 0));
+$rail_mode		= Ut::integer(($user['sticky_rail_mode'] ?? $this->db->sticky_rail_mode ?? 0));
+$toc			= Ut::integer(($user['sticky_toc'] ?? $this->db->sticky_toc ?? 1));
+$tree			= Ut::integer(($user['sticky_tree'] ?? $this->db->sticky_tree ?? 1));
+$toc_neighbours	= Ut::integer(($user['sticky_toc_neighbours'] ?? $this->db->sticky_toc_neighbours ?? 5));
+$toc_comments	= Ut::integer(($user['sticky_toc_comments'] ?? $this->db->sticky_toc_comments ?? 1));
+$tree_parent	= Ut::integer(($user['sticky_tree_parent'] ?? $this->db->sticky_tree_parent ?? 1));
+$tree_siblings	= Ut::integer(($user['sticky_tree_siblings'] ?? $this->db->sticky_tree_siblings ?? 1));
+$tree_children	= Ut::integer(($user['sticky_tree_children'] ?? $this->db->sticky_tree_children ?? 1));
+$tree_ancestors	= Ut::integer(($user['sticky_tree_ancestors'] ?? $this->db->sticky_tree_ancestors ?? 0));
 
 // The settings of the table of contents: the script of the browser reads
 // them from the attributes of the body.
@@ -194,7 +194,7 @@ foreach ((array) $this->get_menu() as $menu_item)
 	}
 	else
 	{
-		$tpl->item_link		= $this->format($menu_item[2], 'post_wacko');
+		$tpl->item_link		= $this->format(Ut::text($menu_item[2]), 'post_wacko');
 	}
 }
 
@@ -218,9 +218,18 @@ if ($logged_in)
 //		0 text only,
 //		1 image only,
 //		2 image and text
-$echo_tab = function ($method, $hint, $title, $image, $tab_class = '', $access_key = '', $attr = null, $params = null) use (&$tpl)
+$echo_tab = function (
+	string $method,
+	string $hint,
+	string $title,
+	int $image,
+	string $tab_class = '',
+	string $access_key = '',
+	?string $attr = null,
+	array|string|null $params = null
+) use (&$tpl): void
 {
-	$tpl->class = $tab_class ?: ('m-' . $method);
+	$tpl->class = $tab_class ?: ('m-' . Ut::text($method));
 
 	if ($this->method === $method)
 	{
@@ -230,8 +239,8 @@ $echo_tab = function ($method, $hint, $title, $image, $tab_class = '', $access_k
 	else
 	{
 		$tpl->enter('out_');
-		$tpl->method	= ($method == 'show' ? $this->href() : $this->href($method, '', $params));
-		$tpl->hint		= $this->_t($hint);
+		$tpl->method	= ($method == 'show' ? $this->href() : $this->href(Ut::text($method), '', $params));
+		$tpl->hint		= $this->_t(Ut::text($hint));
 		$tpl->attr		= $attr;
 
 		if ($access_key !== '')
@@ -240,8 +249,8 @@ $echo_tab = function ($method, $hint, $title, $image, $tab_class = '', $access_k
 		}
 	}
 
-	$image == 1 || $tpl->t_title	= $this->_t($title);
-	$image == 0 || $tpl->t_im_title	= $this->_t($title);
+	$image == 1 || $tpl->t_title	= $this->_t(Ut::text($title));
+	$image == 0 || $tpl->t_im_title	= $this->_t(Ut::text($title));
 	$tpl->leave(); // in_ / out_
 };
 
@@ -266,7 +275,7 @@ else
 	// edit or source tab
 	if ($this->is_admin()
 		|| ($this->forum
-			? ($this->is_owner() || $this->is_moderator()) && (int) $this->page['comments'] == 0
+			? ($this->is_owner() || $this->is_moderator()) && Ut::integer($this->page['comments']) == 0
 			: $this->has_access('write')))
 	{
 		$echo_tab('edit', 'EditTip', 'EditText', 1, '', 'e');
@@ -322,7 +331,7 @@ else
 	// remove tab
 	if ($this->is_admin()
 		|| (!$this->db->remove_onlyadmins
-			&& ($this->forum ? $this->is_owner() && (int) $this->page['comments'] == 0 : $this->is_owner())))
+			&& ($this->forum ? $this->is_owner() && Ut::integer($this->page['comments']) == 0 : $this->is_owner())))
 	{
 		$echo_tab('remove', 'DeleteTip', 'DeleteText', 2, '', '');
 	}

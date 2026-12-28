@@ -83,8 +83,10 @@ class DbPDO implements DbInterface
 				// the rest of the wiki works.
 				if ($this->dblink instanceof Pdo\Sqlite)
 				{
-					$this->dblink->createFunction('regexp', function($pattern, $value) {
-						return preg_match("@$pattern@iu", $value) ? 1 : 0;
+					$this->dblink->createFunction('regexp', function (mixed $pattern, mixed $value): int {
+						$expression = '~' . str_replace('~', '\\~', Ut::text($pattern)) . '~iu';
+
+						return preg_match($expression, Ut::text($value)) === 1 ? 1 : 0;
 					});
 				}
 			}
@@ -154,7 +156,7 @@ class DbPDO implements DbInterface
 		{
 			$error = $this->dblink->errorInfo();
 
-			$this->end_request((int) ($error[0] ?? 0), (string) ($error[2] ?? ''), $query);
+			$this->end_request(Ut::integer($error[0] ?? null), Ut::text($error[2] ?? null), $query);
 		}
 
 		return $result;
@@ -215,6 +217,11 @@ class DbPDO implements DbInterface
 
 	function free_result(mixed $results): void
 	{
+		if (!$results instanceof PDOStatement)
+		{
+			throw new TypeError('Expected the result of a PDO query');
+		}
+
 		$results->closeCursor();
 	}
 
@@ -227,6 +234,11 @@ class DbPDO implements DbInterface
 	 */
 	function fetch_assoc(mixed $results): array|false
 	{
+		if (!$results instanceof PDOStatement)
+		{
+			throw new TypeError('Expected the result of a PDO query');
+		}
+
 		$row = $results->fetch(PDO::FETCH_ASSOC);
 
 		if (!is_array($row))
@@ -234,25 +246,30 @@ class DbPDO implements DbInterface
 			return false;
 		}
 
-		if ($this->config->db_driver === 'pgsql')
+		$normalized = [];
+
+		foreach ($row as $column => $value)
 		{
-			// PDO PostgreSQL can return a BYTEA value as a stream. The data
-			// layer promises strings, just like the other database drivers.
-			foreach ($row as &$value)
+			if ($this->config->db_driver === 'pgsql' && is_resource($value))
 			{
-				if (is_resource($value))
-				{
-					$value = stream_get_contents($value);
-				}
+				// PDO PostgreSQL can return a BYTEA value as a stream. The
+				// data layer promises strings, just like the other drivers.
+				$value = stream_get_contents($value);
 			}
-			unset($value);
+
+			$normalized[(string) $column] = $value;
 		}
 
-		return $row;
+		return $normalized;
 	}
 
 	function affected_rows(mixed $results): int
 	{
+		if (!$results instanceof PDOStatement)
+		{
+			throw new TypeError('Expected the result of a PDO query');
+		}
+
 		return $results->rowCount();
 	}
 }

@@ -83,7 +83,7 @@ else
 	if ($add)
 	{
 		// FYI: in principle, new-lines can be separated with wiki-syntax triple-dash: ---
-		$add = explode(';', $add);
+		$add = explode(';', Ut::text($add));
 
 		foreach ($add as $i => $str)
 		{
@@ -95,6 +95,7 @@ else
 	if ($this->page && !$add_only)
 	{
 		$prefix		= $this->prefix;
+		$authors	= [];
 
 		// load overall authors data from revision and page table
 		if ($_authors = $this->db->load_all(
@@ -120,13 +121,16 @@ else
 			// rewriting results
 			foreach ($_authors as $author)
 			{
+				$name	= Ut::text($author['name'] ?? '');
+				$year	= Ut::integer($author['year'] ?? 0);
+
 				// defining or modifying?
-				if (!isset($authors[$author['name']]))
+				if (!isset($authors[$name]))
 				{
 					// new entry
-					$authors[$author['name']] = [
-						'name'	=> $author['name'],
-						'years'	=> $author['year'],
+					$authors[$name] = [
+						'name'	=> $name,
+						'years'	=> Ut::text($year),
 						'total'	=> 1
 					];
 				}
@@ -134,32 +138,32 @@ else
 				{
 					// existing entry
 					// are revision years consequent?..
-					if ((int)substr($authors[$author['name']]['years'], -4) === $author['year'] - 1)
+					if (Ut::integer(substr($authors[$name]['years'], -4)) === $year - 1)
 					{
 						// ...consequent, this will be a years range
-						if (substr($authors[$author['name']]['years'], -5, 1) != '-')
+						if (substr($authors[$name]['years'], -5, 1) != '-')
 						{
 							// print range for the first time
-							$authors[$author['name']]['years'] .= '-' . $author['year'];
+							$authors[$name]['years'] .= '-' . $year;
 						}
 						else
 						{
 							// we already have years range, let's rewrite a second year in the range
-							$authors[$author['name']]['years'] = substr($authors[$author['name']]['years'], 0, -4) . $author['year'];
+							$authors[$name]['years'] = substr($authors[$name]['years'], 0, -4) . $year;
 						}
 					}
 					else
 					{
 						// ...not consequent, this will be a list of years instead of a range
-						$authors[$author['name']]['years'] .= ', ' . $author['year'];
+						$authors[$name]['years'] .= ', ' . $year;
 					}
 
-					$authors[$author['name']]['total']++;
+					$authors[$name]['total']++;
 				}
 			}
 
 			// okey, we've got data, it's time to sort it by working years
-			$sort = function($a, $b)
+			$sort = function(array $a, array $b): int
 			{
 				if ($a['total'] == $b['total'])
 				{
@@ -182,20 +186,20 @@ else
 			{
 				if ($author['name'] != GUEST)
 				{
-					if (!isset($all_authors[$author['years']]))
+					if (!isset($all_authors[Ut::text($author['years'])]))
 					{
-						$all_authors[$author['years']] = $copysign . ' ' . $author['years'] . ' ';
+						$all_authors[Ut::text($author['years'])] = $copysign . ' ' . Ut::text($author['years']) . ' ';
 					}
 					else
 					{
-						$all_authors[$author['years']] .= ', ';
+						$all_authors[Ut::text($author['years'])] .= ', ';
 					}
 
-					$all_authors[$author['years']] .= $this->user_link($author['name'], true, false);
+					$all_authors[Ut::text($author['years'])] .= $this->user_link(Ut::nullable_text($author['name']), true, false);
 				}
 				else
 				{
-					$guest_authors = $copysign . ' ' . $author['years'] . ' ' . $this->_t('AnonymousUsers');
+					$guest_authors = $copysign . ' ' . Ut::text($author['years']) . ' ' . Ut::text($this->_t('AnonymousUsers'));
 					unset($authors[$i]);
 				}
 			}
@@ -205,7 +209,7 @@ else
 				$all_authors[] = $guest_authors;
 			}
 
-			$output[] = implode('<br>', $all_authors);
+			$output[] = implode('<br>', array_filter($all_authors, 'is_string'));
 		}
 	}
 

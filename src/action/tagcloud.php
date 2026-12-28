@@ -32,7 +32,7 @@ Options:
 		display header and fieldset (1) or 0 (default))
 EOD;
 
-$print_tag_cloud = function ($tags, $method = '', $cluster = '') use (&$tpl)
+$print_tag_cloud = function (array $tags, string $method = '', string $cluster = '') use (&$tpl)
 {
 	// TODO: add name space 'category'
 	$tag = $this->db->category_page;
@@ -44,7 +44,12 @@ $print_tag_cloud = function ($tags, $method = '', $cluster = '') use (&$tpl)
 
 	foreach ($tags as $value)
 	{
-		$qty[] = $value['number'];
+		if (!is_array($value))
+		{
+			continue;
+		}
+
+		$qty[] = Ut::integer($value['number'] ?? 0);
 	}
 
 	// largest and smallest array values
@@ -69,14 +74,19 @@ $print_tag_cloud = function ($tags, $method = '', $cluster = '') use (&$tpl)
 	// loop through the tag array
 	foreach ($tags as $key => $value)
 	{
+		if (!is_array($value))
+		{
+			continue;
+		}
+
 		// calculate font-size
 		// find the $value in excess of $min_qty
 		// multiply by the font-size increment ($size)
 		// and add the $min_size set above
 
-		$tpl->a_href		= $this->href($method, $tag, ['category_id' => $key] + $c_tag);
-		$tpl->a_size		= round($min_size + (($value['number'] - $min_qty) * $step));
-		$tpl->a_title		= Ut::perc_replace($this->_t('PagesTaggedWith'), $value['number'], $value['category']);
+		$tpl->a_href		= $this->href(Ut::text($method), $tag, ['category_id' => $key] + $c_tag);
+		$tpl->a_size		= round($min_size + ((Ut::integer($value['number'] ?? 0) - $min_qty) * $step));
+		$tpl->a_title		= Ut::perc_replace($this->_t('PagesTaggedWith'), Ut::integer($value['number'] ?? 0), $value['category']);
 		$tpl->a_category	= $value['category'];
 	}
 };
@@ -95,7 +105,7 @@ if ($help)
 	return;
 }
 
-$tag = $this->unwrap_link($page);
+$tag = $this->unwrap_link(Ut::text($page));
 
 $order = match($sort) {
 	'number'	=> 'number DESC',
@@ -114,14 +124,14 @@ $sql = 'SELECT
 			($owner
 				? 'INNER JOIN ' . $this->prefix . 'user u ON (p.user_id = u.user_id) '
 				: '' ) .
-		'WHERE c.category_lang = ' . $this->db->q($lang) . ' ' .
+		'WHERE c.category_lang = ' . $this->db->q(Ut::nullable_text($lang)) . ' ' .
 			'AND ca.object_type_id = 1 ' .
 			'AND p.deleted <> 1 ' .
 			($tag
 				? 'AND ( p.tag = ' . $this->db->q($tag) . ' OR p.tag LIKE ' . $this->db->q($tag . '/%') . ' ) '
 				: '' ) .
 			($owner
-				? 'AND u.user_name = ' . $this->db->q($owner) . ' '
+				? 'AND u.user_name = ' . $this->db->q(Ut::nullable_text($owner)) . ' '
 				: '' ) .
 		"GROUP BY
 			c.category, c.category_id, c.category_lang
@@ -143,11 +153,13 @@ if ($tags)
 		}
 	}
 
+	$cloud = [];
+
 	foreach ($tags as $cat)
 	{
-		$cloud[$cat['category_id']] = [
+		$cloud[Ut::integer($cat['category_id'] ?? 0)] = [
 			'category'	=> $cat['category'],
-			'number'	=> $cat['number']
+			'number'	=> Ut::integer($cat['number'] ?? 0)
 		];
 	}
 

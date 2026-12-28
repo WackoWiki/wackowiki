@@ -12,6 +12,11 @@ use BadBehaviour\Core\ResultCode;
 ##	Bad Behaviour										##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['tool_badbehaviour'] = [
 	'order'		=> 800,
 	'cat'		=> 'extension',
@@ -56,18 +61,18 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 		}
 		else
 		{
-			$engine->log(3, '!!' . $engine->_t('BbSettingsSaveFailed') . ': ' . $save['error'] . '!!');
+			$engine->log(3, '!!' . Ut::text($engine->_t('BbSettingsSaveFailed')) . ': ' . Ut::text($save['error']) . '!!');
 			$engine->http->redirect($engine->href('', '', [
 				'setting'	   => 'bb_options',
 				'mode'		  => 'tool_badbehaviour',
-				'bb_save_error' => base64_encode($save['error']),
+				'bb_save_error' => base64_encode(Ut::text($save['error'])),
 			]));
 		}
 	}
 
 	if ($action == 'bb_options_enable')
 	{
-		$engine->db->set('ext_bad_behaviour', (int)($_POST['ext_bad_behaviour'] ?? 0));
+		$engine->db->set('ext_bad_behaviour', Ut::integer(($_POST['ext_bad_behaviour'] ?? 0)));
 		$engine->log(1, '!!' . $engine->_t('BbSettingsUpdated') . '!!');
 		$engine->set_message($engine->_t('BbSettingsUpdated'));
 		$engine->http->redirect($engine->href('', '', [
@@ -90,13 +95,13 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 	// Bulk delete
 	if ($action == 'bb_bulk_delete')
 	{
-		$ids = $_POST['submit'] ?? [];
+		$ids = array_values(array_map(Ut::integer(...), Ut::array($_POST['submit'] ?? [])));
 		$back = $_POST['_back'] ?? $engine->href('', '', bb_clean_url_args($_GET) + ['setting' => 'bb_manage', 'mode' => 'tool_badbehaviour']);
 
-		if (!is_array($ids) || empty($ids))
+		if (empty($ids))
 		{
 			$engine->set_message($engine->_t('BbNoItemsSelected'));
-			$engine->http->redirect($back);
+			$engine->http->redirect(Ut::text($back));
 		}
 
 		$adapter = bb_adapter($engine);
@@ -110,19 +115,19 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 			$engine->set_message($engine->_t('BbBulkFailed'));
 		}
 
-		$engine->http->redirect($back);
+		$engine->http->redirect(Ut::text($back));
 	}
 
 	// Bulk whitelist
 	if ($action == 'bb_bulk_whitelist')
 	{
-		$ids = $_POST['submit'] ?? [];
+		$ids = array_values(array_map(Ut::integer(...), Ut::array($_POST['submit'] ?? [])));
 		$back = $_POST['_back'] ?? $engine->href('', '', bb_clean_url_args($_GET) + ['setting' => 'bb_manage', 'mode' => 'tool_badbehaviour']);
 
-		if (!is_array($ids) || empty($ids))
+		if (empty($ids))
 		{
 			$engine->set_message($engine->_t('BbNoItemsSelected'));
-			$engine->http->redirect($back);
+			$engine->http->redirect(Ut::text($back));
 		}
 
 		$adapter = bb_adapter($engine);
@@ -137,19 +142,19 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 			$engine->set_message($engine->_t('BbBulkWhitelistedNone'));
 		}
 
-		$engine->http->redirect($back);
+		$engine->http->redirect(Ut::text($back));
 	}
 
 	// Bulk resolve
 	if ($action == 'bb_bulk_resolve')
 	{
-		$ids = $_POST['submit'] ?? [];
+		$ids = array_values(array_map(Ut::integer(...), Ut::array($_POST['submit'] ?? [])));
 		$back = $_POST['_back'] ?? $engine->href('', '', bb_clean_url_args($_GET) + ['setting' => 'bb_manage', 'mode' => 'tool_badbehaviour']);
 
-		if (!is_array($ids) || empty($ids))
+		if (empty($ids))
 		{
 			$engine->set_message($engine->_t('BbNoItemsSelected'));
-			$engine->http->redirect($back);
+			$engine->http->redirect(Ut::text($back));
 		}
 
 		$adapter = bb_adapter($engine);
@@ -162,19 +167,19 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 			$engine->set_message($engine->_t('BbBulkFailed'));
 		}
 
-		$engine->http->redirect($back);
+		$engine->http->redirect(Ut::text($back));
 	}
 
 	// Bulk unresolve
 	if ($action == 'bb_bulk_unresolve')
 	{
-		$ids = $_POST['submit'] ?? [];
+		$ids = array_values(array_map(Ut::integer(...), Ut::array($_POST['submit'] ?? [])));
 		$back = $_POST['_back'] ?? $engine->href('', '', bb_clean_url_args($_GET) + ['setting' => 'bb_manage', 'mode' => 'tool_badbehaviour']);
 
-		if (!is_array($ids) || empty($ids))
+		if (empty($ids))
 		{
 			$engine->set_message($engine->_t('BbNoItemsSelected'));
-			$engine->http->redirect($back);
+			$engine->http->redirect(Ut::text($back));
 		}
 
 		$adapter = bb_adapter($engine);
@@ -187,19 +192,19 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 			$engine->set_message($engine->_t('BbBulkFailed'));
 		}
 
-		$engine->http->redirect($back);
+		$engine->http->redirect(Ut::text($back));
 	}
 
 	// Bulk check
 	if ($action == 'bb_bulk_check')
 	{
-		$ids = $_POST['submit'] ?? [];
+		$ids = array_values(array_map(Ut::integer(...), Ut::array($_POST['submit'] ?? [])));
 		$back = $_POST['_back'] ?? $engine->href('', '', bb_clean_url_args($_GET) + ['setting' => 'bb_manage', 'mode' => 'tool_badbehaviour']);
 
-		if (!is_array($ids) || empty($ids))
+		if (empty($ids))
 		{
 			$engine->set_message($engine->_t('BbNoItemsSelected'));
-			$engine->http->redirect($back);
+			$engine->http->redirect(Ut::text($back));
 		}
 
 		$adapter = bb_adapter($engine);
@@ -212,19 +217,19 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 			$engine->set_message($engine->_t('BbBulkFailed'));
 		}
 
-		$engine->http->redirect($back);
+		$engine->http->redirect(Ut::text($back));
 	}
 
 	// Bulk uncheck
 	if ($action == 'bb_bulk_uncheck')
 	{
-		$ids = $_POST['submit'] ?? [];
+		$ids = array_values(array_map(Ut::integer(...), Ut::array($_POST['submit'] ?? [])));
 		$back = $_POST['_back'] ?? $engine->href('', '', bb_clean_url_args($_GET) + ['setting' => 'bb_manage', 'mode' => 'tool_badbehaviour']);
 
-		if (!is_array($ids) || empty($ids))
+		if (empty($ids))
 		{
 			$engine->set_message($engine->_t('BbNoItemsSelected'));
-			$engine->http->redirect($back);
+			$engine->http->redirect(Ut::text($back));
 		}
 
 		$adapter = bb_adapter($engine);
@@ -237,13 +242,13 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 			$engine->set_message($engine->_t('BbBulkFailed'));
 		}
 
-		$engine->http->redirect($back);
+		$engine->http->redirect(Ut::text($back));
 	}
 
 	// Single-row resolve / unresolve (clicked from per-row action)
 	if ($action == 'bb_resolve' || $action == 'bb_unresolve')
 	{
-		$id = (int)($_GET['id'] ?? 0);
+		$id = Ut::integer(($_GET['id'] ?? 0));
 
 		if ($id > 0)
 		{
@@ -275,7 +280,7 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 	// Single-row check / uncheck
 	if ($action == 'bb_check' || $action == 'bb_uncheck')
 	{
-		$id = (int)($_GET['id'] ?? 0);
+		$id = Ut::integer(($_GET['id'] ?? 0));
 
 		if ($id > 0)
 		{
@@ -294,13 +299,13 @@ function admin_tool_badbehaviour(Wacko $engine, string $module): void
 	#######################################################################################################
 
 	?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title']); ?></h1>
 	<br>
 	<?php echo Ut::perc_replace($engine->_t('BbInfo'), '<a href="https://github.com/Bad-Behaviour/badbehaviour" rel="noreferrer">Bad Behaviour</a>');?>
 	<br><br>
 	<?php
 	$mode_selector = 'setting';
-	$mode = $_GET[$mode_selector] ?? '';
+	$mode = Ut::text($_GET[$mode_selector] ?? '');
 
 	$tabs = [
 		''			  => 'BbSummary',
@@ -549,16 +554,22 @@ function bb_url_allowlist(): array
 /**
  * The parameters of the address that the panel of the bad behaviour uses.
  *
- * @param array<string, mixed>	$args
+ * @param array<array-key, mixed>	$args
  *
  * @return array<string, mixed>
  */
 function bb_clean_url_args(array $args): array
 {
-	return array_intersect_key(
+	$clean = array_intersect_key(
 		array_filter($args, fn($v) => $v !== '' && $v !== null),
 		array_flip(bb_url_allowlist())
 		);
+	$result = [];
+	foreach ($clean as $key => $value)
+	{
+		$result[(string) $key] = $value;
+	}
+	return $result;
 }
 
 // ============================================================
@@ -615,7 +626,11 @@ function var_representation($value, int $indent = 0): string
 function bb_read_settings(Wacko $engine): array
 {
 	$adapter = bb_adapter($engine);
-	$user_config = $adapter->get_settings();
+	$user_config = [];
+	foreach (Ut::array($adapter->get_settings()) as $key => $value)
+	{
+		$user_config[Ut::text($key)] = $value;
+	}
 
 	// Sparse bb_config.php means user_config only has overrides.
 	// Merge with defaults so callers always get a complete shape.
@@ -625,7 +640,13 @@ function bb_read_settings(Wacko $engine): array
 		$merged = array_replace_recursive($defaults, $user_config);
 		// Preserve any adapter-injected keys (log_table, etc.) that may
 		// not be in defaults.
-		return array_replace($user_config, $merged);
+		$result = array_replace($user_config, $merged);
+		$settings = [];
+		foreach ($result as $key => $value)
+		{
+			$settings[Ut::text($key)] = $value;
+		}
+		return $settings;
 	}
 
 	return $user_config;
@@ -770,11 +791,11 @@ function bb_save_settings(Wacko $engine): array
 	// line failed JSON parsing. We can't partially write — bail out.
 	if (!empty($overrides['_custom_rules_parse_errors']))
 	{
-		$error_lines = $overrides['_custom_rules_parse_errors'];
+		$error_lines = Ut::array($overrides['_custom_rules_parse_errors']);
 		return [
 			'success' => false,
 			'error'   => 'Invalid JSON in custom_rules: ' . implode(' | ', array_map(
-				fn($l) => Ut::html(substr($l, 0, 80)),
+				fn($l) => Ut::html(substr(Ut::text($l), 0, 80)),
 				$error_lines
 				)),
 			'payload' => $_POST,
@@ -885,7 +906,7 @@ function bb_save_settings(Wacko $engine): array
 /**
  * The settings of the bad behaviour that the form of the panel holds.
  *
- * @param array<string, mixed>	$post
+ * @param array<array-key, mixed>	$post
  *
  * @return array<string, mixed>
  */
@@ -898,6 +919,22 @@ function bb_collect_settings_from_post(array $post): array
 	? \BadBehaviour\Configuration::get_defaults()
 	: [];
 
+	$def_reverse_proxy		 = Ut::array($defaults['reverse_proxy'] ?? []);
+	$def_rate_limits		 = Ut::array($defaults['rate_limits'] ?? []);
+	$def_bot_categories	  = Ut::array($defaults['bot_categories'] ?? []);
+	$def_httpbl			  = Ut::array($defaults['httpbl'] ?? []);
+	$def_dnsbl			   = Ut::array($defaults['dnsbl'] ?? []);
+	$def_ai_crawlers		 = Ut::array($defaults['ai_crawlers'] ?? []);
+	$def_challenge		   = Ut::array($defaults['challenge'] ?? []);
+	$def_geoip			   = Ut::array($defaults['geoip'] ?? []);
+	$def_fingerprints		= Ut::array($defaults['fingerprints'] ?? []);
+	$def_performance		 = Ut::array($defaults['performance'] ?? []);
+	$def_custom_rules		= Ut::array($defaults['custom_rules'] ?? []);
+	$def_dns_verification	= Ut::array($defaults['dns_verification'] ?? []);
+	$def_dynamic_ip_ranges   = Ut::array($defaults['dynamic_ip_ranges'] ?? []);
+	$def_on_demand_refresh   = Ut::array($defaults['on_demand_ip_refresh'] ?? []);
+	$def_log_retention	   = Ut::array($defaults['log_retention'] ?? []);
+
 	// === Output accumulator ===
 	$out = [];
 
@@ -909,7 +946,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['preset']))
 	{
 		$valid = ['minimal','full','verified-only','no-ai','no-seo','eu-only','human-only','custom'];
-		$preset = (string)$post['preset'];
+		$preset = Ut::text($post['preset']);
 		if (in_array($preset, $valid, true) && $preset !== ($defaults['preset'] ?? 'minimal'))
 		{
 			$out['preset'] = $preset;
@@ -920,7 +957,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['strictness']))
 	{
 		$valid = ['monitor-only','normal','strict'];
-		$strictness = (string)$post['strictness'];
+		$strictness = Ut::text($post['strictness']);
 		if (in_array($strictness, $valid, true) && $strictness !== ($defaults['strictness'] ?? 'normal'))
 		{
 			$out['strictness'] = $strictness;
@@ -934,7 +971,7 @@ function bb_collect_settings_from_post(array $post): array
 	// We only write keys that differ from defaults.
 	if (isset($post['logging_mode']))
 	{
-		$mode = (string)$post['logging_mode'];
+		$mode = Ut::text($post['logging_mode']);
 		if (in_array($mode, ['off','normal','verbose'], true))
 		{
 			$logging  = ($mode !== 'off');
@@ -965,7 +1002,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['behind_proxy']))
 	{
 		$behind = (bool)$post['behind_proxy'];
-		$def_rp = (bool)($defaults['reverse_proxy']['enabled'] ?? false);
+		$def_rp = (bool)($def_reverse_proxy['enabled'] ?? false);
 
 		if ($behind !== $def_rp)
 		{
@@ -1057,11 +1094,12 @@ function bb_collect_settings_from_post(array $post): array
 		$req_key = 'rate_' . $bucket . '_requests';
 		$win_key = 'rate_' . $bucket . '_window';
 
-		$req = isset($post[$req_key]) ? max(1, (int)$post[$req_key]) : null;
-		$win = isset($post[$win_key]) ? max(1, (int)$post[$win_key]) : null;
+		$req = isset($post[$req_key]) ? max(1, Ut::integer($post[$req_key])) : null;
+		$win = isset($post[$win_key]) ? max(1, Ut::integer($post[$win_key])) : null;
 
-		$def_req = (int)($defaults['rate_limits'][$bucket]['requests'] ?? 0);
-		$def_win = (int)($defaults['rate_limits'][$bucket]['window']   ?? 0);
+		$def_bucket = Ut::array($def_rate_limits[$bucket] ?? []);
+		$def_req = Ut::integer(($def_bucket['requests'] ?? 0));
+		$def_win = Ut::integer(($def_bucket['window']   ?? 0));
 
 		$bucket_out = [];
 		if ($req !== null && $req !== $def_req) $bucket_out['requests'] = $req;
@@ -1100,11 +1138,12 @@ function bb_collect_settings_from_post(array $post): array
 		$post_key = 'bot_category_' . $list;
 		if (!isset($post[$post_key])) continue;
 
-		$values = is_array($post[$post_key])
-		? array_values(array_filter(array_map('trim', $post[$post_key])))
-		: [trim((string)$post[$post_key])];
+		$raw_values = $post[$post_key];
+		$values = is_array($raw_values)
+		? array_values(array_filter(array_map(static fn(mixed $v): string => trim(Ut::text($v)), $raw_values)))
+		: [trim(Ut::text($raw_values))];
 
-		$def_values = (array)($defaults['bot_categories'][$list] ?? []);
+		$def_values = array_values(Ut::string_array($def_bot_categories[$list] ?? []));
 		sort($values);
 		sort($def_values);
 
@@ -1127,24 +1166,24 @@ function bb_collect_settings_from_post(array $post): array
 
 	if (isset($post['httpbl_key']))
 	{
-		$key = trim((string)$post['httpbl_key']);
+		$key = trim(Ut::text($post['httpbl_key']));
 		// Must be exactly 12 lowercase letters (per Project Honeypot)
 		if (!preg_match('/^[a-z]{12}$/', $key)) $key = '';
-		$def_key = (string)($defaults['httpbl']['key'] ?? '');
+		$def_key = Ut::text(($def_httpbl['key'] ?? ''));
 		if ($key !== $def_key) $httpbl_changes['key'] = $key;
 	}
 
 	if (isset($post['httpbl_threat']))
 	{
-		$threat = max(0, min(255, (int)$post['httpbl_threat']));
-		$def_threat = (int)($defaults['httpbl']['threat'] ?? 25);
+		$threat = max(0, min(255, Ut::integer($post['httpbl_threat'])));
+		$def_threat = Ut::integer(($def_httpbl['threat'] ?? 25));
 		if ($threat !== $def_threat) $httpbl_changes['threat'] = $threat;
 	}
 
 	if (isset($post['httpbl_maxage']))
 	{
-		$maxage = max(0, (int)$post['httpbl_maxage']);
-		$def_maxage = (int)($defaults['httpbl']['maxage'] ?? 30);
+		$maxage = max(0, Ut::integer($post['httpbl_maxage']));
+		$def_maxage = Ut::integer(($def_httpbl['maxage'] ?? 30));
 		if ($maxage !== $def_maxage) $httpbl_changes['maxage'] = $maxage;
 	}
 
@@ -1160,15 +1199,16 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['dnsbl_lists']))
 	{
 		$values = array_values(array_filter(
-			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['dnsbl_lists']) ?: [])
+			array_map(static fn(mixed $v): string => trim(Ut::text($v)), preg_split('/\r\n|\r|\n/', Ut::text($post['dnsbl_lists'])) ?: [])
 			));
-		$def_values = (array)($defaults['dnsbl']['lists'] ?? []);
+		$def_values = (array)($def_dnsbl['lists'] ?? []);
 		sort($values);
 		sort($def_values);
 		if ($values !== $def_values)
 		{
-			$out['dnsbl'] = $out['dnsbl'] ?? [];
-			$out['dnsbl']['lists'] = $values;
+			$dnsbl_out = Ut::array($out['dnsbl'] ?? []);
+			$dnsbl_out['lists'] = $values;
+			$out['dnsbl'] = $dnsbl_out;
 		}
 	}
 
@@ -1179,15 +1219,16 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['allowed_ai_crawlers']))
 	{
 		$values = array_values(array_filter(
-			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['allowed_ai_crawlers']) ?: [])
+			array_map(static fn(mixed $v): string => trim(Ut::text($v)), preg_split('/\r\n|\r|\n/', Ut::text($post['allowed_ai_crawlers'])) ?: [])
 			));
-		$def_values = (array)($defaults['ai_crawlers']['allowed'] ?? []);
+		$def_values = (array)($def_ai_crawlers['allowed'] ?? []);
 		sort($values);
 		sort($def_values);
 		if ($values !== $def_values)
 		{
-			$out['ai_crawlers'] = $out['ai_crawlers'] ?? [];
-			$out['ai_crawlers']['allowed'] = $values;
+			$ai_out = Ut::array($out['ai_crawlers'] ?? []);
+			$ai_out['allowed'] = $values;
+			$out['ai_crawlers'] = $ai_out;
 		}
 	}
 
@@ -1199,10 +1240,10 @@ function bb_collect_settings_from_post(array $post): array
 
 	if (isset($post['challenge_provider']))
 	{
-		$provider = (string)$post['challenge_provider'];
+		$provider = Ut::text($post['challenge_provider']);
 		$valid = ['builtin','hcaptcha','recaptcha','turnstile'];
 		if (!in_array($provider, $valid, true)) $provider = 'builtin';
-		$def_provider = (string)($defaults['challenge']['provider'] ?? 'builtin');
+		$def_provider = Ut::text(($def_challenge['provider'] ?? 'builtin'));
 		if ($provider !== $def_provider) $challenge_changes['provider'] = $provider;
 	}
 
@@ -1210,8 +1251,8 @@ function bb_collect_settings_from_post(array $post): array
 	{
 		if (isset($post[$post_key]))
 		{
-			$val = trim((string)$post[$post_key]);
-			$def_val = (string)($defaults['challenge'][$def_key] ?? '');
+			$val = trim(Ut::text($post[$post_key]));
+			$def_val = Ut::text(($def_challenge[$def_key] ?? ''));
 			if ($val !== $def_val)
 			{
 				$challenge_changes[$def_key] = $val;
@@ -1221,8 +1262,8 @@ function bb_collect_settings_from_post(array $post): array
 
 	if (isset($post['recaptcha_min_score']))
 	{
-		$score = max(0.0, min(1.0, (float)$post['recaptcha_min_score']));
-		$def_score = (float)($defaults['challenge']['recaptcha_min_score'] ?? 0.5);
+		$score = max(0.0, min(1.0, (float) Ut::text($post['recaptcha_min_score'])));
+		$def_score = (float) Ut::text($def_challenge['recaptcha_min_score'] ?? 0.5);
 		if ($score !== $def_score)
 		{
 			$challenge_changes['recaptcha_min_score'] = $score;
@@ -1242,8 +1283,8 @@ function bb_collect_settings_from_post(array $post): array
 
 	if (isset($post['geoip_database_path']))
 	{
-		$path = trim((string)$post['geoip_database_path']);
-		$def_path = (string)($defaults['geoip']['database_path'] ?? '');
+		$path = trim(Ut::text($post['geoip_database_path']));
+		$def_path = Ut::text(($def_geoip['database_path'] ?? ''));
 		if ($path !== $def_path) $geoip_changes['database_path'] = $path;
 	}
 
@@ -1252,9 +1293,9 @@ function bb_collect_settings_from_post(array $post): array
 		if (isset($post[$post_key]))
 		{
 			$values = array_values(array_filter(
-				array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post[$post_key]) ?: [])
+				array_map(static fn(mixed $v): string => trim(Ut::text($v)), preg_split('/\r\n|\r|\n/', Ut::text($post[$post_key])) ?: [])
 				));
-			$def_values = (array)($defaults['geoip'][$def_key] ?? []);
+			$def_values = (array)($def_geoip[$def_key] ?? []);
 			sort($values);
 			sort($def_values);
 			if ($values !== $def_values)
@@ -1287,9 +1328,9 @@ function bb_collect_settings_from_post(array $post): array
 		if (isset($post[$post_key]))
 		{
 			$values = array_values(array_filter(
-				array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post[$post_key]) ?: [])
+				array_map(static fn(mixed $v): string => trim(Ut::text($v)), preg_split('/\r\n|\r|\n/', Ut::text($post[$post_key])) ?: [])
 				));
-			$def_values = (array)($defaults['fingerprints'][$def_key] ?? []);
+			$def_values = (array)($def_fingerprints[$def_key] ?? []);
 			sort($values);
 			sort($def_values);
 			if ($values !== $def_values)
@@ -1318,9 +1359,9 @@ function bb_collect_settings_from_post(array $post): array
 		if (isset($post[$post_key]))
 		{
 			$values = array_values(array_filter(
-				array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post[$post_key]) ?: [])
+				array_map(static fn(mixed $v): string => trim(Ut::text($v)), preg_split('/\r\n|\r|\n/', Ut::text($post[$post_key])) ?: [])
 				));
-			$def_values = (array)($defaults['performance'][$def_key] ?? []);
+			$def_values = (array)($def_performance[$def_key] ?? []);
 			sort($values);
 			sort($def_values);
 			if ($values !== $def_values)
@@ -1342,7 +1383,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['custom_rules']))
 	{
 		$rules = [];
-		$raw = (string)$post['custom_rules'];
+		$raw = Ut::text($post['custom_rules']);
 		$errors = [];
 
 		foreach (preg_split('/\r\n|\r|\n/', $raw) ?: [] as $line)
@@ -1371,7 +1412,7 @@ function bb_collect_settings_from_post(array $post): array
 		}
 		else
 		{
-			$def_rules = (array)($defaults['custom_rules'] ?? []);
+			$def_rules = $def_custom_rules;
 			// Stable comparison: serialize both
 			if (json_encode($rules) !== json_encode($def_rules))
 			{
@@ -1387,7 +1428,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['body_scan_skip_fields']))
 	{
 		$values = array_values(array_filter(
-			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['body_scan_skip_fields']) ?: [])
+			array_map(static fn(mixed $v): string => trim(Ut::text($v)), preg_split('/\r\n|\r|\n/', Ut::text($post['body_scan_skip_fields'])) ?: [])
 			));
 		sort($values);
 		$def_values = (array)($defaults['body_scan_skip_fields'] ?? []);
@@ -1413,8 +1454,8 @@ function bb_collect_settings_from_post(array $post): array
 
 	if (isset($post['reverse_proxy_header']))
 	{
-		$header = trim((string)$post['reverse_proxy_header']) ?: 'X-Forwarded-For';
-		$def_header = (string)($defaults['reverse_proxy']['header'] ?? 'X-Forwarded-For');
+		$header = trim(Ut::text($post['reverse_proxy_header'])) ?: 'X-Forwarded-For';
+		$def_header = Ut::text(($def_reverse_proxy['header'] ?? 'X-Forwarded-For'));
 		if ($header !== $def_header)
 		{
 			$rp_changes['header'] = $header;
@@ -1424,10 +1465,10 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['reverse_proxy_addresses']))
 	{
 		$values = array_values(array_filter(
-			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['reverse_proxy_addresses']) ?: [])
+			array_map(static fn(mixed $v): string => trim(Ut::text($v)), preg_split('/\r\n|\r|\n/', Ut::text($post['reverse_proxy_addresses'])) ?: [])
 			));
 		sort($values);
-		$def_values = (array)($defaults['reverse_proxy']['addresses'] ?? []);
+		$def_values = (array)($def_reverse_proxy['addresses'] ?? []);
 		$def_sorted = $def_values; sort($def_sorted);
 		if ($values !== $def_sorted)
 		{
@@ -1462,8 +1503,8 @@ function bb_collect_settings_from_post(array $post): array
 	{
 		if (isset($post[$key]))
 		{
-			$val = max($min, (int)$post[$key]);
-			$def_val = (int)($defaults[$key] ?? 0);
+			$val = max($min, Ut::integer($post[$key]));
+			$def_val = Ut::integer(($defaults[$key] ?? 0));
 			if ($val !== $def_val)
 			{
 				$out[$key] = $val;
@@ -1474,7 +1515,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['head_referer_exempt_paths']))
 	{
 		$values = array_values(array_filter(
-			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['head_referer_exempt_paths']) ?: [])
+			array_map(static fn(mixed $v): string => trim(Ut::text($v)), preg_split('/\r\n|\r|\n/', Ut::text($post['head_referer_exempt_paths'])) ?: [])
 			));
 		$def_values = (array)($defaults['head_referer_exempt_paths'] ?? []);
 		sort($values); sort($def_values);
@@ -1496,8 +1537,8 @@ function bb_collect_settings_from_post(array $post): array
 	{
 		if (isset($post[$key]))
 		{
-			$val = max($min, (int)$post[$key]);
-			$def_val = (int)($defaults[$key] ?? 0);
+			$val = max($min, Ut::integer($post[$key]));
+			$def_val = Ut::integer(($defaults[$key] ?? 0));
 			if ($val !== $def_val)
 			{
 				$out[$key] = $val;
@@ -1508,7 +1549,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['asset_extensions']))
 	{
 		$values = array_values(array_filter(
-			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['asset_extensions']) ?: [])
+			array_map(static fn(mixed $v): string => trim(Ut::text($v)), preg_split('/\r\n|\r|\n/', Ut::text($post['asset_extensions'])) ?: [])
 			));
 		$def_values = (array)($defaults['asset_extensions'] ?? []);
 		sort($values); sort($def_values);
@@ -1532,8 +1573,8 @@ function bb_collect_settings_from_post(array $post): array
 	{
 		if (isset($post[$key]))
 		{
-			$val = max($min, min($max, (int)$post[$key]));
-			$def_val = (int)($defaults['dns_verification'][str_replace('dns_verification_','', $key)] ?? 0);
+			$val = max($min, min($max, Ut::integer($post[$key])));
+			$def_val = Ut::integer(($def_dns_verification[str_replace('dns_verification_','', $key)] ?? 0));
 			if ($val !== $def_val)
 			{
 				$dns_changes[str_replace('dns_verification_','', $key)] = $val;
@@ -1546,7 +1587,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['dns_verification_require_forward_confirm']))
 	{
 		$val = (bool)$post['dns_verification_require_forward_confirm'];
-		$def_val = (bool)($defaults['dns_verification']['require_forward_confirm'] ?? false);
+		$def_val = (bool)($def_dns_verification['require_forward_confirm'] ?? false);
 		if ($val !== $def_val)
 		{
 			$dns_changes['require_forward_confirm'] = $val;
@@ -1566,8 +1607,8 @@ function bb_collect_settings_from_post(array $post): array
 
 	if (isset($post['dynamic_ip_ranges_ttl']))
 	{
-		$val = max(3600, (int)$post['dynamic_ip_ranges_ttl']);
-		$def_val = (int)($defaults['dynamic_ip_ranges']['ttl'] ?? 86400);
+		$val = max(3600, Ut::integer($post['dynamic_ip_ranges_ttl']));
+		$def_val = Ut::integer(($def_dynamic_ip_ranges['ttl'] ?? 86400));
 		if ($val !== $def_val)
 		{
 			$dir_changes['ttl'] = $val;
@@ -1577,9 +1618,9 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['dynamic_ip_ranges_feeds']))
 	{
 		$values = array_values(array_filter(
-			array_map('trim', preg_split('/\r\n|\r|\n/', (string)$post['dynamic_ip_ranges_feeds']) ?: [])
+			array_map(Ut::text(...), preg_split('/\r\n|\r|\n/', Ut::text($post['dynamic_ip_ranges_feeds'])) ?: [])
 			));
-		$def_values = (array)($defaults['dynamic_ip_ranges']['feeds'] ?? []);
+		$def_values = (array)($def_dynamic_ip_ranges['feeds'] ?? []);
 		sort($values); sort($def_values);
 		if ($values !== $def_values)
 		{
@@ -1607,9 +1648,9 @@ function bb_collect_settings_from_post(array $post): array
 	{
 		if (isset($post[$key]))
 		{
-			$val = max($min, min($max, (int)$post[$key]));
+			$val = max($min, min($max, Ut::integer($post[$key])));
 			$short = str_replace('on_demand_ip_refresh_', '', $key);
-			$def_val = (int)($defaults['on_demand_ip_refresh'][$short] ?? 0);
+			$def_val = Ut::integer(($def_on_demand_refresh[$short] ?? 0));
 			if ($val !== $def_val)
 			{
 				$od_changes[$short] = $val;
@@ -1619,9 +1660,9 @@ function bb_collect_settings_from_post(array $post): array
 
 	if (isset($post['on_demand_ip_refresh_feed_timeout_seconds']))
 	{
-		$val = (float)$post['on_demand_ip_refresh_feed_timeout_seconds'];
+		$val = (float) Ut::text($post['on_demand_ip_refresh_feed_timeout_seconds']);
 		if ($val < 0.1) $val = 0.1;
-		$def_val = (float)($defaults['on_demand_ip_refresh']['feed_timeout_seconds'] ?? 5);
+		$def_val = (float) Ut::text($def_on_demand_refresh['feed_timeout_seconds'] ?? 5);
 		if ($val !== $def_val)
 		{
 			$od_changes['feed_timeout_seconds'] = $val;
@@ -1646,7 +1687,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['dns_verification_enabled']))
 	{
 		$val = (bool)$post['dns_verification_enabled'];
-		$def_val = (bool)($defaults['dns_verification']['enabled'] ?? true);
+		$def_val = (bool)($def_dns_verification['enabled'] ?? true);
 		if ($val !== $def_val)
 		{
 			$dns_verification_changes['enabled'] = $val;
@@ -1656,8 +1697,8 @@ function bb_collect_settings_from_post(array $post): array
 	// timeout_ms (int, clamped 50–2000)
 	if (isset($post['dns_verification_timeout_ms']))
 	{
-		$val = max(50, min(2000, (int)$post['dns_verification_timeout_ms']));
-		$def_val = (int)($defaults['dns_verification']['timeout_ms'] ?? 300);
+		$val = max(50, min(2000, Ut::integer($post['dns_verification_timeout_ms'])));
+		$def_val = Ut::integer(($def_dns_verification['timeout_ms'] ?? 300));
 		if ($val !== $def_val)
 		{
 			$dns_verification_changes['timeout_ms'] = $val;
@@ -1667,8 +1708,8 @@ function bb_collect_settings_from_post(array $post): array
 	// positive_ttl (int, min 3600)
 	if (isset($post['dns_verification_positive_ttl']))
 	{
-		$val = max(3600, (int)$post['dns_verification_positive_ttl']);
-		$def_val = (int)($defaults['dns_verification']['positive_ttl'] ?? 604800);
+		$val = max(3600, Ut::integer($post['dns_verification_positive_ttl']));
+		$def_val = Ut::integer(($def_dns_verification['positive_ttl'] ?? 604800));
 		if ($val !== $def_val)
 		{
 			$dns_verification_changes['positive_ttl'] = $val;
@@ -1678,8 +1719,8 @@ function bb_collect_settings_from_post(array $post): array
 	// negative_ttl (int, min 60)
 	if (isset($post['dns_verification_negative_ttl']))
 	{
-		$val = max(60, (int)$post['dns_verification_negative_ttl']);
-		$def_val = (int)($defaults['dns_verification']['negative_ttl'] ?? 3600);
+		$val = max(60, Ut::integer($post['dns_verification_negative_ttl']));
+		$def_val = Ut::integer(($def_dns_verification['negative_ttl'] ?? 3600));
 		if ($val !== $def_val)
 		{
 			$dns_verification_changes['negative_ttl'] = $val;
@@ -1690,7 +1731,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['dns_verification_require_forward_confirm']))
 	{
 		$val = (bool)$post['dns_verification_require_forward_confirm'];
-		$def_val = (bool)($defaults['dns_verification']['require_forward_confirm'] ?? false);
+		$def_val = (bool)($def_dns_verification['require_forward_confirm'] ?? false);
 		if ($val !== $def_val)
 		{
 			$dns_verification_changes['require_forward_confirm'] = $val;
@@ -1725,7 +1766,7 @@ function bb_collect_settings_from_post(array $post): array
 		// Defensive: accept array OR null OR empty
 		$raw = $post['on_demand_ip_refresh_cloud_providers'];
 		$values = is_array($raw)
-		? array_values(array_filter(array_map('trim', $raw)))
+		? array_values(array_filter(array_map(static fn(mixed $v): string => trim(Ut::text($v)), Ut::array($raw))))
 		: [];
 
 		$valid_providers = ['aws', 'cloudflare', 'fastly', 'gcp'];
@@ -1735,7 +1776,7 @@ function bb_collect_settings_from_post(array $post): array
 		// Actually re-checking get_defaults(): 'cloud_providers' => []
 		// So default is empty array, NOT null. Empty = "all providers".
 		// User-submitted empty = same as default, no override needed.
-		$def_values = (array)($defaults['on_demand_ip_refresh']['cloud_providers'] ?? []);
+		$def_values = (array)($def_on_demand_refresh['cloud_providers'] ?? []);
 		sort($values); sort($def_values);
 
 		if ($values !== $def_values)
@@ -1750,14 +1791,14 @@ function bb_collect_settings_from_post(array $post): array
 	{
 		$raw = $post['on_demand_ip_refresh_bot_ids'];
 		$values = is_array($raw)
-		? array_values(array_filter(array_map('trim', $raw)))
+		? array_values(array_filter(array_map(static fn(mixed $v): string => trim(Ut::text($v)), Ut::array($raw))))
 		: [];
 
 		// No hard validation — bots are configurable via registry.
 		// Just dedupe and trim.
 		$values = array_values(array_unique($values));
 
-		$def_values = (array)($defaults['on_demand_ip_refresh']['bot_ids'] ?? []);
+		$def_values = (array)($def_on_demand_refresh['bot_ids'] ?? []);
 		sort($values); sort($def_values);
 
 		if ($values !== $def_values)
@@ -1795,7 +1836,7 @@ function bb_collect_settings_from_post(array $post): array
 	if (isset($post['log_retention_enabled']))
 	{
 		$val = (bool)$post['log_retention_enabled'];
-		$def_val = (bool)($defaults['log_retention']['enabled'] ?? true);
+		$def_val = (bool)($def_log_retention['enabled'] ?? true);
 		if ($val !== $def_val)
 		{
 			$log_retention_changes['enabled'] = $val;
@@ -1805,8 +1846,8 @@ function bb_collect_settings_from_post(array $post): array
 	// max_age_days (int, min 1)
 	if (isset($post['log_retention_max_age_days']))
 	{
-		$val = max(1, (int)$post['log_retention_max_age_days']);
-		$def_val = (int)($defaults['log_retention']['max_age_days'] ?? 7);
+		$val = max(1, Ut::integer($post['log_retention_max_age_days']));
+		$def_val = Ut::integer(($def_log_retention['max_age_days'] ?? 7));
 		if ($val !== $def_val)
 		{
 			$log_retention_changes['max_age_days'] = $val;
@@ -1816,8 +1857,8 @@ function bb_collect_settings_from_post(array $post): array
 	// max_rows (int, min 0 — 0 disables)
 	if (isset($post['log_retention_max_rows']))
 	{
-		$val = max(0, (int)$post['log_retention_max_rows']);
-		$def_val = (int)($defaults['log_retention']['max_rows'] ?? 0);
+		$val = max(0, Ut::integer($post['log_retention_max_rows']));
+		$def_val = Ut::integer(($def_log_retention['max_rows'] ?? 0));
 		if ($val !== $def_val)
 		{
 			$log_retention_changes['max_rows'] = $val;
@@ -1827,8 +1868,8 @@ function bb_collect_settings_from_post(array $post): array
 	// probability_denominator (int, min 1)
 	if (isset($post['log_retention_probability_denominator']))
 	{
-		$val = max(1, (int)$post['log_retention_probability_denominator']);
-		$def_val = (int)($defaults['log_retention']['probability_denominator'] ?? 1000);
+		$val = max(1, Ut::integer($post['log_retention_probability_denominator']));
+		$def_val = Ut::integer(($def_log_retention['probability_denominator'] ?? 1000));
 		if ($val !== $def_val)
 		{
 			$log_retention_changes['probability_denominator'] = $val;
@@ -1838,8 +1879,8 @@ function bb_collect_settings_from_post(array $post): array
 	// min_interval_seconds (int, min 0)
 	if (isset($post['log_retention_min_interval_seconds']))
 	{
-		$val = max(0, (int)$post['log_retention_min_interval_seconds']);
-		$def_val = (int)($defaults['log_retention']['min_interval_seconds'] ?? 21600);
+		$val = max(0, Ut::integer($post['log_retention_min_interval_seconds']));
+		$def_val = Ut::integer(($def_log_retention['min_interval_seconds'] ?? 21600));
 		if ($val !== $def_val)
 		{
 			$log_retention_changes['min_interval_seconds'] = $val;
@@ -1849,8 +1890,8 @@ function bb_collect_settings_from_post(array $post): array
 	// lock_ttl (int, min 0)
 	if (isset($post['log_retention_lock_ttl']))
 	{
-		$val = max(0, (int)$post['log_retention_lock_ttl']);
-		$def_val = (int)($defaults['log_retention']['lock_ttl'] ?? 600);
+		$val = max(0, Ut::integer($post['log_retention_lock_ttl']));
+		$def_val = Ut::integer(($def_log_retention['lock_ttl'] ?? 600));
 		if ($val !== $def_val)
 		{
 			$log_retention_changes['lock_ttl'] = $val;
@@ -1909,12 +1950,18 @@ function bb_set_nested(array &$arr, array $path, mixed $value): void
  *
  * @param Wacko	$engine
  *
- * @return array<string, mixed>
+ * @return array<string, list<string>>
  */
 function bb_read_whitelist(Wacko $engine): array
 {
 	$adapter = bb_adapter($engine);
-	return $adapter->get_whitelist();
+	$source = Ut::array($adapter->get_whitelist());
+	$whitelists = [];
+	foreach (['ip', 'useragent', 'url', 'asn', 'country'] as $section)
+	{
+		$whitelists[$section] = array_values(Ut::string_array($source[$section] ?? []));
+	}
+	return $whitelists;
 }
 
 /**
@@ -1937,7 +1984,7 @@ function bb_write_whitelist(Wacko $engine, array $whitelists): bool
 
 	foreach (['ip', 'useragent', 'url', 'asn', 'country'] as $section)
 	{
-		$values = array_values((array) ($whitelists[$section] ?? []));
+		$values = array_values(Ut::string_array($whitelists[$section] ?? []));
 
 		if ($values === [])
 		{
@@ -1949,7 +1996,7 @@ function bb_write_whitelist(Wacko $engine, array $whitelists): bool
 		foreach ($values as $number => $value) {
 			// The value of an entry is a text between quotes: a quote in
 			// the text of the administrator must not break the file.
-			$value = str_replace(['\\', '"'], ['\\\\', '\\"'], (string) $value);
+			$value = str_replace(['\\', '"'], ['\\\\', '\\"'], Ut::text($value));
 
 			$content .= 'entry' . ($number + 1) . ' = "' . $value . "\"\n";
 		}
@@ -1973,9 +2020,10 @@ function bb_write_whitelist(Wacko $engine, array $whitelists): bool
 function bb_httpbl_lookup(Wacko $engine, string $ip): string
 {
 	$settings = bb_read_settings($engine);
-	$key = $settings['httpbl']['key'] ?? '';
+	$httpbl = Ut::array($settings['httpbl'] ?? []);
+	$key = Ut::text($httpbl['key'] ?? '');
 
-	if (!preg_match('/^[a-z]{12}$/', $key)) return '';
+	if (!preg_match('/^[a-z]{12}$/', Ut::text($key))) return '';
 	if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) return '';
 
 	$cache = $engine->sess->httpbl ?? [];
@@ -2044,7 +2092,7 @@ function bb_time_window(Wacko $engine): array
 		'all' => ['seconds' =>       0, 'label' => 'All time'],
 	];
 
-	$w = $windows[$since] ?? $windows['24h'];
+	$w = $windows[Ut::text($since)] ?? $windows['24h'];
 
 	if ($w['seconds'] === 0)
 	{
@@ -2165,12 +2213,12 @@ function bb_render_view_mode(Wacko $engine, array $row, string $column, string $
 		// "show" link that adds ?show_headers=1 to the URL.
 		// We use a server-side approach: a "show" link renders the
 		// content for THIS request only via ?reveal_<column>=<log_id>.
-		$reveal_id = (int)($row['log_id'] ?? 0);
-		$current_reveal = (int)($_GET['reveal_' . $column] ?? 0);
+		$reveal_id = Ut::integer(($row['log_id'] ?? 0));
+		$current_reveal = Ut::integer(($_GET['reveal_' . $column] ?? 0));
 		if ($reveal_id === $current_reveal)
 		{
 			return $pre
-				. ' <a href="' . Ut::html(strtok($_SERVER['REQUEST_URI'] ?? '', '?')) . '?'
+				. ' <a href="' . Ut::html(strtok(Ut::text($_SERVER['REQUEST_URI'] ?? ''), '?')) . '?'
 				. http_build_query(array_diff_key($_GET, ['reveal_' . $column => true]))
 				. '">[' . $engine->_t('BbHide') . ']</a>';
 		}
@@ -2180,7 +2228,7 @@ function bb_render_view_mode(Wacko $engine, array $row, string $column, string $
 		$params = array_filter($params, fn($v) => $v !== null);
 
 		return '<a href="?' . http_build_query($params) . '">['
-			. $summary_label . ' — ' . strlen($content) . ' ' . $engine->_t('BbChars') . ']</a>';
+			. $summary_label . ' — ' . strlen(Ut::text($content)) . ' ' . $engine->_t('BbChars') . ']</a>';
 	}
 
 	// teaser: native <details> — Lynx-friendly (shows summary, expands on Enter)
@@ -2206,7 +2254,7 @@ function bb_insert_stats(Wacko $engine): string
 		" WHERE status_code NOT LIKE 'allowed'"
 	);
 
-	return $engine->number_format($count !== null ? (int) ($count['n'] ?? 0) : 0);
+	return $engine->number_format($count !== null ? Ut::integer(($count['n'] ?? 0)) : 0);
 }
 
 /**
@@ -2255,13 +2303,13 @@ function bb_status_severity(Wacko $engine, string $window_sql): array
 	foreach ($rows as $row)
 	{
 		$code = $row['status_code'] ?? '';
-		$severity = explode('.', $code)[0];
+		$severity = explode('.', Ut::text($code))[0];
 		if (!isset($groups[$severity]))
 		{
 			$groups[$severity] = ['label' => ucfirst($severity), 'icon' => '?', 'class' => '', 'count' => 0, 'codes' => []];
 		}
-		$groups[$severity]['count'] += (int)$row['n'];
-		$groups[$severity]['codes'][$code] = (int)$row['n'];
+		$groups[$severity]['count'] = Ut::integer($groups[$severity]['count'] ?? 0) + Ut::integer($row['n']);
+		$groups[Ut::text($severity)]['codes'][Ut::text($code)] = Ut::integer($row['n']);
 	}
 
 	return $groups;
@@ -2291,7 +2339,7 @@ function bb_bot_breakdown(Wacko $engine, string $window_sql): array
  * @param Wacko	$engine
  * @param string	$window_sql
  *
- * @return array<string, mixed>
+ * @return array{countries: list<array<string, mixed>>, asns: list<array<string, mixed>>}
  */
 function bb_geo_summary(Wacko $engine, string $window_sql): array
 {
@@ -2301,7 +2349,7 @@ function bb_geo_summary(Wacko $engine, string $window_sql): array
 		'SELECT COUNT(log_id) AS n FROM ' . $engine->prefix . 'bad_behaviour '
 		. 'WHERE country IS NOT NULL AND country != \'\'' . $window_sql
 	);
-	if (!$has_geo || (int)$has_geo['n'] === 0) return $out;
+	if (!$has_geo || Ut::integer($has_geo['n']) === 0) return $out;
 
 	$out['countries'] = $engine->db->load_all(
 		'SELECT country, COUNT(*) AS n FROM ' . $engine->prefix . 'bad_behaviour '
@@ -2319,24 +2367,12 @@ function bb_geo_summary(Wacko $engine, string $window_sql): array
 }
 
 /**
- * Per-ResultCode counts split by enforcement bucket.
- *
- * Returns three buckets that map 1:1 to the three summary boxes:
- *   - 'enforced'  → actually blocked/challenged (403 served)
- *   - 'monitored' → would-have-blocked in monitor-only mode (logged, no 403)
- *   - 'allowed'   → no detection matched; logged only when verbose=true
- *
- * Each bucket is sorted by count DESC for at-a-glance triage.
- *
- * @return array{enforced: array<string,int>, monitored: array<string,int>, allowed: array<string,int>}
- */
-/**
  * The requests of the library of the bad behaviour, by their answer.
  *
  * @param Wacko	$engine
  * @param string	$window_sql
  *
- * @return array<string, mixed>
+ * @return array{enforced: array<string,int>, monitored: array<string,int>, allowed: array<string,int>}
  */
 function bb_result_breakdown(Wacko $engine, string $window_sql): array
 {
@@ -2358,9 +2394,9 @@ function bb_result_breakdown(Wacko $engine, string $window_sql): array
 	];
 
 	foreach ($rows as $row) {
-		$code   = (string)($row['status_code'] ?? '');
-		$action = (string)($row['enforcement_action'] ?? 'enforced');
-		$n	  = (int)($row['n'] ?? 0);
+		$code   = Ut::text(($row['status_code'] ?? ''));
+		$action = Ut::text(($row['enforcement_action'] ?? 'enforced'));
+		$n	  = Ut::integer(($row['n'] ?? 0));
 
 		if ($n <= 0 || $code === '') continue;
 
@@ -2512,12 +2548,12 @@ function bb_summary(Wacko $engine): void
 	<?php echo Ut::perc_replace($engine->_t('BbStats'), '<strong>' . bb_insert_stats($engine) . '</strong>');?>
 	</div>
 
-	<?php echo bb_render_time_selector($engine, $window['key'], ''); ?>
+	<?php echo bb_render_time_selector($engine, Ut::text($window['key']), ''); ?>
 
 	<div class="bb-summary-grid">
 		<div class="bb-summary-col">
-			<?php $blocked = bb_top_blocked($engine, $window['sql'], 10); ?>
-			<h3><?php echo $engine->_t('BbTopBlocked');?> <small>(<?php echo $window['label']; ?>)</small></h3>
+			<?php $blocked = bb_top_blocked($engine, Ut::text($window['sql']), 10); ?>
+			<h3><?php echo Ut::text($engine->_t('BbTopBlocked'));?> <small>(<?php echo Ut::text($window['label']); ?>)</small></h3>
 			<?php if ($blocked): ?>
 			<table class="bb-summary formation lined">
 				<thead>
@@ -2536,7 +2572,7 @@ function bb_summary(Wacko $engine): void
 								<?php echo Ut::html($row['ip']); ?>
 							</a>
 						</td>
-						<td><?php echo $engine->number_format((int)$row['hits']); ?></td>
+						<td><?php echo $engine->number_format(Ut::integer($row['hits'])); ?></td>
 						<td><?php echo Ut::html($row['last_seen']); ?></td>
 						<td><?php echo Ut::html($row['categories'] ?? ''); ?></td>
 					</tr>
@@ -2549,8 +2585,8 @@ function bb_summary(Wacko $engine): void
 		</div>
 
 		<div class="bb-summary-col">
-			<?php $bots = bb_bot_breakdown($engine, $window['sql']); ?>
-			<h3><?php echo $engine->_t('BbBotBreakdown');?> <small>(<?php echo $window['label']; ?>)</small></h3>
+			<?php $bots = bb_bot_breakdown($engine, Ut::text($window['sql'])); ?>
+			<h3><?php echo Ut::text($engine->_t('BbBotBreakdown'));?> <small>(<?php echo Ut::text($window['label']); ?>)</small></h3>
 			<?php if ($bots): ?>
 			<table class="bb-summary formation lined">
 				<thead>
@@ -2563,10 +2599,10 @@ function bb_summary(Wacko $engine): void
 				<tbody>
 				<?php
 				$counts = array_column($bots, 'n');
-				$max = $counts === [] ? 0 : max($counts);
+				$max = $counts === [] ? 0 : Ut::integer(max($counts));
 				foreach ($bots as $row):
-					$n = (int)$row['n'];
-					$v = (int)$row['verified_count'];
+					$n = Ut::integer($row['n']);
+					$v = Ut::integer($row['verified_count']);
 					$pct = $n > 0 ? round(($v / $n) * 100) : 0;
 					$bar_width = $max > 0 ? round(($n / $max) * 100) : 0;
 				?>
@@ -2592,10 +2628,10 @@ function bb_summary(Wacko $engine): void
 	</div>
 
 	<?php
-	$breakdown = bb_result_breakdown($engine, $window['sql']);
+	$breakdown = bb_result_breakdown($engine, Ut::text($window['sql']));
 	$settings_for_breakdown = bb_read_settings($engine);
 	?>
-	<h3><?php echo $engine->_t('BbResultBreakdown');?> <small>(<?php echo $window['label']; ?>)</small></h3>
+	<h3><?php echo Ut::text($engine->_t('BbResultBreakdown'));?> <small>(<?php echo Ut::text($window['label']); ?>)</small></h3>
 	<div class="bb-breakdown-row">
 
 	<?php
@@ -2606,7 +2642,7 @@ function bb_summary(Wacko $engine): void
 			'sev-bad',
 			$breakdown['enforced'],
 			'true',
-			$window['key']
+			Ut::text($window['key'] ?? '')
 		);
 
 		echo bb_render_breakdown_box(
@@ -2616,7 +2652,7 @@ function bb_summary(Wacko $engine): void
 			'sev-warn',
 			$breakdown['monitored'],
 			'true',
-			$window['key']
+			Ut::text($window['key'] ?? '')
 		);
 
 		echo bb_render_breakdown_box(
@@ -2626,7 +2662,7 @@ function bb_summary(Wacko $engine): void
 			'sev-ok',
 			$breakdown['allowed'],
 			'false',
-			$window['key']
+			Ut::text($window['key'] ?? '')
 		);
 		?>
 
@@ -2634,18 +2670,19 @@ function bb_summary(Wacko $engine): void
 
 	<?php
 	$settings = bb_read_settings($engine);
-	if (!empty($settings['geoip']['enabled']))
+	$geoip_settings = Ut::array($settings['geoip'] ?? []);
+	if (!empty($geoip_settings['enabled']))
 	{
-		$geo = bb_geo_summary($engine, $window['sql']);
+		$geo = bb_geo_summary($engine, Ut::text($window['sql']));
 		if ($geo['countries'] || $geo['asns']):
 		?>
-		<h3><?php echo $engine->_t('BbGeoSummary');?> <small>(<?php echo $window['label']; ?>)</small></h3>
+		<h3><?php echo Ut::text($engine->_t('BbGeoSummary'));?> <small>(<?php echo Ut::text($window['label']); ?>)</small></h3>
 		<?php if ($geo['countries']): ?>
 		<table class="bb-summary formation lined">
 			<thead><tr><th><?php echo $engine->_t('BbCountry');?></th><th><?php echo $engine->_t('BbHits');?></th></tr></thead>
 			<tbody>
 			<?php foreach ($geo['countries'] as $row): ?>
-				<tr><td class="label"><?php echo Ut::html($row['country']);?></td><td><?php echo (int)$row['n'];?></td></tr>
+				<tr><td class="label"><?php echo Ut::html($row['country']);?></td><td><?php echo Ut::integer($row['n']);?></td></tr>
 			<?php endforeach; ?>
 			</tbody>
 		</table>
@@ -2655,7 +2692,7 @@ function bb_summary(Wacko $engine): void
 			<thead><tr><th><?php echo $engine->_t('BbAsn');?></th><th><?php echo $engine->_t('BbHits');?></th></tr></thead>
 			<tbody>
 			<?php foreach ($geo['asns'] as $row): ?>
-				<tr><td class="label"><?php echo Ut::html($row['asn']);?></td><td><?php echo (int)$row['n'];?></td></tr>
+				<tr><td class="label"><?php echo Ut::html($row['asn']);?></td><td><?php echo Ut::integer($row['n']);?></td></tr>
 			<?php endforeach; ?>
 			</tbody>
 		</table>
@@ -2683,21 +2720,22 @@ function bb_manage(Wacko $engine): void
 	$check_column = bb_identifier($engine, 'check');
 
 	// === Filter reads ===
-	$g_search		 = trim((string)($_GET['search']		 ?? ''));
-	$g_bot_category   = trim((string)($_GET['bot_category']   ?? ''));
-	$g_request_method = trim((string)($_GET['request_method'] ?? ''));
-	$g_blocked		= trim((string)($_GET['blocked']		?? ''));
-	$g_key			= trim((string)($_GET['status_code']	?? ''));
-	$g_ip			 = trim((string)($_GET['ip']			 ?? ''));
-	$g_user_agent	 = trim((string)($_GET['user_agent']	 ?? ''));
-	$g_request_uri	= trim((string)($_GET['request_uri']	?? ''));
-	$g_date_from	  = trim((string)($_GET['date_from']	  ?? ''));
-	$g_date_to		= trim((string)($_GET['date_to']		?? ''));
+	$g_search		 = trim(Ut::text(($_GET['search']		 ?? '')));
+	$g_bot_category   = trim(Ut::text(($_GET['bot_category']   ?? '')));
+	$g_request_method = trim(Ut::text(($_GET['request_method'] ?? '')));
+	$g_blocked		= trim(Ut::text(($_GET['blocked']		?? '')));
+	$g_key			= trim(Ut::text(($_GET['status_code']	?? '')));
+	$g_ip			 = trim(Ut::text(($_GET['ip']			 ?? '')));
+	$g_user_agent	 = trim(Ut::text(($_GET['user_agent']	 ?? '')));
+	$g_request_uri	= trim(Ut::text(($_GET['request_uri']	?? '')));
+	$g_date_from	  = trim(Ut::text(($_GET['date_from']	  ?? '')));
+	$g_date_to		= trim(Ut::text(($_GET['date_to']		?? '')));
 	$g_slow		   = !empty($_GET['slow']);
-	$g_resolved	   = $_GET['resolved'] ?? 'active';
-	$g_check		  = $_GET['check'] ?? '';
-	$g_sort		   = in_array($_GET['sort'] ?? '', ['log_id','ip','status_code','bot_category','request_time_ms'], true)
-	? $_GET['sort'] : 'log_id';
+	$g_resolved	   = Ut::text($_GET['resolved'] ?? 'active');
+	$g_check		  = Ut::text($_GET['check'] ?? '');
+	$sort_key = Ut::text($_GET['sort'] ?? '');
+	$g_sort		   = in_array($sort_key, ['log_id','ip','status_code','bot_category','request_time_ms'], true)
+	? $sort_key : 'log_id';
 	$g_dir			= (($_GET['dir'] ?? 'desc') === 'asc') ? 'ASC' : 'DESC';
 
 	// MERGED: Single view mode for both headers and body
@@ -2707,7 +2745,7 @@ function bb_manage(Wacko $engine): void
 	$window = bb_time_window($engine);
 
 	// === Build WHERE clause ===
-	$where = $window['sql'];
+	$where = Ut::text($window['sql'] ?? '');
 
 	if ($g_search !== '')
 	{
@@ -2792,11 +2830,11 @@ function bb_manage(Wacko $engine): void
 	$limit = 100;
 
 	$count = $engine->db->load_single(
-		'SELECT COUNT(log_id) AS n FROM ' . $engine->prefix . 'bad_behaviour l WHERE 1=1 ' . $where
+		'SELECT COUNT(log_id) AS n FROM ' . Ut::text($engine->prefix) . 'bad_behaviour l WHERE 1=1 ' . Ut::text($where)
 	);
 
 	// The count of the requests that the filter has chosen.
-	$count_n = $count !== null ? (int) ($count['n'] ?? 0) : 0;
+	$count_n = $count !== null ? Ut::integer(($count['n'] ?? 0)) : 0;
 
 	// Build filter_args WITHOUT the removed fields
 	$filter_args = array_filter([
@@ -2823,9 +2861,9 @@ function bb_manage(Wacko $engine): void
 	// Sanitize via allowlist (which no longer includes removed fields)
 	$filter_args = bb_clean_url_args($filter_args);
 
-	if (isset($_GET['p']) && (int)$_GET['p'] > 1)
+	if (isset($_GET['p']) && Ut::integer($_GET['p']) > 1)
 	{
-		$filter_args['p'] = (int)$_GET['p'];
+		$filter_args['p'] = Ut::integer($_GET['p']);
 	}
 
 	$pagination = $engine->pagination(
@@ -2839,17 +2877,17 @@ function bb_manage(Wacko $engine): void
 	);
 
 	// The count of every request that the library of the bad behaviour has seen.
-	$totalcount_n = $totalcount !== null ? (int) ($totalcount['n'] ?? 0) : 0;
+	$totalcount_n = $totalcount !== null ? Ut::integer(($totalcount['n'] ?? 0)) : 0;
 
 	$results = $engine->db->load_all(
 		'SELECT log_id, ip, host, date, request_method, request_uri, server_protocol, '
 		. 'http_headers, user_agent, user_agent_hash, request_entity, status_code, '
 		. 'status_message, bot_category, bot_verified, support_key, ja3, request_time_ms, '
-		. 'resolved_at, ' . $check_column . ' '
-		. 'FROM ' . $bb_table_sql . ' '
-		. 'WHERE 1=1 ' . $where
-		. 'ORDER BY ' . bb_identifier($engine, $g_sort) . ' ' . $g_dir . ', log_id DESC '
-		. $pagination['limit']
+		. 'resolved_at, ' . Ut::text($check_column) . ' '
+		. 'FROM ' . Ut::text($bb_table_sql) . ' '
+		. 'WHERE 1=1 ' . Ut::text($where)
+		. 'ORDER BY ' . Ut::text(bb_identifier($engine, $g_sort)) . ' ' . Ut::text($g_dir) . ', log_id DESC '
+		. Ut::text($pagination['limit'])
 		);
 
 	// === Sortable headers ===
@@ -2890,7 +2928,7 @@ function bb_manage(Wacko $engine): void
 	) . ':'; ?>
 </div>
 
-<?php echo bb_render_time_selector($engine, $window['key'], 'bb_manage', $filter_args); ?>
+<?php echo bb_render_time_selector($engine, Ut::text($window['key']), 'bb_manage', $filter_args); ?>
 
 <div class="bb-filter-bar">
 	<input type="search" name="search"
@@ -3061,7 +3099,7 @@ if ($g_resolved !== 'active')
 {
 	$args = $filter_args; unset($args['resolved']);
 	$active_chips[] = [
-		'label' => $engine->_t('BbChipResolved') . ': ' . $engine->_t('BbResolved' . ucfirst($g_resolved)),
+		'label' => $engine->_t('BbChipResolved') . ': ' . $engine->_t('BbResolved' . ucfirst(Ut::text($g_resolved))),
 		'link'  => $engine->href('', '', ['setting' => 'bb_manage'] + $args),
 	];
 }
@@ -3161,37 +3199,37 @@ $responses = bb_get_responses($engine);
 
 if ($results):
 	foreach ($results as $result):
-		$status_code = $responses[$result['status_code']] ?? $responses['__unknown__'];
+		$status_code = $responses[Ut::text($result['status_code'])] ?? $responses['__unknown__'];
 		$is_resolved = !empty($result['resolved_at']);
 		$is_checked  = !empty($result['check']);
 		$row_class = 'bb-row'
 			. ($is_resolved ? ' bb-resolved' : '')
 			. ($is_checked ? ' bb-checked' : '');
 
-		echo '<tr id="request-' . $result['log_id'] . '" class="' . $row_class . '">';
+		echo '<tr id="request-' . Ut::text($result['log_id']) . '" class="' . Ut::text($row_class) . '">';
 		echo '<td class="check-column">';
-		echo '<input type="checkbox" name="submit[]" value="' . $result['log_id'] . '"'
-		. ' aria-label="' . $engine->_t('BbSelectRow') . ' #' . $result['log_id'] . '"'
-		. ($g_mark_all ? ' checked' : '')
+		echo '<input type="checkbox" name="submit[]" value="' . Ut::text($result['log_id']) . '"'
+		. ' aria-label="' . Ut::text($engine->_t('BbSelectRow')) . ' #' . Ut::text($result['log_id']) . '"'
+		. (Ut::text($g_mark_all ? ' checked' : ''))
 		. '>';
 		echo '</td>';
 
-		$httpbl = bb_httpbl_lookup($engine, $result['ip']);
+		$httpbl = bb_httpbl_lookup($engine, Ut::text($result['ip']));
 
 		if (empty($result['host']))
 		{
-			$host = (string) @gethostbyaddr($result['ip']);
+			$host = (string) @gethostbyaddr(Ut::text($result['ip']));
 			$engine->db->sql_query(
 				'UPDATE ' . $engine->prefix . 'bad_behaviour SET host = ' . $engine->db->q($host) . ' '
-				. 'WHERE log_id = ' . (int) $result['log_id']
+				. 'WHERE log_id = ' . Ut::integer($result['log_id'])
 			);
 		}
 
-		$host = $result['host'];
-		if (!strcmp($host, $result['ip'])) $host = '';
+		$host = Ut::text($result['host'] ?? '');
+		if (!strcmp($host, Ut::text($result['ip']))) $host = '';
 		else $host .= '<br>';
 
-		$time_tz = $engine->sql2precisetime($result['date']);
+		$time_tz = $engine->sql2precisetime(Ut::text($result['date']));
 		$rel_time = method_exists($engine, 'sql2relativetime')
 			? $engine->sql2relativetime($result['date'])
 			: $time_tz;
@@ -3243,7 +3281,7 @@ if ($results):
 		echo '<td class="bb-ms">';
 		if (!empty($result['request_time_ms']))
 		{
-			$ms = (int)$result['request_time_ms'];
+			$ms = Ut::integer($result['request_time_ms']);
 			$bar_pct = min(100, ($ms / 1000) * 100);
 			$bar_class = $ms > 1000 ? 'bb-ms-slow' : ($ms > 500 ? 'bb-ms-warn' : 'bb-ms-ok');
 			echo '<span class="bb-ms-bar"><span class="bb-ms-fill ' . $bar_class . '" style="width: ' . $bar_pct . '%;"></span></span> ';
@@ -3255,7 +3293,7 @@ if ($results):
 			'setting' => 'bb_manage',
 			'mode'	=> 'tool_badbehaviour',
 			'_action' => $is_resolved ? 'bb_unresolve' : 'bb_resolve',
-			'id'	  => (int)$result['log_id'],
+			'id'	  => Ut::integer($result['log_id']),
 		];
 
 		$action_label = $is_resolved
@@ -3274,7 +3312,7 @@ if ($results):
 			'setting' => 'bb_manage',
 			'mode'	=> 'tool_badbehaviour',
 			'_action' => $check_action,
-			'id'	  => (int)$result['log_id'],
+			'id'	  => Ut::integer($result['log_id']),
 		]) . '" class="bb-row-check' . $check_class . '" title="'
 			. Ut::html($is_checked
 				? $engine->_t('BbRowCheckedHint')
@@ -3311,21 +3349,11 @@ function bb_whitelist(Wacko $engine): void
 {
 	$whitelists = bb_read_whitelist($engine);
 
-	// The file of the whitelist holds only the lists that the administrator
-	// has filled: the screen needs every list.
-	foreach (['ip', 'url', 'useragent'] as $list)
-	{
-		if (!isset($whitelists[$list]) || !is_array($whitelists[$list]))
-		{
-			$whitelists[$list] = [];
-		}
-	}
-
 	if ($_POST)
 	{
-		$whitelists['ip']		 = !empty($_POST['ip'])		 ? array_filter(preg_split('/\s+/m', $_POST['ip']) ?: [])		 : [];
-		$whitelists['url']		= !empty($_POST['url'])		? array_filter(preg_split('/\s+/m', $_POST['url']) ?: [])		: [];
-		$whitelists['useragent']  = !empty($_POST['useragent'])  ? array_filter(preg_split("/[\r\n]+/m", $_POST['useragent']) ?: []) : [];
+		$whitelists['ip']		 = !empty($_POST['ip'])		 ? array_values(array_filter(preg_split('/\s+/m', Ut::text($_POST['ip'])) ?: []))		 : [];
+		$whitelists['url']		= !empty($_POST['url'])		? array_values(array_filter(preg_split('/\s+/m', Ut::text($_POST['url'])) ?: []))		: [];
+		$whitelists['useragent']  = !empty($_POST['useragent'])  ? array_values(array_filter(preg_split("/[\r\n]+/m", Ut::text($_POST['useragent'])) ?: [])) : [];
 
 		// The whitelist of the wiki lives in a file of the configuration:
 		// the changes of the administrator must survive the reload of the
@@ -3381,16 +3409,32 @@ function bb_options(Wacko $engine, ?array $settings = null): void
 {
 	if ($settings === null) $settings = bb_read_settings($engine);
 
+	$log_retention		   = Ut::array($settings['log_retention'] ?? []);
+	$reverse_proxy		   = Ut::array($settings['reverse_proxy'] ?? []);
+	$bot_categories		  = Ut::array($settings['bot_categories'] ?? []);
+	$ai_crawlers			 = Ut::array($settings['ai_crawlers'] ?? []);
+	$dns_verification		= Ut::array($settings['dns_verification'] ?? []);
+	$rate_limits			 = Ut::array($settings['rate_limits'] ?? []);
+	$dynamic_ip_ranges	   = Ut::array($settings['dynamic_ip_ranges'] ?? []);
+	$on_demand_ip_refresh	= Ut::array($settings['on_demand_ip_refresh'] ?? []);
+	$httpbl				  = Ut::array($settings['httpbl'] ?? []);
+	$dnsbl				   = Ut::array($settings['dnsbl'] ?? []);
+	$challenge			   = Ut::array($settings['challenge'] ?? []);
+	$performance			 = Ut::array($settings['performance'] ?? []);
+	$geoip				   = Ut::array($settings['geoip'] ?? []);
+	$fingerprints			= Ut::array($settings['fingerprints'] ?? []);
+	$custom_rules			= Ut::array($settings['custom_rules'] ?? []);
+
 	if (!empty($_GET['bb_save_error']))
 	{
 		echo '<div id="message" class="error fade"><p><strong>'
- 	. $engine->_t('BbSettingsSaveFailed') . ':</strong> '
- 	. Ut::html(base64_decode($_GET['bb_save_error'])) . '</p></div>';
+			. $engine->_t('BbSettingsSaveFailed') . ':</strong> '
+			. Ut::html(base64_decode(Ut::text($_GET['bb_save_error']))) . '</p></div>';
 	}
 
 	// === Derived state ===
 	// Reconstruct "behind_proxy" from reverse_proxy.enabled
-	$behind_proxy = !empty($settings['reverse_proxy']['enabled'] ?? $settings['reverse_proxy'] ?? false);
+	$behind_proxy = !empty($reverse_proxy['enabled'] ?? $reverse_proxy);
 
 	// Reconstruct logging_mode from logging + verbose
 	$logging_on  = (bool)($settings['logging'] ?? true);
@@ -3653,7 +3697,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<input type="checkbox" id="bb_log_retention_enabled" name="log_retention_enabled" value="1"
-					<?php echo (!empty($settings['log_retention']['enabled']) ? ' checked' : '');?>>
+					<?php echo (!empty($log_retention['enabled']) ? ' checked' : '');?>>
 			</td>
 		</tr>
 
@@ -3665,7 +3709,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="number" size="5" min="1" max="3650" step="1"
 					   id="bb_log_retention_max_age_days" name="log_retention_max_age_days"
-					   value="<?php echo intval($settings['log_retention']['max_age_days'] ?? 7); ?>">
+					   value="<?php echo Ut::integer($log_retention['max_age_days'] ?? 7); ?>">
 			</td>
 		</tr>
 
@@ -3677,7 +3721,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="number" size="10" min="0" step="1000"
 					   id="bb_log_retention_max_rows" name="log_retention_max_rows"
-					   value="<?php echo intval($settings['log_retention']['max_rows'] ?? 0); ?>">
+					   value="<?php echo Ut::integer($log_retention['max_rows'] ?? 0); ?>">
 			</td>
 		</tr>
 
@@ -3689,7 +3733,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="number" size="8" min="0" step="100"
 					   id="bb_log_retention_probability" name="log_retention_probability_denominator"
-					   value="<?php echo intval($settings['log_retention']['probability_denominator'] ?? 1000); ?>">
+					   value="<?php echo Ut::integer($log_retention['probability_denominator'] ?? 1000); ?>">
 			</td>
 		</tr>
 
@@ -3701,7 +3745,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="number" size="8" min="0" step="60"
 					   id="bb_log_retention_min_interval" name="log_retention_min_interval_seconds"
-					   value="<?php echo intval($settings['log_retention']['min_interval_seconds'] ?? 21600); ?>">
+					   value="<?php echo Ut::integer($log_retention['min_interval_seconds'] ?? 21600); ?>">
 			</td>
 		</tr>
 
@@ -3713,7 +3757,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="number" size="8" min="0" step="60"
 					   id="bb_log_retention_lock_ttl" name="log_retention_lock_ttl"
-					   value="<?php echo intval($settings['log_retention']['lock_ttl'] ?? 600); ?>">
+					   value="<?php echo Ut::integer($log_retention['lock_ttl'] ?? 600); ?>">
 			</td>
 		</tr>
 
@@ -3749,7 +3793,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<input type="text" size="32" id="bb_reverse_proxy_header" name="reverse_proxy_header"
-					   value="<?php echo Ut::html($settings['reverse_proxy']['header'] ?? 'X-Forwarded-For'); ?>"
+					   value="<?php echo Ut::html($reverse_proxy['header'] ?? 'X-Forwarded-For'); ?>"
 					   <?php echo (!$behind_proxy ? 'disabled' : ''); ?>>
 			</td>
 		</tr>
@@ -3761,7 +3805,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<textarea cols="30" rows="6" id="bb_reverse_proxy_addresses" name="reverse_proxy_addresses"
 						  <?php echo (!$behind_proxy ? 'disabled' : ''); ?>><?php
-					echo Ut::html(implode("\n", $settings['reverse_proxy']['addresses'] ?? []));
+					echo Ut::html(implode("\n", array_map(Ut::text(...), Ut::array($reverse_proxy['addresses'] ?? []))));
 				?></textarea>
 			</td>
 		</tr>
@@ -3796,7 +3840,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			'allowed'   => $engine->_t('BbListAllowed'),
 		];
 		foreach ($list_titles as $list_key => $list_title):
-			$current = (array)($settings['bot_categories'][$list_key] ?? []);
+			$current = (array)($bot_categories[$list_key] ?? []);
 			?>
 			<tr class="hl-setting">
 				<td class="label">
@@ -3829,7 +3873,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<input type="checkbox" id="bb_block_unverified_ai" name="block_unverified_ai" value="1"
-					<?php echo (!empty($settings['ai_crawlers']['block_unverified']) ? ' checked' : '');?>>
+					<?php echo (!empty($ai_crawlers['block_unverified']) ? ' checked' : '');?>>
 			</td>
 		</tr>
 
@@ -3840,7 +3884,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<input type="checkbox" id="bb_strict_ai" name="strict_ai" value="1"
-					<?php echo (!empty($settings['ai_crawlers']['strict']) ? ' checked' : '');?>>
+					<?php echo (!empty($ai_crawlers['strict']) ? ' checked' : '');?>>
 			</td>
 		</tr>
 
@@ -3851,7 +3895,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<textarea cols="50" rows="4" id="bb_allowed_ai" name="allowed_ai_crawlers"><?php
-					echo Ut::html(implode("\n", $settings['ai_crawlers']['allowed'] ?? []));
+					echo Ut::html(implode("\n", array_map(Ut::text(...), Ut::array($ai_crawlers['allowed'] ?? []))));
 				?></textarea>
 			</td>
 		</tr>
@@ -3868,7 +3912,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<input type="checkbox" id="bb_dns_verification_enabled" name="dns_verification_enabled" value="1"
-					<?php echo (!empty($settings['dns_verification']['enabled']) ? ' checked' : '');?>>
+					<?php echo (!empty($dns_verification['enabled']) ? ' checked' : '');?>>
 			</td>
 		</tr>
 
@@ -3879,7 +3923,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="number" size="5" min="50" max="2000" step="10"
 					   id="bb_dns_verification_timeout" name="dns_verification_timeout_ms"
-					   value="<?php echo intval($settings['dns_verification']['timeout_ms'] ?? 300); ?>">
+					   value="<?php echo Ut::integer($dns_verification['timeout_ms'] ?? 300); ?>">
 			</td>
 		</tr>
 
@@ -3890,7 +3934,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="number" size="8" min="3600" step="3600"
 					   id="bb_dns_verification_positive_ttl" name="dns_verification_positive_ttl"
-					   value="<?php echo intval($settings['dns_verification']['positive_ttl'] ?? 604800); ?>">
+					   value="<?php echo Ut::integer($dns_verification['positive_ttl'] ?? 604800); ?>">
 			</td>
 		</tr>
 
@@ -3901,7 +3945,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="number" size="8" min="60" step="60"
 					   id="bb_dns_verification_negative_ttl" name="dns_verification_negative_ttl"
-					   value="<?php echo intval($settings['dns_verification']['negative_ttl'] ?? 3600); ?>">
+					   value="<?php echo Ut::integer($dns_verification['negative_ttl'] ?? 3600); ?>">
 			</td>
 		</tr>
 
@@ -3913,7 +3957,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="checkbox" id="bb_dns_verification_require_forward"
 					   name="dns_verification_require_forward_confirm" value="1"
-					<?php echo (!empty($settings['dns_verification']['require_forward_confirm']) ? ' checked' : '');?>>
+					<?php echo (!empty($dns_verification['require_forward_confirm']) ? ' checked' : '');?>>
 			</td>
 		</tr>
 
@@ -3928,7 +3972,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<input type="checkbox" id="bb_rate_limit_enabled" name="rate_limit_enabled" value="1"
-					<?php echo (!empty($settings['rate_limits']['enabled']) ? ' checked' : '');?>>
+					<?php echo (!empty($rate_limits['enabled']) ? ' checked' : '');?>>
 			</td>
 		</tr>
 <?php
@@ -3966,10 +4010,11 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			$req_def   = $cfg['req_def'];
 			$win_def   = $cfg['win_def'];
 
-			// Defensive read: if $settings['rate_limits'][$bucket] is missing
+			// Defensive read: if $rate_limits[$bucket] is missing
 			// or sparse, fall back to the hard-coded default.
-			$req_val = $settings['rate_limits'][$bucket]['requests'] ?? $req_def;
-			$win_val = $settings['rate_limits'][$bucket]['window']   ?? $win_def;
+			$rate_bucket = Ut::array($rate_limits[$bucket] ?? []);
+			$req_val = $rate_bucket['requests'] ?? $req_def;
+			$win_val = $rate_bucket['window']   ?? $win_def;
 		?>
 			<tr class="hl-setting">
 				<td class="label">
@@ -3979,7 +4024,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 					<input type="number" size="6" min="1"
 						   id="bb_rate_<?= $bucket ?>_requests"
 						   name="rate_<?= $bucket ?>_requests"
-						   value="<?= (int)$req_val ?>">
+						   value="<?= Ut::integer($req_val) ?>">
 				</td>
 			</tr>
 			<tr class="hl-setting">
@@ -3990,7 +4035,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 					<input type="number" size="6" min="1"
 						   id="bb_rate_<?= $bucket ?>_window"
 						   name="rate_<?= $bucket ?>_window"
-						   value="<?= (int)$win_val ?>">
+						   value="<?= Ut::integer($win_val) ?>">
 				</td>
 			</tr>
 		<?php endforeach; ?>
@@ -4020,7 +4065,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td class="label"><label><?php echo $engine->_t('BbHeadFloodThreshold');?></label></td>
 			<td>
 				<input type="number" size="4" min="1" name="head_flood_threshold"
-					   value="<?php echo intval($settings['head_flood_threshold'] ?? 20); ?>">
+					   value="<?php echo Ut::integer($settings['head_flood_threshold'] ?? 20); ?>">
 			</td>
 		</tr>
 
@@ -4028,7 +4073,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td class="label"><label><?php echo $engine->_t('BbHeadProbeThreshold');?></label></td>
 			<td>
 				<input type="number" size="4" min="1" name="head_probe_threshold"
-					   value="<?php echo intval($settings['head_probe_threshold'] ?? 50); ?>">
+					   value="<?php echo Ut::integer($settings['head_probe_threshold'] ?? 50); ?>">
 			</td>
 		</tr>
 
@@ -4039,7 +4084,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<textarea cols="50" rows="3" name="head_referer_exempt_paths"><?php
-					echo Ut::html(implode("\n", $settings['head_referer_exempt_paths'] ?? ['/api/', '/wp-json/', '/health', '/status']));
+					echo Ut::html(implode("\n", array_map(Ut::text(...), Ut::array($settings['head_referer_exempt_paths'] ?? ['/api/', '/wp-json/', '/health', '/status']))));
 				?></textarea>
 			</td>
 		</tr>
@@ -4064,11 +4109,11 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<textarea cols="40" rows="4" name="asset_extensions"><?php
-					echo Ut::html(implode("\n", $settings['asset_extensions'] ?? [
+					echo Ut::html(implode("\n", array_map(Ut::text(...), Ut::array($settings['asset_extensions'] ?? [
 						'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'svg',
 						'pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx',
 						'mp3', 'mp4', 'wav', 'ogg', 'webm',
-					]));
+					]))));
 				?></textarea>
 			</td>
 		</tr>
@@ -4077,7 +4122,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td class="label"><label><?php echo $engine->_t('BbAssetNoRefererThreshold');?></label></td>
 			<td>
 				<input type="number" size="4" min="1" name="asset_no_referer_threshold"
-					   value="<?php echo intval($settings['asset_no_referer_threshold'] ?? 10); ?>">
+					   value="<?php echo Ut::integer($settings['asset_no_referer_threshold'] ?? 10); ?>">
 			</td>
 		</tr>
 
@@ -4085,7 +4130,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td class="label"><label><?php echo $engine->_t('BbAssetOnlySessionThreshold');?></label></td>
 			<td>
 				<input type="number" size="4" min="1" name="asset_only_session_threshold"
-					   value="<?php echo intval($settings['asset_only_session_threshold'] ?? 20); ?>">
+					   value="<?php echo Ut::integer($settings['asset_only_session_threshold'] ?? 20); ?>">
 			</td>
 		</tr>
 
@@ -4093,7 +4138,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td class="label"><label><?php echo $engine->_t('BbAssetPatternThreshold');?></label></td>
 			<td>
 				<input type="number" size="4" min="1" name="asset_pattern_threshold"
-					   value="<?php echo intval($settings['asset_pattern_threshold'] ?? 100); ?>">
+					   value="<?php echo Ut::integer($settings['asset_pattern_threshold'] ?? 100); ?>">
 			</td>
 		</tr>
 
@@ -4109,7 +4154,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<input type="checkbox" id="bb_enable_dynamic_ip" name="enable_dynamic_ip_ranges" value="1"
-					<?php echo (!empty($settings['dynamic_ip_ranges']['enabled']) ? ' checked' : '');?>>
+					<?php echo (!empty($dynamic_ip_ranges['enabled']) ? ' checked' : '');?>>
 			</td>
 		</tr>
 
@@ -4118,7 +4163,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="number" size="8" min="3600" step="3600"
 					   id="bb_dynamic_ip_ttl" name="dynamic_ip_ranges_ttl"
-					   value="<?php echo intval($settings['dynamic_ip_ranges']['ttl'] ?? 86400); ?>">
+					   value="<?php echo Ut::integer($dynamic_ip_ranges['ttl'] ?? 86400); ?>">
 			</td>
 		</tr>
 
@@ -4128,7 +4173,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<textarea cols="30" rows="4" id="bb_dynamic_ip_feeds" name="dynamic_ip_ranges_feeds"><?php
-					echo Ut::html(implode("\n", $settings['dynamic_ip_ranges']['feeds'] ?? ['aws', 'cloudflare', 'fastly', 'gcp']));
+					echo Ut::html(implode("\n", array_map(Ut::text(...), Ut::array($dynamic_ip_ranges['feeds'] ?? ['aws', 'cloudflare', 'fastly', 'gcp']))));
 				?></textarea>
 			</td>
 		</tr>
@@ -4145,7 +4190,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<input type="checkbox" id="bb_on_demand_enabled" name="on_demand_ip_refresh_enabled" value="1"
-					<?php echo (!empty($settings['on_demand_ip_refresh']['enabled']) ? ' checked' : '');?>>
+					<?php echo (!empty($on_demand_ip_refresh['enabled']) ? ' checked' : '');?>>
 			</td>
 		</tr>
 
@@ -4155,7 +4200,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<?php
-				$checked_providers = (array)($settings['on_demand_ip_refresh']['cloud_providers'] ?? []);
+				$checked_providers = (array)($on_demand_ip_refresh['cloud_providers'] ?? []);
 				// Default is empty array = "all four" — so we show none checked by default
 				foreach (['aws' => 'BbCloudProviderAws', 'cloudflare' => 'BbCloudProviderCloudflare',
 						  'fastly' => 'BbCloudProviderFastly', 'gcp' => 'BbCloudProviderGcp'] as $prov => $label_key): ?>
@@ -4176,7 +4221,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<textarea cols="40" rows="3" name="on_demand_ip_refresh_bot_ids" placeholder="<?php echo Ut::html($engine->_t('BbOnDemandBotIdsPlaceholder')); ?>"><?php
-					echo Ut::html(implode("\n", (array)($settings['on_demand_ip_refresh']['bot_ids'] ?? [])));
+					echo Ut::html(implode("\n", array_map(Ut::text(...), Ut::array($on_demand_ip_refresh['bot_ids'] ?? []))));
 				?></textarea>
 			</td>
 		</tr>
@@ -4186,7 +4231,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="number" size="8" min="1"
 					   id="bb_on_demand_probability" name="on_demand_ip_refresh_probability_denominator"
-					   value="<?php echo intval($settings['on_demand_ip_refresh']['probability_denominator'] ?? 1000); ?>">
+					   value="<?php echo Ut::integer($on_demand_ip_refresh['probability_denominator'] ?? 1000); ?>">
 			</td>
 		</tr>
 
@@ -4195,7 +4240,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="number" size="8" min="0" step="60"
 					   id="bb_on_demand_min_age" name="on_demand_ip_refresh_min_age_seconds"
-					   value="<?php echo intval($settings['on_demand_ip_refresh']['min_age_seconds'] ?? 21600); ?>">
+					   value="<?php echo Ut::integer($on_demand_ip_refresh['min_age_seconds'] ?? 21600); ?>">
 			</td>
 		</tr>
 
@@ -4204,7 +4249,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="number" size="8" min="0" step="60"
 					   id="bb_on_demand_lock_ttl" name="on_demand_ip_refresh_lock_ttl"
-					   value="<?php echo intval($settings['on_demand_ip_refresh']['lock_ttl'] ?? 600); ?>">
+					   value="<?php echo Ut::integer($on_demand_ip_refresh['lock_ttl'] ?? 600); ?>">
 			</td>
 		</tr>
 
@@ -4213,7 +4258,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="number" size="8" min="3600" step="3600"
 					   id="bb_on_demand_cache_ttl" name="on_demand_ip_refresh_cache_ttl"
-					   value="<?php echo intval($settings['on_demand_ip_refresh']['cache_ttl'] ?? 604800); ?>">
+					   value="<?php echo Ut::integer($on_demand_ip_refresh['cache_ttl'] ?? 604800); ?>">
 			</td>
 		</tr>
 
@@ -4222,7 +4267,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="number" size="4" min="0.1" step="0.1"
 					   id="bb_on_demand_feed_timeout" name="on_demand_ip_refresh_feed_timeout_seconds"
-					   value="<?php echo Ut::html($settings['on_demand_ip_refresh']['feed_timeout_seconds'] ?? 5); ?>">
+					   value="<?php echo Ut::html($on_demand_ip_refresh['feed_timeout_seconds'] ?? 5); ?>">
 			</td>
 		</tr>
 
@@ -4241,7 +4286,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td class="label"><label for="bb_httpbl_key"><?php echo $engine->_t('BbHttpblKey');?></label></td>
 			<td>
 				<input type="text" size="12" maxlength="12" id="bb_httpbl_key" name="httpbl_key"
-					   value="<?php echo Ut::html($settings['httpbl']['key'] ?? ''); ?>">
+					   value="<?php echo Ut::html($httpbl['key'] ?? ''); ?>">
 			</td>
 		</tr>
 
@@ -4250,7 +4295,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="number" size="3" min="0" max="255"
 					   id="bb_httpbl_threat" name="httpbl_threat"
-					   value="<?php echo intval($settings['httpbl']['threat'] ?? 25); ?>">
+					   value="<?php echo Ut::integer($httpbl['threat'] ?? 25); ?>">
 			</td>
 		</tr>
 
@@ -4259,7 +4304,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="number" size="3" min="0"
 					   id="bb_httpbl_maxage" name="httpbl_maxage"
-					   value="<?php echo intval($settings['httpbl']['maxage'] ?? 30); ?>">
+					   value="<?php echo Ut::integer($httpbl['maxage'] ?? 30); ?>">
 			</td>
 		</tr>
 
@@ -4272,7 +4317,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td class="label"><label for="bb_dnsbl_enabled"><strong><?php echo $engine->_t('BbDnsblEnabled');?></strong></label></td>
 			<td>
 				<input type="checkbox" id="bb_dnsbl_enabled" name="dnsbl_enabled" value="1"
-					<?php echo (!empty($settings['dnsbl']['enabled']) ? ' checked' : '');?>>
+					<?php echo (!empty($dnsbl['enabled']) ? ' checked' : '');?>>
 			</td>
 		</tr>
 
@@ -4283,7 +4328,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<textarea cols="50" rows="4" id="bb_dnsbl_lists" name="dnsbl_lists"><?php
-					echo Ut::html(implode("\n", $settings['dnsbl']['lists'] ?? []));
+					echo Ut::html(implode("\n", array_map(Ut::text(...), Ut::array($dnsbl['lists'] ?? []))));
 				?></textarea>
 			</td>
 		</tr>
@@ -4297,7 +4342,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td class="label"><label for="bb_challenge_enabled"><strong><?php echo $engine->_t('BbChallengeEnabled');?></strong></label></td>
 			<td>
 				<input type="checkbox" id="bb_challenge_enabled" name="challenge_enabled" value="1"
-					<?php echo (!empty($settings['challenge']['enabled']) ? ' checked' : '');?>>
+					<?php echo (!empty($challenge['enabled']) ? ' checked' : '');?>>
 			</td>
 		</tr>
 
@@ -4311,7 +4356,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 						'recaptcha' => $engine->_t('BbChallengeProviderRecaptcha'),
 						'turnstile' => $engine->_t('BbChallengeProviderTurnstile'),
 					] as $val => $label): ?>
-						<option value="<?php echo $val; ?>"<?php echo (($settings['challenge']['provider'] ?? 'builtin') === $val ? ' selected' : '');?>>
+						<option value="<?php echo $val; ?>"<?php echo (($challenge['provider'] ?? 'builtin') === $val ? ' selected' : '');?>>
 							<?php echo $label; ?>
 						</option>
 					<?php endforeach; ?>
@@ -4323,7 +4368,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td class="label"><label for="bb_challenge_site_key"><?php echo $engine->_t('BbChallengeSiteKey');?></label></td>
 			<td>
 				<input type="text" size="40" id="bb_challenge_site_key" name="challenge_site_key"
-					   value="<?php echo Ut::html($settings['challenge']['site_key'] ?? ''); ?>">
+					   value="<?php echo Ut::html($challenge['site_key'] ?? ''); ?>">
 			</td>
 		</tr>
 
@@ -4331,7 +4376,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td class="label"><label for="bb_challenge_secret_key"><?php echo $engine->_t('BbChallengeSecretKey');?></label></td>
 			<td>
 				<input type="text" size="40" id="bb_challenge_secret_key" name="challenge_secret_key"
-					   value="<?php echo Ut::html($settings['challenge']['secret_key'] ?? ''); ?>">
+					   value="<?php echo Ut::html($challenge['secret_key'] ?? ''); ?>">
 			</td>
 		</tr>
 
@@ -4340,7 +4385,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td>
 				<input type="number" size="4" min="0" max="1" step="0.1"
 					   id="bb_recaptcha_min_score" name="recaptcha_min_score"
-					   value="<?php echo Ut::html($settings['challenge']['recaptcha_min_score'] ?? 0.5); ?>">
+					   value="<?php echo Ut::html($challenge['recaptcha_min_score'] ?? 0.5); ?>">
 			</td>
 		</tr>
 
@@ -4355,7 +4400,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<textarea cols="50" rows="3" id="bb_skip_extensions" name="skip_static_extensions"><?php
-					echo Ut::html(implode("\n", $settings['performance']['skip_extensions'] ?? []));
+					echo Ut::html(implode("\n", array_map(Ut::text(...), Ut::array($performance['skip_extensions'] ?? []))));
 				?></textarea>
 			</td>
 		</tr>
@@ -4366,7 +4411,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<textarea cols="50" rows="3" id="bb_skip_paths" name="skip_static_paths"><?php
-					echo Ut::html(implode("\n", $settings['performance']['skip_paths'] ?? []));
+					echo Ut::html(implode("\n", array_map(Ut::text(...), Ut::array($performance['skip_paths'] ?? []))));
 				?></textarea>
 			</td>
 		</tr>
@@ -4378,7 +4423,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			</td>
 			<td>
 				<textarea cols="60" rows="4" id="bb_body_scan_skip" name="body_scan_skip_fields"><?php
-					echo Ut::html(implode("\n", $settings['body_scan_skip_fields'] ?? []));
+					echo Ut::html(implode("\n", array_map(Ut::text(...), Ut::array($settings['body_scan_skip_fields'] ?? []))));
 				?></textarea>
 			</td>
 		</tr>
@@ -4392,7 +4437,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td class="label"><label for="bb_geoip_enabled"><strong><?php echo $engine->_t('BbGeoipEnabled');?></strong></label></td>
 			<td>
 				<input type="checkbox" id="bb_geoip_enabled" name="geoip_enabled" value="1"
-					<?php echo (!empty($settings['geoip']['enabled']) ? ' checked' : '');?>>
+					<?php echo (!empty($geoip['enabled']) ? ' checked' : '');?>>
 			</td>
 		</tr>
 
@@ -4400,7 +4445,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td class="label"><label for="bb_geoip_path"><?php echo $engine->_t('BbGeoipDbPath');?></label></td>
 			<td>
 				<input type="text" size="60" id="bb_geoip_path" name="geoip_database_path"
-					   value="<?php echo Ut::html($settings['geoip']['database_path'] ?? ''); ?>">
+					   value="<?php echo Ut::html($geoip['database_path'] ?? ''); ?>">
 			</td>
 		</tr>
 
@@ -4408,7 +4453,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td class="label"><label for="bb_blocked_countries"><?php echo $engine->_t('BbBlockedCountries');?></label></td>
 			<td>
 				<textarea cols="30" rows="3" id="bb_blocked_countries" name="blocked_countries"><?php
-					echo Ut::html(implode("\n", $settings['geoip']['blocked_countries'] ?? []));
+					echo Ut::html(implode("\n", array_map(Ut::text(...), Ut::array($geoip['blocked_countries'] ?? []))));
 				?></textarea>
 			</td>
 		</tr>
@@ -4417,7 +4462,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 			<td class="label"><label for="bb_blocked_asns"><?php echo $engine->_t('BbBlockedAsns');?></label></td>
 			<td>
 				<textarea cols="30" rows="3" id="bb_blocked_asns" name="blocked_asns"><?php
-					echo Ut::html(implode("\n", $settings['geoip']['blocked_asns'] ?? []));
+					echo Ut::html(implode("\n", array_map(Ut::text(...), Ut::array($geoip['blocked_asns'] ?? []))));
 				?></textarea>
 			</td>
 		</tr>
@@ -4450,7 +4495,7 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 				</td>
 				<td>
 					<textarea cols="50" rows="3" name="<?php echo $fp['post']; ?>"><?php
-						echo Ut::html(implode("\n", $settings['fingerprints'][$def_key] ?? []));
+						echo Ut::html(implode("\n", array_map(Ut::text(...), Ut::array($fingerprints[$def_key] ?? []))));
 					?></textarea>
 				</td>
 			</tr>
@@ -4470,9 +4515,10 @@ echo '<input type="hidden" name="mode" value="tool_badbehaviour">';
 				<textarea cols="60" rows="8" id="bb_custom_rules" name="custom_rules"
 						  placeholder='{"type":"ua_regex","value":"/Googlebot/i","action":"log","id":"audit_googlebot"}'><?php
 					$rendered = [];
-					foreach (($settings['custom_rules'] ?? []) as $rule)
+					foreach ($custom_rules as $rule)
 					{
-						$rendered[] = json_encode($rule, JSON_UNESCAPED_SLASHES);
+						$rule = Ut::array($rule);
+						$rendered[] = Ut::text(json_encode($rule, JSON_UNESCAPED_SLASHES));
 					}
 					echo Ut::html(implode("\n", $rendered));
 				?></textarea>

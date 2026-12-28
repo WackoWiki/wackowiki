@@ -13,7 +13,7 @@ if (!defined('IN_WACKO'))
 
 if ($this->get_user() && $this->page)
 {
-	$page_id = $this->page['page_id'];
+	$page_id = Ut::integer($this->page['page_id'] ?? 0);
 	$user_id = $this->get_user_id();
 
 	if ($this->is_watched)

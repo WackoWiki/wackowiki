@@ -39,17 +39,17 @@ if ($action === 'set_permissions')
 				'SELECT u.user_id, u.user_name, u.email, u.email_confirm, u.enabled, s.user_lang ' .
 				'FROM ' . $prefix . 'user u ' .
 					'LEFT JOIN ' . $prefix . 'user_setting s ON (u.user_id = s.user_id) ' .
-				'WHERE u.user_id = ' . (int) $user_id . ' ' .
+				'WHERE u.user_id = ' . Ut::integer($user_id) . ' ' .
 				'LIMIT 1');
 		}
 		else
 		{
-			$new_owner = $this->load_user('', $user_id) ?? [];
+			$new_owner = $this->load_user('', Ut::integer($user_id)) ?? [];
 		}
 
 		if (!$new_owner)
 		{
-			$this->set_message(Ut::perc_replace($this->_t('AclNoNewOwner'), '<code>' . $user_id . '</code>'), 'error');
+			$this->set_message(Ut::perc_replace($this->_t('AclNoNewOwner'), '<code>' . Ut::text($user_id) . '</code>'), 'error');
 			$this->reload_me();
 		}
 		else
@@ -72,23 +72,23 @@ if ($action === 'set_permissions')
 
 	$user_id = $this->get_user_id();
 
-	$update_page_acls = function ($page) use (&$new_owner, $prefix, $upload_allowed)
+	$update_page_acls = function (array $page) use (&$new_owner, $prefix, $upload_allowed)
 	{
 		$page_id = $page['page_id'];
 
 		// store lists
-		$this->save_acl($page_id, 'read',		$_POST['read_acl']);
-		$this->save_acl($page_id, 'write',		$_POST['write_acl']);
-		$this->save_acl($page_id, 'comment',	$_POST['comment_acl']);
-		$this->save_acl($page_id, 'create',		$_POST['create_acl']);
+		$this->save_acl(Ut::integer($page_id), 'read',		Ut::text($_POST['read_acl']));
+		$this->save_acl(Ut::integer($page_id), 'write',		Ut::text($_POST['write_acl']));
+		$this->save_acl(Ut::integer($page_id), 'comment',	Ut::text($_POST['comment_acl']));
+		$this->save_acl(Ut::integer($page_id), 'create',		Ut::text($_POST['create_acl']));
 
 		if ($upload_allowed)
 		{
-			$this->save_acl($page_id, 'upload', $_POST['upload_acl']);
+			$this->save_acl(Ut::integer($page_id), 'upload', Ut::text($_POST['upload_acl']));
 		}
 
 		// log event
-		$this->log(2, Ut::perc_replace($this->_t('LogAclUpdated', SYSTEM_LANG), $page['tag'] . ' ' . $page['title']));
+		$this->log(2, Ut::perc_replace($this->_t('LogAclUpdated', SYSTEM_LANG), Ut::text($page['tag']) . ' ' . Ut::text($page['title'])));
 
 		// Change permissions for all comments on this page
 		// TODO: need to rethink/redo
@@ -100,11 +100,11 @@ if ($action === 'set_permissions')
 		$comments = $this->db->load_all(
 			'SELECT page_id ' .
 			'FROM ' . $prefix . 'page ' .
-			'WHERE comment_on_id = ' . (int) $page_id);
+			'WHERE comment_on_id = ' . Ut::integer($page_id));
 
 		foreach ($comments as $comment)
 		{
-			$this->save_acl($comment['page_id'], 'read', $_POST['read_acl']);
+			$this->save_acl(Ut::integer($comment['page_id']), 'read', Ut::text($_POST['read_acl']));
 
 			// change owner?
 			// TODO: set optional new owner but only if the comment belongs to selected old user
@@ -117,18 +117,18 @@ if ($action === 'set_permissions')
 
 		// change owner?
 		if ($new_owner
-			&& ($new_owner_id = (int) $new_owner['user_id']) != ($old_owner_id = (int) $page['owner_id']))
+			&& ($new_owner_id = Ut::integer($new_owner['user_id'])) != ($old_owner_id = Ut::integer($page['owner_id'])))
 		{
 			// The core changes the owner of the page and counts the pages of
 			// the old owner and of the new owner again.
-			$this->set_page_owner((int) $page_id, (int) $new_owner_id);
+			$this->set_page_owner(Ut::integer($page_id), Ut::integer($new_owner_id));
 
-			$new_owner['owned_page'] .= $this->href('', $page['tag'], null, false, '', true, true) . "\n";
+			$new_owner['owned_page'] = Ut::text($new_owner['owned_page']) . $this->href('', Ut::nullable_text($page['tag']), null, false, '', true, true) . "\n";
 
 			// log event
 			$this->log(2, Ut::perc_replace(
 				$this->_t('LogOwnershipChanged', SYSTEM_LANG),
-				$page['tag'] . ' ' . $page['title'],
+				Ut::text($page['tag']) . ' ' . Ut::text($page['title']),
 				$new_owner['user_name']));
 		}
 	};
@@ -167,7 +167,7 @@ if ($action === 'set_permissions')
 			$this->notify_new_owner($new_owner);
 		}
 
-		$message .= Ut::perc_replace($this->_t('AclGaveOwnership'), '<code>' . $new_owner['user_name'] . '</code>');
+		$message .= Ut::perc_replace($this->_t('AclGaveOwnership'), '<code>' . Ut::text($new_owner['user_name']) . '</code>');
 	}
 
 	// purge SQL queries cache
@@ -177,7 +177,7 @@ if ($action === 'set_permissions')
 	$this->show_must_go_on();
 }
 
-$page_id = $this->page['page_id'];
+$page_id = Ut::integer($this->page['page_id'] ?? 0);
 
 // load acls
 $read_acl		= $this->load_acl($page_id, 'read',		true, false);

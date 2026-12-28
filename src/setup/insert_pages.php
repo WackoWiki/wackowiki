@@ -10,13 +10,36 @@
  */
 function insert_pages(array $insert, array $config): void
 {
+	$language = Ut::text($config['language'] ?? '');
+	$admin_name = Ut::text($config['admin_name'] ?? '');
+	$users_page = Ut::text($config['users_page'] ?? '');
+	$tools_page = Ut::text($config['tools_page'] ?? '');
+	$root_page = Ut::text($config['root_page'] ?? '');
+	$is_update = Ut::flag($config['is_update'] ?? false);
+	$page_names = [
+		'category_page'		=> Ut::text($config['category_page'] ?? ''),
+		'groups_page'			=> Ut::text($config['groups_page'] ?? ''),
+		'users_page'			=> $users_page,
+		'registration_page'	=> Ut::text($config['registration_page'] ?? ''),
+		'password_page'		=> Ut::text($config['password_page'] ?? ''),
+		'search_page'			=> Ut::text($config['search_page'] ?? ''),
+		'login_page'			=> Ut::text($config['login_page'] ?? ''),
+		'account_page'			=> Ut::text($config['account_page'] ?? ''),
+		'changes_page'			=> Ut::text($config['changes_page'] ?? ''),
+		'comments_page'		=> Ut::text($config['comments_page'] ?? ''),
+		'whatsnew_page'		=> Ut::text($config['whatsnew_page'] ?? ''),
+		'index_page'			=> Ut::text($config['index_page'] ?? ''),
+		'random_page'			=> Ut::text($config['random_page'] ?? ''),
+	];
+	$critical_pages = [];
+
 	// insert these pages only for default language
-	if ($config['language'] == $insert['lang'])
+	if ($language == $insert['lang'])
 	{
-		if (!$config['is_update'])
+		if (!$is_update)
 		{
 			$home_page_body		= $insert['home_page_body'] . "\n\n";
-			$admin_page_body	= '((user:' . $config['admin_name'] . ' ' . $config['admin_name'] . '))' . "\n\n" .
+			$admin_page_body	= '((user:' . $admin_name . ' ' . $admin_name . '))' . "\n\n" .
 			#	'{{tree}}'	.
 			"\n\n";
 			$admin_tools_body	= '' . "\n\n" .
@@ -24,47 +47,47 @@ function insert_pages(array $insert, array $config): void
 				'{{admincache}}'	. "\n\n" .
 				'{{admin_recovery}}' . "\n\n" .
 				'%%' . "\n\n";
-			$admin_page			= $config['users_page'] . '/' . $config['admin_name'];
-			$admin_tools		= $config['users_page'] . '/' . $config['admin_name'] . '/' . $config['tools_page'];
+			$admin_page			= $users_page . '/' . $admin_name;
+			$admin_tools		= $users_page . '/' . $admin_name . '/' . $tools_page;
 
 			$critical_pages = [
-				$config['root_page']		=> [$insert['root_page'],			$home_page_body,		true, false, null, 0],
-				$admin_page					=> [$config['admin_name'],			$admin_page_body,		true, false, null, 0],
+				$root_page				=> [$insert['root_page'],			$home_page_body,		true, 0, null, 0],
+				$admin_page				=> [$admin_name,				$admin_page_body,		true, 0, null, 0],
 				$admin_tools				=> [$insert['tools_page'],			$admin_tools_body,		true, SET_MENU_ADMIN, [$insert['tools_page_bm'], 4], 0],
 			];
 		}
 
 		$pages = [
-			$config['category_page']		=> [$insert['category_page'],		'{{category}}',			false, false],
-			$config['groups_page']			=> [$insert['groups_page'],			'{{groups}}',			false, false],
-			$config['users_page']			=> [$insert['users_page'],			'{{users}}',			false, false],
+			$page_names['category_page']		=> [$insert['category_page'],		'{{category}}',			false, 0, null, 1],
+			$page_names['groups_page']			=> [$insert['groups_page'],			'{{groups}}',			false, 0, null, 1],
+			$page_names['users_page']			=> [$insert['users_page'],			'{{users}}',			false, 0, null, 1],
 
-			# $config['help_page']			=> [$insert['help_page'],			'',						false, false],
-			# $config['terms_page']			=> [$insert['terms_page'],			'',						false, false],
-			# $config['privacy_page']		=> [$insert['privacy_page'],		'',						false, false],
+			# $page_names['help_page']			=> [$insert['help_page'],			'',						false, 0, null, 1],
+			# $page_names['terms_page']			=> [$insert['terms_page'],			'',						false, 0, null, 1],
+			# $page_names['privacy_page']		=> [$insert['privacy_page'],		'',						false, 0, null, 1],
 
-			$config['registration_page']	=> [$insert['registration_page'],	'{{registration}}',		false, false],
-			$config['password_page']		=> [$insert['password_page'],		'{{changepassword}}',	false, false],
-			$config['search_page']			=> [$insert['search_page'],			'{{search}}',			false, false],
-			$config['login_page']			=> [$insert['login_page'],			'{{login}}',			false, false],
-			$config['account_page']			=> [$insert['account_page'],		'{{usersettings}}',		false, false],
+			$page_names['registration_page']	=> [$insert['registration_page'],	'{{registration}}',		false, 0, null, 1],
+			$page_names['password_page']		=> [$insert['password_page'],		'{{changepassword}}',	false, 0, null, 1],
+			$page_names['search_page']			=> [$insert['search_page'],			'{{search}}',			false, 0, null, 1],
+			$page_names['login_page']			=> [$insert['login_page'],			'{{login}}',			false, 0, null, 1],
+			$page_names['account_page']			=> [$insert['account_page'],		'{{usersettings}}',		false, 0, null, 1],
 
-			$config['changes_page']			=> [$insert['changes_page'],		'{{changes}}',			false, false],
-			$config['comments_page']		=> [$insert['comments_page'],		'{{commented}}',		false, false],
-			$config['whatsnew_page']		=> [$insert['whatsnew_page'],		'{{whatsnew}}',			false, SET_MENU, [$insert['whatsnew_page_bm'], 1]],
-			$config['index_page']			=> [$insert['index_page'],			'{{pageindex}}',		false, SET_MENU, [$insert['index_page_bm'], 2]],
-			$config['random_page']			=> [$insert['random_page'],			'{{randompage}}',		false, SET_MENU, [$insert['random_page_bm'], 3]],
+			$page_names['changes_page']			=> [$insert['changes_page'],		'{{changes}}',			false, 0, null, 1],
+			$page_names['comments_page']		=> [$insert['comments_page'],		'{{commented}}',		false, 0, null, 1],
+			$page_names['whatsnew_page']		=> [$insert['whatsnew_page'],		'{{whatsnew}}',			false, SET_MENU, [$insert['whatsnew_page_bm'], 1], 1],
+			$page_names['index_page']			=> [$insert['index_page'],			'{{pageindex}}',		false, SET_MENU, [$insert['index_page_bm'], 2], 1],
+			$page_names['random_page']			=> [$insert['random_page'],			'{{randompage}}',		false, SET_MENU, [$insert['random_page_bm'], 3], 1],
 		];
 	}
 	else
 	{
 		// set only bookmarks
 		$pages = [
-			# $config['changes_page']		=> ['',		'',		false, SET_MENU_ONLY, [$insert['changes_page_bm'], 1]],
-			# $config['comments_page']		=> ['',		'',		false, SET_MENU_ONLY, [$insert['comments_page_bm'], 1]],
-			$config['whatsnew_page']		=> ['',		'',		false, SET_MENU_ONLY, [$insert['whatsnew_page_bm'], 1]],
-			$config['index_page']			=> ['',		'',		false, SET_MENU_ONLY, [$insert['index_page_bm'], 2]],
-			$config['random_page']			=> ['',		'',		false, SET_MENU_ONLY, [$insert['random_page_bm'], 3]],
+			# $page_names['changes_page']		=> ['',		'',		false, SET_MENU_ONLY, [$insert['changes_page_bm'], 1], 1],
+			# $page_names['comments_page']		=> ['',		'',		false, SET_MENU_ONLY, [$insert['comments_page_bm'], 1], 1],
+			$page_names['whatsnew_page']		=> ['',		'',		false, SET_MENU_ONLY, [$insert['whatsnew_page_bm'], 1], 1],
+			$page_names['index_page']			=> ['',		'',		false, SET_MENU_ONLY, [$insert['index_page_bm'], 2], 1],
+			$page_names['random_page']			=> ['',		'',		false, SET_MENU_ONLY, [$insert['random_page_bm'], 3], 1],
 		];
 	}
 
@@ -87,31 +110,31 @@ function insert_pages(array $insert, array $config): void
 /**
  * The page of the installer, its rights and its entries of the menu.
  *
- * @param string				$tag		The name of the page.
- * @param array<int, mixed>	$page		The texts and the flags of the page.
- * @param string				$lang	The language of the page.
+ * @param string	$tag		The name of the page.
+ * @param array{0: string, 1: string, 2: bool, 3: int, 4: ?array{0: string, 1: int}, 5: int}	$page		The texts and the flags of the page.
+ * @param string	$lang	The language of the page.
  * @param array<string, mixed>	$config	The configuration of the installer.
  */
 function insert_page(string $tag, array $page, string $lang, array $config): void
 {
 	global $config_global, $dblink_global;
 
-	$title			= (string) $page[0];
-	$body			= (string) $page[1];
-	$critical		= (bool) ($page[2] ?? false);
-	$set_menu		= (int) $page[3];
-	$menu_title		= (string) ($page[4][0] ?? '');
-	$menu_position	= (int) ($page[4][1] ?? 0);
-	$noindex		= (int) ($page[5] ?? 1); // it won't accept null
+	$title			= $page[0];
+	$body			= $page[1];
+	$critical		= $page[2];
+	$set_menu		= $page[3];
+	$menu_title		= $page[4][0] ?? '';
+	$menu_position	= $page[4][1] ?? 0;
+	$noindex		= $page[5];
 
 	$public_pages	= [
-		$config['login_page'],
-		$config['password_page'],
-		$config['registration_page']
+		Ut::text($config['login_page'] ?? ''),
+		Ut::text($config['password_page'] ?? ''),
+		Ut::text($config['registration_page'] ?? ''),
 	];
 
 	$admin_pages	= [
-		(string) $config['users_page'] . '/' . (string) $config['admin_name'] . '/' . 'Tools'
+		Ut::text($config['users_page'] ?? '') . '/' . Ut::text($config['admin_name'] ?? '') . '/' . 'Tools'
 	];
 
 	// set rights
@@ -119,7 +142,7 @@ function insert_page(string $tag, array $page, string $lang, array $config): voi
 	{
 		in_array($tag, $public_pages)	=> '*',
 		in_array($tag, $admin_pages)	=> 'Admins',
-		default							=> (string) $config['default_read_acl']
+		default							=> Ut::text($config['default_read_acl'] ?? '')
 	};
 
 	$write_rights	= 'Admins';
@@ -136,9 +159,11 @@ function insert_page(string $tag, array $page, string $lang, array $config): voi
 		return;
 	}
 
-	$prefix				= (string) $config_global['table_prefix'];
+	$global_config		= Ut::array($config_global);
+	$prefix				= Ut::text($global_config['table_prefix'] ?? '');
+	$db_driver			= Ut::text($global_config['db_driver'] ?? '');
 	$q_owner_id			= "SELECT user_id FROM " . $prefix . "user WHERE user_name = 'System' LIMIT 1";
-	$q_admin_id			= "SELECT user_id FROM " . $prefix . "user WHERE user_name = '" . _q((string) $config['admin_name']) . "' LIMIT 1";
+	$q_admin_id			= "SELECT user_id FROM " . $prefix . "user WHERE user_name = '" . _q(Ut::text($config['admin_name'] ?? '')) . "' LIMIT 1";
 	$q_page_id			= "SELECT page_id FROM " . $prefix . "page WHERE tag = '" . _q($tag) . "' LIMIT 1";
 	$page_select		= $q_page_id;
 
@@ -215,7 +240,7 @@ function insert_page(string $tag, array $page, string $lang, array $config): voi
 				'" . _q($menu_title) . "',
 				'" . (int) $menu_position . "'
 			)" .
-			(in_array($config_global['db_driver'], ['sqlite', 'sqlite_pdo', 'pgsql'], true)
+			(in_array($db_driver, ['sqlite', 'sqlite_pdo', 'pgsql'], true)
 				? "ON CONFLICT(user_id, page_id, menu_lang) DO UPDATE SET
 					menu_title = excluded.menu_title;"
 				: "ON DUPLICATE KEY UPDATE
@@ -243,7 +268,7 @@ function insert_page(string $tag, array $page, string $lang, array $config): voi
 			'" . _q($menu_title) . "',
 			'" . (int) $menu_position . "'
 		)" .
-		(in_array($config_global['db_driver'], ['sqlite', 'sqlite_pdo', 'pgsql'], true)
+		(in_array($db_driver, ['sqlite', 'sqlite_pdo', 'pgsql'], true)
 			? "ON CONFLICT(user_id, page_id, menu_lang) DO UPDATE SET
 				menu_title = excluded.menu_title;"
 			: "ON DUPLICATE KEY UPDATE
@@ -258,7 +283,7 @@ function insert_page(string $tag, array $page, string $lang, array $config): voi
 	// PATCH: helper closure that re-resolves page_id for menu inserts.
 	// Mirrors the existing $add_page / $page_exists check style below
 	// (no try/catch — keeps parity with the legacy installer).
-	$menu_guard	= function (string $query) use ($prefix, $page_select, $config_global, $dblink_global): bool
+	$menu_guard	= function (string $query) use ($prefix, $page_select, $db_driver, $dblink_global): bool
 	{
 		// Only guard INSERTs into the menu table.
 		if (stripos($query, 'INSERT INTO ' . $prefix . 'menu') !== 0)
@@ -266,14 +291,24 @@ function insert_page(string $tag, array $page, string $lang, array $config): voi
 			return true;
 		}
 
-		switch ($config_global['db_driver'])
+		switch ($db_driver)
 		{
 			case 'mysqli':
+				if (!$dblink_global instanceof mysqli)
+				{
+					throw new RuntimeException('The MySQLi connection of the installer is not available.');
+				}
+
 				$result = mysqli_query($dblink_global, $page_select);
 
 				return ($result instanceof mysqli_result && mysqli_num_rows($result) > 0);
 
 			case 'sqlite':
+				if (!$dblink_global instanceof SQLite3)
+				{
+					throw new RuntimeException('The SQLite connection of the installer is not available.');
+				}
+
 				$result	= $dblink_global->query($page_select);
 				$rows	= [];
 
@@ -288,14 +323,24 @@ function insert_page(string $tag, array $page, string $lang, array $config): voi
 				return (count($rows) > 0);
 
 			default: // PDO (mysql_pdo, sqlite_pdo)
+				if (!$dblink_global instanceof PDO)
+				{
+					throw new RuntimeException('The PDO connection of the installer is not available.');
+				}
+
 				$result = @$dblink_global->query($page_select);
 				return ($result && $result->fetchColumn() > 0);
 		}
 	};
 
-	switch ($config_global['db_driver'])
+	switch ($db_driver)
 	{
 		case 'mysqli':
+			if (!$dblink_global instanceof mysqli)
+			{
+				throw new RuntimeException('The MySQLi connection of the installer is not available.');
+			}
+
 			$add_page = false;
 
 			$result = mysqli_query($dblink_global, $page_select);
@@ -335,6 +380,11 @@ function insert_page(string $tag, array $page, string $lang, array $config): voi
 			break;
 
 		case 'sqlite':
+			if (!$dblink_global instanceof SQLite3)
+			{
+				throw new RuntimeException('The SQLite connection of the installer is not available.');
+			}
+
 			$add_page = false;
 
 			if ($result = $dblink_global->query($page_select))
@@ -377,6 +427,11 @@ function insert_page(string $tag, array $page, string $lang, array $config): voi
 			break;
 
 		default:
+			if (!$dblink_global instanceof PDO)
+			{
+				throw new RuntimeException('The PDO connection of the installer is not available.');
+			}
+
 			$page_exists = false;
 
 			if ($result = @$dblink_global->query($page_select))
@@ -412,7 +467,7 @@ function insert_page(string $tag, array $page, string $lang, array $config): voi
 
 						if ($error[0] != '00000')
 						{
-							output_error(Ut::perc_replace($data[1], Ut::html((string) $tag)) . ' - ' . Ut::html((string) ($error[2] ?? '')));
+							output_error(Ut::perc_replace($data[1], Ut::html($tag)) . ' - ' . Ut::html(Ut::text($error[2] ?? '')));
 						}
 					}
 				}
@@ -434,11 +489,13 @@ function insert_page(string $tag, array $page, string $lang, array $config): voi
  */
 function insert_all_pages(array $config): void
 {
-	if (isset($config['multilanguage']) && $config['multilanguage'] == 1)
+	$language = Ut::text($config['language'] ?? '');
+
+	if (isset($config['multilanguage']) && Ut::integer($config['multilanguage']) == 1)
 	{
 		if (!empty($config['allowed_languages']))
 		{
-			$lang_list = explode(',', (string) $config['allowed_languages']);
+			$lang_list = explode(',', Ut::text($config['allowed_languages']));
 		}
 		else
 		{
@@ -458,14 +515,14 @@ function insert_all_pages(array $config): void
 			}
 		}
 
-		$lang_list = array_diff($lang_list, [$config['language']]);
+		$lang_list = array_diff($lang_list, [$language]);
 
 		// system language is mandatory and must be the first include
-		array_unshift($lang_list, $config['language']);
+		array_unshift($lang_list, $language);
 	}
 	else
 	{
-		$lang_list = [$config['language']];
+		$lang_list = [$language];
 	}
 
 	foreach ($lang_list as $_lang)

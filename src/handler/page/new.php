@@ -14,16 +14,17 @@ if (!defined('IN_WACKO'))
 
 // TODO: exclude service and system pages
 //		either by user 'SYSTEM' or better via service: namespace
-$option = (int) ($_POST['option'] ?? 0);
+$option = Ut::integer($_POST['option'] ?? 0);
 
 // process input
 $new_tag = '';
+$posted_tag = Ut::text($_POST['tag'] ?? '');
 
-if (isset($_POST['tag']) && $new_tag = utf8_trim($_POST['tag'], '.-/ '))
+if ($posted_tag !== '' && $new_tag = mb_trim($posted_tag, '.-/ '))
 {
 	// The cluster of the parent of the page: the pages of the wiki are
 	// the root of the wiki, they have no cluster of their own.
-	$position	= mb_strrpos((string) $this->tag, '/');
+	$position	= mb_strrpos($this->tag, '/');
 	$cluster	= $position === false ? '' : mb_substr($this->tag, 0, $position + 1);
 
 	$prefix = match ($option)
@@ -55,7 +56,7 @@ if (isset($_POST['tag']) && $new_tag = utf8_trim($_POST['tag'], '.-/ '))
 	// check target page existence
 	else if ($page = $this->load_page($prefix . $new_tag, 0, null, LOAD_CACHE, LOAD_META))
 	{
-		$message = Ut::perc_replace($this->_t('PageAlreadyExists'), '<code>' . $page['tag'] . '</code>') . ' ';
+		$message = Ut::perc_replace($this->_t('PageAlreadyExists'), '<code>' . Ut::text($page['tag'] ?? '') . '</code>') . ' ';
 
 		// check existing page write access
 		if ($this->has_access('write', $this->get_page_id($prefix . $new_tag)))

@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Pages settings										##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['config_pages'] = [
 		'order'	=> 211,
 		'cat'	=> 'preferences',
@@ -20,7 +25,7 @@ $module['config_pages'] = [
 function admin_config_pages(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title']); ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('PagesSettingsInfo');?>
@@ -29,21 +34,21 @@ function admin_config_pages(Wacko $engine, string $module): void
 <?php
 	$action = $_POST['_action'] ?? null;
 
-	$sanitize_tag = function ($tag) use ($engine)
+	$sanitize_tag = function (mixed $tag) use ($engine): string
 	{
 		$tag = Ut::text($tag);
 		$engine->sanitize_page_tag($tag);
 
-		return utf8_trim($tag, '/');
+		return mb_trim($tag, '/');
 	};
 
 	// Regular expression (SQL regexp-slang), specifying the number of intermediate levels of the news root cluster
 	// directly to the names of pages of news reports (e.g. [cluster]/[year]/[month] -> /.+/.+/.+).
-	$count_levels = function ($tag, $sub) use ($engine)
+	$count_levels = function (mixed $tag, mixed $sub) use ($engine): string
 	{
 		$tag = Ut::text($tag);
 		$engine->sanitize_page_tag($tag);
-		$levels = $engine->get_page_depth($tag . $sub);
+		$levels = $engine->get_page_depth($tag . Ut::text($sub));
 
 		return str_repeat('/.+', $levels);
 	};
@@ -51,16 +56,16 @@ function admin_config_pages(Wacko $engine, string $module): void
 	// update settings
 	if ($action == 'pages')
 	{
-		$config['list_count']				= (int) $_POST['list_count'];
+		$config['list_count']				= Ut::integer($_POST['list_count']);
 		$config['forum_cluster']			= (string) $sanitize_tag($_POST['forum_cluster']);
-		$config['forum_topics']				= (int) $_POST['forum_topics'];
-		$config['comments_count']			= (int) $_POST['comments_count'];
+		$config['forum_topics']				= Ut::integer($_POST['forum_topics']);
+		$config['comments_count']			= Ut::integer($_POST['comments_count']);
 		$config['news_cluster']				= (string) $sanitize_tag($_POST['news_cluster']);
-		$config['news_structure']			= (string) $_POST['news_structure'];
+		$config['news_structure']			= Ut::text($_POST['news_structure']);
 		$config['news_levels']				= (string) $count_levels($_POST['news_cluster'], $_POST['news_structure']);
-		$config['enable_license']			= (int) $_POST['enable_license'];
-		$config['license']					= (string) $_POST['license'];
-		$config['allow_license_per_page']	= (int) $_POST['license_per_page'];
+		$config['enable_license']			= Ut::integer($_POST['enable_license']);
+		$config['license']					= Ut::text($_POST['license']);
+		$config['allow_license_per_page']	= Ut::integer($_POST['license_per_page']);
 		$config['root_page']				= (string) $sanitize_tag($_POST['root_page']);
 		$config['help_page']				= (string) $sanitize_tag($_POST['help_page']);
 		$config['privacy_page']				= (string) $sanitize_tag($_POST['privacy_page']);

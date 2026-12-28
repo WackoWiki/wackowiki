@@ -90,6 +90,11 @@
  * @var array<string, string>	$machine_event_trigger_drops
  * @var string	$create_mail_queue_r6_3_3
  * @var string	$create_mail_worker_r6_3_3
+ * @var array<string, mixed>	$config
+ * @var list<array{string, string}>	$delete_table
+ * @var list<array{string, string}>	$create_table
+ * @var list<array{string, string, string}>	$insert_records
+ * @var array<string, list<array{string, string, string}>>	$upgrade
  */
 
 // Install Query Arrays

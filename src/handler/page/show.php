@@ -16,9 +16,9 @@ if (!defined('IN_WACKO'))
 if (isset($this->page['latest']) && $this->page['comment_on_id'] && !$this->page['deleted'])
 {
 	// determine comments page number where this comment is located
-	$p = $this->get_comment_page($this->page['comment_on_id'], $this->page['created'], $this->page['page_id']);
+	$p = $this->get_comment_page(Ut::integer($this->page['comment_on_id']), Ut::text($this->page['created']), Ut::integer($this->page['page_id']));
 
-	if ($parent_tag = $this->get_page_tag($this->page['comment_on_id']))
+	if ($parent_tag = $this->get_page_tag(Ut::integer($this->page['comment_on_id'])))
 	{
 		// forcibly open page
 		$this->http->redirect($this->href('', $parent_tag, ['show_comments' => 1, 'p' => $p, '#' => $this->page['tag']]));
@@ -106,8 +106,8 @@ if ($this->has_access('read'))
 			$message = Ut::perc_replace($this->_t('RevisionHint'),
 				$this->href(),
 				$this->tag,
-				$this->sql_time_format($this->page['modified']),
-				$this->user_link($this->page['user_name'], true, false));
+				$this->sql_time_format(Ut::text($this->page['modified'])),
+				$this->user_link(Ut::nullable_text($this->page['user_name']), true, false));
 
 			// if this is an old revision, display ReEdit button
 			if ($this->has_access('write'))
@@ -130,7 +130,7 @@ if ($this->has_access('read'))
 					if(!$this->page['deleted'])
 					{
 						// re-edit form
-						$tpl->reedit_href		= $this->href('edit', '', ['revision_id' => (int) $this->page['revision_id']]);
+						$tpl->reedit_href		= $this->href('edit', '', ['revision_id' => Ut::integer($this->page['revision_id'])]);
 						$tpl->reedit_modified	= $latest['modified'];
 						$tpl->reedit_pageid		= $this->page['page_id'];
 					}
@@ -138,11 +138,11 @@ if ($this->has_access('read'))
 					// delete revision form
 					if (($this->is_admin()
 						|| (!$this->db->remove_onlyadmins
-							&& ($this->get_page_owner_id($this->page['page_id']) == $this->get_user_id())))
+							&& ($this->get_page_owner_id(Ut::integer($this->page['page_id'])) == $this->get_user_id())))
 						&& !$this->page['deleted']
 					)
 					{
-						$tpl->remove_href		= $this->href('remove', '', ['revision_id' => (int) $this->page['revision_id']]);
+						$tpl->remove_href		= $this->href('remove', '', ['revision_id' => Ut::integer($this->page['revision_id'])]);
 						$tpl->remove_pageid		= $this->page['page_id'];
 					}
 
@@ -157,16 +157,16 @@ if ($this->has_access('read'))
 			// revision navigation
 			$tpl->enter('nav_');
 
-			[$revisions, $pagination] = $this->load_revisions($this->page['page_id'], false, $this->is_admin());
+			[$revisions, $pagination] = $this->load_revisions(Ut::integer($this->page['page_id']), false, $this->is_admin());
 
 			$revision_menu = function ($side) use ($revisions, &$tpl)
 			{
-				$tpl->enter($side . '_');
+				$tpl->enter(Ut::text($side) . '_');
 
 				$tpl->href		= $this->href('', '', ($this->page['revision_id'] > 0? ['revision_id' => $this->page['revision_id']] : ''));
-				$tpl->version	= Ut::perc_replace($this->_t('RevisionAsOf'), '<strong>' . $this->page['version_id'] . '</strong>');
+				$tpl->version	= Ut::perc_replace($this->_t('RevisionAsOf'), '<strong>' . Ut::text($this->page['version_id']) . '</strong>');
 				$tpl->modified	= $this->page['modified'];
-				$tpl->username	= $this->user_link($this->page['user_name'], true, true);
+				$tpl->username	= $this->user_link(Ut::nullable_text($this->page['user_name']), true, true);
 				$tpl->n_note	= $this->page['edit_note'] ?: null;
 				$tpl->m_minor	= $this->page['minor_edit'] ? 'm' : null;
 
@@ -235,7 +235,7 @@ if ($this->has_access('read'))
 			$this->db->sql_query(
 				'UPDATE ' . $this->prefix . 'page SET ' .
 					'hits = hits + 1 ' .
-				'WHERE page_id = ' . (int) $this->page['page_id'] . ' ' .
+				'WHERE page_id = ' . Ut::integer($this->page['page_id']) . ' ' .
 				$this->db->limit()
 			);
 		}
@@ -250,7 +250,7 @@ if ($this->has_access('read'))
 			&& (isset($this->watch['pending']) && $this->watch['pending'])
 			&& !$noid_protect)
 		{
-			$this->clear_watch_pending($user['user_id'], $this->page['page_id']);
+			$this->clear_watch_pending(Ut::integer($user['user_id']), Ut::integer($this->page['page_id']));
 		}
 
 		$this->set_language($this->page_lang);
@@ -261,14 +261,14 @@ if ($this->has_access('read'))
 		{
 			// store to DB (0 -> revision)
 			$store					= (bool) $this->page['latest'];
-			$this->page['body_r']	= $this->compile_body($this->page['body'], $this->page['page_id'], true, $store);
+			$this->page['body_r']	= $this->compile_body(Ut::text($this->page['body']), Ut::integer($this->page['page_id']), true, $store);
 
 			$this->http->invalidate_page($this->tag);
 			$this->http->no_cache(false);
 		}
 
 		// parse page body
-		$data = $this->format($this->page['body_r'], 'post_wacko', ['strip_marker' => true]);
+		$data = $this->format(Ut::text($this->page['body_r']), 'post_wacko', ['strip_marker' => true]);
 		$data = $this->numerate_toc($data); //  numerate toc if needed
 
 		// display page title (action & theme wacko.all options)

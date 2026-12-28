@@ -34,12 +34,12 @@ final class MachineExport
 
 		// A private page and a page that does not exist have the same answer:
 		// the export must not reveal the name of a page the visitor cannot read.
-		if (!$page || !$this->page_available($page) || !$this->engine->has_access('read', (int) $page['page_id']))
+		if (!$page || !$this->page_available($page) || !$this->engine->has_access('read', Ut::integer($page['page_id'])))
 		{
 			return self::failure(404, 'not_found');
 		}
 
-		if ($revision_id !== null && !$this->revision_allowed((int) $page['page_id']))
+		if ($revision_id !== null && !$this->revision_allowed(Ut::integer($page['page_id'])))
 		{
 			return self::failure(404, 'not_found');
 		}
@@ -193,31 +193,32 @@ final class MachineExport
 
 		foreach ($rows as $row)
 		{
-			$event_id = (int) $row['event_id'];
-			$change = (string) $row['kind'];
+			$event_id = Ut::integer($row['event_id']);
+			$change = Ut::text($row['kind']);
 			$event = [
 				'event_id' => $event_id,
 				'change' => $change,
 				'page' => [
-					'page_id' => (int) $row['page_id'],
-					'tag' => (string) $row['tag'],
-					'version_id' => (int) $row['version_id'],
-					'comment_on_id' => (int) $row['comment_on_id'],
+					'page_id' => Ut::integer($row['page_id']),
+					'tag' => Ut::text($row['tag']),
+					'version_id' => Ut::integer($row['version_id']),
+					'comment_on_id' => Ut::integer($row['comment_on_id']),
 				],
-				'created' => (string) $row['created'],
+				'created' => Ut::text($row['created']),
 				'superseded' => false,
 				'document' => null,
 			];
 
 			if ($change === 'upsert')
 			{
-				$result = $this->page('', (int) $row['page_id']);
+				$result = $this->page('', Ut::integer($row['page_id']));
 				$document = $result['status'] === 200 ? $result['document'] : null;
+				$document_page = is_array($document) ? Ut::array($document['page'] ?? []) : [];
 				$event['superseded'] = true;
 
-				if ($document !== null
-					&& $document['page']['tag'] === (string) $row['tag']
-					&& $document['page']['version_id'] === (int) $row['version_id'])
+				if (is_array($document)
+					&& Ut::text($document_page['tag'] ?? '') === Ut::text($row['tag'])
+					&& Ut::integer($document_page['version_id'] ?? null) === Ut::integer($row['version_id']))
 				{
 					$event['superseded'] = false;
 					$event['document'] = $document;
@@ -313,11 +314,11 @@ final class MachineExport
 
 		foreach ($rows as $row)
 		{
-			$result = $this->page('', (int) $row['page_id']);
+			$result = $this->page('', Ut::integer($row['page_id']));
 
 			if ($result['status'] !== 200)
 			{
-				$cursor = (int) $row['page_id'];
+				$cursor = Ut::integer($row['page_id']);
 				continue;
 			}
 
@@ -331,7 +332,7 @@ final class MachineExport
 
 			$items[] = $result['document'];
 			$bytes += $size;
-			$cursor = (int) $row['page_id'];
+			$cursor = Ut::integer($row['page_id']);
 
 			if ($bytes > self::COLLECTION_BYTE_BUDGET)
 			{
@@ -395,30 +396,30 @@ final class MachineExport
 	{
 		$converted = (new MarkdownConverter([
 			'base_url' => $this->engine->db->base_url,
-			'tag' => $page['tag'],
+			'tag' => Ut::text($page['tag']),
 			'interwiki' => $this->interwiki(),
 			// The converter recognizes raw HTML only in this mode. It omits the
 			// region and records the loss; the machine profile never renders it.
 			'allow_rawhtml' => true,
-		]))->convert((string) $page['body']);
+		]))->convert(Ut::text($page['body']));
 
 		$document = [
 			'format_version' => self::FORMAT_VERSION,
 			'page' => [
-				'page_id' => (int) $page['page_id'],
-				'tag' => (string) $page['tag'],
-				'title' => (string) $page['title'],
-				'language' => (string) ($page['page_lang'] ?? ''),
-				'created' => (string) $page['created'],
-				'modified' => (string) $page['modified'],
-				'revision_id' => isset($page['revision_id']) ? (int) $page['revision_id'] : null,
-				'version_id' => (int) $page['version_id'],
+				'page_id' => Ut::integer($page['page_id']),
+				'tag' => Ut::text($page['tag']),
+				'title' => Ut::text($page['title']),
+				'language' => Ut::text(($page['page_lang'] ?? '')),
+				'created' => Ut::text($page['created']),
+				'modified' => Ut::text($page['modified']),
+				'revision_id' => isset($page['revision_id']) ? Ut::integer($page['revision_id']) : null,
+				'version_id' => Ut::integer($page['version_id']),
 				'latest' => $latest,
-				'comment_on_id' => (int) $page['comment_on_id'],
+				'comment_on_id' => Ut::integer($page['comment_on_id']),
 			],
 			'markdown' => $converted['markdown'],
 			'diagnostics' => $converted['diagnostics'],
-			'attachments' => $this->attachments((int) $page['page_id'], (string) $page['tag']),
+			'attachments' => $this->attachments(Ut::integer($page['page_id']), Ut::text($page['tag'])),
 		];
 		$json = json_encode(
 			$document,
@@ -445,20 +446,20 @@ final class MachineExport
 		foreach ($rows as $file)
 		{
 			$attachments[] = [
-				'file_id' => (int) $file['file_id'],
-				'page_id' => (int) $file['page_id'],
-				'name' => (string) $file['file_name'],
-				'extension' => (string) $file['file_ext'],
-				'language' => (string) $file['file_lang'],
-				'description' => (string) $file['file_description'],
-				'mime_type' => (string) $file['mime_type'],
-				'size' => (int) $file['file_size'],
-				'width' => (int) $file['picture_w'],
-				'height' => (int) $file['picture_h'],
-				'created' => (string) $file['created'],
-				'modified' => (string) $file['modified'],
+				'file_id' => Ut::integer($file['file_id']),
+				'page_id' => Ut::integer($file['page_id']),
+				'name' => Ut::text($file['file_name']),
+				'extension' => Ut::text($file['file_ext']),
+				'language' => Ut::text($file['file_lang']),
+				'description' => Ut::text($file['file_description']),
+				'mime_type' => Ut::text($file['mime_type']),
+				'size' => Ut::integer($file['file_size']),
+				'width' => Ut::integer($file['picture_w']),
+				'height' => Ut::integer($file['picture_h']),
+				'created' => Ut::text($file['created']),
+				'modified' => Ut::text($file['modified']),
 				'metadata_url' => Ut::amp_decode($this->engine->href(
-					'filemeta', $tag, ['m' => 'show', 'file_id' => (int) $file['file_id']], false, '', true, true, true
+					'filemeta', $tag, ['m' => 'show', 'file_id' => Ut::integer($file['file_id'])], false, '', true, true, true
 				)),
 				'download_url' => Ut::amp_decode($this->engine->href(
 					'file', $tag, ['get' => $file['file_name']], false, '', true, true, true
@@ -478,7 +479,7 @@ final class MachineExport
 	 */
 	private function page_available(array $page): bool
 	{
-		$parent_id = (int) ($page['comment_on_id'] ?? 0);
+		$parent_id = Ut::integer(($page['comment_on_id'] ?? 0));
 		$seen = [];
 
 		while ($parent_id > 0)
@@ -494,12 +495,12 @@ final class MachineExport
 				'WHERE page_id = ' . $parent_id . ' LIMIT 1'
 			);
 
-			if (!$parent || (int) $parent['deleted'] === 1)
+			if (!$parent || Ut::integer($parent['deleted']) === 1)
 			{
 				return false;
 			}
 
-			$parent_id = (int) $parent['comment_on_id'];
+			$parent_id = Ut::integer($parent['comment_on_id']);
 		}
 
 		return true;

@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	DB Backup											##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['db_backup'] = [
 		'order'	=> 500,
 		'cat'	=> 'database',
@@ -42,7 +47,7 @@ function admin_db_backup(Wacko $engine, string $module, array $tables = [], arra
 	if (isset($_GET['data'])		&& $_GET['data']		== 1)	{$scheme['data']		= 1;}
 	if (isset($_GET['files'])		&& $_GET['files']		== 1)	{$scheme['files']		= 1;}
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title'] ?? ''); ?></h1>
 	<br>
 <?php
 	if (isset($_POST['start']))
@@ -51,9 +56,9 @@ function admin_db_backup(Wacko $engine, string $module, array $tables = [], arra
 
 		$time		= time();				// backup time (unix format)
 		$pack		= set_pack_dir($time);	// backup directory
-		$note		= (string) ($_POST['log_note'] ?? '');
+		$note		= Ut::text($_POST['log_note'] ?? '');
 		$note		= $engine->sanitize_text_field($note, true);
-		$root		= (string) ($_POST['root'] ?? '');
+		$root		= Ut::text($_POST['root'] ?? '');
 		$engine->sanitize_page_tag($root);
 		$data		= [];
 		$structure	= [];
@@ -62,6 +67,9 @@ function admin_db_backup(Wacko $engine, string $module, array $tables = [], arra
 
 		foreach ($_POST as $val => $key)
 		{
+			$val = Ut::text($val);
+			$key = Ut::text($key);
+
 			// strip prefix
 			$val = substr($val, 7);
 
@@ -269,6 +277,7 @@ function admin_db_backup(Wacko $engine, string $module, array $tables = [], arra
 <?php
 			foreach ($tables as $table)
 			{
+				$table_name = Ut::text($table['name'] ?? '');
 				$check = false;
 
 				if (   $table['name'] != $engine->prefix . 'cache'
@@ -279,12 +288,12 @@ function admin_db_backup(Wacko $engine, string $module, array $tables = [], arra
 				}
 
 				echo '<tr>' .
-						'<td class="label">' . $table['name'] . '</td>' .
+						'<td class="label">' . $table_name . '</td>' .
 						'<td class="t-center">
-							<input type="checkbox" name="__str__' . $table['name'] . '" value="structure"' . ( isset($scheme['structure']) ? ' checked' : '') . $disabled . '>
+							<input type="checkbox" name="__str__' . $table_name . '" value="structure"' . ( isset($scheme['structure']) ? ' checked' : '') . $disabled . '>
 						</td>' .
 						'<td class="t-center">
-							<input type="checkbox" name="__dat__' . $table['name'] . '" value="data"' . ( $check && isset($scheme['data']) ? ' checked' : '') . $disabled . '>
+							<input type="checkbox" name="__dat__' . $table_name . '" value="data"' . ( $check && isset($scheme['data']) ? ' checked' : '') . $disabled . '>
 						</td>' .
 					'</tr>' . "\n";
 			}

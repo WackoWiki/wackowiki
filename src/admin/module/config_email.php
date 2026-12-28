@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Email settings										##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['config_email'] = [
 		'order'	=> 208,
 		'cat'	=> 'preferences',
@@ -20,7 +25,7 @@ $module['config_email'] = [
 function admin_config_email(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title']); ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('EmaiSettingsInfo'); ?>
@@ -32,7 +37,7 @@ function admin_config_email(Wacko $engine, string $module): void
 	// functions
 	$validate_email = function ($email) use ($engine)
 	{
-		if ($engine->validate_email_address($email))
+		if ($engine->validate_email_address(Ut::text($email)))
 		{
 			return true;
 		}
@@ -43,9 +48,9 @@ function admin_config_email(Wacko $engine, string $module): void
 		}
 	};
 
-	$sanitize_name = function ($string)
+	$sanitize_name = function (mixed $string): string
 	{
-		return trim((string) preg_replace('/[\r\n]+/', '', $string));
+		return trim(Ut::text(preg_replace('/[\r\n]+/', '', Ut::text($string))));
 	};
 
 	// send test email
@@ -65,13 +70,13 @@ function admin_config_email(Wacko $engine, string $module): void
 	// update settings
 	if ($action == 'email')
 	{
-		$config['enable_email']					= (int) $_POST['enable_email'];
-		$config['mail_queue_enabled']			= (int) $_POST['mail_queue_enabled'];
-		$config['mail_queue_digest_interval']	= max(0, min(31536000, (int) $_POST['mail_queue_digest_interval']));
+		$config['enable_email']					= Ut::integer($_POST['enable_email']);
+		$config['mail_queue_enabled']			= Ut::integer($_POST['mail_queue_enabled']);
+		$config['mail_queue_digest_interval']	= max(0, min(31536000, Ut::integer($_POST['mail_queue_digest_interval'])));
 
 		if (in_array($_POST['phpmailer_method'], ['mail', 'sendmail', 'smtp']))
 		{
-			$config['phpmailer_method']			= (string) $_POST['phpmailer_method'];
+			$config['phpmailer_method']			= Ut::text($_POST['phpmailer_method']);
 		}
 
 		$config['email_from']					= (string) $sanitize_name($_POST['email_from']);
@@ -79,30 +84,30 @@ function admin_config_email(Wacko $engine, string $module): void
 
 		if ($validate_email($_POST['admin_email']))
 		{
-			$config['admin_email']				= (string) $_POST['admin_email'];
+			$config['admin_email']				= Ut::text($_POST['admin_email']);
 		}
 
 		if ($validate_email($_POST['abuse_email']))
 		{
-			$config['abuse_email']				= (string) $_POST['abuse_email'];
+			$config['abuse_email']				= Ut::text($_POST['abuse_email']);
 		}
 
 		if ($validate_email($_POST['noreply_email']))
 		{
-			$config['noreply_email']			= (string) $_POST['noreply_email'];
+			$config['noreply_email']			= Ut::text($_POST['noreply_email']);
 		}
 
-		$config['smtp_auto_tls']				= (int) $_POST['smtp_auto_tls'];
+		$config['smtp_auto_tls']				= Ut::integer($_POST['smtp_auto_tls']);
 
 		if (in_array($_POST['smtp_connection_mode'], ['', 'ssl', 'tls']))
 		{
-			$config['smtp_connection_mode']		= (string) $_POST['smtp_connection_mode'];
+			$config['smtp_connection_mode']		= Ut::text($_POST['smtp_connection_mode']);
 		}
 
-		$config['smtp_host']					= (string) $_POST['smtp_host'];
-		$config['smtp_password']				= (string) $_POST['smtp_password'];
-		$config['smtp_port']					= (int) $_POST['smtp_port'];
-		$config['smtp_username']				= (string) $_POST['smtp_username'];
+		$config['smtp_host']					= Ut::text($_POST['smtp_host']);
+		$config['smtp_password']				= Ut::text($_POST['smtp_password']);
+		$config['smtp_port']					= Ut::integer($_POST['smtp_port']);
+		$config['smtp_username']				= Ut::text($_POST['smtp_username']);
 
 		$engine->db->_set($config);
 

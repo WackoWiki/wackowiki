@@ -39,7 +39,7 @@ if ($help)
 	return;
 }
 
-$maxsize	= (int) $maxsize;
+$maxsize	= Ut::integer($maxsize);
 
 if ($global)
 {
@@ -47,7 +47,7 @@ if ($global)
 }
 
 // functions
-$accept_types = function($types)
+$accept_types = function(string $types): string
 {
 	$accept_types = array_map('trim', explode(',', $types));
 	$result		= [];
@@ -105,7 +105,7 @@ if ($this->can_upload(true))
 	{
 		// adds 'accept' attribute depending on config settings
 		// https://www.w3.org/TR/html5/forms.html#attr-input-accept
-		$tpl->accecpt		= 'accept="' . $accept_types($allowed_types) . '"';
+		$tpl->accecpt		= 'accept="' . $accept_types(Ut::text($allowed_types)) . '"';
 		$tpl->d_allowed		= $allowed_types;
 	}
 

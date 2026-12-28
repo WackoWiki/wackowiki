@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Database Repair and Optimization Script				##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['db_repair'] = [
 		'order'	=> 502,
 		'cat'	=> 'database',
@@ -28,7 +33,7 @@ function admin_db_repair(Wacko $engine, string $module, array $tables = []): voi
 {
 	$check = '';
 ?>
-	<h1><?php echo admin_database_is_postgresql($engine) ? 'PostgreSQL maintenance' : $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text(admin_database_is_postgresql($engine) ? 'PostgreSQL maintenance' : $engine->_t_set($module)['title']); ?></h1>
 	<br>
 <?php
 	if ($engine->db->is_sqlite)
@@ -49,7 +54,7 @@ function admin_db_repair(Wacko $engine, string $module, array $tables = []): voi
 
 			foreach ($engine->db->load_all("SELECT name FROM sqlite_master WHERE type = 'table'") as $row)
 			{
-				$existing[] = (string) $row['name'];
+				$existing[] = Ut::text($row['name']);
 			}
 
 			echo '<ol>';
@@ -65,7 +70,7 @@ function admin_db_repair(Wacko $engine, string $module, array $tables = []): voi
 				}
 
 				$check = $engine->db->load_single('PRAGMA integrity_check("' . $name . '")');
-				$message = (string) ($check['integrity_check'] ?? '');
+				$message = Ut::text(($check['integrity_check'] ?? ''));
 
 				if ('ok' == $message)
 				{
@@ -79,7 +84,7 @@ function admin_db_repair(Wacko $engine, string $module, array $tables = []): voi
 					$engine->db->sql_query('REINDEX "' . $name . '"');
 
 					$check = $engine->db->load_single('PRAGMA integrity_check("' . $name . '")');
-					$message = (string) ($check['integrity_check'] ?? '');
+					$message = Ut::text(($check['integrity_check'] ?? ''));
 
 					if ('ok' == $message)
 					{
@@ -168,7 +173,7 @@ function admin_db_repair(Wacko $engine, string $module, array $tables = []): voi
 					. "WHERE c.relkind IN ('r', 'p') AND n.nspname = current_schema()"
 			) as $row)
 			{
-				$existing[] = (string) $row['name'];
+				$existing[] = Ut::text($row['name']);
 			}
 
 			echo '<ol>';
@@ -230,29 +235,30 @@ function admin_db_repair(Wacko $engine, string $module, array $tables = []): voi
 			// Loop over the tables, checking and repairing as needed.
 			foreach ($tables as $table)
 			{
-				$check = $engine->db->load_single("CHECK TABLE {$table['name']}");
-				$check_text = (string) ($check['Msg_text'] ?? '');
+				$table_name = Ut::text($table['name']);
+				$check = $engine->db->load_single("CHECK TABLE {$table_name}");
+				$check_text = Ut::text(($check['Msg_text'] ?? ''));
 
 				if ('OK' == $check_text)
 				{
-					echo '<li>' . Ut::perc_replace($engine->_t('TableOk'), '<code>' . $table['name'] . '</code>') . '</li>';
+					echo '<li>' . Ut::perc_replace($engine->_t('TableOk'), '<code>' . Ut::text($table['name']) . '</code>') . '</li>';
 				}
 				else
 				{
-					echo '<li>' . Ut::perc_replace($engine->_t('TableNotOk'), '<code>' . $table['name'] . '</code>', '<code>' . $check_text . '</code>') . '</li>';
+					echo '<li>' . Ut::perc_replace($engine->_t('TableNotOk'), '<code>' . Ut::text($table['name']) . '</code>', '<code>' . Ut::text($check_text) . '</code>') . '</li>';
 
-					$check = $engine->db->load_single("REPAIR TABLE {$table['name']}");
-					$check_text = (string) ($check['Msg_text'] ?? '');
+					$check = $engine->db->load_single("REPAIR TABLE {$table_name}");
+					$check_text = Ut::text(($check['Msg_text'] ?? ''));
 
 					if ('OK' == $check_text)
 					{
-						echo '<li>' . Ut::perc_replace($engine->_t('TableRepaired'), '<code>' . $table['name'] . '</code>') . '</li>';
+						echo '<li>' . Ut::perc_replace($engine->_t('TableRepaired'), '<code>' . Ut::text($table['name']) . '</code>') . '</li>';
 					}
 					else
 					{
-						echo '<li>' . Ut::perc_replace($engine->_t('TableRepairFailed'), '<code>' . $table['name'] . '</code>', '<code>' . $check_text . '</code>') . '</li>';
+						echo '<li>' . Ut::perc_replace($engine->_t('TableRepairFailed'), '<code>' . Ut::text($table['name']) . '</code>', '<code>' . Ut::text($check_text) . '</code>') . '</li>';
 
-						$problems[$table['name']]	= $check_text;
+						$problems[Ut::text($table['name'])]	= $check_text;
 						$okay						= false;
 					}
 				}
@@ -261,25 +267,25 @@ function admin_db_repair(Wacko $engine, string $module, array $tables = []): voi
 				{
 					echo '<ul>';
 
-					$check = $engine->db->load_single("ANALYZE TABLE {$table['name']}");
-					$check_text = (string) ($check['Msg_text'] ?? '');
+					$check = $engine->db->load_single("ANALYZE TABLE {$table_name}");
+					$check_text = Ut::text(($check['Msg_text'] ?? ''));
 
 					if ('Table is already up to date' == $check_text)
 					{
-						echo '<li>' . Ut::perc_replace($engine->_t('TableAlreadyOptimized'), '<code>' . $table['name'] . '</code>') . '</li>';
+						echo '<li>' . Ut::perc_replace($engine->_t('TableAlreadyOptimized'), '<code>' . Ut::text($table['name']) . '</code>') . '</li>';
 					}
 					else
 					{
-						$check = $engine->db->load_single("OPTIMIZE TABLE {$table['name']}");
-						$check_text = (string) ($check['Msg_text'] ?? '');
+						$check = $engine->db->load_single("OPTIMIZE TABLE {$table_name}");
+						$check_text = Ut::text(($check['Msg_text'] ?? ''));
 
 						if ('OK' == $check_text || 'Table is already up to date' == $check_text)
 						{
-							echo '<li>' . Ut::perc_replace($engine->_t('TableOptimized'), '<code>' . $table['name'] . '</code>') . '</li>';
+							echo '<li>' . Ut::perc_replace($engine->_t('TableOptimized'), '<code>' . Ut::text($table['name']) . '</code>') . '</li>';
 						}
 						else
 						{
-							echo '<li>' . Ut::perc_replace($engine->_t('TableOptimizeFailed'), '<code>' . $table['name'] . '</code>', '<code>' . $check_text . '</code>') . '</li>';
+							echo '<li>' . Ut::perc_replace($engine->_t('TableOptimizeFailed'), '<code>' . Ut::text($table['name']) . '</code>', '<code>' . Ut::text($check_text) . '</code>') . '</li>';
 						}
 					}
 

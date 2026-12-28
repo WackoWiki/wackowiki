@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Syndication settings								##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['config_syndication'] = [
 		'order'	=> 210,
 		'cat'	=> 'preferences',
@@ -20,7 +25,7 @@ $module['config_syndication'] = [
 function admin_config_syndication(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title'] ?? ''); ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('SyndicationSettingsInfo');?>
@@ -32,8 +37,8 @@ function admin_config_syndication(Wacko $engine, string $module): void
 	// update settings
 	if ($action == 'syndication')
 	{
-		$config['noindex']						= (int) ($_POST['noindex'] ?? 0);
-		$config['opensearch']					= (int) ($_POST['opensearch'] ?? 0);
+		$config['noindex']						= Ut::integer($_POST['noindex'] ?? 0);
+		$config['opensearch']					= Ut::integer($_POST['opensearch'] ?? 0);
 
 		// create OpenSearch description file
 		// The file belongs to the wiki as long as the description of the
@@ -44,11 +49,11 @@ function admin_config_syndication(Wacko $engine, string $module): void
 			$xml->open_search();
 		}
 
-		$config['xml_sitemap']					= (int) ($_POST['xml_sitemap'] ?? 0);
-		$config['xml_sitemap_gz']				= (int) ($_POST['xml_sitemap_gz'] ?? 0);
-		$config['xml_sitemap_time']				= (int) $_POST['xml_sitemap_time'];
-		$config['enable_feeds']					= (int) ($_POST['enable_feeds'] ?? 0);
-		$config['xml_changes_link']				= (int) $_POST['xml_changes_link'];
+		$config['xml_sitemap']					= Ut::integer($_POST['xml_sitemap'] ?? 0);
+		$config['xml_sitemap_gz']				= Ut::integer($_POST['xml_sitemap_gz'] ?? 0);
+		$config['xml_sitemap_time']				= Ut::integer($_POST['xml_sitemap_time'] ?? 0);
+		$config['enable_feeds']					= Ut::integer($_POST['enable_feeds'] ?? 0);
+		$config['xml_changes_link']				= Ut::integer($_POST['xml_changes_link'] ?? 0);
 
 		$engine->db->_set($config);
 
@@ -94,7 +99,8 @@ function admin_config_syndication(Wacko $engine, string $module): void
 
 						foreach ($link_modes as $mode => $link_mode)
 						{
-							echo '<option value="' . $mode . '" ' . ( (int) $engine->db->xml_changes_link == $mode ? 'selected' : '') . '>' . $link_mode . ' (' . $mode . ')</option>' . "\n";
+							$mode = Ut::text($mode);
+							echo '<option value="' . $mode . '" ' . ( Ut::integer($engine->db->xml_changes_link) == $mode ? 'selected' : '') . '>' . Ut::text($link_mode) . ' (' . $mode . ')</option>' . "\n";
 						}
 					?>
 					</select>

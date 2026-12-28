@@ -44,7 +44,7 @@ $this->no_way_back = true; // prevent goback'ing that page
 // is user trying to confirm email, login or register?
 if (isset($_GET['confirm']))
 {
-	$this->user_email_confirm_check($_GET['confirm']);
+	$this->user_email_confirm_check(Ut::text($_GET['confirm']));
 	$this->http->invalidate_page($this->tag);
 	$this->login_page();
 }
@@ -54,11 +54,11 @@ if (@$_POST['_action'] === 'register'
 {
 	// create new account if possible
 	// passing vars from user input
-	$user_name		= $this->sanitize_username(($_POST['user_name'] ?? ''));
-	$email			= Ut::strip_spaces(($_POST['email'] ?? ''));
-	$password		= (string) ($_POST['password'] ?? '');
-	$conf_password	= (string) ($_POST['conf_password'] ?? '');
-	$user_lang		= $this->validate_language($_POST['user_lang'] ?? '');
+	$user_name		= $this->sanitize_username(Ut::text($_POST['user_name'] ?? ''));
+	$email			= Ut::strip_spaces(Ut::text($_POST['email'] ?? ''));
+	$password		= Ut::text($_POST['password'] ?? '');
+	$conf_password	= Ut::text($_POST['conf_password'] ?? '');
+	$user_lang		= $this->validate_language(Ut::nullable_text($_POST['user_lang'] ?? null));
 	$complexity		= $this->password_complexity($user_name, $password);
 
 	if (isset($this->sess->registration_delay)
@@ -171,7 +171,7 @@ if (@$_POST['_action'] === 'register'
 					'sticky_tree_ancestors, ' .
 					'color_scheme)' .
 				'VALUES (' .
-					(int) $user_id . ', ' .
+					Ut::integer($user_id) . ', ' .
 					$this->db->q($user_lang) . ', ' .
 					(int) $this->db->list_count . ', ' .
 					$this->db->q($this->db->theme) . ', ' .

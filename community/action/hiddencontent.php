@@ -36,11 +36,11 @@ Options:
 EOD;
 
 // set defaults
-$alt		??= '';
-$help		??= 0;
-$text		??= '';
-$usergroup	??= '';
-$username	??= '';
+$alt		= Ut::text($alt ?? null);
+$help		= Ut::flag($help ?? null);
+$text		= Ut::text($text ?? null);
+$usergroup	= Ut::text($usergroup ?? null);
+$username	= Ut::text($username ?? null);
 
 if ($help)
 {
@@ -68,7 +68,7 @@ if ($usergroup !== '' || $username !== '')
 	if (!$show_content)
 	{
 		// the members of a group are separated by the literal two characters \n
-		$members = $this->db->aliases[$usergroup] ?? '';
+		$members = Ut::text($this->db->aliases[$usergroup] ?? null);
 
 		foreach (explode('\n', $members) as $member)
 		{

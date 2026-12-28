@@ -122,7 +122,7 @@ final class MailDigestComposer
 		$locale = preg_match('/^[a-z0-9-]+$/', $locale) ? $locale : 'en';
 		$language = $this->language($locale);
 
-		return (string) ($language[$key] ?? $this->language('en')[$key] ?? $key);
+		return Ut::text($language[$key] ?? $this->language('en')[$key] ?? $key);
 	}
 
 	/**

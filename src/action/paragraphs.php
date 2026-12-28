@@ -65,7 +65,11 @@ $context		= $this->tag;
 
 	for ($i = 0; $i < $toc_len; $i++)
 	{
-		if ($toc[$i][2] > IS_HEADING)
+		$toc_item	= array_values(Ut::array($toc[$i] ?? []));
+		$heading	= Ut::text($toc_item[0] ?? '');
+		$level		= Ut::integer($toc_item[2] ?? 0);
+
+		if ($level > IS_HEADING)
 		{
 			// normalizing submersion depth
 			$p_num++;
@@ -77,11 +81,14 @@ $context		= $this->tag;
 			else
 			{
 				$num = str_replace('-', '–§',
-						str_replace('p', '¹', $toc[$i][0] ));
+						str_replace('p', '¹', $heading));
 			}
 
 			// editing TOC containing @66
-			$toc[$i][66] = $num;
+			$toc_item[0]	= $heading;
+			$toc_item[2]	= $level;
+			$toc_item[66]	= $num;
+			$toc[$i]		= $toc_item;
 		}
 	}
 

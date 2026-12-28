@@ -29,11 +29,11 @@ $get_file = function ($file_id)
 		'FROM ' . $this->prefix . 'file f ' .
 			'INNER JOIN ' . $this->prefix . 'user u ON (f.user_id = u.user_id) ' .
 			'LEFT JOIN ' . $this->prefix . 'page p ON (f.page_id = p.page_id) ' .
-		'WHERE f.file_id = ' . (int) $file_id . ' ' .
+		'WHERE f.file_id = ' . Ut::integer($file_id) . ' ' .
 		'LIMIT 1', true);
 };
 
-$file_access = function ($file)
+$file_access = function (array $file)
 {
 	return
 		$this->is_admin()
@@ -65,7 +65,7 @@ $format_desc = function (?string $text, ?string $lang): string
 
 $clean_text = function ($string)
 {
-	$string = utf8_rtrim($string, '\\');
+	$string = mb_rtrim(Ut::text($string), '\\');
 
 	// Make HTML in the description redundant
 	$string = $this->format($string, 'pre_wacko');
@@ -80,11 +80,12 @@ $this->ensure_page(true);
 
 $action			= $_POST['_action'] ?? null;
 $can_upload		= $this->can_upload();
-$file_id		= (int) ($_POST['file_id'] ?? @$_GET['file_id']);
+$file_id		= Ut::integer(($_POST['file_id'] ?? @$_GET['file_id']));
 $file			= $get_file($file_id);
 
 $mod_selector	= 'm';
 // tab navigation
+$tabs = [];
 $tabs['show']	= 'FileViewProperties';
 
 if (!empty($file) && $file_access($file))
@@ -96,7 +97,7 @@ if (!empty($file) && $file_access($file))
 
 # Ut::debug_print_r($tabs);
 
-$mode	= $_GET[$mod_selector] ?? '';
+$mode	= Ut::text($_GET[$mod_selector] ?? '');
 
 if (!array_key_exists($mode, $tabs))
 {
@@ -105,7 +106,7 @@ if (!array_key_exists($mode, $tabs))
 
 // print tabs
 $tpl->navigation	= $meta_navigation($can_upload);
-$tpl->mode			= $this->_t($tabs[$mode]);
+$tpl->mode			= $this->_t($tabs[$mode] ?? $tabs['show']);
 $tpl->tabs			= $this->tab_menu($tabs, $mode, 'filemeta', ['file_id' => ($file['file_id'] ?? null)], $mod_selector);
 
 // 1. PROCESS POSTS
@@ -117,14 +118,14 @@ if ($action && !empty($file))
 
 		if ($file_access($file))
 		{
-			$description	= mb_substr($_POST['file_description'], 0, 250);
+			$description	= mb_substr(Ut::text($_POST['file_description']), 0, 250);
 			$description	= $this->sanitize_text_field((string) $description, true);
-			$caption		= $clean_text((string) $_POST['caption']);
-			$author			= $this->sanitize_text_field(mb_substr($_POST['author'], 0, 250), true);
-			$source			= $this->sanitize_text_field(mb_substr($_POST['source'], 0, 250), true);
+			$caption		= $clean_text(Ut::text($_POST['caption']));
+			$author			= $this->sanitize_text_field(mb_substr(Ut::text($_POST['author']), 0, 250), true);
+			$source			= $this->sanitize_text_field(mb_substr(Ut::text($_POST['source']), 0, 250), true);
 			$source_url		= filter_var($_POST['source_url'], FILTER_VALIDATE_URL) ?: '';
-			$license_id		= (int) ($_POST['license'] ?? 0);
-			$file_lang		= $this->validate_language($_POST['file_lang'] ?? $file['file_lang']);
+			$license_id		= Ut::integer(($_POST['license'] ?? 0));
+			$file_lang		= $this->validate_language(Ut::nullable_text($_POST['file_lang'] ?? $file['file_lang']));
 
 			// update file metadata
 			$this->db->sql_query(
@@ -137,18 +138,18 @@ if ($action && !empty($file))
 					'source_url			= ' . $this->db->q($source_url) . ', ' .
 					'license_id			= ' . (int) $license_id . ', ' .
 					'modified			= ' . $this->db->utc_dt() . ' ' .
-				'WHERE file_id = ' . (int) $file['file_id'] . ' ' .
+				'WHERE file_id = ' . Ut::integer($file['file_id']) . ' ' .
 				$this->db->limit());
 
 			$this->set_message($this->_t('FileEditedMeta'), 'success');
 
 			$this->log(4, Ut::perc_replace(
 				$this->_t('LogUpdatedFileMeta', SYSTEM_LANG),
-				$this->tag . ' ' . $this->page['title'],
+				$this->tag . ' ' . Ut::text($this->page['title']),
 				$file['file_name']));
 			$this->db->invalidate_sql_cache();
 
-			$this->http->redirect($this->href('filemeta', '', ['m' => 'show', 'file_id' => (int) $file['file_id']]));
+			$this->http->redirect($this->href('filemeta', '', ['m' => 'show', 'file_id' => Ut::integer($file['file_id'])]));
 		}
 		else
 		{
@@ -161,18 +162,18 @@ if ($action && !empty($file))
 		if ($file_access($file))
 		{
 			// clear old list
-			$this->remove_category_assignments($file['file_id'], OBJECT_FILE);
+			$this->remove_category_assignments(Ut::integer($file['file_id']), OBJECT_FILE);
 
 			// save new list
-			$this->save_categories_list($file['file_id'], OBJECT_FILE);
+			$this->save_categories_list(Ut::integer($file['file_id']), OBJECT_FILE);
 
 			$this->log(4, Ut::perc_replace(
 				$this->_t('LogUpdatedFileCategories', SYSTEM_LANG),
-				$this->tag . ' ' . $this->page['title'],
+				$this->tag . ' ' . Ut::text($this->page['title']),
 				$file['file_name']));
 			$this->set_message($this->_t('CategoriesUpdated'), 'success');
 
-			$this->http->redirect($this->href('filemeta', '', ['m' => 'label', 'file_id' => (int) $file['file_id']]));
+			$this->http->redirect($this->href('filemeta', '', ['m' => 'label', 'file_id' => Ut::integer($file['file_id'])]));
 		}
 	}
 	else if ($action == 'remove_file')
@@ -182,11 +183,11 @@ if ($action && !empty($file))
 
 		if ($file_access($file))
 		{
-			$this->remove_file($file['file_id'], $dontkeep);
+			$this->remove_file(Ut::integer($file['file_id']), $dontkeep);
 
 			$this->log(1, Ut::perc_replace(
 				$this->_t('LogRemovedFile', SYSTEM_LANG),
-				$this->tag . ' ' . $this->page['title'],
+				$this->tag . ' ' . Ut::text($this->page['title']),
 				$file['file_name']));
 
 			$this->db->invalidate_sql_cache(); // TODO: purge related page cache
@@ -200,30 +201,30 @@ if ($action && !empty($file))
 	}
 }
 // 2. SHOW FORMS
-else if ($mode && !empty($file))
+else if (!empty($file))
 {
 	// get path
 	if ($file['page_id'])
 	{
-		$path	= 'file:/' . $file['tag'] . '/';
-		$href	= $this->href('file', utf8_trim($file['tag'], '/'), 'get=' . $file['file_name']);
+		$path	= 'file:/' . Ut::text($file['tag']) . '/';
+		$href	= $this->href('file', mb_trim(Ut::text($file['tag']), '/'), 'get=' . Ut::text($file['file_name']));
 	}
 	else
 	{
 		$path	= 'file:/';
-		$href	= $this->db->base_path . Ut::file_path(UPLOAD_GLOBAL_DIR, $file['file_name']);
+		$href	= $this->db->base_path . Ut::file_path(UPLOAD_GLOBAL_DIR, Ut::text($file['file_name']));
 	}
 
-	$file_tag = $path . $file['file_name'];
+	$file_tag = $path . Ut::text($file['file_name']);
 
 	if ($mode == 'show')
 	{
 		// 2.a SHOW FILE PROPERTIES
 		$tpl->enter('s_');
 
-		if ($this->has_access('read', $file['page_id']))
+		if ($this->has_access('read', Ut::integer($file['page_id'])))
 		{
-			$tpl->link			= $this->link($file_tag, '', Ut::shorten_string($file['file_name']));
+			$tpl->link			= $this->link($file_tag, '', Ut::shorten_string(Ut::text($file['file_name'])));
 
 			// show image
 			if (in_array($file['file_ext'], array_merge(Wacko::EXT['bitmap'], Wacko::EXT['drawing'])))
@@ -243,7 +244,7 @@ else if ($mode && !empty($file))
 			if ($file['page_id'])
 			{
 				// relative path
-				$tpl->s_syntax		= 'file:' . $file['file_name'];
+				$tpl->s_syntax		= 'file:' . Ut::text($file['file_name']);
 				// absolute path (<details>)
 				$tpl->s_d_syntax	= $file_tag;
 				$tpl->s_d_token		= 'cb-' . Ut::random_token(7);
@@ -254,9 +255,9 @@ else if ($mode && !empty($file))
 				$tpl->s_syntax		= $file_tag;
 			}
 
-			$tpl->desc			= $format_desc($file['file_description'], $file['file_lang']);
-			$tpl->caption		= $format_desc($file['caption'], $file['file_lang']);
-			$tpl->size			= $this->factor_multiples($file['file_size'], 'binary', true, true);
+			$tpl->desc			= $format_desc(Ut::nullable_text($file['file_description']), Ut::nullable_text($file['file_lang']));
+			$tpl->caption		= $format_desc(Ut::nullable_text($file['caption']), Ut::nullable_text($file['file_lang']));
+			$tpl->size			= $this->factor_multiples(Ut::text($file['file_size']), 'binary', true, true);
 
 			// image dimension
 			if ($file['picture_w'])
@@ -266,8 +267,8 @@ else if ($mode && !empty($file))
 			}
 
 			$tpl->mime			= $file['mime_type'];
-			$tpl->user			= $this->user_link($file['user_name'], true, false);
-			$tpl->created		= $this->sql_time_format($file['created']);
+			$tpl->user			= $this->user_link(Ut::nullable_text($file['user_name']), true, false);
+			$tpl->created		= $this->sql_time_format(Ut::text($file['created']));
 
 			if ($file['license_id'])
 			{
@@ -292,10 +293,10 @@ else if ($mode && !empty($file))
 			}
 
 			$tpl->location		= $file['tag']
-									? $this->link('/' . $file['tag'], '', $file['title'], $file['tag'])
+									? $this->link('/' . Ut::text($file['tag']), '', Ut::text($file['title']), Ut::text($file['tag']))
 									: $this->_t('UploadGlobal');
 			$tpl->fileusage		= $this->action('filelinks', ['file_id' => $file['file_id'], 'nomark' => 1, 'params' => ['file_id' => $file['file_id'], 'm' => 'show']]);
-			$tpl->c_categories	= $this->get_categories($file['file_id'], OBJECT_FILE, 'attachments', '', ['files' => 'all']);
+			$tpl->c_categories	= $this->get_categories(Ut::integer($file['file_id']), OBJECT_FILE, 'attachments', '', ['files' => 'all']);
 		}
 
 		$tpl->leave(); // s_
@@ -307,19 +308,19 @@ else if ($mode && !empty($file))
 
 		if ($file_access($file))
 		{
-			$tpl->link		= $this->link($file_tag, '', Ut::shorten_string($file['file_name']));
+			$tpl->link		= $this->link($file_tag, '', Ut::shorten_string(Ut::text($file['file_name'])));
 			$tpl->desc		= $file['file_description'];
 			$tpl->caption	= Ut::html($file['caption']); // -> [ ' caption | pre ' ]
 
 			$file_license	= $file['license_id'] ?? 0;
-			$tpl->license	= $this->show_select_license('license', $file_license, false);
+			$tpl->license	= $this->show_select_license('license', Ut::integer($file_license), false);
 
 			$tpl->author	= $file['author'];
 			$tpl->source	= $file['source'];
 			$tpl->url		= $file['source_url'];
 
 			$file_lang		= $file['file_lang'] ?: $this->db->language;
-			$tpl->lang		= $this->show_select_lang('file_lang', $file_lang, false);
+			$tpl->lang		= $this->show_select_lang('file_lang', Ut::text($file_lang), false);
 
 			$tpl->fileid	= $file['file_id'];
 		}
@@ -337,27 +338,27 @@ else if ($mode && !empty($file))
 
 		if ($file_access($file))
 		{
-			$tpl->link		= $this->link($file_tag, '', Ut::shorten_string($file['file_name']));
-			$tpl->category	= $this->show_category_form($file['file_lang'], $file['file_id'], OBJECT_FILE, false);
+			$tpl->link		= $this->link($file_tag, '', Ut::shorten_string(Ut::text($file['file_name'])));
+			$tpl->category	= $this->show_category_form(Ut::text($file['file_lang']), Ut::integer($file['file_id']), OBJECT_FILE, false);
 			$tpl->fileid	= $file['file_id'];
 		}
 
 		$tpl->leave(); // l_
 	}
-	else if ($mode == 'remove')
+	else
 	{
 		// 2.d REMOVE FILE CONFIRMATION
 		$tpl->enter('r_');
 
 		if ($file_access($file))
 		{
-			$tpl->link		= $this->link($file_tag, '', Ut::shorten_string($file['file_name']));
+			$tpl->link		= $this->link($file_tag, '', Ut::shorten_string(Ut::text($file['file_name'])));
 			$tpl->file		= $file; // array -> [ ' file.field ' ]
-			$tpl->size		= $this->factor_multiples($file['file_size'], 'binary', true, true);
-			$tpl->user		= $this->user_link($file['user_name'], true, false);
+			$tpl->size		= $this->factor_multiples(Ut::text($file['file_size']), 'binary', true, true);
+			$tpl->user		= $this->user_link(Ut::nullable_text($file['user_name']), true, false);
 
 			$tpl->location	= $file['tag']
-								? $this->link('/' . $file['tag'], '', $file['title'], $file['tag'])
+								? $this->link('/' . Ut::text($file['tag']), '', Ut::text($file['title']), Ut::text($file['tag']))
 								: $this->_t('UploadGlobal');
 			$tpl->fileusage	= $this->action('filelinks', ['file_id' => $file['file_id'], 'nomark' => 1]);
 			$tpl->notice	= $this->show_message($this->_t('FileRemoveConfirm'), 'warning', false);

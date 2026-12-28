@@ -30,7 +30,7 @@ EOD;
 // set defaults
 $date			??= $_GET['date'] ?? '';
 $help			??= 0;
-$minor_edit		??= (bool) ($_GET['minor_edit'] ?? true);
+$minor_edit		??= Ut::flag($_GET['minor_edit'] ?? true, true);
 $max			??= null;
 $noxml			??= 0;
 $page			??= '';
@@ -42,14 +42,14 @@ if ($help)
 	return;
 }
 
-$tag	= $this->unwrap_link($page);
+$tag	= $this->unwrap_link(Ut::text($page));
 $user	= $this->get_user();
 
 // The size of the list is the size of the wiki when the visitor does not ask
 // for a size of his own.
-$max = $max !== null ? (int) $max : null;
+$max = $max !== null ? Ut::integer($max) : null;
 
-if ($date && !$this->validate_date($date))
+if ($date && !$this->validate_date(Ut::text($date)))
 {
 	$date = '';
 }
@@ -57,7 +57,7 @@ if ($date && !$this->validate_date($date))
 // process 'mark read'
 $this->mark_read($user);
 
-[$pages, $pagination] = $this->load_changed($max, $tag, $date, $minor_edit);
+[$pages, $pagination] = $this->load_changed($max, $tag, Ut::text($date), Ut::flag($minor_edit));
 
 if (!$pages)
 {
@@ -69,7 +69,7 @@ if ($user)
 	$tpl->mark_href = $this->href('', '', ['markread' => 1]);
 }
 
-if (!$tag && !(int) $noxml)
+if (!$tag && !Ut::integer($noxml))
 {
 	$tpl->xml_href = $this->get_xml_file('changes');
 }
@@ -82,30 +82,32 @@ $tpl->enter('page_');
 
 foreach ($pages as $page)
 {
-	if (!$this->db->hide_locked || $this->has_access('read', $page['page_id']))
+	if (!$this->db->hide_locked || $this->has_access('read', Ut::integer($page['page_id'])))
 	{
-		$this->sql2datetime($page['modified'], $day, $time);
+		$day = '';
+		$time = '';
+		$this->sql2datetime(Ut::text($page['modified']), $day, $time);
 
 		if ($day != $curday)
 		{
 			$tpl->day = $curday = $day;
 		}
 
-		$this->page_id_cache[$page['tag']] = $page['page_id'];
+		$this->page_id_cache[Ut::text($page['tag'])] = Ut::integer($page['page_id']);
 
 		// print entry
 		$tpl->l_revisions =
 			(!$this->hide_revisions
-				? $this->compose_link_to_page($page['tag'], 'revisions', $time, $this->_t('RevisionTip')) . ' '
+				? $this->compose_link_to_page(Ut::nullable_text($page['tag']), 'revisions', $time, $this->_t('RevisionTip')) . ' '
 				: $time
 			);
 		$tpl->l_page =
 			($title == 1
-				? $this->link('/' . $page['tag'], '', $page['title'], '', false, true, false)
-				: $this->link('/' . $page['tag'], '', $page['tag'], $page['title'], false, true, false)
+				? $this->link('/' . Ut::text($page['tag']), '', Ut::text($page['title']), '', false, true, false)
+				: $this->link('/' . Ut::text($page['tag']), '', Ut::text($page['tag']), Ut::text($page['title']), false, true, false)
 			);
 
-		$tpl->l_user = $this->user_link($page['user_name'], true, false);
+		$tpl->l_user = $this->user_link(Ut::nullable_text($page['user_name']), true, false);
 
 		if (isset($user['last_mark']) && $user['last_mark']
 			&& $page['user_name'] != $user['user_name']
@@ -117,7 +119,7 @@ foreach ($pages as $page)
 		// review
 		if ($this->db->review && $this->is_reviewer() && !$page['reviewed'])
 		{
-			$tpl->l_review_href = $this->compose_link_to_page($page['tag'], 'revisions', $this->_t('Review'));
+			$tpl->l_review_href = $this->compose_link_to_page(Ut::nullable_text($page['tag']), 'revisions', $this->_t('Review'));
 		}
 
 		if ($page['edit_note'])

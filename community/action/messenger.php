@@ -168,12 +168,12 @@ if ($user_id = $this->get_user_id())
 	// needed for pagination
 	$limit = 10;
 
-	$folder			= (string)	($_GET['folder']			?? '');
-	$r_msg_folder	= (string)	($_REQUEST['msg_folder']	?? '');
-	$message_id		= (int)		($_GET['message_id']		?? 0);
-	$move2folder	= (string)	($_REQUEST['move2folder']	?? '');
-	$action			= (string)	($_GET['action']			?? '');
-	$to				= (int)		($_GET['to']				?? 0);
+	$folder			= Ut::text(($_GET['folder']			?? ''));
+	$r_msg_folder	= Ut::text(($_REQUEST['msg_folder']	?? ''));
+	$message_id		= Ut::integer(($_GET['message_id']		?? 0));
+	$move2folder	= Ut::text(($_REQUEST['move2folder']	?? ''));
+	$action			= Ut::text(($_GET['action']			?? ''));
+	$to				= Ut::integer(($_GET['to']				?? 0));
 
 	if (!$folder) {$folder = $r_msg_folder;}
 
@@ -254,7 +254,7 @@ if ($user_id = $this->get_user_id())
 		{
 			if (!in_array($val, $set) && !empty($val))
 			{
-				$set[] = (int) $val;
+				$set[] = Ut::integer($val);
 			}
 		}
 
@@ -297,7 +297,7 @@ if ($user_id = $this->get_user_id())
 			$selector
 			, true) ?? [];
 
-		$pagination = $this->pagination($count['n'] ?? 0, $limit, 'm' , ['action' => 'inbox']);
+		$pagination = $this->pagination(Ut::integer($count['n'] ?? 0), $limit, 'm' , ['action' => 'inbox']);
 
 		$result = $this->db->load_all(
 			"SELECT m.*, u.user_name " .
@@ -332,8 +332,8 @@ if ($user_id = $this->get_user_id())
 			$tpl->n				= $n;
 			$tpl->time			= $row['datesent'];
 			$tpl->msgid			= $row['message_id'];
-			$tpl->subject		= strip_tags($row['subject']);
-			$tpl->username		= $this->user_link($row['user_name'], true, false);
+			$tpl->subject		= strip_tags(Ut::text($row['subject']));
+			$tpl->username		= $this->user_link(Ut::nullable_text($row['user_name']), true, false);
 			$tpl->hrefview		= $this->href('', '', ['action' => 'view_inbox', 'message_id' => $row['message_id']]);
 
 			$tpl->i_info		= $this->href('', '', ['action' => 'delete', 'message_id' => $row['message_id']]);
@@ -371,7 +371,7 @@ if ($user_id = $this->get_user_id())
 		foreach ($contacts as $row)
 		{
 			$tpl->u_username	= $row['user_name'];
-			$tpl->u_hrefcompose	= $this->href('', '', ['action' => 'compose', 'to' => (int) $row['info']]);
+			$tpl->u_hrefcompose	= $this->href('', '', ['action' => 'compose', 'to' => Ut::integer($row['info'])]);
 		}
 
 		$tpl->leave(); // c_
@@ -390,12 +390,12 @@ if ($user_id = $this->get_user_id())
 
 		$tpl->enter('d_');
 
-		$tpl->subject			= $this->_t('Re') . ' ' . ($row['subject'] ?? '');
+		$tpl->subject			= $this->_t('Re') . ' ' . (Ut::text($row['subject'] ?? ''));
 		$tpl->userid			= $user['user_id'] ?? 0;
 		$tpl->username			= $user['user_name'] ?? '';
 		$tpl->hrefform			= $this->href('', '', ['action' => 'store', 'replyto' => $message_id]);
 		$tpl->textarea_origmsg	=	"\n\n-------- " . $this->_t('OriginalMessage') . " --------\n" .
-									strip_tags($row['message'] ?? '') .
+									strip_tags(Ut::text($row['message'] ?? '')) .
 									"\n--------------------------------\n";
 
 		$tpl->leave(); // d_
@@ -408,11 +408,11 @@ if ($user_id = $this->get_user_id())
 
 		$tpl->enter('e_');
 
-		$tpl->subject			= $this->_t('Fwd') . ' ' . ($row['subject'] ?? '');
+		$tpl->subject			= $this->_t('Fwd') . ' ' . (Ut::text($row['subject'] ?? ''));
 		$tpl->hrefusers			= $this->href('', '', ['action' => 'users']);
 		$tpl->hrefform			= $this->href('', '', ['action' => 'store']);
 		$tpl->textarea_origmsg	=	"\n\n-------- " . $this->_t('ForwardedMessage') . " --------\n" .
-									strip_tags($row['message'] ?? '') .
+									strip_tags(Ut::text($row['message'] ?? '')) .
 									"\n--------------------------------\n";
 
 		$select_user($user_id, $to);
@@ -422,7 +422,7 @@ if ($user_id = $this->get_user_id())
 		foreach ($contacts as $row)
 		{
 			$tpl->u_username	= $row['user_name'];
-			$tpl->u_hrefforward	= $this->href('', '', ['action' => 'forward', 'message_id' => $message_id, 'to' => (int) $row['info']]);
+			$tpl->u_hrefforward	= $this->href('', '', ['action' => 'forward', 'message_id' => $message_id, 'to' => Ut::integer($row['info'])]);
 		}
 
 		$tpl->leave(); // e_
@@ -431,11 +431,11 @@ if ($user_id = $this->get_user_id())
 	// [F] writes sent messages (original/forwarded) to the database
 	if ($action == 'store')
 	{
-		$urgent		= (int)		($_POST['urgent']	?? 0);
-		$to			= (int)		($_POST['to']		?? 0);
-		$replyto	= (int)		($_GET['replyto']	?? 0);
-		$subject	= (string)	($_POST['subject']	?? '');
-		$message	= (string)	($_POST['message']	?? '');
+		$urgent		= Ut::integer(($_POST['urgent']	?? 0));
+		$to			= Ut::integer(($_POST['to']		?? 0));
+		$replyto	= Ut::integer(($_GET['replyto']	?? 0));
+		$subject	= Ut::text(($_POST['subject']	?? ''));
+		$message	= Ut::text(($_POST['message']	?? ''));
 
 		$subject	= strip_tags($subject);
 		$message	= strip_tags($message);
@@ -511,7 +511,7 @@ if ($user_id = $this->get_user_id())
 			$selector
 			, true) ?? [];
 
-		$pagination = $this->pagination($count['n'] ?? 0, $limit, 'm' , ['action' => 'sent']);
+		$pagination = $this->pagination(Ut::integer($count['n'] ?? 0), $limit, 'm' , ['action' => 'sent']);
 
 		$result = $this->db->load_all(
 			"SELECT m.*, u.user_name " .
@@ -531,9 +531,9 @@ if ($user_id = $this->get_user_id())
 		foreach ($result as $row)
 		{
 			$tpl->time			= $row['datesent'];
-			$tpl->status		= $message_status[$row['status']] ?? (string) $row['status'];
-			$tpl->subject		= strip_tags($row['subject']);
-			$tpl->username		= $this->user_link($row['user_name'], true, false);
+			$tpl->status		= $message_status[Ut::text($row['status'])] ?? Ut::text($row['status']);
+			$tpl->subject		= strip_tags(Ut::text($row['subject']));
+			$tpl->username		= $this->user_link(Ut::nullable_text($row['user_name']), true, false);
 			$tpl->hrefview		= $this->href('', '', ['action' => 'view_sent', 'message_id' => $row['message_id']]);
 		}
 
@@ -568,7 +568,7 @@ if ($user_id = $this->get_user_id())
 			$selector
 			, true) ?? [];
 
-		$pagination = $this->pagination($count['n'] ?? 0, $limit, 'm' , ['action' => 'message_folder', 'msg_folder' => $show_folder]);
+		$pagination = $this->pagination(Ut::integer($count['n'] ?? 0), $limit, 'm' , ['action' => 'message_folder', 'msg_folder' => $show_folder]);
 
 		$result = $this->db->load_all(
 			"SELECT m.*, u.user_name " .
@@ -602,8 +602,8 @@ if ($user_id = $this->get_user_id())
 			$tpl->n				= $n;
 			$tpl->time			= $row['datesent'];
 			$tpl->msgid			= $row['message_id'];
-			$tpl->subject		= strip_tags($row['subject']);
-			$tpl->username		= $this->user_link($row['user_name'], true, false);
+			$tpl->subject		= strip_tags(Ut::text($row['subject']));
+			$tpl->username		= $this->user_link(Ut::nullable_text($row['user_name']), true, false);
 			$tpl->hrefview		= $this->href('', '', ['action' => 'view_inbox', 'message_id' => $row['message_id'], 'folder' => $msg_folder]);
 
 			$tpl->i_info		= $this->href('', '', ['action' => 'delete', 'message_id' => $row['message_id']]);
@@ -645,9 +645,9 @@ if ($user_id = $this->get_user_id())
 		if (($row['user_to_id'] ?? 0) == $user_id)
 		{
 			$tpl->time			= $row['datesent'];
-			$tpl->subject		= strip_tags($row['subject']);
-			$tpl->username		= $this->user_link($row['user_name'], true, false);
-			$tpl->message		= strip_tags($row['message']);
+			$tpl->subject		= strip_tags(Ut::text($row['subject']));
+			$tpl->username		= $this->user_link(Ut::nullable_text($row['user_name']), true, false);
+			$tpl->message		= strip_tags(Ut::text($row['message']));
 
 			#$tpl->hrefcontact	= $this->href('', '', ['action' => 'contacts', 'contact' => $row['user_from_id']]);
 			$tpl->hrefreply		= $this->href('', '', ['action' => 'reply', 'message_id' => $row['message_id'], 'to' => $row['user_from_id']]);
@@ -685,10 +685,10 @@ if ($user_id = $this->get_user_id())
 		if (($row['user_from_id'] ?? 0) == $user_id)
 		{
 			$tpl->time			= $row['datesent'];
-			$tpl->status		= $message_status[$row['status']] ?? (string) $row['status'];
-			$tpl->subject		= strip_tags($row['subject']);
-			$tpl->username		= $this->user_link($row['user_name'], true, false);
-			$tpl->message		= strip_tags($row['message']);
+			$tpl->status		= $message_status[Ut::text($row['status'])] ?? Ut::text($row['status']);
+			$tpl->subject		= strip_tags(Ut::text($row['subject']));
+			$tpl->username		= $this->user_link(Ut::nullable_text($row['user_name']), true, false);
+			$tpl->message		= strip_tags(Ut::text($row['message']));
 			$tpl->hrefcontact	= $this->href('', '', ['action' => 'contacts', 'contact' => $row['user_to_id']]);
 		}
 
@@ -719,10 +719,10 @@ if ($user_id = $this->get_user_id())
 	// [L] Manage contacts list
 	else if ($action == 'contacts')
 	{
-		$add_contact	= (int)		($_GET['contact']			?? 0);
-		$delete_contact	= (int)		($_GET['delete_contact']	?? 0);
-		$field1_value	= (string)	($_POST['field1_value']		?? '');
-		$field2_value	= (string)	($_POST['field2_value']		?? '');
+		$add_contact	= Ut::integer(($_GET['contact']			?? 0));
+		$delete_contact	= Ut::integer(($_GET['delete_contact']	?? 0));
+		$field1_value	= Ut::text(($_POST['field1_value']		?? ''));
+		$field2_value	= Ut::text(($_POST['field2_value']		?? ''));
 
 		$insert			= $field1_value ? true : false;
 		$type			= 'contact';
@@ -779,7 +779,7 @@ if ($user_id = $this->get_user_id())
 		{
 			$in_list[]				= $contact['info'];
 			$tpl->c_username		= $contact['user_name'];
-			$tpl->c_notes			= strip_tags($contact['notes']);
+			$tpl->c_notes			= strip_tags(Ut::text($contact['notes']));
 			$tpl->c_hrefcompose		= $this->href('', '', ['action' => 'compose', 'to' => $contact['info']]);
 			$tpl->c_hrefdelete		= $this->href('', '', ['action' => 'contacts', 'delete_contact' => $contact['msg_info_id']]);
 		}
@@ -804,10 +804,10 @@ if ($user_id = $this->get_user_id())
 	// [M] Manage folders
 	else if ($action == 'folders')
 	{
-		$delete_folder	= (int)		($_GET['delete_folder']		?? 0);
-		$folder			= (string)	($_GET['folder']			?? '');
-		$field1_value	= (string)	($_POST['field1_value']		?? '');
-		$field2_value	= (string)	($_POST['field2_value']		?? '');
+		$delete_folder	= Ut::integer(($_GET['delete_folder']		?? 0));
+		$folder			= Ut::text(($_GET['folder']			?? ''));
+		$field1_value	= Ut::text(($_POST['field1_value']		?? ''));
+		$field2_value	= Ut::text(($_POST['field2_value']		?? ''));
 
 		$insert			= $field1_value ? true : false;
 		$type			= 'folder';
@@ -859,10 +859,10 @@ if ($user_id = $this->get_user_id())
 
 		foreach ($result as $row)
 		{
-			$tpl->f_info		= strip_tags($row['info']);
-			$tpl->f_notes		= strip_tags($row['notes']);
-			$tpl->f_hreffolder	= $this->href('', '', ['folder' => strip_tags($row['info'])]);
-			$tpl->f_hrefdelete	= $this->href('', '', ['folder' => strip_tags($row['info']), 'action' => 'folders', 'delete_folder' => $row['msg_info_id']]);
+			$tpl->f_info		= strip_tags(Ut::text($row['info']));
+			$tpl->f_notes		= strip_tags(Ut::text($row['notes']));
+			$tpl->f_hreffolder	= $this->href('', '', ['folder' => strip_tags(Ut::text($row['info']))]);
+			$tpl->f_hrefdelete	= $this->href('', '', ['folder' => strip_tags(Ut::text($row['info'])), 'action' => 'folders', 'delete_folder' => $row['msg_info_id']]);
 		}
 
 		$tpl->leave(); // m_
@@ -882,7 +882,7 @@ if ($user_id = $this->get_user_id())
 			"FROM {$prefix}user u " .
 			$sql_where, true) ?? [];
 
-		$pagination = $this->pagination($count['n'] ?? 0, null, 'u', ['action' => 'users']);
+		$pagination = $this->pagination(Ut::integer($count['n'] ?? 0), null, 'u', ['action' => 'users']);
 		$tpl->pagination_text = $pagination['text'];
 
 		$users = $this->db->load_all(

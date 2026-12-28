@@ -38,6 +38,7 @@ if ($help)
 }
 
 $prefix		= $this->prefix;
+$pages = is_string($pages) ? $pages : '';
 
 // ensure that we're executing inside the forum cluster
 if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->forum_cluster)
@@ -70,13 +71,16 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 		$topic_name	= '';
 		$page_title	= '';
 
-		if (isset($_POST['title']))
+		$requested_title = $_POST['title'] ?? null;
+
+		if (is_string($requested_title))
 		{
-			$topic_name		= utf8_trim($_POST['title'], ". \t");
+			$topic_name		= mb_trim($requested_title, ". \t");
 			$page_title		= $topic_name;
 			$topic_name		= utf8_ucwords($topic_name);
 			$this->sanitize_page_tag($topic_name);
-			$topic_name		= preg_replace('/[^-.\\w]/u', '', $topic_name);
+			$sanitized_topic_name = preg_replace('/[^-.\\w]/u', '', $topic_name);
+			$topic_name = is_string($sanitized_topic_name) ? $sanitized_topic_name : '';
 
 			if (!$topic_name)
 			{
@@ -112,12 +116,12 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 
 		foreach ($pages as &$page)
 		{
-			$page = utf8_trim($page, '/ ');
+			$page = mb_trim($page, '/ ');
 		}
 	}
 
 	// filter categories
-	$category_id = (int) @$_GET['category_id'];
+	$category_id = Ut::integer($_GET['category_id'] ?? null);
 
 	$selector =
 		($category_id
@@ -152,7 +156,8 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 
 	// count topics and make pagination
 	$count		= $this->db->load_single($sql) ?? [];
-	$pagination	= $this->pagination($count['n'], $this->db->forum_topics);
+	$total = Ut::integer($count['n'] ?? 0);
+	$pagination	= $this->pagination($total, $this->db->forum_topics);
 
 	// make collector query
 	$sql =
@@ -171,7 +176,7 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 
 		foreach ($topics as $page)
 		{
-			$page_ids[]	= $page['page_id'];
+			$page_ids[]	= Ut::integer($page['page_id'] ?? 0);
 			$this->cache_page($page, true);
 		}
 
@@ -197,7 +202,7 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 
 		foreach ($comments as $comment)
 		{
-			$topic_comments[$comment['comment_on_id']] = $comment;
+			$topic_comments[Ut::integer($comment['comment_on_id'] ?? 0)] = $comment;
 		}
 	}
 
@@ -229,34 +234,36 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 
 			foreach ($topics as $topic)
 			{
-				if (!$this->db->hide_locked || $this->has_access('read', $topic['page_id']))
+				$topic_page_id = Ut::integer($topic['page_id'] ?? 0);
+				$comment_count = Ut::integer($topic['comments'] ?? 0);
+				$topic_created = Ut::text($topic['created'] ?? '');
+				$topic_owner_name = Ut::text($topic['owner_name'] ?? '');
+				$topic_tag = Ut::text($topic['tag'] ?? '');
+				$topic_title = Ut::text($topic['title'] ?? '');
+				$topic_ip = Ut::text($topic['ip'] ?? '');
+				$description = Ut::html(Ut::text($topic['description'] ?? ''));
+
+				if (!$this->db->hide_locked || $this->has_access('read', $topic_page_id))
 				{
 					// load latest comment
-					if ($topic['comments'] > 0)
-					{
-						$comment = $topic_comments[$topic['page_id']];
-					}
-					else
-					{
-						$comment = null;
-					}
+					$comment = $comment_count > 0 ? ($topic_comments[$topic_page_id] ?? null) : null;
 
 					// check new comments
 					$updated = (isset($user['last_mark'])
 								&& ((isset($comment['user_name'])
 										&& $comment['user_name'] != $user['user_name']
 										&& $comment['created'] > $user['last_mark'])
-									|| ($topic['owner_name'] != $user['user_name']
-										&& $topic['created'] > $user['last_mark']) ));
+									|| ($topic_owner_name != $user['user_name']
+										&& $topic_created > $user['last_mark']) ));
 
-					$topic['description'] = Ut::html($topic['description']); // replaces -> [ ' topic.description | e ' ]
+					$topic['description'] = $description; // replaces -> [ ' topic.description | e ' ]
 
 					// load related categories
-					$category		= $this->get_categories($topic['page_id'], OBJECT_PAGE);
+					$category		= $this->get_categories($topic_page_id, OBJECT_PAGE);
 					$tpl->category	= !empty($category) ? '<br>' . $category : '';
 
 					// print
-					if ($user && !$this->has_access('comment', $topic['page_id']))
+					if ($user && !$this->has_access('comment', $topic_page_id))
 					{
 						$tpl->closed	= true;
 					}
@@ -267,25 +274,30 @@ if (mb_substr($this->tag, 0, mb_strlen($this->db->forum_cluster)) == $this->db->
 					}
 
 					$tpl->topic		= $topic;
-					$tpl->title		= $this->compose_link_to_page($topic['tag'], '', $topic['title'], '', true);
-					$tpl->ip		= $admin ? $topic['ip'] : '';
-					$tpl->owner		= $this->user_link($topic['owner_name']);
+					$tpl->title		= $this->compose_link_to_page($topic_tag, '', $topic_title, '', true);
+					$tpl->ip		= $admin ? $topic_ip : '';
+					$tpl->owner		= $this->user_link($topic_owner_name);
 
 					if ($comment)
 					{
+						$comment_tag = Ut::text($comment['tag'] ?? '');
+						$comment_created = Ut::text($comment['created'] ?? '');
+						$comment_ip = Ut::text($comment['ip'] ?? '');
+						$comment_user_name = Ut::text($comment['user_name'] ?? '');
+
 						$tpl->enter('c_');
 
 						$tpl->style		= $updated ? ' style="font-weight: 600;"' : '';
-						$tpl->ip		= $admin ? $comment['ip'] : '';
-						$tpl->user		= $this->user_link($comment['user_name']);
-						$tpl->href		= $this->href('', $topic['tag'], ['p' => 'last', '#' => $comment['tag']]);
-						$tpl->created	= $comment['created'];
+						$tpl->ip		= $admin ? $comment_ip : '';
+						$tpl->user		= $this->user_link($comment_user_name);
+						$tpl->href		= $this->href('', $topic_tag, ['p' => 'last', '#' => $comment_tag]);
+						$tpl->created	= $comment_created;
 
 						$tpl->leave(); // c_
 					}
 					else
 					{
-						$tpl->none_created = $topic['created'];
+						$tpl->none_created = $topic_created;
 					}
 				}
 			}

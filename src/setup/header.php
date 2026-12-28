@@ -11,31 +11,34 @@
 // run in tls mode?
 if ($config['tls'] && (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == '443'))
 {
-	$config['base_url']	= str_replace('http://', 'https://', $config['base_url']);
+	$config['base_url']	= str_replace('http://', 'https://', Ut::text($config['base_url'] ?? ''));
 }
 
-global $config, $translation;
+global $translation;
 
 // If we have any config data in the _POST then it means they have somehow navigated backwards,
 // so we should preserve their updated values.
 // $config_parameters is also the source for the hidden form nodes, so it has to
 // be an array on every request - even on the very first GET.
-$config_parameters = is_array($_POST['config'] ?? null) ? $_POST['config'] : [];
+$config_parameters = Ut::string_array($_POST['config'] ?? null);
 
 if (!empty($config_parameters))
 {
 	$config = array_merge($config, $config_parameters);
 }
 
-if (   !isset($config['language'])
-	|| !preg_match('/^([a-z]{2}(-[a-z]{2})?)$/', $config['language'])
-	|| !@file_exists('setup/lang/installer.' . $config['language'] . '.php'))
+$language = Ut::text($config['language'] ?? '');
+
+if (   $language === ''
+	|| !preg_match('/^([a-z]{2}(-[a-z]{2})?)$/', $language)
+	|| !@file_exists('setup/lang/installer.' . $language . '.php'))
 {
-	$config['language'] = 'en';
+	$language = 'en';
+	$config['language'] = $language;
 }
 
 // the only call
-$translation = set_language($config['language']);
+$translation = set_language($language);
 
 $separator	= '<div class="fake_hr_separator"><hr></div>';
 $title		= !empty($config['wacko_version']) ? _t('TitleUpdate') : _t('TitleInstallation');
@@ -44,7 +47,7 @@ $title		= !empty($config['wacko_version']) ? _t('TitleUpdate') : _t('TitleInstal
 header('Content-Type: text/html; charset=utf-8');
 ?>
 <!DOCTYPE html>
-<html dir="<?php echo _t('LangDir'); ?>" lang="<?php echo $config['language']; ?>">
+<html dir="<?php echo _t('LangDir'); ?>" lang="<?php echo Ut::html($language); ?>">
 	<head>
 		<meta charset="utf-8">
 		<title><?php echo $title . ': ' . WACKO_VERSION . ' - ' . _t($install_action); ?></title>

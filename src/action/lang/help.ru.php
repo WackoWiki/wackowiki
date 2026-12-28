@@ -5,7 +5,7 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
-$help = [
+return [
 
 	'changes' =>
 <<<EOD

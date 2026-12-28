@@ -36,12 +36,12 @@ Options:
 EOD;
 
 // set defaults
-$from	??= 'h2';
-$help	??= 0;
-$min	??= 2;
-$to		??= 'h6';
+$from	= Ut::text($from ?? 'h2');
+$help	= Ut::flag($help ?? null);
+$min	= Ut::integer($min ?? 2);
+$to		= Ut::text($to ?? 'h6');
 // the button that opens the table on a small screen: the theme asks for it
-$toggle	??= 0;
+$toggle	= Ut::flag($toggle ?? null);
 
 // the rail of the table of contents
 $heading	= trim($this->_t('TocTitle')) ?: 'Contents';
@@ -66,8 +66,8 @@ if (!$this->page || !empty($this->page['comment_on_id']) || $this->method !== 's
 	return;
 }
 
-$start_depth	= (int) $from[1];
-$end_depth		= (int) $to[1];
+$start_depth	= Ut::integer(substr($from, 1));
+$end_depth		= Ut::integer(substr($to, 1));
 
 // the core knows the headings of the body of the page
 $toc		= $this->build_toc($this->tag, $start_depth, $end_depth, '');
@@ -76,21 +76,21 @@ $entries	= [];
 foreach ($toc as $toc_item)
 {
 	// the paragraphs and the included pages are not headings of the page
-	if (!isset($toc_item[2]) || (int) $toc_item[2] >= IS_HEADING)
+	if (!isset($toc_item[2]) || Ut::integer($toc_item[2]) >= IS_HEADING)
 	{
 		continue;
 	}
 
 	$entries[] = [
-		'href'	=> (string) ($toc_item[3] ?? '') . '#' . (string) $toc_item[0],
-		'text'	=> strip_tags((string) $toc_item[1]),
-		'level'	=> (int) $toc_item[2],
+		'href'	=> Ut::text($toc_item[3] ?? '') . '#' . Ut::text($toc_item[0] ?? ''),
+		'text'	=> strip_tags(Ut::text($toc_item[1] ?? '')),
+		'level'	=> Ut::integer($toc_item[2]),
 	];
 }
 
 // A table with few headings is not shown: the visitor would see a panel
 // with a single link in it.
-$shown = (int) ($min ? count($entries) >= (int) $min : 1);
+$shown = $min ? count($entries) >= $min : 1;
 
 $tpl->empty = $shown ? '' : $empty;
 
@@ -108,6 +108,6 @@ if ($shown)
 	{
 		$tpl->toc_href	= $entry['href'];
 		$tpl->toc_text	= $entry['text'];
-		$tpl->toc_level	= (string) $entry['level'];
+		$tpl->toc_level	= Ut::text($entry['level']);
 	}
 }

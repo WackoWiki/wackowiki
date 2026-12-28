@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Approve Users										##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['user_approve'] = [
 		'order'	=> 400,
 		'cat'	=> 'users',
@@ -16,6 +21,33 @@ $module['user_approve'] = [
 	];
 
 ##########################################################
+
+/**
+ * Normalize the selected account identifiers of a request.
+ *
+ * @return list<int>
+ */
+function admin_user_approve_ids(mixed $values): array
+{
+	if (!is_array($values))
+	{
+		return [];
+	}
+
+	$ids = [];
+
+	foreach ($values as $value)
+	{
+		$id = Ut::integer($value);
+
+		if ($id > 0 && !in_array($id, $ids, true))
+		{
+			$ids[] = $id;
+		}
+	}
+
+	return $ids;
+}
 
 function admin_user_approve(Wacko $engine, string $module): void
 {
@@ -25,7 +57,7 @@ function admin_user_approve(Wacko $engine, string $module): void
 	$error			= '';
 	$prefix			= $engine->prefix;
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title'] ?? ''); ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('UserApproveInfo'); ?>
@@ -37,49 +69,31 @@ function admin_user_approve(Wacko $engine, string $module): void
 	$set = [];
 
 	// pass previously selected items
-	if (isset($_REQUEST['ids']))
-	{
-		$ids = explode('-', $_REQUEST['ids']);
+	$request_ids = $_REQUEST['ids'] ?? null;
 
-		foreach ($ids as $id)
+	if (is_string($request_ids))
+	{
+		$set = admin_user_approve_ids(explode('-', $request_ids));
+	}
+
+	// keep currently selected list items
+	$post_ids = $_POST['id'] ?? null;
+
+	if (is_array($post_ids))
+	{
+		foreach (admin_user_approve_ids($post_ids) as $id)
 		{
-			if (!in_array($id, $set) && !empty($id))
+			if (!in_array($id, $set, true))
 			{
 				$set[] = $id;
 			}
 		}
-
-		unset($ids, $id);
-	}
-
-	// keep currently selected list items
-	if (isset($_POST['id']))
-	{
-		foreach ($_POST['id'] as $key => $val)
-		{
-			if (!in_array($val, $set) && !empty($val))
-			{
-				$set[] = $val;
-			}
-		}
-
-		unset($key, $val);
 	}
 
 	// save user ids for later operations (correct if needed)
 	if (isset($_POST['set']))
 	{
-		$set = [];
-
-		foreach ($_POST['id'] as $key => $val)
-		{
-			if (!empty($val))
-			{
-				$set[] = $val;
-			}
-		}
-
-		unset($key, $val);
+		$set = is_array($post_ids) ? admin_user_approve_ids($post_ids) : [];
 	}
 	// reset user ids
 	else if (isset($_POST['reset']))
@@ -91,9 +105,9 @@ function admin_user_approve(Wacko $engine, string $module): void
 	//   list change/update
 	/////////////////////////////////////////////
 
-	$user_id		= (int) ($_REQUEST['user_id'] ?? '');
-	$account_status	= (int) ($_GET['account_status'] ?? -1);
-	$_order			= $_GET['order'] ?? '';
+	$user_id		= Ut::integer($_REQUEST['user_id'] ?? '');
+	$account_status	= Ut::integer($_GET['account_status'] ?? -1);
+	$_order			= Ut::text($_GET['order'] ?? '');
 
 	// get user
 	if (isset($_GET['user_id']) || isset($_POST['user_id']))
@@ -110,7 +124,8 @@ function admin_user_approve(Wacko $engine, string $module): void
 	// approve user
 	// The account of the request is the account that the administrator
 	// has chosen in the list of the pending registrations.
-	$approve_id = isset($_GET['approve']) ? (int) ($_GET['user_id'] ?? '') : 0;
+	$approve_id = isset($_GET['approve']) ? Ut::integer($_GET['user_id'] ?? '') : 0;
+	$approve_action = Ut::integer($_GET['approve'] ?? 0);
 
 	if ($approve_id)
 	{
@@ -128,16 +143,18 @@ function admin_user_approve(Wacko $engine, string $module): void
 		{
 			$engine->show_message($engine->_t('NoMatchingUser'), 'error');
 		}
-		else if ($_GET['approve'] == 1)
+		else if ($approve_action == 1)
 		{
 			// approved registration
 			$engine->approve_user($user, false);
-			$engine->add_user_page($user['user_name'], $user['user_lang']);
+			$user_name = Ut::text($user['user_name'] ?? '');
+			$user_lang = Ut::text($user['user_lang'] ?? '');
+			$engine->add_user_page($user_name, $user_lang);
 
 			$engine->show_message($engine->_t('RegistrationApproved'));
-			$engine->log(4, Ut::perc_replace($engine->_t('LogUserApproved', SYSTEM_LANG), $user['user_name']));
+			$engine->log(4, Ut::perc_replace($engine->_t('LogUserApproved', SYSTEM_LANG), $user_name));
 		}
-		else if ($_GET['approve'] == 2)
+		else if ($approve_action == 2)
 		{
 			// deny registration
 			$engine->set_account_status($approve_id, 2);
@@ -202,10 +219,12 @@ function admin_user_approve(Wacko $engine, string $module): void
 					{
 						// approved registration
 						$engine->approve_user($user, false);
-						$engine->add_user_page($user['user_name'], $user['user_lang']);
+						$user_name = Ut::text($user['user_name'] ?? '');
+						$user_lang = Ut::text($user['user_lang'] ?? '');
+						$engine->add_user_page($user_name, $user_lang);
 
 						$engine->show_message($engine->_t('RegistrationApproved'));
-						$engine->log(4, Ut::perc_replace($engine->_t('LogUserApproved', SYSTEM_LANG), $user['user_name']));
+						$engine->log(4, Ut::perc_replace($engine->_t('LogUserApproved', SYSTEM_LANG), $user_name));
 					}
 				}
 			}
@@ -247,15 +266,19 @@ function admin_user_approve(Wacko $engine, string $module): void
 		$where			= 'WHERE u.account_status = 1 ';
 	}
 
-	if (!empty($_GET['user']) && mb_strlen($_GET['user']) > 2)
+	$user_search = Ut::text($_GET['user'] ?? '');
+
+	if ($user_search !== '' && mb_strlen($user_search) > 2)
 	{
-		$where			.= 'AND u.user_name LIKE ' . $engine->db->q('%' . $_GET['user'] . '%') . ' ';
+		$where			.= 'AND u.user_name LIKE ' . $engine->db->q('%' . $user_search . '%') . ' ';
 	}
 
 	// filter by lang
-	if (isset($_GET['user_lang']))
+	$user_lang = Ut::text($_GET['user_lang'] ?? '');
+
+	if ($user_lang !== '')
 	{
-		$where			.= 'AND s.user_lang = ' . $engine->db->q($_GET['user_lang']) . ' ';
+		$where			.= 'AND s.user_lang = ' . $engine->db->q($user_lang) . ' ';
 	}
 
 	// entries to display
@@ -277,7 +300,7 @@ function admin_user_approve(Wacko $engine, string $module): void
 
 	$order_pagination	= !empty($_order) ? ['order' => Ut::html($_order)] : [];
 
-	$pagination			= $engine->pagination($count['n'] ?? 0, $limit, 'p', ['mode' => $module] + $order_pagination  + ['account_status' => (int) $account_status], '', 'admin.php');
+	$pagination			= $engine->pagination(Ut::integer($count['n'] ?? 0), $limit, 'p', ['mode' => $module] + $order_pagination  + ['account_status' => $account_status], '', 'admin.php');
 
 	$users = $engine->db->load_all(
 		'SELECT u.user_id, u.user_name, u.email, u.user_ip, u.signup_time, u.enabled, u.account_status, s.user_lang ' .
@@ -304,9 +327,11 @@ function admin_user_approve(Wacko $engine, string $module): void
 
 	foreach ($account_stati as $_status)
 	{
-		if ($_status['account_status'] < 3)
+		$status_id = Ut::integer($_status['account_status'] ?? -1);
+
+		if ($status_id >= 0 && $status_id < 3)
 		{
-			$status_count[$_status['account_status']] = $_status['n'];
+			$status_count[$status_id] = Ut::integer($_status['n'] ?? 0);
 		}
 	}
 
@@ -315,7 +340,7 @@ function admin_user_approve(Wacko $engine, string $module): void
 						'<input type="hidden" name="mode" value="' . $module . '">' .  // required to pass mode module via GET
 						'<input type="hidden" name="account_status" value="' . $account_status . '">' .
 						$engine->_t('UsersSearch') . ': </td><td>' .
-						'<input type="search" name="user" maxchars="40" size="30" value="' . Ut::html(($_GET['user'] ?? '')) . '"> ' .
+						'<input type="search" name="user" maxchars="40" size="30" value="' . Ut::html($user_search) . '"> ' .
 						'<button type="submit" id="submit">' . $engine->_t('SearchButton') . '</button> ' .
 						$engine->form_close();
 	$filter_status =	'<p class="right">' .
@@ -372,22 +397,32 @@ function admin_user_approve(Wacko $engine, string $module): void
 	{
 		foreach ($users as $row)
 		{
+			$row_user_id = Ut::integer($row['user_id'] ?? 0);
+			$row_user_name = Ut::text($row['user_name'] ?? '');
+			$row_email = Ut::text($row['email'] ?? '');
+			$row_user_ip = Ut::text($row['user_ip'] ?? '');
+			$row_user_lang = Ut::text($row['user_lang'] ?? '');
+			$row_signup_time = Ut::text($row['signup_time'] ?? '');
+			$row_enabled = Ut::integer($row['enabled'] ?? 0);
+			$row_account_status = Ut::integer($row['account_status'] ?? 0);
+			$row_status = Ut::text($status[$row_account_status] ?? '');
+
 			echo
 			'<tr>' . "\n" .
-				'<td>' . $row['user_id'] . '</td>' .
-				'<td><strong><a href="' . $engine->href('', '', ['mode' => 'user_users', 'user_id' => $row['user_id']]) . '">' . $row['user_name'] . '</a></strong></td>' .
-				'<td>' . $row['email'] . '</td>' .
-				'<td>' . $row['user_ip'] . '</td>' .
-				'<td><small><a href="' . $engine->href('', '', ['user_lang' => $row['user_lang'], 'account_status' => $account_status]) . '">' . $row['user_lang'] . '</a></small></td>' .
-				'<td><small>' . $engine->sql_time_format($row['signup_time']) . '</small></td>' .
-				'<td>' . $row['enabled'] . '</td>' .
-				'<td><a href="' . $engine->href('', '', ['account_status' => $row['account_status']]) . '">' . $status[$row['account_status']] . '</a></td>' .
+				'<td>' . $row_user_id . '</td>' .
+				'<td><strong><a href="' . $engine->href('', '', ['mode' => 'user_users', 'user_id' => $row_user_id]) . '">' . $row_user_name . '</a></strong></td>' .
+				'<td>' . $row_email . '</td>' .
+				'<td>' . $row_user_ip . '</td>' .
+				'<td><small><a href="' . $engine->href('', '', ['user_lang' => $row_user_lang, 'account_status' => $account_status]) . '">' . $row_user_lang . '</a></small></td>' .
+				'<td><small>' . $engine->sql_time_format($row_signup_time) . '</small></td>' .
+				'<td>' . $row_enabled . '</td>' .
+				'<td><a href="' . $engine->href('', '', ['account_status' => $row_account_status]) . '">' . $row_status . '</a></td>' .
 				'<td>' .
 					(($account_status > 0) || $account_status == -1
-						? '<a href="' . $engine->href('', '', ['approve' => 1, 'user_id' => $row['user_id']]) . '">' . $approve_icon . $engine->_t('Approve') . '</a>'
+						? '<a href="' . $engine->href('', '', ['approve' => 1, 'user_id' => $row_user_id]) . '">' . $approve_icon . $engine->_t('Approve') . '</a>'
 						: '') .
 					(($account_status < 2)
-						? '<a href="' . $engine->href('', '', ['approve' => 2, 'user_id' => $row['user_id']]) . '">' . $deny_icon . $engine->_t('Deny') . '</a>'
+						? '<a href="' . $engine->href('', '', ['approve' => 2, 'user_id' => $row_user_id]) . '">' . $deny_icon . $engine->_t('Deny') . '</a>'
 						: '') .
 				'</td>' .
 			'</tr>';

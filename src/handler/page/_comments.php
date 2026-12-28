@@ -21,13 +21,13 @@ if ($comments_offset && !isset($_GET['p']))
 }
 
 // pagination
-$pagination = $this->pagination($this->page['comments'], $this->db->comments_count, 'p', ['show_comments' => 1, '#' => 'header-comments']);
+$pagination = $this->pagination(Ut::integer($this->page['comments']), $this->db->comments_count, 'p', ['show_comments' => 1, '#' => 'header-comments']);
 
 // comments form output begins
 if ($this->has_access('read'))
 {
 	// 'show comments' status are stored in session
-	$show_comments		= &$this->sess->show_comments[$this->page['page_id']];
+	$show_comments		= &$this->sess->show_comments[Ut::text($this->page['page_id'])];
 	$show_comments		??= (bool) $this->get_user_setting('show_comments');
 
 	if (isset($_GET['show_comments']))
@@ -41,14 +41,14 @@ if ($this->has_access('read'))
 	$tpl->enter('cp_s_');
 
 	// display comments
-	if ($this->page && $this->sess->show_comments[$this->page['page_id']] || $this->forum)
+	if ($this->page && $this->sess->show_comments[Ut::text($this->page['page_id'])] || $this->forum)
 	{
 		$user			= $this->get_user();
 		$noid_protect	= $this->get_user_setting('noid_protect');
 
 		// Load comment metadata first. Bodies are fetched one at a time below so
 		// that a page of comments does not retain every raw and rendered body.
-		$comments		= $this->load_comments($this->page['page_id'], $pagination['offset'], $this->db->comments_count, $sort_comment, true);
+		$comments		= $this->load_comments(Ut::integer($this->page['page_id']), $pagination['offset'], $this->db->comments_count, Ut::integer($sort_comment), true);
 
 		// clear new comments for watched page
 		if ($user && $comments && isset($this->watch['comment_id']) && $this->watch['comment_id'] && !$noid_protect)
@@ -56,8 +56,8 @@ if ($this->has_access('read'))
 			$this->db->sql_query(
 				'UPDATE ' . $this->prefix . 'watch SET ' .
 					'comment_id = 0 ' .
-				'WHERE page_id = ' . (int) $this->page['page_id'] . ' ' .
-					'AND user_id = ' . (int) $user['user_id']);
+				'WHERE page_id = ' . Ut::integer($this->page['page_id']) . ' ' .
+					'AND user_id = ' . Ut::integer($user['user_id']));
 		}
 
 		// clear anonymous publication uncorrelator
@@ -83,7 +83,7 @@ if ($this->has_access('read'))
 
 				// Fetch and render one comment body at a time. The metadata-only
 				// comment list remains small even when rendered bodies are large.
-				$body = $this->load_comment_body($comment['page_id']);
+				$body = $this->load_comment_body(Ut::integer($comment['page_id']));
 
 				if ($body === null
 					|| !empty($body['deleted'])
@@ -96,13 +96,13 @@ if ($this->has_access('read'))
 				if (!$body['body_r']
 					|| ($this->db->paragrafica && ($body['body_toc'] ?? '') === ''))
 				{
-					$body['body_r'] = $this->compile_body($body['body'], $comment['page_id'], true, true);
+					$body['body_r'] = $this->compile_body(Ut::text($body['body']), Ut::integer($comment['page_id']), true, true);
 				}
 
-				$restore_page_id = $this->set_formatter_context($comment['page_id']);
+				$restore_page_id = $this->set_formatter_context(Ut::integer($comment['page_id']));
 
 				try {
-					$formatted_comment = $this->format($body['body_r'], 'post_wacko', ['strip_marker' => true]);
+					$formatted_comment = $this->format(Ut::text($body['body_r']), 'post_wacko', ['strip_marker' => true]);
 				}
 				finally {
 					$this->reset_formatter_context($restore_page_id);
@@ -111,35 +111,35 @@ if ($this->has_access('read'))
 				// Do not populate the repeated template item until the body is
 				// known to exist. A comment removed after the metadata query
 				// must not leave stale fields in the next rendered item.
-				$tpl->href	= $this->href('', $comment['tag']);
+				$tpl->href	= $this->href('', Ut::nullable_text($comment['tag']));
 				$tpl->tag	= $comment['tag'];
 				$tpl->title	= $comment['title'];
 
 				// show remove comment button
 				if ($this->is_admin()
 					|| (!$this->db->remove_onlyadmins
-						&& ($this->is_owner($comment['page_id'])
-						|| ($this->db->owners_can_remove_comments && $this->is_owner($this->page['page_id']))
+						&& ($this->is_owner(Ut::integer($comment['page_id']))
+						|| ($this->db->owners_can_remove_comments && $this->is_owner(Ut::integer($this->page['page_id'])))
 				)))
 				{
-					$tpl->b_remove_href = $this->href('remove', $comment['tag']);
+					$tpl->b_remove_href = $this->href('remove', Ut::nullable_text($comment['tag']));
 				}
 
 				// show edit comment button
-				if ($this->is_admin() || $this->is_owner($comment['page_id']))
+				if ($this->is_admin() || $this->is_owner(Ut::integer($comment['page_id'])))
 				{
-					$tpl->b_edit_href = $this->href('edit', $comment['tag']);
+					$tpl->b_edit_href = $this->href('edit', Ut::nullable_text($comment['tag']));
 				}
 				else if ((	$this->db->source_handler == 2 && $this->get_user())
 					||		$this->db->source_handler == 1)
 				{
-					$tpl->b_source_href = $this->href('source', $comment['tag']);
+					$tpl->b_source_href = $this->href('source', Ut::nullable_text($comment['tag']));
 				}
 
 				// for access validation in editsection action
 				if ($this->db->section_edit)
 				{
-					$this->comment_id = $comment['page_id'];
+					$this->comment_id = Ut::integer($comment['page_id']);
 				}
 
 				$tpl->comment	= $formatted_comment;
@@ -151,7 +151,7 @@ if ($this->has_access('read'))
 				// resident while the remaining comments are rendered.
 				gc_collect_cycles();
 
-				$tpl->owner		= $this->user_link($comment['owner_name']);
+				$tpl->owner		= $this->user_link(Ut::nullable_text($comment['owner_name']));
 				$tpl->created	= $comment['created'];
 
 				($comment['modified'] != $comment['created']
@@ -190,16 +190,16 @@ if ($this->has_access('read'))
 			}
 
 			$title			= $this->forum && empty($title)
-								? $this->_t('CommentTitleRe') . ' ' . $this->page['title']
+								? $this->_t('CommentTitleRe') . ' ' . Ut::text($this->page['title'])
 								: ($title ?? '');
-			$parent_id		= (int) ($_GET['parent_id'] ?? 0);
+			$parent_id		= Ut::integer(($_GET['parent_id'] ?? 0));
 
 			$tpl->parent	= $parent_id;
 
 			// preview
 			if (!empty($preview))
 			{
-				$preview = $this->format($preview, 'pre_wacko');
+				$preview = $this->format(Ut::text($preview), 'pre_wacko');
 				$preview = $this->format($preview, 'wacko');
 				$preview = $this->format($preview, 'post_wacko', ['strip_marker' => true]);
 

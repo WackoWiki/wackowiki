@@ -22,10 +22,10 @@ function write_config_hidden_nodes(mixed $config_parameters, bool $show = true):
 	{
 		if (is_array($value))
 		{
-			$value = implode(',', $value);
+			$value = implode(',', Ut::string_array($value));
 		}
 
-		$nodes .= "\t" . '<input type="hidden" name="config[' . Ut::html((string) $key) . ']" value="' . Ut::html((string) $value) . '">' . "\n";
+		$nodes .= "\t" . '<input type="hidden" name="config[' . Ut::html(Ut::text($key)) . ']" value="' . Ut::html(Ut::text($value)) . '">' . "\n";
 	}
 
 	if ($show)
@@ -129,8 +129,12 @@ function installer_pdo_driver_available(string $driver): bool
  */
 function installer_database_dsn(array $config): string
 {
-	$driver = (string) ($config['db_driver'] ?? '');
-	$port	= trim((string) ($config['db_port'] ?? ''));
+	$driver = Ut::text($config['db_driver'] ?? '');
+	$port	= trim(Ut::text($config['db_port'] ?? ''));
+	$host	= Ut::text($config['db_host'] ?? '');
+	$name	= Ut::text($config['db_name'] ?? '');
+	$charset = Ut::text($config['db_charset'] ?? '');
+	$sslmode = Ut::text($config['db_sslmode'] ?? '');
 
 	if ($driver === 'pgsql' && $port === '')
 	{
@@ -139,17 +143,17 @@ function installer_database_dsn(array $config): string
 
 	return match ($driver)
 	{
-		'mysql_pdo'		=> 'mysql:host=' . $config['db_host']
+		'mysql_pdo'		=> 'mysql:host=' . $host
 			. ($port !== '' ? ';port=' . $port : '')
-			. ';dbname=' . $config['db_name']
-			. ($config['db_charset'] !== '' ? ';charset=' . $config['db_charset'] : ''),
-		'pgsql'			=> 'pgsql:host=' . $config['db_host']
+			. ';dbname=' . $name
+			. ($charset !== '' ? ';charset=' . $charset : ''),
+		'pgsql'			=> 'pgsql:host=' . $host
 			. ';port=' . $port
-			. ';dbname=' . $config['db_name']
-			. (in_array($config['db_sslmode'] ?? '', ['disable', 'allow', 'prefer', 'require', 'verify-ca', 'verify-full'], true)
-				? ';sslmode=' . $config['db_sslmode']
+			. ';dbname=' . $name
+			. (in_array($sslmode, ['disable', 'allow', 'prefer', 'require', 'verify-ca', 'verify-full'], true)
+				? ';sslmode=' . $sslmode
 				: ''),
-		'sqlite_pdo'	=> 'sqlite:' . $config['db_name'],
+		'sqlite_pdo'	=> 'sqlite:' . $name,
 		default			=> '',
 	};
 }
@@ -193,14 +197,14 @@ function installer_session_statements(string $driver): array
  */
 function normalize_pgsql_config(array $config): array
 {
-	$config['db_port']		= trim((string) ($config['db_port'] ?? '')) ?: '5432';
+	$config['db_port']		= trim(Ut::text($config['db_port'] ?? '')) ?: '5432';
 	$config['db_charset']	= '';
 	$config['db_collation']	= '';
 	$config['db_engine']	= 'PostgreSQL';
 	$config['db_vendor']	= 'postgresql';
 	$config['sql_mode']		= 0;
-	$config['db_sslmode']	= in_array($config['db_sslmode'] ?? '', ['disable', 'allow', 'prefer', 'require', 'verify-ca', 'verify-full'], true)
-		? $config['db_sslmode']
+	$config['db_sslmode']	= in_array(Ut::text($config['db_sslmode'] ?? ''), ['disable', 'allow', 'prefer', 'require', 'verify-ca', 'verify-full'], true)
+		? Ut::text($config['db_sslmode'] ?? '')
 		: '';
 
 	return $config;
@@ -213,14 +217,14 @@ function output_image(bool $ok): string
 
 	$text = $ok ? _t('OK') : _t('Problem');
 
-	return '<img src="' . Ut::html((string) $base_path) . 'image/spacer.png" width="20" height="20" alt="' . Ut::html($text) . '" title="' . Ut::html($text) . '" class="tickcross ' . ($ok ? 'tick' : 'cross') . '">';
+	return '<img src="' . Ut::html(Ut::text($base_path)) . 'image/spacer.png" width="20" height="20" alt="' . Ut::html($text) . '" title="' . Ut::html($text) . '" class="tickcross ' . ($ok ? 'tick' : 'cross') . '">';
 }
 
 // negotiate language with user's browser
 function user_agent_language(): string
 {
 	global $config;
-	$lang = (string) $config['language'];
+	$lang = Ut::text(Ut::array($config)['language'] ?? 'en');
 
 	if (isset($_SERVER['HTTP_ACCEPT_LANGUAGE']))
 	{
@@ -229,7 +233,7 @@ function user_agent_language(): string
 		// https://www.rfc-editor.org/rfc/rfc9110.html#section-12.5.4
 		preg_match_all('/([[:alpha:]]{1,8})(-([[:alpha:]|-]{1,8}))?' .
 			'(\s*;\s*q\s*=\s*(1\.0{0,3}|0\.\d{0,3}))?\s*(,|$)/',
-			strtolower($_SERVER['HTTP_ACCEPT_LANGUAGE']),
+			strtolower(Ut::text($_SERVER['HTTP_ACCEPT_LANGUAGE'])),
 			$matches, PREG_SET_ORDER);
 
 		$best = 0;
@@ -295,6 +299,23 @@ function available_languages(): array
 }
 
 /**
+ * Normalize one message set of the installer.
+ *
+ * @return array<string, mixed>	The messages with named keys.
+ */
+function installer_message_set(mixed $messages): array
+{
+	$set = [];
+
+	foreach (Ut::array($messages) as $name => $message)
+	{
+		$set[Ut::text($name)] = $message;
+	}
+
+	return $set;
+}
+
+/**
  * The messages of the installer in the language of the visitor.
  *
  * @param mixed	$iso	The name of the language.
@@ -307,8 +328,11 @@ function set_language(mixed $iso): array
 	// call gets its own copy. A second call has to return the messages of
 	// the language that was asked for and not the ones of the first call.
 	$lang_all = [];
+	$x = [];
 
 	require 'setup/lang/installer.all.php';
+
+	$lang_all = installer_message_set($lang_all);
 
 	// The language file name is built from $iso - never allow path separators
 	// or any other unexpected characters here.
@@ -321,7 +345,7 @@ function set_language(mixed $iso): array
 
 	require 'setup/lang/installer.' . $iso . '.php';
 
-	$x[$iso] = array_merge($lang, $lang_all);
+	$x[$iso] = installer_message_set(array_merge($lang, $lang_all));
 
 	if ($iso != 'en')
 	{
@@ -329,7 +353,7 @@ function set_language(mixed $iso): array
 
 		require 'setup/lang/installer.en.php';
 
-		$x['en'] = array_merge($lang, $lang_all);
+		$x['en'] = installer_message_set(array_merge($lang, $lang_all));
 	}
 
 	return $x;
@@ -349,11 +373,15 @@ function set_language(mixed $iso): array
 function _t(string $name): string
 {
 	global $config, $translation;
-	$lang = $config['language'];
 
-	if (isset($translation[$lang][$name]))
+	$config = Ut::array($config);
+	$translation = Ut::array($translation);
+	$lang = Ut::text($config['language'] ?? 'en');
+	$messages = Ut::array($translation[$lang] ?? null);
+
+	if (isset($messages[$name]))
 	{
-		$text = $translation[$lang][$name];
+		$text = $messages[$name];
 
 		return is_string($text) ? $text : '';
 	}
@@ -361,9 +389,11 @@ function _t(string $name): string
 	// fall back to English
 	if ($lang != 'en')
 	{
-		if (isset($translation['en'][$name]))
+		$messages = Ut::array($translation['en'] ?? null);
+
+		if (isset($messages[$name]))
 		{
-			$text = $translation['en'][$name];
+			$text = $messages[$name];
 
 			return is_string($text) ? $text : '';
 		}
@@ -384,19 +414,25 @@ function _t(string $name): string
 function _t_set(string $name): array
 {
 	global $config, $translation;
-	$lang = $config['language'];
 
-	if (isset($translation[$lang][$name]) && is_array($translation[$lang][$name]))
+	$config = Ut::array($config);
+	$translation = Ut::array($translation);
+	$lang = Ut::text($config['language'] ?? 'en');
+	$messages = Ut::array($translation[$lang] ?? null);
+
+	if (isset($messages[$name]) && is_array($messages[$name]))
 	{
-		return $translation[$lang][$name];
+		return installer_message_set($messages[$name]);
 	}
 
 	// fall back to English
 	if ($lang != 'en')
 	{
-		if (isset($translation['en'][$name]) && is_array($translation['en'][$name]))
+		$messages = Ut::array($translation['en'] ?? null);
+
+		if (isset($messages[$name]) && is_array($messages[$name]))
 		{
-			return $translation['en'][$name];
+			return installer_message_set($messages[$name]);
 		}
 	}
 
@@ -435,7 +471,7 @@ function sanitize_page_tag(string &$tag, bool $normalize = false): void
 	foreach (explode('/', $tag) as $string)
 	{
 		// strip full stop and hyphen-minus from the beginning and end of the string
-		$string = utf8_trim($string, '.-');
+		$string = mb_trim($string, '.-');
 
 		// remove multi full stop and hyphen-minus
 		$string = (string) preg_replace('/(-{2,})/u', '-', $string);
@@ -519,10 +555,16 @@ function install_driver_detail(): string
 	}
 
 	$raw = '';
+	$driver = Ut::text(Ut::array($config)['db_driver'] ?? '');
 
-	switch ($config['db_driver'] ?? '')
+	switch ($driver)
 	{
 		case 'mysqli':
+			if (!$dblink instanceof mysqli)
+			{
+				break;
+			}
+
 			if (mysqli_errno($dblink))
 			{
 				$raw = mysqli_errno($dblink) . ': ' . mysqli_error($dblink);
@@ -530,6 +572,11 @@ function install_driver_detail(): string
 			break;
 
 		case 'sqlite':
+			if (!$dblink instanceof SQLite3)
+			{
+				break;
+			}
+
 			if ($dblink->lastErrorCode())
 			{
 				$raw = $dblink->lastErrorCode() . ': ' . $dblink->lastErrorMsg();
@@ -544,9 +591,9 @@ function install_driver_detail(): string
 
 			$info = $dblink->errorInfo();
 
-			if ($info[0] !== '00000' && $info[0] !== '')
+			if (($info[0] ?? '') !== '00000' && ($info[0] ?? '') !== '')
 			{
-				$raw = trim($info[0] . ' ' . ($info[1] ?? '') . ' ' . ($info[2] ?? ''));
+				$raw = trim(Ut::text($info[0]) . ' ' . Ut::text($info[1] ?? '') . ' ' . Ut::text($info[2] ?? ''));
 			}
 			break;
 	}
@@ -559,7 +606,7 @@ function install_report(string $message): void
 	$GLOBALS['fatal_error']		= true;
 	$GLOBALS['install_failure_reported'] = true;
 
-	$step	= trim(strip_tags((string) ($GLOBALS['install_step'] ?? '')));
+	$step	= trim(strip_tags(Ut::text($GLOBALS['install_step'] ?? '')));
 	$where	= $step !== '' ? '<br>' . install_escape($step) : '';
 
 	output_error(
@@ -605,7 +652,9 @@ function install_fail_fast_locks(): void
 {
 	global $config, $dblink;
 
-	if (($config['db_driver'] ?? '') === 'pgsql')
+	$driver = Ut::text(Ut::array($config)['db_driver'] ?? '');
+
+	if ($driver === 'pgsql')
 	{
 		if ($dblink instanceof PDO)
 		{
@@ -615,9 +664,9 @@ function install_fail_fast_locks(): void
 		return;
 	}
 
-	if (in_array($config['db_driver'], ['sqlite', 'sqlite_pdo'], true))
+	if (in_array($driver, ['sqlite', 'sqlite_pdo'], true))
 	{
-		if ($config['db_driver'] === 'sqlite' && $dblink instanceof SQLite3)
+		if ($driver === 'sqlite' && $dblink instanceof SQLite3)
 		{
 			$dblink->busyTimeout(15000);
 		}
@@ -636,7 +685,7 @@ function install_fail_fast_locks(): void
 	{
 		try
 		{
-			if ($config['db_driver'] === 'mysqli')
+			if ($driver === 'mysqli' && $dblink instanceof mysqli)
 			{
 				mysqli_query($dblink, $sql);
 			}
@@ -712,7 +761,7 @@ function install_run_statement(string $text, string $query, string $error_text, 
 	// The version is advanced by the next step. A failed PostgreSQL schema
 	// change must never offer that step: PostgreSQL upgrades are resumable,
 	// so the administrator can correct the error and run the installer again.
-	if (!$ok && ($config['db_driver'] ?? '') === 'pgsql')
+	if (!$ok && Ut::text(Ut::array($config)['db_driver'] ?? '') === 'pgsql')
 	{
 		$GLOBALS['fatal_error'] = true;
 	}
@@ -727,24 +776,45 @@ function test_mysqli(string $text, string $query, string $error_text = ''): bool
 {
 	global $dblink;
 
+	if (!$dblink instanceof mysqli)
+	{
+		throw new RuntimeException('The MySQLi connection of the installer is not available.');
+	}
+
+	$connection = $dblink;
+
 	return install_run_statement($text, $query, $error_text,
-		static fn () => mysqli_query($dblink, $query));
+		static fn () => mysqli_query($connection, $query));
 }
 
 function test_sqlite(string $text, string $query, string $error_text = ''): bool
 {
 	global $dblink;
 
+	if (!$dblink instanceof SQLite3)
+	{
+		throw new RuntimeException('The SQLite connection of the installer is not available.');
+	}
+
+	$connection = $dblink;
+
 	return install_run_statement($text, $query, $error_text,
-		static fn () => $dblink->exec($query));
+		static fn () => $connection->exec($query));
 }
 
 function test_pdo(string $text, string $query, string $error_text = ''): bool
 {
 	global $dblink;
 
+	if (!$dblink instanceof PDO)
+	{
+		throw new RuntimeException('The PDO connection of the installer is not available.');
+	}
+
+	$connection = $dblink;
+
 	return install_run_statement($text, $query, $error_text,
-		static fn () => $dblink->exec($query));
+		static fn () => $connection->exec($query));
 }
 
 // default: mysql_pdo -> Manually string quoting since pdo::quote is double escaping single quotes which is causing chaos
@@ -753,14 +823,20 @@ function _q(?string $string): string
 	$string ??= '';
 	global $config_global, $dblink_global;
 
-	return match ($config_global['db_driver']) {
-		'mysqli'		=> mysqli_real_escape_string($dblink_global, $string),
-		'sqlite'		=> $dblink_global->escapeString($string),
-		'sqlite_pdo'	=> Ut::escape_sqlite((string) $string),
+	$driver = Ut::text(Ut::array($config_global)['db_driver'] ?? '');
+
+	return match ($driver) {
+		'mysqli'		=> $dblink_global instanceof mysqli
+			? mysqli_real_escape_string($dblink_global, $string)
+			: Ut::escape_mysql($string),
+		'sqlite'		=> $dblink_global instanceof SQLite3
+			? $dblink_global->escapeString($string)
+			: Ut::escape_sqlite($string),
+		'sqlite_pdo'	=> Ut::escape_sqlite($string),
 		// PostgreSQL runs with standard_conforming_strings = on: only a
 		// single quote is special, a backslash stays a literal backslash.
 		'pgsql'			=> str_replace("'", "''", $string),
-		default			=> Ut::escape_mysql((string) $string)
+		default			=> Ut::escape_mysql($string)
 	};
 }
 
@@ -784,7 +860,7 @@ function array_to_str(array $arr, string $name = ''): string
 
 		foreach ($path as $key)
 		{
-			$str .= '[' . var_export((string) $key, true) . ']';
+			$str .= '[' . var_export(Ut::text($key), true) . ']';
 		}
 
 		$str .= " = [\n";
@@ -802,8 +878,14 @@ function array_to_str(array $arr, string $name = ''): string
 					throw new InvalidArgumentException('Unsupported config value type: ' . gettype($v));
 				}
 
-				$entries .= "\t" . var_export((string) $k, true) .
-							' => ' . var_export($v, true) . ",\n";
+				$exported = match (true) {
+					$v === null		=> 'NULL',
+					is_bool($v)		=> $v ? 'true' : 'false',
+					default			=> var_export($v, true),
+				};
+
+				$entries .= "\t" . var_export(Ut::text($k), true) .
+							' => ' . $exported . ",\n";
 			}
 		}
 
@@ -821,7 +903,7 @@ function utc_dt(): string
 {
 	global $config_global;
 
-	return match ($config_global['db_driver'])
+	return match (Ut::text(Ut::array($config_global)['db_driver'] ?? ''))
 	{
 		'sqlite', 'sqlite_pdo'	=> "datetime('now')",
 		'pgsql'					=> "(CURRENT_TIMESTAMP AT TIME ZONE 'UTC')",
@@ -977,10 +1059,12 @@ function select_sqlite_db_path(): array
 	// [0] set default for SQLite
 	$db_path[] = (string) Ut::join_path(DATA_DIR, SQLITE_DB_FILE);
 
-	if ($_SERVER['DOCUMENT_ROOT'])
+	$document_root = Ut::text($_SERVER['DOCUMENT_ROOT'] ?? '');
+
+	if ($document_root !== '')
 	{
 		// [1] web root parent/data/
-		$db_path[] = (string) Ut::join_path(dirname($_SERVER['DOCUMENT_ROOT']), 'data', SQLITE_DB_FILE);
+		$db_path[] = (string) Ut::join_path(dirname($document_root), 'data', SQLITE_DB_FILE);
 	}
 
 	// [2] OS-specific safe fallbacks outside project

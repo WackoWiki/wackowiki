@@ -29,19 +29,19 @@ final class MailAccess
 			'WHERE page_id = ' . $page_id . ' LIMIT 1'
 		);
 
-		if ($page === null || (int) $page['deleted'] === 1)
+		if ($page === null || Ut::integer($page['deleted'] ?? null) === 1)
 		{
 			return false;
 		}
 
-		$comment_on_id = (int) $page['comment_on_id'];
+		$comment_on_id = Ut::integer($page['comment_on_id'] ?? null);
 
 		if ($comment_on_id && !$this->can_read($comment_on_id, $user, $seen))
 		{
 			return false;
 		}
 
-		if ((int) $page['owner_id'] === $user['user_id'] || $this->is_admin($user['user_id']))
+		if (Ut::integer($page['owner_id'] ?? null) === $user['user_id'] || $this->is_admin($user['user_id']))
 		{
 			return true;
 		}
@@ -53,7 +53,7 @@ final class MailAccess
 	{
 		$admins = $this->db->groups['Admins'] ?? [];
 
-		return in_array($user_id, array_map('intval', $admins), true);
+		return in_array($user_id, array_map(static fn (mixed $id): int => Ut::integer($id), $admins), true);
 	}
 
 	/**
@@ -74,20 +74,20 @@ final class MailAccess
 
 		if ($acl !== null)
 		{
-			return (string) $acl['list'];
+			return Ut::text($acl['list'] ?? null);
 		}
 
 		$page = $this->db->load_single(
 			'SELECT parent_id FROM ' . $this->db->table_prefix() . 'page WHERE page_id = ' . $page_id . ' LIMIT 1'
 		);
-		$parent_id = (int) ($page['parent_id'] ?? 0);
+		$parent_id = Ut::integer($page['parent_id'] ?? null);
 
 		if ($parent_id && $parent_id !== $page_id)
 		{
 			return $this->read_list($parent_id, $seen);
 		}
 
-		return (string) ($this->db->default_read_acl ?? '');
+		return Ut::text($this->db->default_read_acl ?? null);
 	}
 
 	private function check_list(string $list, string $user_name): bool

@@ -98,22 +98,37 @@ class Diag
 	 * the end of the request knows the contract of the response layer and
 	 * not the classes of the wiki.
 	 *
-	 * @param ArrayAccess<string, mixed>&object{query_time: float, query_log: list<array{string, float, int, string}>}	$config	The configuration of the wiki.
-	 * @param mixed	$http		The response layer of the wiki.
+	 * @param ArrayAccess<string, mixed>|array<string, mixed>	$config	The configuration of the wiki.
+	 * @param ResponseLayer	$http		The response layer of the wiki.
 	 * @param mixed	$engine	The engine of the wiki.
 	 * @param string	$cwd		The working directory of the request.
 	 */
-	static function full_disclosure($config, $http, $engine, string $cwd): void
+	static function full_disclosure(ArrayAccess|array $config, ResponseLayer $http, mixed $engine, string $cwd): void
 	{
 		chdir($cwd);
 
-		if ($config['debug'] >= 1
-			&& !$http->is_cacheable_response()
-			&& (!(isset($http->method) && str_contains($http->method, '.xml')))
-			&& $http->method != 'print'
-			&& $http->method != 'wordprocessor')
+		$debug = Ut::integer(self::config_value($config, 'debug'));
+		$debug_admin_only = Ut::flag(self::config_value($config, 'debug_admin_only'));
+		$debug_sql_threshold = Ut::integer(self::config_value($config, 'debug_sql_threshold'));
+		$query_time = 0.0;
+		$query_log = [];
+
+		if ($config instanceof DiagnosticsConfiguration)
 		{
-			if (($config['debug_admin_only'] && $engine->is_admin()) || !$config['debug_admin_only'])
+			$query_time = $config->diagnostic_query_time();
+			$query_log = $config->diagnostic_query_log();
+		}
+
+		$method = $http->request_method() ?? '';
+
+		if ($debug >= 1
+			&& !$http->is_cacheable_response()
+			&& !str_contains($method, '.xml')
+			&& $method != 'print'
+			&& $method != 'wordprocessor')
+		{
+			if ($engine instanceof Wacko
+				&& (($debug_admin_only && $engine->is_admin()) || !$debug_admin_only))
 			{
 				// [A] Program execution statistics
 
@@ -140,7 +155,7 @@ class Diag
 				$execmem		= memory_get_peak_usage(true);
 				$execmem_used	= memory_get_peak_usage(false);
 				$execmem_now	= memory_get_usage(false);
-				$execbuf		= ob_get_length();
+				$execbuf		= Ut::integer(ob_get_length());
 
 				echo "\t<li>Memory reserved (peak): "	. $engine->factor_multiples($execmem, 'binary', true, true) . "</li>\n";
 				echo "\t<li>Memory used (peak): "			. $engine->factor_multiples($execmem_used, 'binary', true, true) . "</li>\n";
@@ -154,7 +169,7 @@ class Diag
 					echo "\t<li>Memory used by the request: "	. $engine->factor_multiples($request_memory['peak'], 'binary', true, true) . "</li>\n";
 				}
 
-				if ($config['debug'] >= 3)
+				if ($debug >= 3)
 				{
 					echo "\t<li>Memory used (current): "		. $engine->factor_multiples($execmem_now, 'binary', true, true) . "</li>\n";
 					echo "\t<li>Output buffer size: "	. $engine->factor_multiples($execbuf, 'binary', true, true) . "</li>\n";
@@ -163,26 +178,26 @@ class Diag
 				#echo "<li>UTC: " . gmdate('Y-m-d H:i:s', time()) . "</li>\n";
 				echo "\t<li>Overall time taken: " . $engine->number_format($overall_time, 3) . " sec. </li>\n";
 
-				if ($config['debug'] >= 2)
+				if ($debug >= 2)
 				{
-					echo "\t<li>Execution time: " . $engine->number_format($overall_time - $config->query_time, 3) . " sec.</li>\n";
-					echo "\t<li>SQL time: " . $engine->number_format($config->query_time, 3) . " sec.</li>\n";
+					echo "\t<li>Execution time: " . $engine->number_format($overall_time - $query_time, 3) . " sec.</li>\n";
+					echo "\t<li>SQL time: " . $engine->number_format($query_time, 3) . " sec.</li>\n";
 				}
 
-				if ($config['debug'] >= 3)
+				if ($debug >= 3)
 				{
-					echo "\t<li>SQL queries: " . $engine->number_format(count($config->query_log)) . "</li>\n";
+					echo "\t<li>SQL queries: " . $engine->number_format(count($query_log)) . "</li>\n";
 					echo "\t<li>SQL queries dump follows" .
-							($config['debug_sql_threshold'] > 0
-								? ' (&gt;' . $config['debug_sql_threshold'] . ' sec.)'
+							($debug_sql_threshold > 0
+								? ' (&gt;' . $debug_sql_threshold . ' sec.)'
 								: '') .
 						":\n\t\t<ol>\n";
 
-					foreach ($config->query_log as $one)
+					foreach ($query_log as $one)
 					{
 						[$query, $time, $affected_rows, $backtrace] = $one;
 
-						if ($time < $config['debug_sql_threshold'])
+						if ($time < $debug_sql_threshold)
 						{
 							continue;
 						}
@@ -229,22 +244,22 @@ class Diag
 
 				echo "</ul>\n";
 
-				if ($config['debug'] >= 2)
+				if ($debug >= 2)
 				{
 					// [B] Language data
 
 					$user		= $engine->get_user();
 					$lang_data	= [
-						'Multilanguage: ' . 				($config['multilanguage'] == 1 ? 'true' : 'false'),
+						'Multilanguage: ' . 				(Ut::integer(self::config_value($config, 'multilanguage')) == 1 ? 'true' : 'false'),
 						'HTTP_ACCEPT_LANGUAGE set: ' .		(isset($_SERVER['HTTP_ACCEPT_LANGUAGE']) ? 'true' : 'false'),
-						'HTTP_ACCEPT_LANGUAGE value: ' .	($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''),
+						'HTTP_ACCEPT_LANGUAGE value: ' .	Ut::text($_SERVER['HTTP_ACCEPT_LANGUAGE'] ?? ''),
 						'User agent language: ' .			$http->user_agent_language(),
 						'User language set: ' .				(isset($user['user_lang']) ? 'true' : 'false'),
-						'User language value: ' .			($user['user_lang'] ?? ''),
-						'Local: ' .							$engine->lang['locale'],
-						'Page language: ' .					($engine->page['page_lang'] ?? ''),
-						'Config language: ' .				$config['language'],
-						'User selected language: ' .		($engine->user_lang ?? ''),
+						'User language value: ' .			Ut::text($user['user_lang'] ?? ''),
+						'Local: ' .							Ut::text($engine->lang['locale'] ?? ''),
+						'Page language: ' .					Ut::text($engine->page['page_lang'] ?? ''),
+						'Config language: ' .				Ut::text(self::config_value($config, 'language')),
+						'User selected language: ' .		$engine->user_lang,
 					];
 
 					echo '<p class="debug">Language data</p>' . "\n<ul>\n";
@@ -257,11 +272,14 @@ class Diag
 					echo "</ul>\n";
 				}
 
-				if ($config['debug'] >= 3)
+				if ($debug >= 3)
 				{
 					// [C] Database session
 
-					if ($config['db_driver'] === 'pgsql' || $config['db_vendor'] === 'postgresql')
+					$db_driver = Ut::text(self::config_value($config, 'db_driver'));
+					$db_vendor = Ut::text(self::config_value($config, 'db_vendor'));
+
+					if ($db_driver === 'pgsql' || $db_vendor === 'postgresql')
 					{
 						$query = "SELECT current_setting('server_encoding') AS server_encoding, "
 							. "current_setting('lc_collate') AS lc_collate, "
@@ -270,15 +288,15 @@ class Diag
 						if ($row = $engine->db->load_single($query, true))
 						{
 							echo "<p class=\"debug\">PostgreSQL session</p>\n<ul>\n";
-							echo "\t<li>server_encoding: " . ($row['server_encoding'] ?? '') . "</li>\n";
-							echo "\t<li>lc_collate: " . ($row['lc_collate'] ?? '') . "</li>\n";
-							echo "\t<li>TimeZone: " . ($row['timezone'] ?? '') . "</li>\n";
+							echo "\t<li>server_encoding: " . Ut::text($row['server_encoding'] ?? '') . "</li>\n";
+							echo "\t<li>lc_collate: " . Ut::text($row['lc_collate'] ?? '') . "</li>\n";
+							echo "\t<li>TimeZone: " . Ut::text($row['timezone'] ?? '') . "</li>\n";
 							echo "</ul>\n";
 						}
 					}
-					else if (!$config['is_sqlite']
-						&& (in_array($config['db_driver'], ['mysqli', 'mysql_pdo'], true)
-							|| in_array($config['db_vendor'], ['mysql', 'mariadb'], true)))
+					else if (!Ut::flag(self::config_value($config, 'is_sqlite'))
+						&& (in_array($db_driver, ['mysqli', 'mysql_pdo'], true)
+							|| in_array($db_vendor, ['mysql', 'mariadb'], true)))
 					{
 						$query = "SHOW VARIABLES WHERE Variable_name LIKE 'character\_set\_%' OR Variable_name LIKE 'collation\_connection';";
 
@@ -288,7 +306,7 @@ class Diag
 
 							foreach ($r as $charset_item)
 							{
-								echo "\t<li>" . $charset_item['Variable_name'] . ': ' . $charset_item['Value'] . "</li>\n";
+								echo "\t<li>" . Ut::text($charset_item['Variable_name'] ?? '') . ': ' . Ut::text($charset_item['Value'] ?? '') . "</li>\n";
 							}
 
 							echo "</ul>\n";
@@ -299,8 +317,8 @@ class Diag
 						if ($r = $engine->db->load_single($query, true))
 						{
 							echo "<p class=\"debug\">SQL mode set</p>\n<ul>\n";
-							echo "\t<li>" . 'GLOBAL' . ': ' . $r['@@GLOBAL.sql_mode'] . "</li>\n";
-							echo "\t<li>" . 'SESSION' . ': ' . $r['@@SESSION.sql_mode'] . "</li>\n";
+							echo "\t<li>" . 'GLOBAL' . ': ' . Ut::text($r['@@GLOBAL.sql_mode'] ?? '') . "</li>\n";
+							echo "\t<li>" . 'SESSION' . ': ' . Ut::text($r['@@SESSION.sql_mode'] ?? '') . "</li>\n";
 							echo "</ul>\n";
 						}
 					}
@@ -309,19 +327,19 @@ class Diag
 
 					$env_data	= [
 						'session_id(): ' .		$engine->sess->id(),
-						'Base URL: ' .			$config['base_url'],
-						'Base Path: ' .			$config['base_path'],
-						'Page cache: ' .		($config['cache']			? 'on' : 'off'),
-						'SQL cache: ' .			($config['cache_sql']		? 'on' : 'off'),
-						'Rewrite Mode: ' .		($config['rewrite_mode']	? 'on' : 'off'),
+						'Base URL: ' .			Ut::text(self::config_value($config, 'base_url')),
+						'Base Path: ' .			Ut::text(self::config_value($config, 'base_path')),
+						'Page cache: ' .		(Ut::flag(self::config_value($config, 'cache')) ? 'on' : 'off'),
+						'SQL cache: ' .			(Ut::flag(self::config_value($config, 'cache_sql')) ? 'on' : 'off'),
+						'Rewrite Mode: ' .		(Ut::flag(self::config_value($config, 'rewrite_mode')) ? 'on' : 'off'),
 						'HTTP_MOD_ENV: ' .		((getenv('HTTP_MOD_ENV')		=== 'on') ? 'on' : 'off'),
 						'HTTP_MOD_REWRITE: ' .	((getenv('HTTP_MOD_REWRITE')	=== 'on') ? 'on' : 'off'),
-						'HTTPS: ' .				($_SERVER['HTTPS'] ?? 'off'),
-						'IP-address: ' .		$http->ip,
-						'SERVER_PORT: ' .		$_SERVER['SERVER_PORT'],
-						'TLS: ' .				(isset($config['tls'])		? 'on' : 'off'),
-						'TLS implicit: ' .		($config['tls_implicit']	? 'on' : 'off'),
-						'Cookie path: ' .		$config['cookie_path'],
+						'HTTPS: ' .				Ut::text($_SERVER['HTTPS'] ?? 'off'),
+						'IP-address: ' .		$http->client_ip(),
+						'SERVER_PORT: ' .		Ut::text($_SERVER['SERVER_PORT'] ?? ''),
+						'TLS: ' .				(Ut::flag(self::config_value($config, 'tls')) ? 'on' : 'off'),
+						'TLS implicit: ' .		(Ut::flag(self::config_value($config, 'tls_implicit')) ? 'on' : 'off'),
+						'Cookie path: ' .		Ut::text(self::config_value($config, 'cookie_path')),
 						# 'GZIP: ' .			(@extension_loaded('zlib') ? 'On' : 'Off'),
 					];
 
@@ -337,7 +355,9 @@ class Diag
 					// [E] Session data
 
 					$session = $engine->sess->toArray();
-					unset($session['user_profile']['password']);
+					$user_profile = Ut::array($session['user_profile'] ?? null);
+					unset($user_profile['password']);
+					$session['user_profile'] = $user_profile;
 
 					echo '<p class="debug">Session data</p>' . "\n";
 					Ut::debug_print_r($session);
@@ -356,24 +376,12 @@ class Diag
 			}
 		}
 
-		self::dbg_console($engine, $config['debug'], !$http->is_cacheable_response());
+		self::dbg_console($engine instanceof Wacko ? $engine : null, $debug, !$http->is_cacheable_response());
 	}
 
 	// add some debug output to DEBUG file and popup-window in browser
 	static function dbg(): void
 	{
-		static $code = [
-			'BLACK'		=> 0,
-			'BLUE'		=> 1,
-			'GOLD'		=> 2,
-			'ORANGE'	=> 3,
-			'RED'		=> 4,
-			'GREEN'		=> 5,
-			'CYAN'		=> 6,
-			'YELLOW'	=> 7,
-			'PURPLE'	=> 8,
-		];
-
 		if ($args = func_get_args())
 		{
 			// The caller of the caller: the trace of the debugger itself is
@@ -384,20 +392,42 @@ class Diag
 			$dir	= dirname(__FILE__, 2) . '/';
 			$callee	= str_replace($dir, '', $frame['file'] ?? '') . ':' . ($frame['line'] ?? 0);
 
-			$type = (is_string($args[0]) && isset($code[$args[0]]))? $code[array_shift($args)] : 0;
+			$first_arg = $args[0] ?? null;
+			$type_name = match ($first_arg) {
+				'BLACK'		=> 0,
+				'BLUE'		=> 1,
+				'GOLD'		=> 2,
+				'ORANGE'	=> 3,
+				'RED'		=> 4,
+				'GREEN'		=> 5,
+				'CYAN'		=> 6,
+				'YELLOW'	=> 7,
+				'PURPLE'	=> 8,
+				default		=> null,
+			};
+			$type = $type_name ?? 0;
 
-			foreach ($args as &$arg)
+			if ($type_name !== null)
+			{
+				array_shift($args);
+			}
+
+			$messages = [];
+
+			foreach ($args as $arg)
 			{
 				if (!is_string($arg) || $arg === '' || preg_match('/[\x00-\x1f\x7f]/', $arg))
 				{
 					$arg = Ut::stringify($arg);
 				}
+
+				$messages[] = $arg === false ? '*UNKNOWN*' : $arg;
 			}
 
 			static::$log[] = [
 				microtime(true),
 				$type,
-				implode(' ', $args),
+				implode(' ', $messages),
 				$callee,
 			];
 		}
@@ -409,11 +439,11 @@ class Diag
 	 * The console is written into the DEBUG file of the wiki and, when the
 	 * request asks for it, into the answer of the wiki.
 	 *
-	 * @param mixed	$engine	The engine of the wiki.
+	 * @param Wacko|null	$engine	The engine of the wiki.
 	 * @param mixed	$debug	The level of the diagnostics of the wiki.
 	 * @param bool	$include_console	Whether the console is a part of the answer.
 	 */
-	private static function dbg_console(mixed $engine, mixed $debug, bool $include_console = true): void
+	private static function dbg_console(?Wacko $engine, mixed $debug, bool $include_console = true): void
 	{
 		if (!($log = static::$log))
 		{
@@ -421,13 +451,13 @@ class Diag
 		}
 
 		$show_console = $include_console
-			&& ($debug === true || (is_numeric($debug) && (int)$debug > 0));
+			&& ($debug === true || (is_numeric($debug) && Ut::integer($debug) > 0));
 
 		// Always write to file
 		$output = '';
 		foreach ($log as $one)
 		{
-			$time = (int) $one[0];
+			$time = Ut::integer($one[0]);
 			$output .= date('ymdHis', $time) . sprintf('.%04d ', ($one[0] - $time) * 10000)
 			. $one[3] . ': ' . $one[2] . "\n";
 		}
@@ -442,7 +472,7 @@ class Diag
 		foreach ($log as $one)
 		{
 			$log_data[] = [
-				'type' => (int) $one[1],
+				'type' => Ut::integer($one[1]),
 				'time' => number_format($one[0] - WACKO_STARTED, 4),
 				'label' => $one[3],
 				'message' => $one[2]
@@ -455,7 +485,7 @@ class Diag
 		$html = '<!-- Debug Console Data Present: ' . count($log_data) . ' entries -->' . "\n";
 		$html .= '<div id="debug-console-data" data-log="' . Ut::html($json_data === false ? '' : $json_data) . '"></div>' . "\n";
 
-		if (isset($engine))
+		if ($engine !== null)
 		{
 			// Add debug console CSS
 			$html .= '<link rel="stylesheet" href="' . $engine->db->theme_url . 'css/debug-console.css"' . $engine->db->csp_nonce . '>' . "\n";
@@ -470,6 +500,22 @@ class Diag
 		self::$debug_console_html = $html;
 	}
 
+	/**
+	 * Read a value of the configuration of the wiki.
+	 *
+	 * @param ArrayAccess<string, mixed>|array<string, mixed>	$config	The configuration of the wiki.
+	 * @param string	$key		The name of the value.
+	 * @param mixed	$default	The value when the configuration does not hold the key.
+	 */
+	private static function config_value(ArrayAccess|array $config, string $key, mixed $default = null): mixed
+	{
+		if (is_array($config))
+		{
+			return $config[$key] ?? $default;
+		}
+
+		return $config[$key] ?? $default;
+	}
 
 	/**
 	 * Get debug console HTML for injection into page

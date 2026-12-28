@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Data Inconsistencies								##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['maint_inconsistencies'] = [
 		'order'	=> 600,
 		'cat'	=> 'maintenance',
@@ -21,7 +26,7 @@ function admin_maint_inconsistencies(Wacko $engine, string $module): void
 {
 	$prefix		= $engine->prefix;
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title'] ?? ''); ?></h1>
 	<br>
 	<p><?php echo $engine->_t('InconsistenciesInfo');?></p>
 	<br>
@@ -435,7 +440,7 @@ function admin_maint_inconsistencies(Wacko $engine, string $module): void
 				'UPDATE
 					' . $prefix . 'file
 				SET
-					user_id = ' . (int) ($admin_id['user_id'] ?? 0) . '
+					user_id = ' . Ut::integer($admin_id['user_id'] ?? 0) . '
 				WHERE
 					user_id NOT IN (SELECT user_id FROM ' . $prefix . 'user)');
 
@@ -640,7 +645,7 @@ function admin_maint_inconsistencies(Wacko $engine, string $module): void
 				'UPDATE
 					' . $prefix . 'page
 				SET
-					user_id = ' . (int) ($sys_user_id['user_id'] ?? 0) . '
+					user_id = ' . Ut::integer($sys_user_id['user_id'] ?? 0) . '
 				WHERE
 					user_id <> 0
 					AND user_id NOT IN (SELECT user_id FROM ' . $prefix . 'user)');
@@ -652,7 +657,7 @@ function admin_maint_inconsistencies(Wacko $engine, string $module): void
 				'UPDATE
 					' . $prefix . 'page
 				SET
-					owner_id = ' . (int) ($sys_user_id['user_id'] ?? 0) . '
+					owner_id = ' . Ut::integer($sys_user_id['user_id'] ?? 0) . '
 				WHERE
 					owner_id <> 0
 					AND owner_id NOT IN (SELECT user_id FROM ' . $prefix . 'user)');
@@ -664,7 +669,7 @@ function admin_maint_inconsistencies(Wacko $engine, string $module): void
 				'UPDATE
 					' . $prefix . 'revision
 				SET
-					user_id = ' . (int) ($sys_user_id['user_id'] ?? 0) . '
+					user_id = ' . Ut::integer($sys_user_id['user_id'] ?? 0) . '
 				WHERE
 					user_id <> 0
 					AND user_id NOT IN (SELECT user_id FROM ' . $prefix . 'user)');
@@ -676,7 +681,7 @@ function admin_maint_inconsistencies(Wacko $engine, string $module): void
 				'UPDATE
 					' . $prefix . 'revision
 				SET
-					owner_id = ' . (int) ($sys_user_id['user_id'] ?? 0) . '
+					owner_id = ' . Ut::integer($sys_user_id['user_id'] ?? 0) . '
 				WHERE
 					owner_id <> 0
 					AND owner_id NOT IN (SELECT user_id FROM ' . $prefix . 'user)');
@@ -751,13 +756,16 @@ function admin_maint_inconsistencies(Wacko $engine, string $module): void
 
 			foreach ($files as $file)
 			{
-				if ($file['page_id'])
+				$file_page_id = Ut::integer($file['page_id'] ?? 0);
+				$file_name = Ut::text($file['file_name'] ?? '');
+
+				if ($file_page_id)
 				{
-					$db_files['local'][]		= UPLOAD_LOCAL_DIR . '/' . '@' . $file['page_id'] . '@' . $file['file_name'];
+					$db_files['local'][]		= UPLOAD_LOCAL_DIR . '/' . '@' . $file_page_id . '@' . $file_name;
 				}
 				else
 				{
-					$db_files['global'][]		= UPLOAD_GLOBAL_DIR . '/' . $file['file_name'];
+					$db_files['global'][]		= UPLOAD_GLOBAL_DIR . '/' . $file_name;
 				}
 			}
 

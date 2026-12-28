@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	Messages settings									##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['messages'] = [
 		'order'	=> 701,
 		'cat'	=> 'messages',
@@ -20,7 +25,7 @@ $module['messages'] = [
 function admin_messages(Wacko $engine, string $module): void
 {
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title'] ?? ''); ?></h1>
 	<br>
 	<p>
 		<?php echo $engine->_t('SystemMessageInfo');?>
@@ -32,11 +37,11 @@ function admin_messages(Wacko $engine, string $module): void
 	// update settings
 	if ($action == 'messages')
 	{
-		$config['system_message']			= (string) $_POST['system_message'];
+		$config['system_message']			= Ut::text($_POST['system_message'] ?? '');
 		#$config['system_message']			= $engine->format($config['system_message'], 'wiki');
-		$config['system_message_type']		= (string) $_POST['system_message_type'];
-		$config['system_message_audience']	= (int) $_POST['system_message_audience'];
-		$config['enable_system_message']	= (int) $_POST['enable_system_message'];
+		$config['system_message_type']		= Ut::text($_POST['system_message_type'] ?? '');
+		$config['system_message_audience']	= Ut::integer($_POST['system_message_audience'] ?? 0);
+		$config['enable_system_message']	= Ut::integer($_POST['enable_system_message'] ?? 0);
 
 		$engine->db->_set($config);
 

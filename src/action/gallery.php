@@ -73,6 +73,19 @@ $table			??= 1;
 $target			??= 0;
 $title			??= '';
 
+$caption	= Ut::integer($caption);
+$global		= Ut::flag($global);
+$max		= Ut::integer($max);
+$nav_offset	= Ut::integer($nav_offset);
+$nomark		= Ut::flag($nomark);
+$order		= Ut::text($order);
+$owner		= Ut::text($owner);
+$page		= Ut::text($page);
+$perrow		= Ut::integer($perrow);
+$table		= Ut::flag($table);
+$target		= Ut::integer($target);
+$title		= Ut::text($title);
+
 if ($help)
 {
 	$tpl->help	= $this->help($info, 'gallery');
@@ -80,14 +93,14 @@ if ($help)
 }
 
 // loading parameters
-$file_id		= (int) ($_GET['file_id'] ?? null);
+$file_id		= Ut::integer(($_GET['file_id'] ?? null));
 $files			= [];
-$limit			= (int) $max;
-$images_row		= (int) $perrow;
-$thumb_width	= (int) $this->db->max_thumb_width;
+$limit			= Ut::integer($max);
+$images_row		= Ut::integer($perrow);
+$thumb_width	= Ut::integer($this->db->max_thumb_width);
 
 // we're using a parameter token here to sort out multiple instances
-$param_token	= substr(hash('sha1', $global . $page . $caption . $target . $owner . $order . $max), 0, 8);
+$param_token	= substr(hash('sha1', $global . Ut::text($page) . Ut::text($caption) . Ut::text($target) . Ut::text($owner) . Ut::text($order) . Ut::text($max)), 0, 8);
 
 // add PhotoSwipe
 if ($target == 2)
@@ -115,7 +128,7 @@ EOD;
 	$this->add_html('footer', '<script type="module">' . $script . '</script>');
 }
 
-$nav_offset		= (int) ($_GET[$param_token] ?? 1);
+$nav_offset		= Ut::integer(($_GET[$param_token] ?? 1));
 
 $order_by		= match($order) {
 	'ext'			=> 'file_ext ASC',
@@ -136,11 +149,11 @@ if (!$global)
 	{
 		$tag				= $this->tag;
 		$source_page_tag	= $this->tag;
-		$page_id			= $this->page['page_id'];
+		$page_id			= Ut::integer($this->page['page_id']);
 	}
 	else
 	{
-		$tag				= $this->unwrap_link($page);
+		$tag				= $this->unwrap_link(Ut::text($page));
 		$source_page_tag	= $tag;
 
 		if ($_page_id = $this->get_page_id($tag))
@@ -178,11 +191,11 @@ if ($can_view)
 		'FROM ' . $this->prefix . 'file f ' .
 			'INNER JOIN ' . $this->prefix . 'user u ON (f.user_id = u.user_id) ' .
 			'LEFT JOIN ' . $this->prefix . 'page p ON (f.page_id = p.page_id) ' .
-		"WHERE f.page_id = '" . (int) ($global ? 0 : $file_page['page_id']) . "' " .
+		"WHERE f.page_id = '" . Ut::integer(($global ? 0 : $file_page['page_id'])) . "' " .
 			'AND f.picture_w <> 0 ' .
 			'AND f.deleted <> 1 ' .
 		($owner
-			? 'AND u.user_name = ' . $this->db->q($owner) . ' '
+			? 'AND u.user_name = ' . $this->db->q(Ut::nullable_text($owner)) . ' '
 			: '');
 
 	// load only image files -> AND f.picture_w <> 0
@@ -190,7 +203,7 @@ if ($can_view)
 		'SELECT COUNT(f.file_id) AS n ' .
 		$selector, true) ?? [];
 
-	$pagination = $this->pagination($count['n'], $limit, $param_token);
+	$pagination = $this->pagination(Ut::integer($count['n']), $limit, $param_token);
 
 	// load files list
 	$files = $this->db->load_all(
@@ -235,23 +248,23 @@ if ($can_view)
 			{
 				$this->cache_file($file);
 
-				$file_name			= $file['file_name'];
+				$file_name			= Ut::text($file['file_name']);
 				$width				= '';
 				$height				= '';
 
 				// calculate relative height
-				[$width, $height]	= $this->calc_img_size($thumb_width, $thumb_width, $file['picture_w'], $file['picture_h']);
-				$tbn_name			= $this->thumb_name($file['file_name'], $width, $height, $file['file_ext']);
+				[$width, $height]	= $this->calc_img_size($thumb_width, $thumb_width, Ut::integer($file['picture_w']), Ut::integer($file['picture_h']));
+				$tbn_name			= $this->thumb_name(Ut::text($file['file_name']), $width, $height, Ut::text($file['file_ext']));
 
 				$file_caption		= '';
 
 				if ($caption == 1)
 				{
-					$file_caption	= $file['file_description'];
+					$file_caption	= Ut::text($file['file_description']);
 				}
 				else if ($caption == 2)
 				{
-					$file_caption	= $file['caption'];
+					$file_caption	= Ut::text($file['caption']);
 				}
 
 				$file_description	= $this->format(Ut::html($file['file_description']),	'typografica', ['lang' => $file['file_lang']]);
@@ -267,8 +280,8 @@ if ($can_view)
 				}
 				else
 				{
-					$src_path		= Ut::file_path(UPLOAD_LOCAL_DIR, '@' . $file_page['page_id'] . '@' . $file_name);
-					$tbn_path		= Ut::file_path(THUMB_LOCAL_DIR,  '@' . $file_page['page_id'] . '@' . $tbn_name);
+					$src_path		= Ut::file_path(UPLOAD_LOCAL_DIR, '@' . Ut::text($file_page['page_id']) . '@' . Ut::text($file_name));
+					$tbn_path		= Ut::file_path(THUMB_LOCAL_DIR,  '@' . Ut::text($file_page['page_id']) . '@' . Ut::text($tbn_name));
 					$tbn_src		= $this->href('file', $source_page_tag, ['get' => $file_name, 'tbn' => $width . 'x' . $height]);
 					$url			= $this->href('file', $source_page_tag, ['get' => $file_name]);
 				}
@@ -306,8 +319,8 @@ if ($can_view)
 					// show file in lightbox via JS with data-attributes
 					if ($target == 2)
 					{
-						$tpl->datawidth		= ' data-pswp-width="' . $file['picture_w'] . '"';
-						$tpl->dataheight	= ' data-pswp-height="' . $file['picture_h'] . '"';
+						$tpl->datawidth		= ' data-pswp-width="' . Ut::text($file['picture_w']) . '"';
+						$tpl->dataheight	= ' data-pswp-height="' . Ut::text($file['picture_h']) . '"';
 						$tpl->target		= ' target="_blank"';
 
 						if ($file_caption)
@@ -379,7 +392,7 @@ if ($can_view)
 
 			if ($file['page_id'])
 			{
-				$path = 'file:/' . $file['tag'] . '/';
+				$path = 'file:/' . Ut::text($file['tag']) . '/';
 			}
 			else
 			{
@@ -389,7 +402,7 @@ if ($can_view)
 			// show image
 			if ($file['picture_w'] || $file['file_ext'] == 'svg')
 			{
-				$tpl->img		= $this->link($path . $file['file_name']);
+				$tpl->img		= $this->link($path . Ut::text($file['file_name']));
 			}
 
 			// backlink

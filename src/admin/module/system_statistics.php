@@ -9,6 +9,11 @@ if (!defined('IN_WACKO'))
 ##	System Statistics									##
 ##########################################################
 
+if (!isset($module) || !is_array($module))
+{
+	$module = [];
+}
+
 $module['system_statistics'] = [
 		'order'	=> 101,
 		'cat'	=> 'basics',
@@ -28,7 +33,7 @@ $module['system_statistics'] = [
 function admin_system_statistics(Wacko $engine, string $module, array $tables = [], array $directories = []): void
 {
 ?>
-	<h1><?php echo $engine->_t_set($module)['title']; ?></h1>
+	<h1><?php echo Ut::text($engine->_t_set($module)['title']); ?></h1>
 	<br>
 	<br>
 	<?php echo $engine->_t('DbStatSection');?>
@@ -71,33 +76,34 @@ function admin_system_statistics(Wacko $engine, string $module, array $tables = 
 	{
 		foreach ($tables as $wtable)
 		{
-			if ($table['name'] == $wtable['name'])
+			$table_name = Ut::text($table['name']);
+
+			if ($table_name == $wtable['name'])
 			{
 				// Escape table name in case of special characters
-				$safe_table = '"' . str_replace('"', '""', $table['name']) . '"';
+				$safe_table = '"' . str_replace('"', '""', $table_name) . '"';
 
 				// Count rows in the current table
 				$count_rows = $engine->db->load_single("SELECT COUNT(*) AS n FROM $safe_table");
-				$table['rows'] = (int) ($count_rows['n'] ?? 0);
-
-				$table['size'] = 0;
+				$rows = Ut::integer($count_rows['n'] ?? 0);
+				$size = 0;
 
 				// SQLite compiled with SQLITE_ENABLE_DBSTAT_VTAB
 				if ($has_dbstat)
 				{
 					$size_row = $engine->db->load_single('SELECT SUM("pgsize") AS size FROM "dbstat" WHERE name=' . $safe_table);
-					$table['size'] = (int) ($size_row['size'] ?? 0);
+					$size = Ut::integer($size_row['size'] ?? 0);
 				}
 
 				echo
 				'<tr>' .
-					'<th class="label"><strong>' . $table['name'] . '</strong></th>' .
-					'<td>' . $engine->number_format($table['rows']) . '</td>' .
-					'<td>' . ($table['size'] ? $engine->factor_multiples($table['size'], 'binary', true, true) : '-') . '</td>' .
+					'<th class="label"><strong>' . Ut::text($table_name) . '</strong></th>' .
+					'<td>' . Ut::text($engine->number_format($rows)) . '</td>' .
+					'<td>' . (Ut::text($size ? $engine->factor_multiples($size, 'binary', true, true) : '-')) . '</td>' .
 				'</tr>' . "\n";
 
-				$trows	+= $table['rows'];
-				$tdata	+= $table['size'];
+				$trows	+= $rows;
+				$tdata	+= $size;
 			}
 		}
 	}
@@ -136,10 +142,10 @@ function admin_system_statistics(Wacko $engine, string $module, array $tables = 
 			. 'ORDER BY c.relname', true) as $table)
 		{
 			$results[] = [
-				'Name'			=> (string) $table['name'],
-				'Rows'			=> (int) $table['rows'],
-				'Data_length'	=> (int) $table['data_size'],
-				'Index_length'	=> (int) $table['index_size'],
+				'Name'			=> Ut::text($table['name']),
+				'Rows'			=> Ut::integer($table['rows']),
+				'Data_length'	=> Ut::integer($table['data_size']),
+				'Index_length'	=> Ut::integer($table['index_size']),
 			];
 		}
 	}
@@ -156,19 +162,24 @@ function admin_system_statistics(Wacko $engine, string $module, array $tables = 
 	{
 		foreach ($tables as $wtable)
 		{
-			if ($table['Name'] == $wtable['name'])
+			$table_name = Ut::text($table['Name']);
+			$rows = Ut::integer($table['Rows']);
+			$data_length = Ut::integer($table['Data_length']);
+			$index_length = Ut::integer($table['Index_length']);
+
+			if ($table_name == $wtable['name'])
 			{
 				echo
 					'<tr>' .
-						'<th class="label"><strong>' . $table['Name'] . '</strong></th>' .
-						'<td>' . $engine->number_format($table['Rows']) . '</td>' .
-						'<td>' . $engine->factor_multiples($table['Data_length'], 'binary', true, true) . '</td>' .
-						'<td>' . $engine->factor_multiples($table['Index_length'], 'binary', true, true) . '</td>' .
+						'<th class="label"><strong>' . Ut::text($table_name) . '</strong></th>' .
+						'<td>' . Ut::text($engine->number_format($rows)) . '</td>' .
+						'<td>' . Ut::text($engine->factor_multiples($data_length, 'binary', true, true)) . '</td>' .
+						'<td>' . Ut::text($engine->factor_multiples($index_length, 'binary', true, true)) . '</td>' .
 					'</tr>' . "\n";
 
-				$trows	+= $table['Rows'];
-				$tdata	+= $table['Data_length'];
-				$tindex	+= $table['Index_length'];
+				$trows	+= $rows;
+				$tdata	+= $data_length;
+				$tindex	+= $index_length;
 			}
 		}
 	}

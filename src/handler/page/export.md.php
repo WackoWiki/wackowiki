@@ -105,7 +105,7 @@ else
 	$revision_id = $integer_option($_GET['revision_id'] ?? null, 0, 1, PHP_INT_MAX);
 	$result = $revision_id === false
 		? MachineExport::failure(400, 'invalid_revision')
-		: $exporter->page($this->tag, (int) ($this->page['page_id'] ?? 0), $revision_id ?: null);
+		: $exporter->page($this->tag, Ut::integer($this->page['page_id'] ?? 0), $revision_id ?: null);
 }
 
 $this->http->json_response(
