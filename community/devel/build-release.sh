@@ -49,6 +49,12 @@ JS_DEST=""                  # filled in by build_assets()
 THEME_DEST=""               # filled in by build_assets()
 JS_MANIFEST=""              # filled in by build_assets()
 
+# ── EXTERNAL JS LIBRARIES (OFFLINE COPIES) ──────────────────
+BUNDLE_EXTERNAL_LIBS=false  # --external-libs: bundle the offline copies
+# The libraries, their versions, the mirrors and the local paths come from
+# the config of the wiki (src/config/external_js.json) - the same file the
+# wiki reads. One place names the libraries; this script only downloads.
+
 # Colors (detect BEFORE any output redirection)
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && command -v tput > /dev/null 2>&1; then
     RED="$(tput setaf 1 2>/dev/null || echo '')"
@@ -620,6 +626,7 @@ prompt_version() {
             log_info "  Source : HEAD of ${current_branch:-current branch}"
             log_info "  File   : wackowiki-MASTER.tar.gz"
             prompt_build_assets
+            prompt_external_libs
             return 0
             ;;
     esac
@@ -639,6 +646,7 @@ prompt_version() {
             log_info "  Source : tag ${SOURCE}"
             log_info "  File   : wackowiki-${VERSION}.tar.gz"
             prompt_build_assets
+            prompt_external_libs
             return 0
             ;;
     esac
@@ -672,6 +680,7 @@ prompt_version() {
             log_info "Build the tagged release with: ./build-release.sh --version=${VERSION} --source=${VERSION}"
         fi
         prompt_build_assets
+        prompt_external_libs
         return 0
     fi
 
@@ -685,6 +694,7 @@ prompt_version() {
     # Give the chance to select the Git code explicitly
     prompt_source_ref
     prompt_build_assets
+    prompt_external_libs
     return 0
 }
 
@@ -797,6 +807,31 @@ prompt_build_assets() {
         BUILD_JS=false
         BUILD_THEME=false
         log_info "JavaScript and CSS optimization: ${YELLOW}disabled${NC} (unbuilt sources will be shipped)"
+    fi
+}
+
+prompt_external_libs() {
+    # An explicit --external-libs on the command line wins over the prompt.
+    if [ "$BUNDLE_EXTERNAL_LIBS" = true ]; then
+        return 0
+    fi
+
+    echo ""
+    echo -e "${BOLD}External JavaScript libraries${NC}"
+    echo "  Bundle the offline copies of the external JavaScript libraries"
+    echo "  named in src/config/external_js.json (MathJax, Mermaid, ...) under"
+    echo "  src/js/external/. The wiki serves them from its own server (local"
+    echo "  network, no internet access) instead of the CDN."
+    echo "  This requires network access (a few MB to download)."
+    echo ""
+    read -r -p "Bundle the offline external JavaScript libraries? [y/N]: " -n 1 -r || true
+    echo ""
+    if [[ "${REPLY:-}" =~ ^[Yy]$ ]]; then
+        BUNDLE_EXTERNAL_LIBS=true
+        log_info "External libraries: ${GREEN}enabled${NC} (the offline copies are bundled)"
+    else
+        BUNDLE_EXTERNAL_LIBS=false
+        log_info "External libraries: ${YELLOW}disabled${NC} (the wiki loads them from the CDN)"
     fi
 }
 
@@ -1232,6 +1267,239 @@ EOF
     log_success "JavaScript assets installed ($(du -sh "$dest_js" 2>/dev/null | cut -f1) total)"
 }
 
+# ================== EXTERNAL JS LIBRARIES (OFFLINE COPIES) ==================
+# The wiki loads its external JavaScript libraries (MathJax, Mermaid, ...)
+# from the CDN by default. With --external-libs the release bundles the
+# offline copies under src/js/external/: the wiki then serves them from
+# its own server (local network, no internet access). The wiki picks the
+# local copy automatically when it holds one (the key of the configuration
+# named in the config file chooses the source).
+#
+# The config of the libraries is the file of the wiki itself
+# (src/config/external_js.json): it names the libraries, their versions,
+# the mirrors of the CDN and the local paths. The release builder reads
+# that file - one place names the libraries, for the wiki and for the
+# builder alike. A new library is added there, nothing changes here.
+#
+# The libraries are single-file builds (classic scripts): the ESM build
+# of Mermaid would need its chunk files served alongside it as well.
+
+# Fetch one file of an external library: jsDelivr first, the npm registry
+# as a fallback (a network can block one of the two).
+#   $1  the jsDelivr URL of the file
+#   $2  the npm package of the library
+#   $3  the npm version of the library
+#   $4  the path of the file inside the npm tarball
+#   $5  the local file to write
+fetch_external_lib_file() {
+    local cdn_url="$1"
+    local npm_package="$2"
+    local npm_version="$3"
+    local npm_member="$4"
+    local dest="$5"
+    local tarball
+
+    if curl -fsSL --retry 3 --max-time 300 -o "$dest" "$cdn_url"; then
+        return 0
+    fi
+
+    log_warn "cdn.jsdelivr.net did not deliver $cdn_url - trying registry.npmjs.org"
+
+    tarball="$(mktemp "${TMPDIR:-/tmp}/wacko-ext-lib.XXXXXX")"
+
+    if curl -fsSL --retry 3 --max-time 300 \
+            -o "$tarball" "https://registry.npmjs.org/${npm_package}/-/${npm_package}-${npm_version}.tgz" \
+        && tar -xzOf "$tarball" "$npm_member" > "$dest" 2>/dev/null; then
+        rm -f "$tarball"
+        return 0
+    fi
+
+    rm -f "$tarball"
+
+    return 1
+}
+
+bundle_external_libs() {
+    local final_dir="$1"
+    local conf="$final_dir/src/config/external_js.json"
+    local rows name npm version path local_file primary dest size
+
+    log_step "Bundling the offline external JavaScript libraries..."
+
+    if ! command -v curl >/dev/null 2>&1; then
+        log_error "curl is required to download the external libraries"
+        exit 1
+    fi
+
+    if [ ! -f "$conf" ]; then
+        log_error "The config of the external libraries is not in the source: src/config/external_js.json"
+        exit 1
+    fi
+
+    if ! command -v python3 >/dev/null 2>&1; then
+        log_error "python3 is required to read the config of the external libraries"
+        exit 1
+    fi
+
+    # One line per library: name|package|version|format|path|local path|
+    # chunk directory|chunk directories to exclude|first mirror. The format
+    # of the config chooses the profile; the first mirror is the primary
+    # download of the classic builds, the npm registry is the fallback of
+    # fetch_external_lib_file().
+    rows=$(python3 - "$conf" <<'PYEOF'
+import json
+import sys
+
+with open(sys.argv[1], encoding='utf-8') as fh:
+    config = json.load(fh)
+
+for name, lib in config.items():
+    if not isinstance(lib, dict):
+        continue
+
+    npm = lib.get('npm', '')
+    version = lib.get('version', '')
+    fmt = lib.get('format', 'classic')
+    formats = lib.get('formats') or {}
+    profile = formats.get(fmt) or {}
+
+    path = profile.get('path', '')
+    local = profile.get('local', '')
+    chunks = profile.get('chunks', '')
+    excludes = [str(e) for e in (profile.get('chunks_exclude') or []) if isinstance(e, str)]
+    mirrors = lib.get('mirrors') or []
+
+    if not (npm and version and path and local and mirrors):
+        continue
+
+    primary = str(mirrors[0])
+    for placeholder, value in (('{pkg}', npm), ('{version}', version), ('{path}', path)):
+        primary = primary.replace(placeholder, value)
+
+    print('|'.join([name, npm, version, fmt, path, local, chunks, ','.join(excludes), primary]))
+PYEOF
+    ) || {
+        log_error "Cannot read the config of the external libraries: src/config/external_js.json"
+        exit 1
+    }
+
+    if [ -z "$rows" ]; then
+        log_warn "The config of the external libraries names no library"
+        return 0
+    fi
+
+    while IFS='|' read -r name npm version fmt path local_file chunks excludes primary; do
+        [ -n "$name" ] || continue
+
+        dest="$final_dir/src/$local_file"
+
+        mkdir -p "$(dirname "$dest")"
+
+        if [ "$fmt" = "module" ]; then
+            # The ESM build: the npm registry tarball holds the entry file
+            # and the chunk files - one download for both.
+            if ! bundle_external_module "$name" "$npm" "$version" "$path" "$chunks" "$dest"; then
+                log_error "Failed to download $name ${version} (${fmt})"
+                exit 1
+            fi
+
+            # The chunk directories that the build does not reference are
+            # not part of the release: only direct subdirectories of the
+            # chunk directory are removed, the name must be a plain name.
+            chunk_dir="$(dirname "$dest")/chunks"
+
+            if [ -n "$excludes" ]; then
+                IFS=',' read -r -a exclude_list <<< "$excludes"
+
+                for excl in "${exclude_list[@]}"; do
+                    if [[ "$excl" =~ ^[A-Za-z0-9_.-]+$ ]] && [ "$excl" != "." ] && [ "$excl" != ".." ]; then
+                        rm -rf "$chunk_dir/$excl"
+                    fi
+                done
+            fi
+
+            # The module build is a small entry file: the check reads the
+            # entry and the chunk files next to it.
+            entry_size=$(wc -c < "$dest" | tr -d '[:space:]')
+            chunk_count=$(find "$chunk_dir" -name '*.mjs' 2>/dev/null | wc -l | tr -d '[:space:]')
+
+            if [ "${entry_size:-0}" -lt 10240 ] || [ "${chunk_count:-0}" -lt 1 ]; then
+                log_error "The downloaded $name module build is incomplete (entry ${entry_size:-0} bytes, ${chunk_count:-0} chunk files)"
+                exit 1
+            fi
+
+            log_success "$name ${version} (${fmt}): $((entry_size / 1024)) KiB entry + ${chunk_count} chunk files -> src/$local_file"
+        else
+            if ! fetch_external_lib_file "$primary" "$npm" "$version" "package/$path" "$dest"; then
+                log_error "Failed to download $name ${version}"
+                exit 1
+            fi
+
+            size=$(wc -c < "$dest" | tr -d '[:space:]')
+
+            if [ "${size:-0}" -lt 500000 ]; then
+                log_error "The downloaded $name file is too small (${size:-0} bytes) - the download failed"
+                exit 1
+            fi
+
+            log_success "$name ${version} (${fmt}): $((size / 1024)) KiB -> src/$local_file"
+        fi
+    done <<< "$rows"
+}
+
+# Fetch one ESM module build of an external library from the npm registry:
+# the tarball holds the entry file and its chunk files - one download for
+# both. The chunk files land next to the entry file in chunks/, the
+# source maps of the package are not part of the release.
+#   $1  the name of the library
+#   $2  the npm package of the library
+#   $3  the npm version of the library
+#   $4  the path of the entry file inside the package
+#   $5  the directory of the chunk files inside the package (may be empty)
+#   $6  the local file to write
+bundle_external_module() {
+    local name="$1"
+    local npm_package="$2"
+    local npm_version="$3"
+    local member="$4"
+    local chunks_dir="$5"
+    local dest="$6"
+    local tarball tmp_dir
+
+    tarball="$(mktemp "${TMPDIR:-/tmp}/wacko-ext-module.XXXXXX")"
+    tmp_dir="$(mktemp -d "${TMPDIR:-/tmp}/wacko-ext-module.XXXXXX")"
+
+    local tar_args=("package/$member")
+
+    if [ -n "$chunks_dir" ]; then
+        tar_args+=("package/$chunks_dir")
+    fi
+
+    if ! curl -fsSL --retry 3 --max-time 300 \
+            -o "$tarball" "https://registry.npmjs.org/${npm_package}/-/${npm_package}-${npm_version}.tgz" \
+        || ! tar -xzf "$tarball" -C "$tmp_dir" "${tar_args[@]}"; then
+        rm -rf "$tarball" "$tmp_dir"
+        return 1
+    fi
+
+    mkdir -p "$(dirname "$dest")"
+
+    if ! mv "$tmp_dir/package/$member" "$dest"; then
+        rm -rf "$tarball" "$tmp_dir"
+        return 1
+    fi
+
+    if [ -n "$chunks_dir" ]; then
+        rm -rf "$(dirname "$dest")/chunks"
+        mv "$tmp_dir/package/$chunks_dir" "$(dirname "$dest")/chunks"
+        find "$(dirname "$dest")/chunks" -name '*.map' -delete 2>/dev/null || true
+    fi
+
+    rm -rf "$tarball" "$tmp_dir"
+
+    return 0
+}
+
 # ================== PARSE ARGUMENTS ==================
 parse_arguments() {
     while [[ $# -gt 0 ]]; do
@@ -1286,6 +1554,10 @@ parse_arguments() {
 
             --js-source-maps)
                 JS_SOURCE_MAPS=true
+                ;;
+
+            --external-libs)
+                BUNDLE_EXTERNAL_LIBS=true
                 ;;
 
             -y|--yes|--auto-accept)
@@ -1365,6 +1637,14 @@ OPTIONS:
     --js-source-maps   Also emit .map files for the static JS assets
                        (and for the theme CSS)
 
+    --external-libs    Bundle the offline copies of the external
+                       JavaScript libraries named in
+                       src/config/external_js.json under src/js/external/
+                       (a few MB download). The wiki serves them from
+                       its own server instead of the CDN (local network,
+                       no internet access).
+                       Default: off - the wiki loads them from the CDN.
+
     -y, --yes          Auto-accept all prompts (for CI/CD)
 
     --help, -h         Show this help message
@@ -1406,6 +1686,9 @@ More examples:
 
     # Non-interactive/CI mode with asset optimization
     ./build-release.sh --version=6.3.2 --source=6.3.2 --js --theme --yes
+
+    # Bundle the offline MathJax and Mermaid libraries (local network)
+    ./build-release.sh --version=6.3.2 --external-libs
 
 NOTES:
     - Script must be executed from repository root
@@ -1494,6 +1777,7 @@ main() {
     echo "Mode        : $([ "$MINIMAL" = true ] && echo "Minimal (src/ + vendor/)" || echo "Full (includes docs)")"
     echo "JS build    : $([ "$BUILD_JS" = true ] && echo "yes (--js)" || echo "no")"
     echo "Theme build : $([ "$BUILD_THEME" = true ] && echo "yes (--theme, CSS minified)" || echo "no")"
+    echo "Ext. libs   : $([ "$BUNDLE_EXTERNAL_LIBS" = true ] && echo "yes (--external-libs, MathJax + Mermaid offline)" || echo "no")"
     echo "=================================================="
     echo ""
 
@@ -1615,6 +1899,15 @@ main() {
     log_step "Building JavaScript and theme assets..."
     build_assets "$TEMP_DIR" "$FINAL_DIR"
     # ── END ASSET BUILD ─────────────────────────────────────────────────
+
+    # ── EXTERNAL JS LIBRARIES (OFFLINE COPIES) ───────────────────────────
+    # Downloaded into the package (pinned versions), not built from the
+    # source tree: the wiki serves them from its own server instead of
+    # the CDN when the package holds them.
+    if [ "$BUNDLE_EXTERNAL_LIBS" = true ]; then
+        bundle_external_libs "$FINAL_DIR"
+    fi
+    # ── END EXTERNAL JS LIBRARIES ────────────────────────────────────────
 
     # 3. Install Composer dependencies
     log_step "Installing Composer dependencies..."
@@ -1775,6 +2068,9 @@ main() {
     fi
     if [ -n "$JS_MANIFEST" ] && [ -f "$JS_MANIFEST" ]; then
         echo "JS manifest : $JS_MANIFEST"
+    fi
+    if [ "$BUNDLE_EXTERNAL_LIBS" = true ] && [ -d "$FINAL_DIR/src/js/external" ]; then
+        echo "External libs: src/js/external/  ($(du -sh "$FINAL_DIR/src/js/external" 2>/dev/null | cut -f1))"
     fi
     echo ""
     echo "Composer packages:"

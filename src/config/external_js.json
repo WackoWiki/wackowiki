@@ -1,0 +1,44 @@
+{
+    "mathjax": {
+        "config": "mathjax_source",
+        "npm": "mathjax",
+        "version": "4.1.3",
+        "format": "classic",
+        "formats": {
+            "classic": {
+                "path": "tex-svg.js",
+                "local": "js/external/mathjax/tex-svg.js"
+            }
+        },
+        "mirrors": [
+            "https://cdn.jsdelivr.net/npm/{pkg}@{version}/{path}",
+            "https://fastly.jsdelivr.net/npm/{pkg}@{version}/{path}",
+            "https://gcore.jsdelivr.net/npm/{pkg}@{version}/{path}",
+            "https://unpkg.com/{pkg}@{version}/{path}"
+        ]
+    },
+    "mermaid": {
+        "config": "mermaid_source",
+        "npm": "mermaid",
+        "version": "13.0.0",
+        "format": "classic",
+        "formats": {
+            "classic": {
+                "path": "dist/mermaid.min.js",
+                "local": "js/external/mermaid/mermaid.min.js"
+            },
+            "module": {
+                "path": "dist/mermaid.esm.min.mjs",
+                "local": "js/external/mermaid/mermaid.esm.min.mjs",
+                "chunks": "dist/chunks",
+                "chunks_exclude": ["esm"]
+            }
+        },
+        "mirrors": [
+            "https://cdn.jsdelivr.net/npm/{pkg}@{version}/{path}",
+            "https://fastly.jsdelivr.net/npm/{pkg}@{version}/{path}",
+            "https://gcore.jsdelivr.net/npm/{pkg}@{version}/{path}",
+            "https://unpkg.com/{pkg}@{version}/{path}"
+        ]
+    }
+}
