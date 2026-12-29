@@ -66,6 +66,20 @@ FIXES = [
 		'broken': "if ($previous === '')\n\t\t{\n\t\t\treturn true;\n\t\t}",
 		'test': 'SessionTest::test_identical_long_user_agent_is_kept',
 	},
+	{
+		'name': 'escaped regions are reinserted at their place',
+		'file': 'src/formatter/wacko.php',
+		'fixed': "\t$wtext = $wtext . WackoFormatter::ESCAPED_REGION_MARK . $texts[$i];",
+		'broken': "\t$wtext = $wtext . \"\\u{00FE}\\u{00A6}\" . $texts[$i];",
+		'test': 'WackoFormatterTest::test_an_escaped_action_in_a_cite_after_a_colon',
+	},
+	{
+		'name': 'an interwiki target does not contain the cite delimiters',
+		'file': 'src/formatter/class/wackoformatter.php',
+		'fixed': "PATTERN['ALPHANUM_P'] . '\\.][' . $object::PATTERN['ALPHANUM_P'] . '\\.\\~\\$",
+		'broken': "PATTERN['ALPHANUM_P'] . '\\!\\.][' . $object::PATTERN['ALPHANUM_P'] . '\\.\\~\\!\\$",
+		'test': 'WackoFormatterTest::test_a_cite_after_a_colon_is_not_an_interwiki_link',
+	},
 ]
 
 

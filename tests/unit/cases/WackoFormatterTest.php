@@ -63,6 +63,22 @@ final class WackoFormatterTest extends UnitTestCase
 		);
 	}
 
+	public function test_an_escaped_action_in_a_cite_after_a_colon(): void
+	{
+		self::assertSame(
+			'Call:<span class="cite"><!--notypo-->{{wanted [page=&quot;PageName&quot;]}}<!--/notypo--></span>' . "\n",
+			$this->format('Call:!!""{{wanted [page="PageName"]}}""!!')
+		);
+	}
+
+	public function test_an_escaped_text_after_a_colon_keeps_its_place(): void
+	{
+		self::assertSame(
+			'<!--link:begin-->Page:Text ==Page:Text<!--link:end--><!--notypo-->a<!--/notypo--> b' . "\n",
+			$this->format('Page:Text""a"" b')
+		);
+	}
+
 	public function test_tilde_escapes_a_wiki_link(): void
 	{
 		self::assertSame("WikiLink\n", $this->format('~WikiLink'));
@@ -129,6 +145,35 @@ final class WackoFormatterTest extends UnitTestCase
 		self::assertSame(
 			'<!--link:begin-->wikipedia:Wiki ==wikipedia:Wiki<!--link:end-->' . "\n",
 			$this->format('wikipedia:Wiki')
+		);
+	}
+
+	public function test_a_cite_after_a_colon_is_not_an_interwiki_link(): void
+	{
+		self::assertSame(
+			'Call:<span class="cite">text</span>' . "\n",
+			$this->format('Call:!!text!!')
+		);
+	}
+
+	public static function word_colon_target_cases(): iterable
+	{
+		yield 'a page name'			=> ['wikipedia:Wiki', 'wikipedia:Wiki', 'wikipedia:Wiki'];
+		yield 'a fragment'			=> ['wikipedia:Main_Page#Section', 'wikipedia:Main_Page#Section', 'wikipedia:Main_Page#Section'];
+		yield 'a text fragment'		=> ['wikipedia:Foo#:~:text=hello%20world', 'wikipedia:Foo#:~:text=hello%20world', 'wikipedia:Foo'];
+		yield 'a query'				=> ['Google:search?q=hello+world', 'Google:search?q=hello+world', 'Google:search?q=hello+world'];
+		yield 'an identifier'		=> ['Worldcat:isbn:0123456789', 'Worldcat:isbn:0123456789', 'Worldcat:isbn:0123456789'];
+		yield 'a parenthesis'		=> ['wikipedia:Foo_(bar)', 'wikipedia:Foo_(bar)', 'wikipedia:Foo_(bar)'];
+		yield 'a telephone number'	=> ['tel:+123456', 'tel:+123456', 'tel:+123456'];
+		yield 'a position'			=> ['geo:52.52,13.40', 'geo:52.52,13.40', 'geo:52.52,13.40'];
+	}
+
+	#[DataProvider('word_colon_target_cases')]
+	public function test_word_colon_targets_keep_their_shapes(string $source, string $token, string $label): void
+	{
+		self::assertSame(
+			'<!--link:begin-->' . $token . ' ==' . $label . '<!--link:end-->' . "\n",
+			$this->format($source)
 		);
 	}
 

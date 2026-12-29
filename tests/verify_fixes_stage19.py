@@ -48,7 +48,7 @@ FIXES = [
 		'name': 'normalization runs before protected regions are reinserted',
 		'file': 'src/formatter/wacko.php',
 		'fixed': '''$wtext\t= $parser->normalize_blockquotes($wtext);
-$wtexts\t= explode("\\u{00FE}\\u{00A6}", $wtext);
+$wtexts\t= explode(WackoFormatter::ESCAPED_REGION_MARK, $wtext);
 $text\t= '';
 
 for ($i = 0; $i < count($wtexts); $i++)
@@ -59,7 +59,7 @@ for ($i = 0; $i < count($wtexts); $i++)
 }
 
 $text\t= str_replace("\\u{2592}" . "<br>\\n", '', $text);''',
-		'broken': '''$wtexts\t= explode("\\u{00FE}\\u{00A6}", $wtext);
+		'broken': '''$wtexts\t= explode(WackoFormatter::ESCAPED_REGION_MARK, $wtext);
 $text\t= '';
 
 for ($i = 0; $i < count($wtexts); $i++)
