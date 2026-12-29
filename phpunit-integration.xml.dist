@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/12.0/phpunit.xsd"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/13.0/phpunit.xsd"
          bootstrap="tests/integration/bootstrap.php"
          cacheDirectory=".phpunit.cache"
          colors="true"
@@ -8,7 +8,8 @@
          failOnRisky="true"
          failOnWarning="true"
          failOnNotice="true"
-         failOnDeprecation="true">
+         failOnDeprecation="true"
+         failOnPhpunitDeprecation="true">
     <testsuites>
         <testsuite name="postgresql">
             <directory suffix="Test.php">tests/integration/cases</directory>

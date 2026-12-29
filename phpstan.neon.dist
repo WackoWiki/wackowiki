@@ -1,0 +1,97 @@
+# The static analysis of the wiki.
+#
+# The analyser reaches the code that the tests do not reach: every method of
+# the core, every branch of the data layer, every call of the helpers. The
+# findings that are known and not fixed yet live in the baseline file, the
+# count of the new findings is always zero.
+#
+# The analyser stands in the src directory, the working directory of the wiki:
+# the paths of the wiki (the constants, the configuration of the installer)
+# are relative to it. The script "composer phpstan" does that.
+
+includes:
+	- phpstan-baseline.neon
+	- phpstan-baseline-fragments.neon
+
+parameters:
+	# The maximum level knows the classes, the functions and the methods of
+	# the code, the variables that may be undefined, the types of the arguments
+	# and the types of the values that the methods return. It is strict about
+	# explicit and implicit mixed values: every value that enters the code
+	# through a request, a database row or a configuration key has a known
+	# type.
+	level: max
+
+	paths:
+		- src
+		# The community folder holds the extensions of the wiki: the actions,
+		# the handlers, the formatters and the classes of the community. They
+		# run in the scope of the engine of the wiki, they declare it in the
+		# head of their file.
+		- community
+
+	excludePaths:
+		analyse:
+			# The packages of the composer are not a part of the code of the
+			# wiki, the analyser does not read them.
+			- src/vendor
+			# The cache of the site is written by the wiki itself, the
+			# analyser does not read it.
+			- src/_cache
+
+	# The composer autoloader knows the classes of the libraries of the wiki,
+	# the bootstrap knows the constants that the wiki defines in its own
+	# bootstrap (the start of the request).
+	bootstrapFiles:
+		- phpstan-bootstrap.php
+		- src/vendor/autoload.php
+
+	# The constants that the site chooses when it installs the wiki: their
+	# value is the one of the file of the site, not the one of the file of the
+	# repository. The analyser must not assume the value of the
+	# repository.
+	dynamicConstantNames:
+		- AUTO_REWRITE
+		- DB_ERROR_MODE
+		- PHP_ERROR_REPORTING
+		- RECOVERY_MODE
+		- AP_DEV_NOLOGIN
+
+	# The constants of the wiki, the functions of the installer and the
+	# helpers of the strings live in files that the classes of the wiki
+	# include when they run.
+	scanFiles:
+		- src/config/constants.php
+		- src/setup/common.php
+		- src/lib/mb_extends/mb_extends.php
+
+	# The adapter of the library of the bad behaviour takes any object: the
+	# wiki hands its own data layer over to the library. The analyser reads
+	# the signature of the constructor from the stub file, not from the
+	# documentation of the library (the documentation names the interface of
+	# the library, the data layer of the wiki does not implement it).
+	stubFiles:
+		- phpstan-stubs.php
+
+	# The adapter of the library of the bad behaviour takes any object: the
+	# wiki hands its own data layer over to the library. The analyser reads
+	# the signature of the constructor from the stub file, not from the
+	# documentation of the library (the documentation names the interface of
+	# the library, the data layer of the wiki does not implement it).
+
+	# The formatters of the wiki live outside of the class directory, the
+	# core of the wiki calls them.
+	scanDirectories:
+		- src/formatter/class
+
+	# The template of the wiki holds the variables of the template: their
+	# names are chosen by the templates themselves, the analyser does not
+	# know them.
+	universalObjectCratesClasses:
+		- Templatest\TemplatestUser
+
+	# The template of the wiki dispatches the unknown methods to its __call:
+	# the name of the method is the name of a chunk of the template. The
+	# classes of the wiki do not have a __call, the calls to the methods
+	# that do not exist are still reported.
+	reportMagicMethods: false

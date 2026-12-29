@@ -17,7 +17,7 @@ final class PostgresInstallerTest extends PostgresTestCase
 		$this->prepare_installer($this->site);
 	}
 
-	public function testAFreshInstallSeedsTheWikiAndContinuesEveryIdentity(): void
+	public function test_a_fresh_install_seeds_wiki_and_continues_every_identity(): void
 	{
 		$result = $this->install_wiki($this->site);
 
@@ -30,7 +30,7 @@ final class PostgresInstallerTest extends PostgresTestCase
 				WHERE table_schema = current_schema() AND table_type = 'BASE TABLE'"
 		)->fetchAll(PDO::FETCH_COLUMN);
 
-		self::assertCount(21, $tables);
+		self::assertCount(24, $tables);
 		self::assertContains('wacko_page', $tables);
 		self::assertContains('wacko_user', $tables);
 		self::assertContains('wacko_revision', $tables);
@@ -54,7 +54,7 @@ final class PostgresInstallerTest extends PostgresTestCase
 		self::assertGreaterThan(0, $page_id);
 	}
 
-	public function testTheNativeIndexFindsNewAndChangedText(): void
+	public function test_native_index_finds_new_and_changed_text(): void
 	{
 		$result = $this->install_wiki($this->site);
 		self::assertStringNotContainsString('class="cross"', $result['stdout']);
@@ -88,7 +88,7 @@ final class PostgresInstallerTest extends PostgresTestCase
 		self::assertSame(0, $count);
 	}
 
-	public function testNamesUseTheUnicodeCaseAndAccentInsensitiveCollation(): void
+	public function test_names_use_unicode_case_and_accent_insensitive_collation(): void
 	{
 		$result = $this->install_wiki($this->site);
 		self::assertStringNotContainsString('class="cross"', $result['stdout']);

@@ -22,7 +22,7 @@ final class PostgresRuntimeTest extends PostgresTestCase
 		SettingsProcess::configuration($this->site, $this->database_connection_config());
 	}
 
-	public function testTheProductionWikiWalksThroughThePageLifecycle(): void
+	public function test_production_wiki_walks_through_page_lifecycle(): void
 	{
 		$result = PostgresRuntimeProcess::run($this->site);
 

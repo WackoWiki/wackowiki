@@ -1,0 +1,59 @@
+# The static analysis of the wiki without the baselines.
+#
+# The config of the analyser is in "phpstan.neon.dist". This config holds the
+# same parameters without the baselines: it is the run that measures the
+# findings of the wiki (the script "tools/build_fragments_baseline.py" uses
+# it to write the baseline of the fragments).
+
+parameters:
+	level: max
+
+	paths:
+		- src
+		- community
+
+	excludePaths:
+		analyse:
+			- src/vendor
+			- src/_cache
+
+	bootstrapFiles:
+		- phpstan-bootstrap.php
+		- src/vendor/autoload.php
+
+	dynamicConstantNames:
+		- AUTO_REWRITE
+		- DB_ERROR_MODE
+		- PHP_ERROR_REPORTING
+		- RECOVERY_MODE
+		- AP_DEV_NOLOGIN
+
+	scanFiles:
+		- src/config/constants.php
+		- src/setup/common.php
+		- src/lib/mb_extends/mb_extends.php
+
+	# The adapter of the library of the bad behaviour takes any object: the
+	# wiki hands its own data layer over to the library. The analyser reads
+	# the signature of the constructor from the stub file, not from the
+	# documentation of the library (the documentation names the interface of
+	# the library, the data layer of the wiki does not implement it).
+	stubFiles:
+		- phpstan-stubs.php
+
+	scanDirectories:
+		- src/formatter/class
+
+	# The template of the wiki holds the variables of the template: their
+	# names are chosen by the templates themselves, the analyser does not
+	# know them.
+	universalObjectCratesClasses:
+		- Templatest\TemplatestUser
+
+	# The template of the wiki dispatches the unknown methods to its __call:
+	# the name of the method is the name of a chunk of the template. The
+	# classes of the wiki do not have a __call, the calls to the methods
+	# that do not exist are still reported.
+	reportMagicMethods: false
+
+	reportUnmatchedIgnoredErrors: false

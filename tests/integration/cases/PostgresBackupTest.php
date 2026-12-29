@@ -41,7 +41,7 @@ final class PostgresBackupTest extends PostgresTestCase
 		self::assertNotEmpty($this->tables);
 	}
 
-	public function testAFullArchiveRestoresTheWikiAndLeavesOtherSchemasAlone(): void
+	public function test_a_full_archive_restores_wiki_and_leaves_other_schemas_alone(): void
 	{
 		$selected = array_keys($this->tables);
 		$pack = $this->prepare_pack('postgresql-full');
@@ -77,9 +77,10 @@ final class PostgresBackupTest extends PostgresTestCase
 				VALUES ('AfterRestore', 'After Restore', '', '', '', 'en')"
 		);
 		self::assertGreaterThan(0, (int) $database->query("SELECT page_id FROM wacko_page WHERE tag = 'AfterRestore'")->fetchColumn());
+		self::assertSame('upsert', $database->query("SELECT kind FROM wacko_machine_event WHERE tag = 'AfterRestore'")->fetchColumn());
 	}
 
-	public function testAClusterArchiveUsesConflictModesAndHandlesNoPages(): void
+	public function test_a_cluster_archive_uses_conflict_modes_and_handles_no_pages(): void
 	{
 		$selected = array_keys($this->tables);
 		$pack = $this->prepare_pack('postgresql-empty-cluster');

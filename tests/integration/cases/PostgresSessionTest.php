@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 final class PostgresSessionTest extends PostgresTestCase
 {
-	public function testBinarySessionDataRoundTripsThroughTwoConnections(): void
+	public function test_binary_session_data_round_trips_through_two_connections(): void
 	{
 		$first_db = $this->dbal();
 		$first = $this->store($first_db);
@@ -26,7 +26,7 @@ final class PostgresSessionTest extends PostgresTestCase
 		self::assertTrue($second->destroy_store());
 	}
 
-	public function testAnAdvisoryLockIsHeldOnceAndReleased(): void
+	public function test_an_advisory_lock_is_held_once_and_released(): void
 	{
 		$db = $this->dbal();
 		$store = $this->store($db);

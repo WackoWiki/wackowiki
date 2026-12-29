@@ -7,7 +7,7 @@ declare(strict_types=1);
  */
 final class PostgresDriverTest extends PostgresTestCase
 {
-	public function testQuotingCrudAndPaginationPreserveTheValues(): void
+	public function test_quoting_crud_and_pagination_preserve_values(): void
 	{
 		$db = $this->dbal();
 		$value = "Zoë\\n O'Brien \\ path";
@@ -24,7 +24,7 @@ final class PostgresDriverTest extends PostgresTestCase
 		self::assertSame($value, $stored['body']);
 	}
 
-	public function testDatesYearsAndRegularExpressionsRunOnTheServer(): void
+	public function test_dates_years_and_regular_expressions_run_on_server(): void
 	{
 		$db = $this->dbal();
 		$row = $db->load_single(
@@ -39,7 +39,7 @@ final class PostgresDriverTest extends PostgresTestCase
 		self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(?:\.\d+)?$/', (string) $row['past']);
 	}
 
-	public function testTheServerIsInTheSupportedRange(): void
+	public function test_server_is_in_supported_range(): void
 	{
 		$version = (string) $this->connection()->query('SHOW server_version')->fetchColumn();
 

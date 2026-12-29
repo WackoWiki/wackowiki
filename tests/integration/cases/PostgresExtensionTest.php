@@ -30,7 +30,7 @@ final class postgres_bad_behaviour_adapter extends WackoWikiAdapter
  */
 final class PostgresExtensionTest extends PostgresTestCase
 {
-	public function testCommunitySchemaAndSchedulerUpsertWork(): void
+	public function test_community_schema_and_scheduler_upsert_work(): void
 	{
 		$db = $this->dbal();
 
@@ -104,7 +104,7 @@ final class PostgresExtensionTest extends PostgresTestCase
 		self::assertNotNull($message['datesent']);
 	}
 
-	public function testBadBehaviourLogsAndRetainsRowsOnPostgresql(): void
+	public function test_bad_behaviour_logs_and_retains_rows_on_postgresql(): void
 	{
 		$db = $this->dbal();
 		$adapter = new postgres_bad_behaviour_adapter($db);

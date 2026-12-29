@@ -1,0 +1,1246 @@
+{
+	"technical": [
+		"[off]",
+		"AJAX",
+		"Alt",
+		"ASN",
+		"ATOM",
+		"AWS",
+		"B",
+		"BBCode",
+		"CAPTCHA",
+		"Cloudflare",
+		"Cloudflare Turnstile",
+		"CSS",
+		"Ctrl",
+		"DNSBL",
+		"DNSBL / http:BL",
+		"Doc/English/Formatting",
+		"EB",
+		"EiB",
+		"EP",
+		"Epx",
+		"Fastly",
+		"Favicon",
+		"GB",
+		"GET/POST",
+		"GiB",
+		"GIF",
+		"Google Cloud",
+		"googlebot, gptbot, claude…",
+		"GP",
+		"Gpx",
+		"hCaptcha",
+		"HTML",
+		"http:BL",
+		"ICU",
+		"Inline",
+		"IP",
+		"JA3",
+		"JavaScript",
+		"JPG",
+		"JSON",
+		"kB",
+		"KiB",
+		"KP",
+		"Kpx",
+		"logo",
+		"Logo",
+		"ltr",
+		"Markdown",
+		"MB",
+		"MiB",
+		"MP",
+		"Mpx",
+		"MySQL",
+		"MyWikiSite",
+		"no-referrer",
+		"no-referrer-when-downgrade",
+		"nofollow:",
+		"noreferrer:",
+		"OK",
+		"OpenSearch:",
+		"origin",
+		"origin-when-cross-origin",
+		"OS",
+		"PB",
+		"PDF",
+		"PHP",
+		"PiB",
+		"PNG",
+		"PP",
+		"Ppx",
+		"Project Honeypot http:BL",
+		"px",
+		"reCAPTCHA v3",
+		"Referer",
+		"RSS",
+		"rtl",
+		"same-origin",
+		"Shift",
+		"SQLite",
+		"strict-origin",
+		"strict-origin-when-cross-origin",
+		"TB",
+		"TiB",
+		"TP",
+		"Tpx",
+		"UA",
+		"Unified",
+		"unsafe-url",
+		"URI",
+		"URL",
+		"URL:",
+		"User-Agent",
+		"UTF-8",
+		"WackoWiki",
+		"XML",
+		"YB",
+		"YiB",
+		"YP",
+		"Ypx",
+		"ZB",
+		"ZiB",
+		"ZP",
+		"Zpx"
+	],
+	"same_keys": {
+		"date_formats.": [],
+		"ByteDecimalLong.": [
+			"da",
+			"de",
+			"el",
+			"es",
+			"eu",
+			"fa",
+			"hi",
+			"it",
+			"nl",
+			"no",
+			"pt",
+			"pt-br",
+			"sv",
+			"vi"
+		],
+		"ByteBinaryLong.": [
+			"da",
+			"de",
+			"el",
+			"es",
+			"eu",
+			"fa",
+			"hi",
+			"it",
+			"nl",
+			"no",
+			"pt",
+			"pt-br",
+			"sv",
+			"vi",
+			"zh-tw"
+		],
+		"PixelDecimalLong.0": [
+			"cs",
+			"da",
+			"de",
+			"et",
+			"eu",
+			"fa",
+			"hi",
+			"hu",
+			"it",
+			"nl",
+			"ro",
+			"ru",
+			"sv",
+			"zh-tw"
+		]
+	},
+	"same_values": [
+		"lang_scheme.dir"
+	],
+	"symbols": {
+		"be": [
+			"ByteDecimalShort",
+			"ByteBinaryShort"
+		],
+		"fi": [
+			"ByteDecimalShort"
+		],
+		"kk": [
+			"ByteDecimalShort",
+			"ByteBinaryShort"
+		],
+		"ru": [
+			"ByteDecimalShort",
+			"ByteBinaryShort"
+		],
+		"sw": [
+			"PixelDecimalLong"
+		],
+		"uk": [
+			"ByteDecimalShort",
+			"ByteBinaryShort"
+		],
+		"zh": [
+			"ByteDecimalShort"
+		]
+	},
+	"identical": {
+		"wacko": {
+			"AccessPublic": [
+				"fr",
+				"ro"
+			],
+			"AccountText": [
+				"it"
+			],
+			"AttachmentsGlobal": [
+				"ca",
+				"da",
+				"de",
+				"gl",
+				"id",
+				"ku",
+				"ms",
+				"no",
+				"ro",
+				"sq",
+				"sv"
+			],
+			"AttachmentsToCluster": [
+				"cs",
+				"it",
+				"ro"
+			],
+			"BookmarkPage": [
+				"fr"
+			],
+			"Cluster": [
+				"cs",
+				"it",
+				"ro"
+			],
+			"DiffMode.1": [
+				"ca",
+				"es",
+				"fr",
+				"gl"
+			],
+			"DiffMode.2": [
+				"fr",
+				"mg"
+			],
+			"DiffMode.4": [
+				"de",
+				"fi",
+				"nl",
+				"ro"
+			],
+			"DiffMode.6": [
+				"hr"
+			],
+			"DiffMode.7": [
+				"nl",
+				"ro"
+			],
+			"EmailModerator": [
+				"af",
+				"da",
+				"de",
+				"hr",
+				"id",
+				"ku",
+				"ms",
+				"nl",
+				"no",
+				"pl",
+				"ro",
+				"sl",
+				"sv",
+				"uz"
+			],
+			"File": [
+				"it"
+			],
+			"FileDimension": [
+				"sv"
+			],
+			"FileLabel": [
+				"id",
+				"ms"
+			],
+			"FileSortExt": [
+				"fr",
+				"ku",
+				"mg"
+			],
+			"FileSyntax": [
+				"de",
+				"sv"
+			],
+			"Filter": [
+				"de",
+				"et",
+				"sl"
+			],
+			"For": [
+				"no"
+			],
+			"ForumSubforums": [
+				"af",
+				"da",
+				"de",
+				"hr",
+				"it",
+				"ku",
+				"mg",
+				"ms",
+				"nl",
+				"no",
+				"ro",
+				"sl",
+				"sq",
+				"sv",
+				"tr",
+				"uz"
+			],
+			"LanguageArray.hi": [
+				"af",
+				"ca",
+				"de",
+				"eu",
+				"fi",
+				"fr",
+				"ga",
+				"id",
+				"it",
+				"lt",
+				"pt",
+				"pt-br",
+				"ro",
+				"sv"
+			],
+			"LanguageArray.ta": [
+				"af",
+				"ca",
+				"de",
+				"id",
+				"is",
+				"ku",
+				"nl"
+			],
+			"LanguageArray.th": [
+				"af",
+				"ca",
+				"id"
+			],
+			"LicenseArray.6": [
+				"eu",
+				"fr"
+			],
+			"LicenseArray.7": [
+				"ca",
+				"es",
+				"gl",
+				"mg",
+				"pt",
+				"pt-br"
+			],
+			"Links": [
+				"da",
+				"de",
+				"pt",
+				"pt-br"
+			],
+			"MetaTag": [
+				"de",
+				"id",
+				"it",
+				"ku",
+				"ms"
+			],
+			"ModerateSection": [
+				"fr"
+			],
+			"Moderation": [
+				"de"
+			],
+			"Password": [
+				"it",
+				"mg"
+			],
+			"PermaLink": [
+				"de"
+			],
+			"SectionHeadline": [
+				"fr"
+			],
+			"SendButton": [
+				"da"
+			],
+			"Session": [
+				"da",
+				"sv"
+			],
+			"SessionDurationWeek": [
+				"af",
+				"nl"
+			],
+			"ShowHideDetails": [
+				"de"
+			],
+			"SourceText": [
+				"fr",
+				"mg"
+			],
+			"UploadGlobal": [
+				"ca",
+				"da",
+				"de",
+				"gl",
+				"id",
+				"ku",
+				"ms",
+				"no",
+				"ro",
+				"sq",
+				"sv"
+			],
+			"UserSettingsEditor": [
+				"ca",
+				"cs",
+				"de",
+				"es",
+				"gl",
+				"it",
+				"ro"
+			],
+			"UserSettingsGeneral": [
+				"ca",
+				"es"
+			],
+			"UserSettingsNavigation": [
+				"da",
+				"de",
+				"fr"
+			],
+			"UserSettingsNotifications": [
+				"fr"
+			],
+			"UsersContact": [
+				"ro"
+			],
+			"UsersPages": [
+				"fr"
+			],
+			"UsersUploads": [
+				"nl"
+			],
+			"Version": [
+				"da",
+				"de",
+				"fr",
+				"sv"
+			],
+			"ViewReferrersGlobal": [
+				"ca",
+				"de",
+				"gl",
+				"id",
+				"ku",
+				"ms",
+				"no",
+				"ro",
+				"sv"
+			],
+			"LanguageArray.bn": [
+				"id",
+				"mg",
+				"nl",
+				"vi"
+			],
+			"LanguageArray.kk": [
+				"id"
+			],
+			"LanguageArray.sw": [
+				"af",
+				"ca",
+				"id",
+				"mg",
+				"nl",
+				"sl",
+				"vi"
+			],
+			"LanguageArray.kn": [
+				"af",
+				"ca",
+				"cs",
+				"de",
+				"eu",
+				"fr",
+				"gl",
+				"hr",
+				"id",
+				"is",
+				"ku",
+				"mg",
+				"ms",
+				"nl",
+				"sk",
+				"sl",
+				"tr"
+			],
+			"LanguageArray.te": [
+				"af",
+				"ca",
+				"cs",
+				"de",
+				"fr",
+				"gl",
+				"hr",
+				"id",
+				"lv",
+				"mg",
+				"ms",
+				"nl",
+				"sl",
+				"tr"
+			],
+			"LanguageArray.mr": [
+				"af",
+				"ca",
+				"cs",
+				"de",
+				"fr",
+				"gl",
+				"hr",
+				"id",
+				"is",
+				"mg",
+				"ms",
+				"nl",
+				"sl"
+			],
+			"LanguageArray.mg": [
+				"af",
+				"ca",
+				"cs",
+				"de",
+				"gl",
+				"id",
+				"ku",
+				"mg",
+				"ms",
+				"nl"
+			],
+			"LanguageArray.ml": [
+				"af",
+				"ca",
+				"de",
+				"fr",
+				"gl",
+				"hr",
+				"is",
+				"ku",
+				"mg",
+				"ms",
+				"nl",
+				"sl"
+			],
+			"LanguageArray.uz": [
+				"gl",
+				"id"
+			],
+			"LanguageArray.ms": [
+				"gl",
+				"mg"
+			],
+			"PrintText": [
+				"mg"
+			],
+			"FileSource": [
+				"mg"
+			],
+			"FeedSource": [
+				"mg"
+			],
+			"LicenseArray.8": [
+				"is",
+				"mg"
+			],
+			"BookmarkNumber": [
+				"ku",
+				"ms"
+			],
+			"ImportButton": [
+				"ms"
+			],
+			"CommentTitleRe": [
+				"af",
+				"ca",
+				"gl",
+				"lt"
+			],
+			"LanguageArray.af": [
+				"af",
+				"az",
+				"ca",
+				"de",
+				"eu",
+				"id",
+				"is",
+				"ku",
+				"lt",
+				"lv",
+				"ms",
+				"nl"
+			],
+			"RevisionText": [
+				"ca"
+			],
+			"Categories": [
+				"ca"
+			],
+			"CategoriesText": [
+				"ca"
+			],
+			"UsersRevisions": [
+				"ca"
+			],
+			"UsersNA2": [
+				"ca"
+			],
+			"SettingsTotalRevs": [
+				"ca"
+			],
+			"SettingsRevisions": [
+				"ca"
+			],
+			"SettingsCategories": [
+				"ca"
+			],
+			"LanguageArray.pt": [
+				"ca"
+			],
+			"LanguageArray.ca": [
+				"ms"
+			],
+			"LanguageArray.gl": [
+				"ms"
+			],
+			"NewAccountEmail": [
+				"sq"
+			],
+			"LicenseArray.1": [
+				"eu"
+			],
+			"LicenseArray.2": [
+				"eu"
+			],
+			"LicenseArray.3": [
+				"eu"
+			],
+			"LicenseArray.4": [
+				"eu"
+			],
+			"LicenseArray.5": [
+				"eu"
+			],
+			"ModerateText": [
+				"ku"
+			],
+			"SettingsModerate": [
+				"ku"
+			],
+			"ByteBinaryLong.0": [
+				"km"
+			],
+			"ByteBinaryLong.1": [
+				"km"
+			],
+			"ByteBinaryLong.2": [
+				"km"
+			],
+			"ByteBinaryLong.3": [
+				"km"
+			],
+			"ByteBinaryLong.4": [
+				"km"
+			],
+			"ByteBinaryLong.5": [
+				"km"
+			],
+			"ByteBinaryLong.6": [
+				"km"
+			],
+			"ByteBinaryLong.7": [
+				"km"
+			],
+			"ByteBinaryLong.8": [
+				"km"
+			],
+			"PixelDecimalLong.0": [
+				"km"
+			],
+			"LanguageArray.km": [
+				"af",
+				"ca",
+				"de",
+				"ga",
+				"hr",
+				"id",
+				"ms",
+				"nl"
+			],
+			"LanguageArray.eu": [
+				"id",
+				"ms",
+				"sw"
+			]
+		},
+		"ap": {
+			"Admin": [
+				"cs",
+				"de",
+				"es",
+				"eu",
+				"gl",
+				"hr",
+				"ro"
+			],
+			"ApVersion": [
+				"da",
+				"fr",
+				"sv"
+			],
+			"Backup": [
+				"it",
+				"mg",
+				"pt-br",
+				"ro"
+			],
+			"BackupCluster": [
+				"de",
+				"it",
+				"nl",
+				"pt",
+				"pt-br",
+				"ro"
+			],
+			"BackupData": [
+				"af",
+				"da",
+				"id",
+				"ms",
+				"no",
+				"sv",
+				"sw"
+			],
+			"BackupFolder": [
+				"id",
+				"mg",
+				"ms",
+				"pl"
+			],
+			"BackupStructure": [
+				"fr"
+			],
+			"BbChipStatus": [
+				"af",
+				"da",
+				"de",
+				"hr",
+				"id",
+				"ms",
+				"pl",
+				"ro",
+				"sv"
+			],
+			"BbHeaders": [
+				"de"
+			],
+			"BbLog": [
+				"da",
+				"de",
+				"ga",
+				"id",
+				"ku",
+				"ms"
+			],
+			"BbLogModeNormal": [
+				"ca",
+				"da",
+				"de",
+				"es",
+				"gl",
+				"id",
+				"ku",
+				"sq",
+				"sv",
+				"tr",
+				"uz"
+			],
+			"BbLogModeVerbose": [
+				"de",
+				"fr"
+			],
+			"BbLogVerbose": [
+				"fr"
+			],
+			"BbPresetFull": [
+				"no"
+			],
+			"BbStatus": [
+				"af",
+				"da",
+				"de",
+				"hr",
+				"id",
+				"ms",
+				"pl",
+				"ro",
+				"sv"
+			],
+			"BbStrictnessNormal": [
+				"ca",
+				"da",
+				"de",
+				"es",
+				"gl",
+				"id",
+				"ku",
+				"sq",
+				"sv",
+				"tr"
+			],
+			"BbStrictnessStrict": [
+				"ro"
+			],
+			"BbWhitelist": [
+				"de",
+				"it"
+			],
+			"CategoryArray.database": [
+				"da",
+				"it",
+				"nl"
+			],
+			"CategoryArray.extension": [
+				"fr"
+			],
+			"CategoryArray.messages": [
+				"fr"
+			],
+			"CheckDatabase": [
+				"da",
+				"it",
+				"nl"
+			],
+			"DbIndex": [
+				"de",
+				"fr",
+				"hu",
+				"sv",
+				"sw"
+			],
+			"DbRecords": [
+				"nl"
+			],
+			"DbTotal": [
+				"ca",
+				"es",
+				"fr",
+				"gl",
+				"id",
+				"ro"
+			],
+			"DbVersion": [
+				"da",
+				"it",
+				"nl"
+			],
+			"EmailSection": [
+				"sq",
+				"vi",
+				"zh"
+			],
+			"Feeds": [
+				"da",
+				"de",
+				"nl",
+				"zh"
+			],
+			"FeedsSection": [
+				"da",
+				"de",
+				"nl",
+				"vi",
+				"zh"
+			],
+			"FileFolder": [
+				"id",
+				"mg",
+				"ms",
+				"pl"
+			],
+			"FileTotal": [
+				"ca",
+				"es",
+				"fr",
+				"gl",
+				"id",
+				"ro"
+			],
+			"GroupsModerator": [
+				"af",
+				"da",
+				"de",
+				"hr",
+				"id",
+				"mg",
+				"ms",
+				"nl",
+				"no",
+				"pl",
+				"ro",
+				"sl",
+				"sv",
+				"uz"
+			],
+			"GroupsOpen": [
+				"nl"
+			],
+			"LayoutSection": [
+				"da",
+				"de",
+				"it",
+				"sv"
+			],
+			"LogActions": [
+				"fr"
+			],
+			"LogContext": [
+				"ca",
+				"nl",
+				"ro"
+			],
+			"LogDate": [
+				"fr"
+			],
+			"LogLevels.4": [
+				"da"
+			],
+			"LogLevels.7": [
+				"id"
+			],
+			"LogReferer": [
+				"bg",
+				"de",
+				"fa",
+				"hi",
+				"hr",
+				"hu",
+				"id",
+				"ro",
+				"sw",
+				"th",
+				"tr",
+				"vi",
+				"zh",
+				"zh-tw"
+			],
+			"LogTotal": [
+				"ca",
+				"es",
+				"fr",
+				"gl",
+				"id",
+				"ro"
+			],
+			"LogType": [
+				"da",
+				"nl"
+			],
+			"Max": [
+				"de",
+				"eu",
+				"hr",
+				"hu",
+				"it",
+				"sv"
+			],
+			"Min": [
+				"af",
+				"de",
+				"eu",
+				"fr",
+				"hr",
+				"hu",
+				"it",
+				"lv",
+				"ms",
+				"sq",
+				"tr"
+			],
+			"NavigationSection": [
+				"da",
+				"de",
+				"fr",
+				"nl",
+				"sv"
+			],
+			"PolicyModes.1": [
+				"ro"
+			],
+			"PrivacySection": [
+				"it",
+				"nl"
+			],
+			"Records": [
+				"nl"
+			],
+			"RestoreFile": [
+				"it"
+			],
+			"RestoreNo": [
+				"ca",
+				"it"
+			],
+			"RestoredRecords": [
+				"nl"
+			],
+			"SessionModes.1": [
+				"id",
+				"it"
+			],
+			"SessionModes.2": [
+				"da",
+				"it",
+				"nl"
+			],
+			"SiteOpen": [
+				"nl"
+			],
+			"SysMsgType": [
+				"da",
+				"nl",
+				"no"
+			],
+			"SysParameter": [
+				"af",
+				"da",
+				"de",
+				"id",
+				"ms",
+				"nl",
+				"sl",
+				"sv"
+			],
+			"System": [
+				"da",
+				"de",
+				"no",
+				"pl",
+				"sv"
+			],
+			"Thumbnails": [
+				"da"
+			],
+			"UserActions": [
+				"fr"
+			],
+			"config_email.name": [
+				"sq",
+				"vi"
+			],
+			"config_filter.name": [
+				"af",
+				"de",
+				"sl"
+			],
+			"config_formatter.name": [
+				"da",
+				"no"
+			],
+			"config_notifications.name": [
+				"fr"
+			],
+			"config_pages.name": [
+				"fr"
+			],
+			"config_syndication.name": [
+				"fr"
+			],
+			"config_system.name": [
+				"da",
+				"de",
+				"pl",
+				"sv"
+			],
+			"content_menu.name": [
+				"af",
+				"cs",
+				"da",
+				"fr",
+				"id",
+				"it",
+				"mg",
+				"ms",
+				"nl",
+				"pl",
+				"pt",
+				"pt-br",
+				"vi"
+			],
+			"db_backup.name": [
+				"it",
+				"mg",
+				"pt-br",
+				"ro"
+			],
+			"BbHits": [
+				"mg"
+			],
+			"tool_badbehaviour.name": [
+				"af",
+				"ca",
+				"eu",
+				"gl",
+				"is",
+				"km",
+				"ku",
+				"lv",
+				"mk",
+				"mr",
+				"ms",
+				"si",
+				"sq"
+			],
+			"tool_badbehaviour.title": [
+				"af",
+				"ca",
+				"eu",
+				"gl",
+				"is",
+				"km",
+				"ku",
+				"lv",
+				"mk",
+				"mr",
+				"ms",
+				"si",
+				"sq"
+			],
+			"BbAllowedAiCrawlersInfo": [
+				"af",
+				"ca",
+				"gl"
+			],
+			"BbSevErrors": [
+				"ca"
+			],
+			"BbCategories": [
+				"ca"
+			],
+			"LogUserAgent": [
+				"lt"
+			],
+			"BbUserAgent": [
+				"lt",
+				"lv"
+			]
+		},
+		"js": {
+			"Action": [
+				"fr"
+			],
+			"Header": [
+				"id"
+			],
+			"Hyperlink": [
+				"da",
+				"de"
+			],
+			"Signature": [
+				"fr"
+			],
+			"Space": [
+				"ku"
+			]
+		},
+		"inserts": {
+			"index_page_bm": [
+				"de",
+				"fr",
+				"hu",
+				"sv"
+			],
+			"password_page": [
+				"it",
+				"mg"
+			]
+		},
+		"installer": {
+			"ConfigDefaults.password_page": [
+				"it",
+				"mg"
+			],
+			"Database": [
+				"da",
+				"nl"
+			],
+			"DbDriver": [
+				"ga",
+				"id",
+				"it",
+				"mg"
+			],
+			"DbEngine": [
+				"de",
+				"vi"
+			],
+			"DbHost": [
+				"de",
+				"et",
+				"id",
+				"it",
+				"ku",
+				"pl"
+			],
+			"DbVendor": [
+				"id"
+			],
+			"LockLogin": [
+				"da"
+			],
+			"Problem": [
+				"da",
+				"de",
+				"hr",
+				"ku",
+				"no",
+				"pl",
+				"sv"
+			],
+			"DbCharset": [
+				"mg"
+			],
+			"DbPassword": [
+				"mg"
+			],
+			"LockPassword": [
+				"mg"
+			],
+			"PhpExtensions": [
+				"mg"
+			],
+			"HomePageDefault": [
+				"eu",
+				"ku",
+				"mk",
+				"sq"
+			]
+		}
+	}
+}

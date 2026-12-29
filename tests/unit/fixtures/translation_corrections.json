@@ -1,0 +1,1828 @@
+{
+	"src/admin/lang/ap.ar.php": {
+		"SectionEdit": {
+			"value": "تحرير القسم:",
+			"old": "تحرير القسم"
+		},
+		"OpenSearch": {
+			"value": "OpenSearch:",
+			"old": "فتح البحث:"
+		},
+		"Noreferrer": {
+			"value": "noreferrer:",
+			"old": "المحال:"
+		},
+		"LogUserId": {
+			"value": "شناسه کاربر",
+			"old": "معرف المستخدم"
+		},
+		"LogReferer": {
+			"value": "Referer",
+			"old": "المحكم"
+		},
+		"BbAdvHttpbl": {
+			"value": "Project Honeypot http:BL",
+			"old": "مشروع هنيبوت http:BL"
+		},
+		"BbCloudProviderGcp": {
+			"value": "Google Cloud",
+			"old": "غوغل سحابة"
+		},
+		"BbChallengeProviderTurnstile": {
+			"value": "Cloudflare Turnstile",
+			"old": "تحويل Cloudflare"
+		},
+		"BbOnDemandBotIdsPlaceholder": {
+			"value": "googlebot, gptbot, claude…",
+			"old": "جوغليبوت ، gptbot، Claude…"
+		}
+	},
+	"src/admin/lang/ap.bg.php": {
+		"TextHandlerSection": {
+			"value": "Обработка на текст:",
+			"old": "Обработка на текст"
+		},
+		"UsersDeleteInfo": {
+			"value": "Изтриване на потребител:",
+			"old": "[Информация за изтриване на потребител тук...]"
+		}
+	},
+	"src/admin/lang/ap.cs.php": {
+		"XmlSitemapGz": {
+			"value": "Komprese XML sitemapu:",
+			"old": "Komprese XML sitemap"
+		},
+		"FaviconSection": {
+			"value": "Favicon",
+			"old": "Oblíbená ikona"
+		},
+		"Noreferrer": {
+			"value": "noreferrer:",
+			"old": "noreferr:"
+		},
+		"LogReferer": {
+			"value": "Referer",
+			"old": "Odpovídající"
+		},
+		"BbChallengeProviderTurnstile": {
+			"value": "Cloudflare Turnstile",
+			"old": "Stříbrnice"
+		}
+	},
+	"src/admin/lang/ap.da.php": {
+		"OpenSearch": {
+			"value": "OpenSearch:",
+			"old": "Åbensøg:"
+		},
+		"TextHandlerSection": {
+			"value": "Tekstbehandler:",
+			"old": "Text Handler "
+		},
+		"Noreferrer": {
+			"value": "noreferrer:",
+			"old": "noreferer:"
+		},
+		"UsersDeleteInfo": {
+			"value": "Slet bruger:",
+			"old": "[User delete Info here..]"
+		}
+	},
+	"src/admin/lang/ap.de.php": {
+		"TextHandlerSection": {
+			"value": "Text-Handler:",
+			"old": "Text Handler "
+		},
+		"UsersDeleteInfo": {
+			"value": "Benutzer löschen:",
+			"old": "[Informationen zur Löschung eines Benutzers hier...]"
+		},
+		"BbChallengeProviderTurnstile": {
+			"value": "Cloudflare Turnstile",
+			"old": "Wolkenflachen-Drehkreuz"
+		},
+		"BbOnDemandBotIdsPlaceholder": {
+			"value": "googlebot, gptbot, claude…",
+			"old": "googlebot, gptbot, Klausel…"
+		}
+	},
+	"src/admin/lang/ap.el.php": {
+		"FaviconSection": {
+			"value": "Favicon",
+			"old": "Αγαπημένο"
+		},
+		"Noreferrer": {
+			"value": "noreferrer:",
+			"old": "noreferr:"
+		},
+		"LogReferer": {
+			"value": "Referer",
+			"old": "Διαιτητής"
+		},
+		"UsersDeleteInfo": {
+			"value": "Διαγραφή χρήστη:",
+			"old": "[User delete Info here..]"
+		},
+		"BbCloudProviderGcp": {
+			"value": "Google Cloud",
+			"old": "Σύννεφο Google"
+		}
+	},
+	"src/admin/lang/ap.es.php": {
+		"OpenSearch": {
+			"value": "OpenSearch:",
+			"old": "Búsqueda abierta:"
+		},
+		"TextHandlerSection": {
+			"value": "Manejador de texto:",
+			"old": "Manejador de texto"
+		},
+		"UsersDeleteInfo": {
+			"value": "Eliminar usuario:",
+			"old": "[El usuario puede borrar la información aquí..]"
+		},
+		"BbChallengeProviderTurnstile": {
+			"value": "Cloudflare Turnstile",
+			"old": "Turnstil de cloudflare"
+		}
+	},
+	"src/admin/lang/ap.fa.php": {
+		"SiteName": {
+			"value": "نام سایت:",
+			"old": "نام سایت"
+		},
+		"TextHandlerSection": {
+			"value": "پردازشگر متن:",
+			"old": "پردازشگر متن"
+		},
+		"MessageSubject": {
+			"value": "موضوع:",
+			"old": "موضوع"
+		},
+		"SQLiteDatabaseRestored": {
+			"value": "بازیابی موفق پایگاه داده از:",
+			"old": "پایگاه داده با موفقیت از: بازیابی شد"
+		},
+		"UsersDeleteInfo": {
+			"value": "حذف کاربر:",
+			"old": "[اطلاعات حذف کاربر در اینجا..]"
+		}
+	},
+	"src/admin/lang/ap.fi.php": {
+		"OwnersEditCategories": {
+			"value": "Omistajat voivat muokata sivukategorioita:",
+			"old": "Omistajat voivat muokata sivukategorioita"
+		},
+		"RegistrationDelay": {
+			"value": "Rekisteröitymisen aikaraja:",
+			"old": "Rekisteröitymisen aikaraja"
+		},
+		"ImageQuality": {
+			"value": "Kuvan laatuasetus:",
+			"old": "Kuvan Laatu Esiasetus"
+		}
+	},
+	"src/admin/lang/ap.fr.php": {
+		"OpenSearch": {
+			"value": "OpenSearch:",
+			"old": "OpenSearch :"
+		},
+		"TextHandlerSection": {
+			"value": "Gestionnaire de texte :",
+			"old": "Text Handler "
+		},
+		"Noreferrer": {
+			"value": "noreferrer:",
+			"old": "noreferrer :"
+		},
+		"Nofollow": {
+			"value": "nofollow:",
+			"old": "nofollow :"
+		},
+		"UsersDeleteInfo": {
+			"value": "Supprimer l’utilisateur :",
+			"old": "[User delete Info here..]"
+		},
+		"BbChallengeProviderTurnstile": {
+			"value": "Cloudflare Turnstile",
+			"old": "Turnstile de Fusée nuageuse"
+		},
+		"BbOnDemandBotIdsPlaceholder": {
+			"value": "googlebot, gptbot, claude…",
+			"old": "googlebot, gptbot, clause…"
+		}
+	},
+	"src/admin/lang/ap.hi.php": {
+		"TextHandlerSection": {
+			"value": "टेक्स्ट हैंडलर:",
+			"old": "टेक्स्ट हैंडलर"
+		},
+		"UsersDeleteInfo": {
+			"value": "उपयोगकर्ता हटाएँ:",
+			"old": "[उपयोगकर्ता हटाने की जानकारी यहाँ...]"
+		}
+	},
+	"src/admin/lang/ap.hu.php": {
+		"TextHandlerSection": {
+			"value": "Szövegfeldolgozó:",
+			"old": "Szövegfeldolgozó"
+		},
+		"UsersDeleteInfo": {
+			"value": "Felhasználó törlése:",
+			"old": "[Felhasználó törléséről szóló információ...]"
+		}
+	},
+	"src/admin/lang/ap.it.php": {
+		"NotifyDiffMode": {
+			"value": "Notifica modalità diff:",
+			"old": "Notifica modalità diff"
+		},
+		"TextHandlerSection": {
+			"value": "Gestore di testo:",
+			"old": "Gestore Testo:"
+		},
+		"UsersDeleteInfo": {
+			"value": "Elimina utente:",
+			"old": "[User delete Info here..]"
+		}
+	},
+	"src/admin/lang/ap.ja.php": {
+		"DefaultRenameRedirect": {
+			"value": "名前を変更する場合、リダイレクトを作成:",
+			"old": "名前を変更する場合、リダイレクトを作成します。"
+		},
+		"EnableCaptcha": {
+			"value": "Captcha を有効にする:",
+			"old": "Captcha を有効にする"
+		},
+		"CaptchaRegistration": {
+			"value": "アカウント作成:",
+			"old": "アカウント作成"
+		},
+		"TextHandlerSection": {
+			"value": "テキストハンドラー:",
+			"old": "Text Handler "
+		},
+		"MaxThumbWidth": {
+			"value": "サムネイルの最大幅（ピクセル単位）:",
+			"old": "サムネイルの最大幅（ピクセル単位）"
+		},
+		"SysMsgAudience": {
+			"value": "対象:",
+			"old": "観客："
+		},
+		"UsersDeleteInfo": {
+			"value": "ユーザーを削除:",
+			"old": "[User delete Info here..]"
+		}
+	},
+	"src/admin/lang/ap.ko.php": {
+		"CaptchaRegistration": {
+			"value": "계정 생성:",
+			"old": "계정 생성"
+		}
+	},
+	"src/admin/lang/ap.ml.php": {
+		"YouareHereTextInfo": {
+			"value": "<code>&lt;b&gt;####&lt;/b&gt;</code> ഉപയോഗിച്ച് അതേ പേജിലേക്കുള്ള ലിങ്കുകൾ കാണിക്കുക. സ്വയത്തിലേക്കുള്ള എല്ലാ ലിങ്കുകളും ലിങ്ക് ഫോർമാറ്റിംഗ് നഷ്ടിക്കും, പക്ഷേ കട്ടിയ ടെക്സ്റ്റായി കാണിക്കും.",
+			"old": "<code><b####</b></code> ഉപയോഗിച്ച് അതേ പേജിലേക്കുള്ള ലിങ്കുകൾ കാണിക്കുക. സ്വയത്തിലേക്കുള്ള എല്ലാ ലിങ്കുകളും ലിങ്ക് ഫോർമാറ്റിംഗ് നഷ്ടിക്കും, പക്ഷേ കട്ടിയ ടെക്സ്റ്റായി കാണിക്കും."
+		}
+	},
+	"src/admin/lang/ap.nl.php": {
+		"OpenSearch": {
+			"value": "OpenSearch:",
+			"old": "Opensearch:"
+		},
+		"RenameRights": {
+			"value": "Wereldwijde hernoemrechten:",
+			"old": "Wereldwijde hernoem rechts"
+		},
+		"CaptchaPage": {
+			"value": "Nieuwe pagina:",
+			"old": "Nieuwe pagina"
+		},
+		"TextHandlerSection": {
+			"value": "Tekstverwerker:",
+			"old": "Text Handler "
+		},
+		"Noreferrer": {
+			"value": "noreferrer:",
+			"old": "noter:"
+		},
+		"SysMsgType": {
+			"value": "Type:",
+			"old": "Type"
+		},
+		"UsersDeleteInfo": {
+			"value": "Gebruiker verwijderen:",
+			"old": "[User delete Info here..]"
+		},
+		"BbChallengeProviderTurnstile": {
+			"value": "Cloudflare Turnstile",
+			"old": "Cloudflare Draai"
+		}
+	},
+	"src/admin/lang/ap.no.php": {
+		"OpenSearch": {
+			"value": "OpenSearch:",
+			"old": "OpenSøk:"
+		},
+		"CacheTtl": {
+			"value": "Tid-til-live for bufrede sider:",
+			"old": "Tid-til-live for bufrede sider"
+		},
+		"AllowEmailReuse": {
+			"value": "Tillat gjenbruk av e-postadresse:",
+			"old": "Tillat gjenbruk av e-postadresse"
+		},
+		"OrphanedPage": {
+			"value": "Foreldreløse sider:",
+			"old": "Foreldreløse sider"
+		},
+		"AbuseEmail": {
+			"value": "E-post misbrukstjeneste:",
+			"old": "E-post misbrukstjeneste"
+		},
+		"MaxImageWidth": {
+			"value": "Bildestørrelse på sider:",
+			"old": "Bildestørrelse på sider"
+		},
+		"RestoreOptions": {
+			"value": "Flere gjenopprettingsalternativer:",
+			"old": "Flere gjenopprettingsalternativer"
+		},
+		"BbCloudProviderGcp": {
+			"value": "Google Cloud",
+			"old": "Google Sky"
+		}
+	},
+	"src/admin/lang/ap.pl.php": {
+		"LogoDisplayMode": {
+			"value": "Tryb wyświetlania logo:",
+			"old": "Tryb wyświetlania logo"
+		},
+		"TextHandlerSection": {
+			"value": "Obsługa tekstu:",
+			"old": "Text Handler "
+		},
+		"Noreferrer": {
+			"value": "noreferrer:",
+			"old": "nie odsyłający:"
+		},
+		"UsersDeleteInfo": {
+			"value": "Usuń użytkownika:",
+			"old": "[User delete Info here..]"
+		},
+		"BbCloudProviderGcp": {
+			"value": "Google Cloud",
+			"old": "Chmura Google"
+		}
+	},
+	"src/admin/lang/ap.pt-br.php": {
+		"CommentsPanel": {
+			"value": "Painel de comentários:",
+			"old": "Painel de comentários."
+		},
+		"FaviconSection": {
+			"value": "Favicon",
+			"old": "Favicon:"
+		},
+		"CaptchaSection": {
+			"value": "CAPTCHA",
+			"old": "Carro"
+		},
+		"Paragrafica": {
+			"value": "Marcações paragráficas:",
+			"old": "Marcações paragrafica"
+		},
+		"Noreferrer": {
+			"value": "noreferrer:",
+			"old": "noreferer:"
+		},
+		"IndexPage": {
+			"value": "Índice:",
+			"old": "Índice"
+		},
+		"SavedCluster": {
+			"value": "Cluster salvo",
+			"old": "Classe salva"
+		}
+	},
+	"src/admin/lang/ap.pt.php": {
+		"CommentsPanel": {
+			"value": "Painel de comentários:",
+			"old": "Painel de comentários."
+		},
+		"FaviconSection": {
+			"value": "Favicon",
+			"old": "Favicon:"
+		},
+		"CaptchaSection": {
+			"value": "CAPTCHA",
+			"old": "Carro"
+		},
+		"Paragrafica": {
+			"value": "Marcações paragráficas:",
+			"old": "Marcações paragrafica"
+		},
+		"Noreferrer": {
+			"value": "noreferrer:",
+			"old": "noreferer:"
+		},
+		"IndexPage": {
+			"value": "Índice:",
+			"old": "Índicede:"
+		},
+		"SavedCluster": {
+			"value": "Cluster salvo",
+			"old": "Classe salva"
+		},
+		"UsersDeleteInfo": {
+			"value": "Eliminar utilizador:",
+			"old": "[User delete Info here..]"
+		}
+	},
+	"src/admin/lang/ap.ro.php": {
+		"Noreferrer": {
+			"value": "noreferrer:",
+			"old": "noreferinte:"
+		},
+		"SandboxPage": {
+			"value": "Cutie de nisip:",
+			"old": "Cutie de nisip."
+		},
+		"EmailFunctionName": {
+			"value": "Nume funcţie e-mail:",
+			"old": "Nume funcţie e-mail"
+		},
+		"BbAdvHttpbl": {
+			"value": "Project Honeypot http:BL",
+			"old": "Proiectul de Miere http:BL"
+		},
+		"BbChallengeProviderTurnstile": {
+			"value": "Cloudflare Turnstile",
+			"old": "Turnstil noros"
+		}
+	},
+	"src/admin/lang/ap.ru.php": {
+		"TextHandlerSection": {
+			"value": "Обработчики текста:",
+			"old": "Обработчики текста"
+		},
+		"WordList": {
+			"value": "Список слов:",
+			"old": "Список слов"
+		},
+		"UsersDeleteInfo": {
+			"value": "Удаление пользователя:",
+			"old": "Удаление пользователя"
+		},
+		"BbCloudProviderGcp": {
+			"value": "Google Cloud",
+			"old": "Облако Google"
+		},
+		"BbChallengeProviderTurnstile": {
+			"value": "Cloudflare Turnstile",
+			"old": "Громовый Громовый Череп"
+		}
+	},
+	"src/admin/lang/ap.sv.php": {
+		"AllowedUploadExts": {
+			"value": "Tillåtna filtyper:",
+			"old": "Tillåtna filtyper"
+		}
+	},
+	"src/admin/lang/ap.sw.php": {
+		"XmlSitemapGzInfo": {
+			"value": "Ukiwa unataka, unaweza kuchakata faili yako ya maandishi ya sitemap kwa kutumia gzip ili kupunguza mahitaji yako ya bandwidth.",
+			"old": "Ukiwa unataka, unaweza kuch压缩 faili yako ya maandishi ya sitemap kwa kutumia gzip ili kupunguza mahitaji yako ya bandwidth."
+		},
+		"CheckMimetypeInfo": {
+			"value": "Baadhi ya vivinjari vinaweza kudhamini kuwa aina ya MIME isi sahihi kwa faili zilizopakiwa. Chaguo hili linahakikisha kuwa faili kama hizo zinazoweza kusababisha tatizo hili zinakataliwa.",
+			"old": "Baadhi ya vivinjari vinaweza kub被骗 kudhani aina ya MIME isi sahihi kwa faili zilizopakiwa. Chaguo hili linahakikisha kuwa faili kama hizo zinazoweza kusababisha tatizo hili zinakataliwa."
+		}
+	},
+	"src/admin/lang/ap.ta.php": {
+		"BbOnDemandBotIdsPlaceholder": {
+			"value": "googlebot, gptbot, claude…",
+			"old": "googlebot, gptbot, claude..."
+		}
+	},
+	"src/admin/lang/ap.uk.php": {
+		"SiteDesc": {
+			"value": "Опис:",
+			"old": "Опис"
+		},
+		"OpenSearch": {
+			"value": "OpenSearch:",
+			"old": "Відкритий пошук:"
+		},
+		"BbCloudProviderGcp": {
+			"value": "Google Cloud",
+			"old": "Хмара Google"
+		},
+		"BbChallengeProviderTurnstile": {
+			"value": "Cloudflare Turnstile",
+			"old": "Хмарний катерний"
+		},
+		"BbOnDemandBotIdsPlaceholder": {
+			"value": "googlebot, gptbot, claude…",
+			"old": "googleбот, gptbot, claude…"
+		}
+	},
+	"src/admin/lang/ap.zh-tw.php": {
+		"OpenSearch": {
+			"value": "OpenSearch:",
+			"old": "OpenSearch："
+		},
+		"TextHandlerSection": {
+			"value": "文字處理器：",
+			"old": "文字處理器"
+		}
+	},
+	"src/admin/lang/ap.zh.php": {
+		"EnableReferrers": {
+			"value": "启用引用来源：",
+			"old": "启用推荐人："
+		},
+		"EnableReferrersInfo": {
+			"value": "允许创建和显示外部引用来源。",
+			"old": "允许存储和显示外部推荐人。"
+		},
+		"ReferrersPurgeTime": {
+			"value": "引用来源的保存时间：",
+			"old": "推荐人的存储时间："
+		},
+		"OpenSearch": {
+			"value": "OpenSearch:",
+			"old": "打开搜索："
+		},
+		"AllowedEmailDomains": {
+			"value": "允许的电子邮件域名：",
+			"old": "允许的电子邮件域名"
+		},
+		"ReferrerPolicy": {
+			"value": "引用来源策略：",
+			"old": "推荐人策略："
+		},
+		"TextHandlerSection": {
+			"value": "文本处理程序：",
+			"old": "文本处理程序"
+		},
+		"Noreferrer": {
+			"value": "noreferrer:",
+			"old": "无推荐人："
+		},
+		"Nofollow": {
+			"value": "nofollow:",
+			"old": "不关注："
+		},
+		"BbCloudProviderGcp": {
+			"value": "Google Cloud",
+			"old": "谷歌云"
+		},
+		"BbHeadRefererExemptInfo": {
+			"value": "HEAD 请求不含 Referer 也属正常的路径（例如：/api/、/wp-json/）。",
+			"old": "无支撑HEAD 合法路径(如：/api/，/wp-json/)。"
+		},
+		"BbChallengeProviderTurnstile": {
+			"value": "Cloudflare Turnstile",
+			"old": "云度特恩斯蒂尔"
+		},
+		"BbHeadRequireReferer": {
+			"value": "HEAD 请求需要 Referer",
+			"old": "高清时需要咨询者"
+		},
+		"BbAssetNoRefererThreshold": {
+			"value": "无 Referer 阈值（每 IP / 小时）",
+			"old": "无法查阅的阈值(每 IP / 小时)"
+		},
+		"BbOnDemandBotIdsPlaceholder": {
+			"value": "googlebot, gptbot, claude…",
+			"old": "Google bot, gptbot, claude…"
+		}
+	},
+	"src/js/lang/wikiedit.ar.js": {
+		"Shift": {
+			"value": "Shift",
+			"old": "تبديل"
+		}
+	},
+	"src/js/lang/wikiedit.cs.js": {
+		"Underline": {
+			"value": "Podtržení",
+			"old": "Podtrhnout"
+		},
+		"Strikethrough": {
+			"value": "Přeškrtnutí",
+			"old": "Úderná"
+		},
+		"Small": {
+			"value": "Malé",
+			"old": "Malá"
+		},
+		"Subscript": {
+			"value": "Dolní index",
+			"old": "Odběratel"
+		},
+		"Quote": {
+			"value": "Citace",
+			"old": "Cenová nabídka"
+		},
+		"HeightShrink": {
+			"value": "Zmenšit výšku editoru",
+			"old": "Výška Shrink editoru"
+		},
+		"HeightEnlarge": {
+			"value": "Zvětšit výšku editoru",
+			"old": "Výška zvětšovacího editoru"
+		},
+		"HeadingLevels": {
+			"value": "Úroveň nadpisu 1–6",
+			"old": "Úroveň kurzu 1–6"
+		},
+		"Shift": {
+			"value": "Shift",
+			"old": "Přesunout"
+		}
+	},
+	"src/js/lang/wikiedit.da.js": {
+		"Underline": {
+			"value": "Understreget",
+			"old": "Understregning"
+		},
+		"CodeWrapper": {
+			"value": "Kodeindpakning",
+			"old": "Kode Indpakningshåndtering"
+		},
+		"Quote": {
+			"value": "Citat",
+			"old": "Tilbud"
+		}
+	},
+	"src/js/lang/wikiedit.de.js": {
+		"CodeWrapper": {
+			"value": "Code-Container",
+			"old": "Code Container"
+		},
+		"MarkedText": {
+			"value": "Markierter Text",
+			"old": "Text markierten"
+		}
+	},
+	"src/js/lang/wikiedit.es.js": {
+		"Shift": {
+			"value": "Mayús",
+			"old": "Cambio"
+		}
+	},
+	"src/js/lang/wikiedit.it.js": {
+		"Small": {
+			"value": "Piccolo",
+			"old": "Piccola"
+		},
+		"Outdent": {
+			"value": "Riduci il rientro",
+			"old": "Meno indentato"
+		},
+		"Indent": {
+			"value": "Aumenta il rientro",
+			"old": "Più indentato"
+		},
+		"CodeWrapper": {
+			"value": "Contenitore di codice",
+			"old": "Codifica Wrapper"
+		},
+		"Quote": {
+			"value": "Citazione",
+			"old": "Preventivo"
+		}
+	},
+	"src/js/lang/wikiedit.ja.js": {
+		"CodeWrapper": {
+			"value": "コードブロック",
+			"old": "コードWrapper"
+		},
+		"Footnote": {
+			"value": "脚注",
+			"old": "脚注:"
+		},
+		"Ctrl": {
+			"value": "Ctrl",
+			"old": "(Ctrl)"
+		},
+		"DaysAgo": {
+			"value": "%s 日前",
+			"old": "日前"
+		}
+	},
+	"src/js/lang/wikiedit.nl.js": {
+		"Quote": {
+			"value": "Citaat",
+			"old": "Offerte"
+		},
+		"MatchCase": {
+			"value": "Hoofdlettergevoelig",
+			"old": "Hoofdletter van overeenkomst"
+		},
+		"Undo": {
+			"value": "Ongedaan maken",
+			"old": "Herstel"
+		},
+		"Redo": {
+			"value": "Opnieuw uitvoeren",
+			"old": "Opnieuw"
+		},
+		"HeadingLevels": {
+			"value": "Kopniveau 1–6",
+			"old": "Richting niveau 1–6"
+		},
+		"Shift": {
+			"value": "Shift",
+			"old": "Verschuiving"
+		}
+	},
+	"src/js/lang/wikiedit.no.js": {
+		"Outdent": {
+			"value": "Reduser innrykk",
+			"old": "Utendørs"
+		},
+		"Indent": {
+			"value": "Øk innrykk",
+			"old": "Innrykk"
+		},
+		"MatchCase": {
+			"value": "Skill mellom store og små bokstaver",
+			"old": "Finn små/store bokstaver"
+		},
+		"WeCacheCleared": {
+			"value": "Lokale WikiEdit-data slettet",
+			"old": "WikiEdit local data slettet"
+		}
+	},
+	"src/js/lang/wikiedit.pl.js": {
+		"Shift": {
+			"value": "Shift",
+			"old": "Zmiana"
+		}
+	},
+	"src/js/lang/wikiedit.pt-br.js": {
+		"CodeWrapper": {
+			"value": "Wrapper de código",
+			"old": "Colaborador de Código"
+		},
+		"Action": {
+			"value": "Ação",
+			"old": "Acão"
+		},
+		"Quote": {
+			"value": "Citação",
+			"old": "Cotação"
+		},
+		"WeCacheCleared": {
+			"value": "Os dados locais do WikiEdit foram apagados com sucesso",
+			"old": "Editar dados locais apagados com sucesso"
+		},
+		"Shift": {
+			"value": "Shift",
+			"old": "Turno"
+		},
+		"Space": {
+			"value": "Espaço",
+			"old": "Sala"
+		},
+		"Close": {
+			"value": "Fechar",
+			"old": "FECHAR"
+		}
+	},
+	"src/js/lang/wikiedit.pt.js": {
+		"CodeWrapper": {
+			"value": "Wrapper de código",
+			"old": "Colaborador de Código"
+		},
+		"Quote": {
+			"value": "Citação",
+			"old": "Cotação"
+		},
+		"WeCacheCleared": {
+			"value": "Os dados locais do WikiEdit foram apagados com sucesso",
+			"old": "Editar dados locais apagados com sucesso"
+		},
+		"Shift": {
+			"value": "Shift",
+			"old": "Turno"
+		},
+		"Space": {
+			"value": "Espaço",
+			"old": "Sala"
+		},
+		"Close": {
+			"value": "Fechar",
+			"old": "FECHAR"
+		}
+	},
+	"src/js/lang/wikiedit.ro.js": {
+		"Subscript": {
+			"value": "Indice inferior",
+			"old": "Abonare"
+		},
+		"Outdent": {
+			"value": "Scadă indentarea",
+			"old": "Rezultat"
+		},
+		"Indent": {
+			"value": "Mărește indentarea",
+			"old": "Indentare"
+		},
+		"Quote": {
+			"value": "Citat",
+			"old": "Ofertă"
+		},
+		"ToolbarConfigUpdated": {
+			"value": "Configurația barei de instrumente a fost actualizată.<br><br>Faceți clic pe <strong>Salvează setările</strong> în partea de jos a paginii pentru a o stoca pe server.",
+			"old": "Configurația barei de instrumente actualizată.<br><br>Vă rugăm să faceţi clic pe <strong>Salvați</strong> în partea de jos a paginii pentru a o stoca pe server."
+		},
+		"WeCacheCleared": {
+			"value": "Datele locale WikiEdit au fost șterse cu succes",
+			"old": "WikiEditarea datelor locale a fost ștearsă"
+		},
+		"AutoList": {
+			"value": "Continuă automat lista",
+			"old": "Continuă lista automat"
+		},
+		"Shift": {
+			"value": "Shift",
+			"old": "Schimb"
+		}
+	},
+	"src/js/lang/wikiedit.ru.js": {
+		"MarkedText": {
+			"value": "Выделенный текст",
+			"old": "Красный текст"
+		},
+		"Shift": {
+			"value": "Shift",
+			"old": "Сдвиг"
+		},
+		"Space": {
+			"value": "Пробел",
+			"old": "Пространство"
+		}
+	},
+	"src/js/lang/wikiedit.tr.js": {
+		"Italic": {
+			"value": "italik",
+			"old": "İtalik"
+		}
+	},
+	"src/js/lang/wikiedit.uk.js": {
+		"Outdent": {
+			"value": "Зменшити відступ",
+			"old": "Відступ"
+		},
+		"Indent": {
+			"value": "Збільшити відступ",
+			"old": "Відступ"
+		},
+		"HTML": {
+			"value": "HTML",
+			"old": "Вікі формату HTML"
+		},
+		"Quote": {
+			"value": "Цитата",
+			"old": "Цитувати"
+		},
+		"Footnote": {
+			"value": "Виноска",
+			"old": "Товщина"
+		},
+		"Header": {
+			"value": "Заголовок",
+			"old": "Заголовок рядка стану"
+		},
+		"Ctrl": {
+			"value": "Ctrl",
+			"old": "Сtrl"
+		},
+		"Shift": {
+			"value": "Shift",
+			"old": "Зсув"
+		},
+		"Space": {
+			"value": "Пробіл",
+			"old": "З відступом"
+		}
+	},
+	"src/js/lang/wikiedit.zh.js": {
+		"Outdent": {
+			"value": "减少缩进",
+			"old": "行缩进段落"
+		},
+		"CodeWrapper": {
+			"value": "代码块",
+			"old": "代码"
+		},
+		"HTML": {
+			"value": "HTML",
+			"old": "HTML 区块格式"
+		},
+		"Action": {
+			"value": "操作",
+			"old": "动作"
+		},
+		"Shift": {
+			"value": "Shift",
+			"old": "偏移"
+		},
+		"JustNow": {
+			"value": "刚刚",
+			"old": "就在这里"
+		},
+		"Yesterday": {
+			"value": "昨天",
+			"old": "昨天："
+		},
+		"DaysAgo": {
+			"value": "%s 天前",
+			"old": "天前"
+		}
+	},
+	"src/lang/wacko.ar.php": {
+		"WikieditAutocomplete": {
+			"value": "أكمل روابط الويكي بواسطة Ctrl+Space",
+			"old": "أكمل الروابط اللاسلكية بواسطة Ctrl+Space"
+		},
+		"ByteDecimalShort.0": {
+			"value": "B",
+			"old": "ب"
+		},
+		"ByteDecimalShort.1": {
+			"value": "kB",
+			"old": "كيلوبايت"
+		},
+		"ByteDecimalShort.2": {
+			"value": "MB",
+			"old": "ميغابايت"
+		},
+		"ByteDecimalShort.3": {
+			"value": "GB",
+			"old": "جيجابايت"
+		},
+		"ByteDecimalShort.4": {
+			"value": "TB",
+			"old": "تيلبايت"
+		},
+		"ByteDecimalShort.8": {
+			"value": "YB",
+			"old": "صباحا"
+		},
+		"ByteBinaryShort.0": {
+			"value": "B",
+			"old": "ب"
+		},
+		"ByteBinaryShort.2": {
+			"value": "MiB",
+			"old": "ميجابايت"
+		},
+		"PixelDecimalLong.1": {
+			"value": "Kpx",
+			"old": "كبكس"
+		},
+		"PixelDecimalLong.2": {
+			"value": "Mpx",
+			"old": "ميغاباكس"
+		},
+		"PixelDecimalLong.3": {
+			"value": "Gpx",
+			"old": "جيبكس"
+		},
+		"PixelDecimalLong.4": {
+			"value": "Tpx",
+			"old": "تيبكس"
+		},
+		"PixelDecimalLong.5": {
+			"value": "Ppx",
+			"old": "بيكس"
+		},
+		"PixelDecimalLong.6": {
+			"value": "Epx",
+			"old": "إيبكس"
+		},
+		"PixelDecimalLong.7": {
+			"value": "Zpx",
+			"old": "زبكس"
+		},
+		"PixelDecimalLong.8": {
+			"value": "Ypx",
+			"old": "يبكس"
+		}
+	},
+	"src/lang/wacko.bg.php": {
+		"AcceptTermsOfUse": {
+			"value": "Прочетох, разбрах и приемам Условията за ползване на сайта.",
+			"old": " Приемам"
+		},
+		"AlertReferringPages": {
+			"value": "Тази страница е посочена от тези страници",
+			"old": "Препратка на дадената страница е на страница"
+		}
+	},
+	"src/lang/wacko.cs.php": {
+		"DiffMode.0": {
+			"value": "Detaljno",
+			"old": "Detaily"
+		},
+		"Footnotes": {
+			"value": "Poznámky pod čarou:",
+			"old": "Poznámky pod čarou"
+		},
+		"FileSource": {
+			"value": "Zdroj:",
+			"old": "Objem prodeje výrobního odvětví Unie a jeho podíl na trhu"
+		},
+		"FeedSource": {
+			"value": "Zdroj:",
+			"old": "Objem prodeje výrobního odvětví Unie a jeho podíl na trhu"
+		},
+		"ByteDecimalLong.0": {
+			"value": "bajt",
+			"old": "byte"
+		},
+		"ByteBinaryLong.0": {
+			"value": "bajt",
+			"old": "byte"
+		},
+		"PixelDecimalShort.8": {
+			"value": "YP",
+			"old": "RP"
+		}
+	},
+	"src/lang/wacko.da.php": {
+		"AcceptTermsOfUse": {
+			"value": "Jeg har læst, forstået og accepterer sidens servicevilkår.",
+			"old": " I accept"
+		},
+		"ByteBinaryShort.6": {
+			"value": "EiB",
+			"old": "Eib"
+		},
+		"PixelDecimalLong.2": {
+			"value": "Mpx",
+			"old": "MPX"
+		},
+		"lang_scheme.name": {
+			"value": "Danish",
+			"old": "Dansk"
+		}
+	},
+	"src/lang/wacko.de.php": {
+		"AcceptTermsOfUse": {
+			"value": "Ich habe die Nutzungsbedingungen der Website gelesen, verstanden und akzeptiere sie.",
+			"old": "Ich akzeptiere"
+		}
+	},
+	"src/lang/wacko.el.php": {
+		"ByteDecimalShort.8": {
+			"value": "YB",
+			"old": "ΥΒ"
+		},
+		"PixelDecimalLong.2": {
+			"value": "Mpx",
+			"old": "MPX"
+		},
+		"PixelDecimalLong.5": {
+			"value": "Ppx",
+			"old": "PPX"
+		},
+		"PixelDecimalLong.8": {
+			"value": "Ypx",
+			"old": "YPX"
+		}
+	},
+	"src/lang/wacko.es.php": {
+		"AcceptTermsOfUse": {
+			"value": "He leído, entendido y acepto los Términos del Servicio del sitio.",
+			"old": " Acepto"
+		},
+		"ByteDecimalShort.2": {
+			"value": "MB",
+			"old": "Mb"
+		},
+		"ByteDecimalShort.3": {
+			"value": "GB",
+			"old": "GR"
+		},
+		"PixelDecimalShort.3": {
+			"value": "GP",
+			"old": "MP"
+		},
+		"PixelDecimalLong.5": {
+			"value": "Ppx",
+			"old": "Px"
+		},
+		"PixelDecimalLong.6": {
+			"value": "Epx",
+			"old": "Ex"
+		},
+		"LanguageArray.ro": {
+			"value": "Rumano/a",
+			"old": "Romano/a"
+		}
+	},
+	"src/lang/wacko.et.php": {
+		"AcceptTermsOfUse": {
+			"value": "Olen lugenud, arusaan ja nõustun saidi kasutustingimustega.",
+			"old": " Nõustun kasutustingimustega"
+		}
+	},
+	"src/lang/wacko.fa.php": {
+		"SearchFor": {
+			"value": "جستجو برای:",
+			"old": "جستجو برای"
+		},
+		"IntercomSubject": {
+			"value": "موضوع:",
+			"old": "موضوع"
+		},
+		"FileSourceUrl": {
+			"value": "URL:",
+			"old": "URL"
+		},
+		"ToThePage": {
+			"value": "به صفحه:",
+			"old": "به صفحه"
+		},
+		"FeedSource": {
+			"value": "منبع:",
+			"old": ":منبع"
+		},
+		"NewsName": {
+			"value": "عنوان:",
+			"old": "عنوان"
+		},
+		"lang_scheme.name": {
+			"value": "Persian",
+			"old": "Farsi"
+		}
+	},
+	"src/lang/wacko.fi.php": {
+		"CreateSubPage": {
+			"value": "Luo alasivu klusteriin:",
+			"old": "Luo alasivu klusteriin: @ info: whatsthis"
+		},
+		"PixelDecimalLong.4": {
+			"value": "Tpx",
+			"old": "TPX"
+		},
+		"PixelDecimalLong.5": {
+			"value": "Ppx",
+			"old": "PPX"
+		}
+	},
+	"src/lang/wacko.fr.php": {
+		"AcceptTermsOfUse": {
+			"value": "J’ai lu, compris et accepté les conditions d’utilisation du site.",
+			"old": "J’accepte"
+		},
+		"ByteBinaryShort.0": {
+			"value": "B",
+			"old": "Os"
+		},
+		"ByteBinaryShort.2": {
+			"value": "MiB",
+			"old": "Mio"
+		},
+		"LanguageArray.fa": {
+			"value": "Persan",
+			"old": "Perse"
+		},
+		"LanguageArray.ro": {
+			"value": "Roumain",
+			"old": "Romainien"
+		}
+	},
+	"src/lang/wacko.id.php": {
+		"PixelDecimalShort.0": {
+			"value": "px",
+			"old": "piksel"
+		},
+		"lang_scheme.name": {
+			"value": "Indonesian",
+			"old": "Bahasa Inggris"
+		}
+	},
+	"src/lang/wacko.it.php": {
+		"AcceptTermsOfUse": {
+			"value": "Ho letto, compreso e accetto le Condizioni di Servizio del sito.",
+			"old": " I accept"
+		},
+		"Footnotes": {
+			"value": "Note a piè di pagina:",
+			"old": "Note A Piè"
+		}
+	},
+	"src/lang/wacko.ja.php": {
+		"SomeoneChangedThisPage": {
+			"value": " 監視中のページを変更しました: ",
+			"old": " ページを変更しました。 "
+		},
+		"Footnote": {
+			"value": "脚注",
+			"old": "脚注:"
+		}
+	},
+	"src/lang/wacko.ko.php": {
+		"CreateSubPage": {
+			"value": "클러스터에 하위 페이지 생성:",
+			"old": "클러스터에 하위 페이지 생성"
+		}
+	},
+	"src/lang/wacko.nl.php": {
+		"ByteDecimalShort.1": {
+			"value": "kB",
+			"old": "KB"
+		},
+		"ByteDecimalShort.2": {
+			"value": "MB",
+			"old": "Mb"
+		},
+		"ByteDecimalShort.8": {
+			"value": "YB",
+			"old": "JB"
+		},
+		"PixelDecimalShort.8": {
+			"value": "YP",
+			"old": "JP"
+		},
+		"LanguageArray.ro": {
+			"value": "Roemeens",
+			"old": "Romainiaans"
+		}
+	},
+	"src/lang/wacko.no.php": {
+		"SimpleDiffAdditions": {
+			"value": "Tillegg:",
+			"old": "Tillegg"
+		},
+		"ByteDecimalShort.2": {
+			"value": "MB",
+			"old": "Mb"
+		},
+		"ByteDecimalShort.3": {
+			"value": "GB",
+			"old": "NO"
+		},
+		"ByteBinaryShort.8": {
+			"value": "YiB",
+			"old": "IB"
+		},
+		"PixelDecimalShort.3": {
+			"value": "GP",
+			"old": "Gruppe"
+		},
+		"PixelDecimalShort.4": {
+			"value": "TP",
+			"old": "Tast"
+		}
+	},
+	"src/lang/wacko.pl.php": {
+		"AcceptTermsOfUse": {
+			"value": "Przeczytałem, zrozumiałem i akceptuję Warunki Usługi witryny.",
+			"old": " I accept"
+		},
+		"ByteDecimalShort.8": {
+			"value": "YB",
+			"old": "JM"
+		},
+		"ByteBinaryShort.2": {
+			"value": "MiB",
+			"old": "MB"
+		},
+		"PixelDecimalShort.2": {
+			"value": "MP",
+			"old": "PP"
+		},
+		"PixelDecimalShort.4": {
+			"value": "TP",
+			"old": "Trójkątny"
+		},
+		"PixelDecimalShort.6": {
+			"value": "EP",
+			"old": "PT"
+		},
+		"PixelDecimalShort.8": {
+			"value": "YP",
+			"old": "RP"
+		},
+		"lang_scheme.name": {
+			"value": "Polish",
+			"old": "Polski"
+		}
+	},
+	"src/lang/wacko.pt-br.php": {
+		"Namespace": {
+			"value": "Espaço de nomes:",
+			"old": "Namespace"
+		},
+		"ByteDecimalShort.1": {
+			"value": "kB",
+			"old": "KB"
+		},
+		"ByteDecimalShort.3": {
+			"value": "GB",
+			"old": "BR"
+		},
+		"ByteDecimalShort.4": {
+			"value": "TB",
+			"old": "Tb"
+		},
+		"ByteDecimalShort.5": {
+			"value": "PB",
+			"old": "PCP"
+		},
+		"ByteDecimalShort.6": {
+			"value": "EB",
+			"old": "FB"
+		},
+		"ByteDecimalShort.8": {
+			"value": "YB",
+			"old": "PB"
+		},
+		"ByteBinaryShort.2": {
+			"value": "MiB",
+			"old": "MB"
+		},
+		"PixelDecimalShort.2": {
+			"value": "MP",
+			"old": "PM"
+		},
+		"PixelDecimalShort.3": {
+			"value": "GP",
+			"old": "Guiné"
+		},
+		"PixelDecimalShort.4": {
+			"value": "TP",
+			"old": "PT"
+		},
+		"PixelDecimalShort.6": {
+			"value": "EP",
+			"old": "PE"
+		},
+		"PixelDecimalShort.8": {
+			"value": "YP",
+			"old": "PI"
+		},
+		"PixelDecimalLong.3": {
+			"value": "Gpx",
+			"old": "JPX"
+		},
+		"lang_scheme.name": {
+			"value": "Portuguese (Brazil)",
+			"old": "Portuguese-Brazil"
+		},
+		"LanguageArray.ro": {
+			"value": "Romeno",
+			"old": "Romanico"
+		}
+	},
+	"src/lang/wacko.pt.php": {
+		"ByteDecimalShort.1": {
+			"value": "kB",
+			"old": "KB"
+		},
+		"ByteDecimalShort.3": {
+			"value": "GB",
+			"old": "BR"
+		},
+		"ByteDecimalShort.4": {
+			"value": "TB",
+			"old": "Tb"
+		},
+		"ByteDecimalShort.5": {
+			"value": "PB",
+			"old": "PCP"
+		},
+		"ByteDecimalShort.6": {
+			"value": "EB",
+			"old": "FB"
+		},
+		"ByteDecimalShort.8": {
+			"value": "YB",
+			"old": "PB"
+		},
+		"ByteBinaryShort.2": {
+			"value": "MiB",
+			"old": "MB"
+		},
+		"PixelDecimalShort.2": {
+			"value": "MP",
+			"old": "PM"
+		},
+		"PixelDecimalShort.3": {
+			"value": "GP",
+			"old": "Guiné"
+		},
+		"PixelDecimalShort.4": {
+			"value": "TP",
+			"old": "PT"
+		},
+		"PixelDecimalShort.6": {
+			"value": "EP",
+			"old": "PE"
+		},
+		"PixelDecimalShort.8": {
+			"value": "YP",
+			"old": "PI"
+		},
+		"PixelDecimalLong.3": {
+			"value": "Gpx",
+			"old": "JPX"
+		},
+		"LanguageArray.ro": {
+			"value": "Romeno",
+			"old": "Romanico"
+		}
+	},
+	"src/lang/wacko.ro.php": {
+		"AddCommentTitle": {
+			"value": "Titlul comentariului:",
+			"old": "Titlul comentariului"
+		},
+		"ByteDecimalShort.0": {
+			"value": "B",
+			"old": "p"
+		},
+		"ByteDecimalShort.1": {
+			"value": "kB",
+			"old": "KO"
+		},
+		"ByteDecimalShort.2": {
+			"value": "MB",
+			"old": "MO"
+		},
+		"ByteDecimalShort.3": {
+			"value": "GB",
+			"old": "GO"
+		},
+		"ByteDecimalShort.5": {
+			"value": "PB",
+			"old": "PO"
+		},
+		"ByteDecimalShort.8": {
+			"value": "YB",
+			"old": "YO"
+		},
+		"ByteBinaryShort.0": {
+			"value": "B",
+			"old": "p"
+		},
+		"ByteBinaryShort.2": {
+			"value": "MiB",
+			"old": "Mio"
+		},
+		"ByteBinaryShort.6": {
+			"value": "EiB",
+			"old": "BEI"
+		},
+		"ByteBinaryShort.8": {
+			"value": "YiB",
+			"old": "Venituri"
+		},
+		"PixelDecimalShort.6": {
+			"value": "EP",
+			"old": "PE"
+		},
+		"lang_scheme.name": {
+			"value": "Romanian",
+			"old": "Română"
+		},
+		"LanguageArray.ro": {
+			"value": "Română",
+			"old": "Romainiană"
+		}
+	},
+	"src/lang/wacko.sv.php": {
+		"ByteDecimalShort.4": {
+			"value": "TB",
+			"old": "Tuberkulos"
+		},
+		"PixelDecimalShort.2": {
+			"value": "MP",
+			"old": "MT"
+		}
+	},
+	"src/lang/wacko.ta.php": {
+		"WikieditAutocomplete": {
+			"value": "Ctrl+Space மூலம் விக்கிலிங்குகளை நிறைவு செய்யவும்",
+			"old": "திருத்து"
+		},
+		"lang_scheme.name": {
+			"value": "Tamil",
+			"old": "தமிழ்"
+		}
+	},
+	"src/lang/wacko.tr.php": {
+		"LicenseArray.9": {
+			"value": "Kamu Malı / Ücretsiz Kullanım",
+			"old": "Kamu Malı / Serbest Kullanım"
+		},
+		"lang_scheme.name": {
+			"value": "Turkish",
+			"old": "Türkçe"
+		}
+	},
+	"src/lang/wacko.uk.php": {
+		"Footnotes": {
+			"value": "Виноски:",
+			"old": "Продукти столу:"
+		},
+		"Footnote": {
+			"value": "Виноска",
+			"old": "Товщина"
+		},
+		"ByteDecimalShort.0": {
+			"value": "Б",
+			"old": "Сі"
+		},
+		"ByteDecimalShort.1": {
+			"value": "КБ",
+			"old": "кБ"
+		},
+		"ByteBinaryShort.0": {
+			"value": "Б",
+			"old": "Сі"
+		},
+		"ByteBinaryShort.2": {
+			"value": "МіБ",
+			"old": "Міб"
+		},
+		"ByteBinaryShort.6": {
+			"value": "ЕіБ",
+			"old": "Ейб"
+		},
+		"ByteBinaryShort.8": {
+			"value": "ЙіБ",
+			"old": "ІБ"
+		},
+		"PixelDecimalShort.2": {
+			"value": "MP",
+			"old": "Мп"
+		},
+		"PixelDecimalShort.3": {
+			"value": "GP",
+			"old": "ЗП"
+		},
+		"PixelDecimalShort.4": {
+			"value": "TP",
+			"old": "ТР"
+		},
+		"PixelDecimalShort.6": {
+			"value": "EP",
+			"old": "ЕП"
+		},
+		"PixelDecimalShort.8": {
+			"value": "YP",
+			"old": "РР"
+		},
+		"PixelDecimalLong.1": {
+			"value": "Kpx",
+			"old": "Кіпси"
+		},
+		"PixelDecimalLong.2": {
+			"value": "Mpx",
+			"old": "Мпікс"
+		},
+		"PixelDecimalLong.4": {
+			"value": "Tpx",
+			"old": "Типи"
+		},
+		"PixelDecimalLong.5": {
+			"value": "Ppx",
+			"old": "Пікселі"
+		},
+		"PixelDecimalLong.6": {
+			"value": "Epx",
+			"old": "Епкс"
+		},
+		"lang_scheme.name": {
+			"value": "Ukrainian",
+			"old": "Українська"
+		}
+	},
+	"src/lang/wacko.uz.php": {
+		"TemplateCache": {
+			"value": "Shablon keshi",
+			"old": "Shablоn keshi"
+		},
+		"lang_scheme.name": {
+			"value": "Uzbek",
+			"old": "Oʻzbekcha"
+		}
+	},
+	"src/lang/wacko.zh.php": {
+		"ReferrersRemoved": {
+			"value": "已删除引用来源。",
+			"old": "已删除推荐人。"
+		},
+		"ByteBinaryShort.1": {
+			"value": "KiB",
+			"old": "Kb"
+		},
+		"ByteBinaryShort.2": {
+			"value": "MiB",
+			"old": "Mb"
+		},
+		"ByteBinaryShort.3": {
+			"value": "GiB",
+			"old": "Gb"
+		},
+		"ByteBinaryShort.4": {
+			"value": "TiB",
+			"old": "Tb"
+		},
+		"ByteBinaryShort.5": {
+			"value": "PiB",
+			"old": "Pb"
+		},
+		"ByteBinaryShort.6": {
+			"value": "EiB",
+			"old": "Eb"
+		},
+		"ByteBinaryShort.7": {
+			"value": "ZiB",
+			"old": "Zb"
+		},
+		"ByteBinaryShort.8": {
+			"value": "YiB",
+			"old": "Yb"
+		},
+		"PixelDecimalShort.0": {
+			"value": "px",
+			"old": "像素（px）"
+		},
+		"lang_scheme.name": {
+			"value": "Chinese (Simplified)",
+			"old": "Chinese"
+		}
+	},
+	"src/setup/lang/inserts.th.php": {
+		"home_page_body": {
+			"value": "file:/wacko_logo.png?right\n**ยินดีต้อนรับสู่เว็บไซต์ ((WackoWiki:Doc/English WackoWiki)) ของคุณ!**\n\nหลังจาก ((/Login เข้าสู่ระบบ)) ให้คลิกลิงก์ \"แก้ไขหน้านี้\" ที่ด้านล่างของหน้าเพื่อเริ่มต้น\n\nเอกสารประกอบอยู่ที่ WackoWiki:Doc/English\nหน้าที่มีประโยชน์: ((WackoWiki:Doc/English/Formatting การจัดรูปแบบ)), ((/ค้นหา ค้นหา))\n\n",
+			"old": "file:/wacko_logo.png?right\n**ยินดีต้อนรับสู่เว็บไซต์ ((WackoWiki:Doc/English WackoWiki)) ของคุณ!**\n\nคลิกที่ลิงก์ \"Edit this page\" ที่ด้านล่างหลังจากที่คุณ ((/Login ลงชื่อเข้าใช้)) เพื่อเริ่มต้น.\n\nเอกสารประกอบการใช้งานสามารถดูได้ที่ WackoWiki:Doc/English.\nหน้าที่มีประโยชน์: ((WackoWiki:Doc/English/Formatting Formatting)), ((/Search ค้นหา)).\n\n"
+		}
+	},
+	"src/setup/lang/installer.id.php": {
+		"InstallSystemAccount": {
+			"value": "Menambahkan pengguna <code>System</code>",
+			"old": "Menambahkan Pengguna\nSystem\n"
+		},
+		"InstallDeletedAccount": {
+			"value": "Menambahkan pengguna <code>Deleted</code>",
+			"old": "Menambahkan Pengguna\nDeleted\n"
+		}
+	},
+	"src/setup/lang/installer.ja.php": {
+		"DbVendor": {
+			"value": "ベンダー",
+			"old": "仕入先"
+		},
+		"DbPort": {
+			"value": "データベースのポート (省略可能)",
+			"old": "データベースのポート (Optional)"
+		}
+	},
+	"src/setup/lang/installer.ms.php": {
+		"NotePermissions": {
+			"value": "Pemasang ini akan cuba menulis data konfigurasi ke fail %1, yang terletak dalam direktori WackoWiki anda. Untuk ini berfungsi, anda mesti memastikan pelayan web mempunyai akses tulis kepada fail tersebut. Jika anda tidak dapat melakukan ini, anda perlu menyunting fail itu secara manual (pemasang akan memberitahu anda caranya).<br><br>Lihat <a href=\"https://wackowiki.org/doc/Doc/English/Installation\" target=\"_blank\">WackoWiki:Doc/English/Installation</a> untuk butiran.",
+			"old": "Pemasang ini akan cuba menulis data konfigurasi ke fail %1, yang terletak dalam direktori WackoWiki anda. Untuk ini berfungsi, anda mesti memastikan pelayan web mempunyai akses tulis kepada fail tersebut. Jika anda tidak dapat这样做, anda perlu menyunting fail itu secara manual (pemasang akan memberitahu anda caranya).<br><br>Lihat <a href=\"https://wackowiki.org/doc/Doc/English/Installation\" target=\"_blank\">WackoWiki:Doc/English/Installation</a> untuk butiran."
+		}
+	},
+	"src/setup/lang/installer.pt-br.php": {
+		"ConfigDefaults.category_page": {
+			"value": "Categoria",
+			"old": "categoria"
+		},
+		"ConfigDefaults.groups_page": {
+			"value": "Grupos",
+			"old": "grupos"
+		},
+		"ConfigDefaults.account_page": {
+			"value": "Configurações",
+			"old": "Confirgurações"
+		}
+	},
+	"src/lang/wacko.az.php": {
+		"lang_scheme.name": {
+			"value": "Azerbaijani",
+			"old": "Azərbaycanca"
+		}
+	},
+	"src/lang/wacko.be.php": {
+		"lang_scheme.name": {
+			"value": "Belarusian",
+			"old": "Беларуская"
+		}
+	},
+	"src/lang/wacko.bn.php": {
+		"lang_scheme.name": {
+			"value": "Bengali",
+			"old": "বাংলা"
+		}
+	},
+	"src/lang/wacko.ga.php": {
+		"lang_scheme.name": {
+			"value": "Irish",
+			"old": "Gaeilge"
+		}
+	},
+	"src/lang/wacko.hr.php": {
+		"lang_scheme.name": {
+			"value": "Croatian",
+			"old": "Hrvatski"
+		}
+	},
+	"src/lang/wacko.ka.php": {
+		"lang_scheme.name": {
+			"value": "Georgian",
+			"old": "ქართული"
+		}
+	},
+	"src/lang/wacko.kk.php": {
+		"lang_scheme.name": {
+			"value": "Kazakh",
+			"old": "Қазақ тілі"
+		}
+	},
+	"src/lang/wacko.kn.php": {
+		"lang_scheme.name": {
+			"value": "Kannada",
+			"old": "ಕನ್ನಡ"
+		}
+	},
+	"src/lang/wacko.ml.php": {
+		"lang_scheme.name": {
+			"value": "Malayalam",
+			"old": "മലയാളം"
+		}
+	},
+	"src/lang/wacko.mr.php": {
+		"lang_scheme.name": {
+			"value": "Marathi",
+			"old": "मराठी"
+		}
+	},
+	"src/lang/wacko.ms.php": {
+		"lang_scheme.name": {
+			"value": "Malay",
+			"old": "Bahasa Melayu"
+		}
+	},
+	"src/lang/wacko.si.php": {
+		"lang_scheme.name": {
+			"value": "Sinhalese",
+			"old": "සිංහල"
+		}
+	},
+	"src/lang/wacko.sk.php": {
+		"lang_scheme.name": {
+			"value": "Slovak",
+			"old": "Slovenčina"
+		}
+	},
+	"src/lang/wacko.sl.php": {
+		"lang_scheme.name": {
+			"value": "Slovenian",
+			"old": "Slovenščina"
+		}
+	},
+	"src/lang/wacko.sw.php": {
+		"lang_scheme.name": {
+			"value": "Swahili",
+			"old": "Kiswahili"
+		}
+	},
+	"src/lang/wacko.te.php": {
+		"lang_scheme.name": {
+			"value": "Telugu",
+			"old": "తెలుగు"
+		}
+	},
+	"src/lang/wacko.th.php": {
+		"lang_scheme.name": {
+			"value": "Thai",
+			"old": "ไทย"
+		}
+	},
+	"src/lang/wacko.vi.php": {
+		"lang_scheme.name": {
+			"value": "Vietnamese",
+			"old": "Tiếng Việt"
+		}
+	},
+	"src/lang/wacko.zh-tw.php": {
+		"lang_scheme.name": {
+			"value": "Chinese (Traditional)",
+			"old": "Chinese"
+		}
+	}
+}

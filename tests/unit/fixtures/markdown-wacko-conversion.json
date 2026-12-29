@@ -1,0 +1,1121 @@
+{
+  "schema": 1,
+  "markdown": {
+    "commonmark": "0.31.2",
+    "gfm": [
+      "tables",
+      "strikethrough"
+    ]
+  },
+  "diagnostics": {
+    "offset_unit": "unicode-codepoint",
+    "end_null_means": "end-of-input"
+  },
+  "decisions": {
+    "C01": {
+      "status": "decided",
+      "choice": "CommonMark 0.31.2 plus GFM tables and strikethrough"
+    },
+    "C02": {
+      "status": "decided",
+      "choice": "Split multiline inline formatting on conservative import with a hard break and diagnostic; normalize code-span line endings to spaces; reject multiline headings"
+    },
+    "C03": {
+      "status": "decided",
+      "choice": "Clean export uses plain text with presentation-lost diagnostics; rich HTML is a separate profile"
+    },
+    "C04": {
+      "status": "decided",
+      "choice": "Preserve hard and blank lines; report normalization of soft lines and inline splits"
+    },
+    "C05": {
+      "status": "decided",
+      "choice": "Use native balanced Wacko scopes with a maximum of 16 levels; reject deeper imports"
+    },
+    "C06": {
+      "status": "decided",
+      "choice": "Preserve code content exactly; map only the first info-string word through an explicit language alias map and report option losses"
+    },
+    "C07": {
+      "status": "decided",
+      "choice": "Use canonical absolute URLs from explicit page/base context; never guess an unresolved context"
+    },
+    "C08": {
+      "status": "decided",
+      "choice": "Expose attachment metadata and canonical links; do not inline binaries or require media HTML in clean output"
+    },
+    "C09": {
+      "status": "decided",
+      "choice": "Support simple GFM tables; report every dropped Wacko table attribute; complex tables belong to rich output"
+    },
+    "C10": {
+      "status": "decided",
+      "choice": "Normalize footnotes to numbered references and a plain appendix with diagnostics; named extensions remain optional rich output"
+    },
+    "C11": {
+      "status": "decided",
+      "choice": "Omit raw HTML from clean output with diagnostics; sanitize rich output and reject unreviewed HTML on import"
+    },
+    "C12": {
+      "status": "decided",
+      "choice": "Omit actions and includes from clean output with diagnostics; rich output may preserve namespaced blocks; expansion is a separate ACL policy"
+    },
+    "C13": {
+      "status": "decided",
+      "choice": "Expose comments and revisions as separate documents, not implicit inline content"
+    },
+    "C14": {
+      "status": "decided",
+      "choice": "Emit structured code, severity, policy and Unicode-codepoint source spans for every loss or rejection"
+    },
+    "C15": {
+      "status": "decided",
+      "choice": "Preserve source where possible and otherwise require normalized semantic equivalence with declared losses, never source round-trip promises"
+    },
+    "C16": {
+      "status": "decided",
+      "choice": "Implement conversion behind a Wacko adapter first; evaluate a separate converter package only after the corpus is stable"
+    }
+  },
+  "cases": [
+    {
+      "id": "paragraph-plain",
+      "category": "block",
+      "wacko": "plain text",
+      "markdown": "plain text",
+      "clean_markdown": "plain text",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "convert",
+        "expected": "plain text",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "supported",
+        "markdown_to_wacko": "supported"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "paragraph-blank-lines",
+      "category": "block",
+      "wacko": "first\n\nsecond",
+      "markdown": "first\n\nsecond",
+      "clean_markdown": "first\n\nsecond",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "convert",
+        "expected": "first\n\nsecond",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "supported",
+        "markdown_to_wacko": "supported"
+      },
+      "php_clean_markdown": "supported",
+      "config": []
+    },
+    {
+      "id": "strong-single-line",
+      "category": "inline",
+      "wacko": "**bold**",
+      "markdown": "**bold**",
+      "clean_markdown": "**bold**",
+      "wacko_html": "<strong>bold</strong>\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "**bold**",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "supported",
+        "markdown_to_wacko": "supported"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "strong-underscore",
+      "category": "inline",
+      "wacko": "**bold**",
+      "markdown": "__bold__",
+      "clean_markdown": "**bold**",
+      "wacko_html": "<strong>bold</strong>\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "**bold**",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "supported",
+        "markdown_to_wacko": "supported"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "italic-wacko-slashes",
+      "category": "inline",
+      "wacko": "//italic//",
+      "markdown": "*italic*",
+      "clean_markdown": "*italic*",
+      "wacko_html": "<em>italic</em>\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "//italic//",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "supported",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "italic-markdown-underscore",
+      "category": "inline",
+      "wacko": "//italic//",
+      "markdown": "_italic_",
+      "clean_markdown": "*italic*",
+      "wacko_html": "<em>italic</em>\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "//italic//",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "heading-atx",
+      "category": "block",
+      "wacko": "=== Title ===",
+      "markdown": "## Title",
+      "clean_markdown": "## Title",
+      "wacko_html": "<h2 id=\"h42-1\" class=\"heading\"> Title <a class=\"self-link\" href=\"#h42-1\"></a></h2>\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "=== Title ===",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "supported",
+        "markdown_to_wacko": "supported"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "heading-multiline-setext-reject",
+      "category": "block",
+      "wacko": null,
+      "markdown": "Foo *bar\nbaz*\n====",
+      "clean_markdown": "Foo *bar\nbaz*\n====",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "reject",
+        "diagnostics": [
+          {
+            "code": "multiline-heading-unsupported",
+            "severity": "error",
+            "policy": "reject",
+            "source": {
+              "start": 0,
+              "end": null
+            }
+          }
+        ]
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "not-applicable"
+    },
+    {
+      "id": "inline-code",
+      "category": "code",
+      "wacko": "##code##",
+      "markdown": "`code`",
+      "clean_markdown": "`code`",
+      "wacko_html": "<code><!--notypo-->code<!--/notypo--></code>\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "##code##",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "supported",
+        "markdown_to_wacko": "supported"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "inline-code-multiline",
+      "category": "code",
+      "wacko": "##one two##",
+      "markdown": "`one\ntwo`",
+      "clean_markdown": "`one two`",
+      "wacko_html": "<code><!--notypo-->one two<!--/notypo--></code>\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "##one two##",
+        "diagnostics": [
+          {
+            "code": "code-line-endings-normalized",
+            "severity": "info",
+            "policy": "space",
+            "source": {
+              "start": 4,
+              "end": 5
+            }
+          }
+        ]
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "supported",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "code-fence",
+      "category": "code",
+      "wacko": "%%\ncode\n%%",
+      "markdown": "```\ncode\n```",
+      "clean_markdown": "```\ncode\n```",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "convert",
+        "expected": "%%\ncode\n%%",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "supported"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "code-fence-trailing-whitespace",
+      "category": "code",
+      "wacko": "%%\nline  \n%%",
+      "markdown": "```\nline  \n```",
+      "clean_markdown": "```\nline  \n```",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "convert",
+        "expected": "%%\nline  \n%%",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "strikethrough",
+      "category": "inline",
+      "wacko": "--strike--",
+      "markdown": "~~strike~~",
+      "clean_markdown": "~~strike~~",
+      "wacko_html": "<del>strike</del>\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "--strike--",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "supported",
+        "markdown_to_wacko": "supported"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "small-plain-fallback",
+      "category": "inline",
+      "wacko": "++small++",
+      "markdown": "<small>small</small>",
+      "clean_markdown": "small",
+      "wacko_html": "<small>small</small>\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "++small++",
+        "diagnostics": [
+          {
+            "code": "html-normalized",
+            "severity": "info",
+            "policy": "wacko-small",
+            "source": {
+              "start": 0,
+              "end": null
+            }
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "code": "presentation-lost",
+          "severity": "info",
+          "policy": "plain-text",
+          "source": {
+            "start": 0,
+            "end": null
+          }
+        }
+      ],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "supported"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "underline-is-not-strong",
+      "category": "inline",
+      "wacko": "__under__",
+      "markdown": "<u>under</u>",
+      "clean_markdown": "under",
+      "wacko_html": "<span class=\"underline\">under</span>\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "__under__",
+        "diagnostics": [
+          {
+            "code": "html-normalized",
+            "severity": "info",
+            "policy": "wacko-underline",
+            "source": {
+              "start": 0,
+              "end": null
+            }
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "code": "presentation-lost",
+          "severity": "info",
+          "policy": "plain-text",
+          "source": {
+            "start": 0,
+            "end": null
+          }
+        }
+      ],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "mark-plain-fallback",
+      "category": "inline",
+      "wacko": "??mark??",
+      "markdown": "<mark>mark</mark>",
+      "clean_markdown": "mark",
+      "wacko_html": "<mark>mark</mark>\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "??mark??",
+        "diagnostics": [
+          {
+            "code": "html-normalized",
+            "severity": "info",
+            "policy": "wacko-mark",
+            "source": {
+              "start": 0,
+              "end": null
+            }
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "code": "presentation-lost",
+          "severity": "info",
+          "policy": "plain-text",
+          "source": {
+            "start": 0,
+            "end": null
+          }
+        }
+      ],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "cite-plain-fallback",
+      "category": "inline",
+      "wacko": "!!cite!!",
+      "markdown": "<span class=\"cite\">cite</span>",
+      "clean_markdown": "cite",
+      "wacko_html": "<span class=\"cite\">cite</span>\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "!!cite!!",
+        "diagnostics": [
+          {
+            "code": "html-normalized",
+            "severity": "info",
+            "policy": "wacko-cite",
+            "source": {
+              "start": 0,
+              "end": null
+            }
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "code": "presentation-lost",
+          "severity": "info",
+          "policy": "plain-text",
+          "source": {
+            "start": 0,
+            "end": null
+          }
+        }
+      ],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "horizontal-rule",
+      "category": "block",
+      "wacko": "----",
+      "markdown": "---",
+      "clean_markdown": "---",
+      "wacko_html": "<hr>\n\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "----",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "supported"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "horizontal-rule-underscores",
+      "category": "block",
+      "wacko": "----",
+      "markdown": "___",
+      "clean_markdown": "---",
+      "wacko_html": "<hr>\n\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "----",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "supported"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "link-inline",
+      "category": "link",
+      "wacko": "((https://example.test label))",
+      "markdown": "[label](https://example.test)",
+      "clean_markdown": "[label](https://example.test)",
+      "wacko_html": "<!--link:begin-->https://example.test ==label<!--link:end-->\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "((https://example.test label))",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "supported",
+        "markdown_to_wacko": "supported"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "link-title-loss",
+      "category": "link",
+      "wacko": "((https://example.test label))",
+      "markdown": "[label](https://example.test \"title\")",
+      "clean_markdown": "[label](https://example.test)",
+      "wacko_html": "<!--link:begin-->https://example.test ==label<!--link:end-->\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "((https://example.test label))",
+        "diagnostics": [
+          {
+            "code": "link-title-lost",
+            "severity": "info",
+            "policy": "plain-link",
+            "source": {
+              "start": 29,
+              "end": 36
+            }
+          }
+        ]
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "camelcase-canonical-link",
+      "category": "link",
+      "wacko": "WikiLink",
+      "markdown": "[WikiLink](https://example.test/WikiLink)",
+      "clean_markdown": "[WikiLink](https://example.test/WikiLink)",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "convert",
+        "expected": "WikiLink",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": {
+        "base_url": "https://example.test/",
+        "tag": ""
+      },
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "cluster-relative-canonical-link",
+      "category": "link",
+      "wacko": "((/Cluster/Page label))",
+      "markdown": "[label](https://example.test/Cluster/Page)",
+      "clean_markdown": "[label](https://example.test/Cluster/Page)",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "convert",
+        "expected": "((/Cluster/Page label))",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": {
+        "base_url": "https://example.test/",
+        "tag": "Cluster"
+      },
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "reference-link-normalized",
+      "category": "link",
+      "wacko": "((https://example.test label))",
+      "markdown": "[label][ref]\n\n[ref]: https://example.test",
+      "clean_markdown": "[label](https://example.test)",
+      "wacko_html": "<!--link:begin-->https://example.test ==label<!--link:end-->\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "((https://example.test label))",
+        "diagnostics": [
+          {
+            "code": "reference-normalized",
+            "severity": "info",
+            "policy": "inline-link",
+            "source": {
+              "start": 0,
+              "end": null
+            }
+          }
+        ]
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "blockquote-nested",
+      "category": "container",
+      "wacko": "<[outer <[inner]> outer]>",
+      "markdown": "> outer\n> > inner\n> outer",
+      "clean_markdown": "> outer\n> > inner\n> outer",
+      "wacko_html": "<blockquote>outer <blockquote>inner</blockquote> outer</blockquote>\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "<[outer <[inner]> outer]>",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "code-in-nested-blockquote",
+      "category": "container",
+      "wacko": "<[outer <[before\n%%\n**literal**\n%%\nafter]> outer]>",
+      "markdown": "> outer\n> > before\n> > ```\n> > **literal**\n> > ```\n> > after\n> outer",
+      "clean_markdown": "> outer\n> > before\n> > ```\n> > **literal**\n> > ```\n> > after\n> outer",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "convert",
+        "expected": "<[outer <[before\n%%\n**literal**\n%%\nafter]> outer]>",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "table-simple",
+      "category": "table",
+      "wacko": "#||\n*|| Left | Right ||*\n|| A | B ||\n||#",
+      "markdown": "| Left | Right |\n| --- | --- |\n| A | B |",
+      "clean_markdown": "| Left | Right |\n| --- | --- |\n| A | B |",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "convert",
+        "expected": "#||\n*|| Left | Right ||*\n|| A | B ||\n||#",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "table-attributes-loss",
+      "category": "table",
+      "wacko": "#|(align=center)\n*|| Left | Right ||*\n|| A | B ||\n||#",
+      "markdown": "| Left | Right |\n| :--- | ---: |\n| A | B |",
+      "clean_markdown": "| Left | Right |\n| --- | --- |\n| A | B |",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "convert",
+        "expected": "#||\n*|| Left | Right ||*\n|| A | B ||\n||#",
+        "diagnostics": [
+          {
+            "code": "table-attributes-lost",
+            "severity": "info",
+            "policy": "simple-gfm-table",
+            "source": {
+              "start": 17,
+              "end": 32
+            }
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "code": "table-attributes-lost",
+          "severity": "info",
+          "policy": "simple-gfm-table",
+          "source": {
+            "start": 2,
+            "end": 16
+          }
+        }
+      ],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "table-literal-pipe",
+      "category": "table",
+      "wacko": "#||\n*|| Left | Right ||*\n|| A \"\"|\"\" B | C ||\n||#",
+      "markdown": "| Left | Right |\n| --- | --- |\n| A \\| B | C |",
+      "clean_markdown": "| Left | Right |\n| --- | --- |\n| A \\| B | C |",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "convert",
+        "expected": "#||\n*|| Left | Right ||*\n|| A \"\"|\"\" B | C ||\n||#",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "raw-html-omitted",
+      "category": "security",
+      "wacko": "<#<script>alert(1)</script>#>",
+      "markdown": "<script>alert(1)</script>",
+      "clean_markdown": "",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "reject",
+        "diagnostics": [
+          {
+            "code": "raw-html-rejected",
+            "severity": "error",
+            "policy": "reject",
+            "source": {
+              "start": 0,
+              "end": null
+            }
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "code": "raw-html-omitted",
+          "severity": "warning",
+          "policy": "omit",
+          "source": {
+            "start": 0,
+            "end": null
+          }
+        }
+      ],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": {
+        "allow_rawhtml": true
+      },
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "action-omitted",
+      "category": "dynamic",
+      "wacko": "{{toc}}",
+      "markdown": "{{toc}}",
+      "clean_markdown": "",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "reject",
+        "diagnostics": [
+          {
+            "code": "dynamic-action-rejected",
+            "severity": "error",
+            "policy": "reject",
+            "source": {
+              "start": 0,
+              "end": null
+            }
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "code": "dynamic-action-omitted",
+          "severity": "warning",
+          "policy": "omit",
+          "source": {
+            "start": 0,
+            "end": null
+          }
+        }
+      ],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "include-omitted",
+      "category": "dynamic",
+      "wacko": "{{include page=\"TestPage\"}}",
+      "markdown": "{{include page=\"TestPage\"}}",
+      "clean_markdown": "",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "reject",
+        "diagnostics": [
+          {
+            "code": "dynamic-include-rejected",
+            "severity": "error",
+            "policy": "reject",
+            "source": {
+              "start": 0,
+              "end": null
+            }
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "code": "dynamic-include-omitted",
+          "severity": "warning",
+          "policy": "omit",
+          "source": {
+            "start": 0,
+            "end": null
+          }
+        }
+      ],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "footnote-plain-appendix",
+      "category": "footnote",
+      "wacko": "[[^ note]]",
+      "markdown": "[1]\n\n[1] note",
+      "clean_markdown": "[1]\n\n[1] note",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "convert",
+        "expected": "[[^ note]]",
+        "diagnostics": [
+          {
+            "code": "footnote-normalized",
+            "severity": "info",
+            "policy": "plain-appendix",
+            "source": {
+              "start": 0,
+              "end": null
+            }
+          }
+        ]
+      },
+      "diagnostics": [
+        {
+          "code": "footnote-normalized",
+          "severity": "info",
+          "policy": "plain-appendix",
+          "source": {
+            "start": 0,
+            "end": null
+          }
+        }
+      ],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "strong-multiline-import-split",
+      "category": "inline",
+      "wacko": "**one**  \n**two**",
+      "markdown": "**one\ntwo**",
+      "clean_markdown": "**one\ntwo**",
+      "wacko_html": "<strong>one</strong>  <br>\n<strong>two</strong>\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "**one**  \n**two**",
+        "diagnostics": [
+          {
+            "code": "inline-split",
+            "severity": "info",
+            "policy": "hard-line-break",
+            "source": {
+              "start": 5,
+              "end": 6
+            }
+          }
+        ]
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "heading-level-seven-reject",
+      "category": "block",
+      "wacko": null,
+      "markdown": "####### too deep",
+      "clean_markdown": "####### too deep",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "reject",
+        "diagnostics": [
+          {
+            "code": "heading-level-unsupported",
+            "severity": "error",
+            "policy": "reject",
+            "source": {
+              "start": 0,
+              "end": 7
+            }
+          }
+        ]
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "not-applicable"
+    },
+    {
+      "id": "blockquote-over-depth-reject",
+      "category": "container",
+      "wacko": null,
+      "markdown": "> > > > > > > > > > > > > > > > > deep",
+      "clean_markdown": "> > > > > > > > > > > > > > > > > deep",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "reject",
+        "diagnostics": [
+          {
+            "code": "nesting-limit",
+            "severity": "error",
+            "policy": "maximum-16",
+            "source": {
+              "start": 0,
+              "end": 34
+            }
+          }
+        ]
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "not-applicable"
+    },
+    {
+      "id": "attachment-canonical-link",
+      "category": "media",
+      "wacko": "file:pic.png",
+      "markdown": "![pic.png](https://example.test/file/pic.png)",
+      "clean_markdown": "![pic.png](https://example.test/file/pic.png)",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "convert",
+        "expected": "file:pic.png",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": {
+        "base_url": "https://example.test/",
+        "tag": "TestPage"
+      },
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "interwiki-canonical-link",
+      "category": "link",
+      "wacko": "wikipedia:Wiki",
+      "markdown": "[wikipedia:Wiki](https://en.wikipedia.org/wiki/Wiki)",
+      "clean_markdown": "[wikipedia:Wiki](https://en.wikipedia.org/wiki/Wiki)",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "convert",
+        "expected": "wikipedia:Wiki",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": {
+        "interwiki": {
+          "wikipedia": "https://en.wikipedia.org/wiki/"
+        }
+      },
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "literal-region-escaped",
+      "category": "inline",
+      "wacko": "\"\"**not bold**\"\"",
+      "markdown": "\\*\\*not bold\\*\\*",
+      "clean_markdown": "\\*\\*not bold\\*\\*",
+      "wacko_html": "<!--notypo-->**not bold**<!--/notypo-->\n",
+      "wacko_import": {
+        "status": "convert",
+        "expected": "\"\"**not bold**\"\"",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "pending",
+        "markdown_to_wacko": "pending"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    }
+  ]
+}

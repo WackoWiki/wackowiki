@@ -1,0 +1,22 @@
+{
+    "page": {
+        "growth_used": 774272,
+        "peak_used": 8344488,
+        "answer": 1193
+    },
+    "page_body": {
+        "growth_used": 4784528,
+        "peak_used": 12355792,
+        "answer": 821150
+    },
+    "handler": {
+        "growth_used": 422592,
+        "peak_used": 7992808,
+        "answer": 2975
+    },
+    "action": {
+        "growth_used": 197824,
+        "peak_used": 7762936,
+        "answer": 3106
+    }
+}

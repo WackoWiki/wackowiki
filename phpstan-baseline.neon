@@ -1,0 +1,14 @@
+# The baseline of the class layer of the wiki.
+#
+# The classes of the wiki (src/class) are units of their own: the analyser
+# reads every class as a whole, it knows the types of the properties, of the
+# arguments and of the values that the methods return.
+#
+# The baseline is empty: the class layer has no finding that is known and not
+# fixed yet. Every entry that appears here is a finding that the analyser does
+# not report any more (the analyser checks the count of every entry) or a
+# finding that somebody has decided to park. The count of the new findings is
+# always zero.
+
+parameters:
+	ignoreErrors: []

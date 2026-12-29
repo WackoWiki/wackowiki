@@ -1,0 +1,19 @@
+# The baseline of the fragments of the wiki.
+#
+# The fragments of the wiki (the handlers, the actions, the modules of the
+# administration, the pages of the installer, the templates of the theme) and
+# the fragments of the community folder (the actions, the handlers and the
+# formatters of the extensions) are parts of a method of the core of the
+# wiki: they use the variables of the scope that includes them and the
+# analyser reads every file on its own. Every fragment declares its scope in
+# a docblock of the file (the engine of the wiki and the template of the
+# page), the analyser knows the scope then.
+#
+# The baseline is empty: the fragments have no finding that is known and not
+# fixed yet. Every entry that appears here is a finding that the analyser does
+# not report any more (the analyser checks the count of every entry) or a
+# finding that somebody has decided to park. The script
+# "tools/build_fragments_baseline.py" writes the file.
+
+parameters:
+	ignoreErrors: []

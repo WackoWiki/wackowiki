@@ -43,7 +43,7 @@
 	"require-dev" : {
 		"nikic/php-parser" : "^5.0",
 		"phpstan/phpstan" : "^2.0",
-		"phpunit/phpunit" : "^12.0"
+		"phpunit/phpunit" : "^13.0"
 	},
 	"suggest" : {
 		"ext-pdo_pgsql" : "Required to run WackoWiki with PostgreSQL 15 or newer."
