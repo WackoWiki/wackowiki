@@ -261,11 +261,11 @@ The guards of the catalogue are:
 
 | Test | What it holds |
 |---|---|
-| `testTheMessagesAreTranslatedInEveryLanguage()` | no English text is left in a message set (the exceptions of the file of the fixtures are allowed) |
-| `testTheSymbolsOfTheUnitsAreTheSameInEveryLanguage()` | the symbols of the units are the tokens of the standard in every language |
-| `testTheRepairsOfTheTranslationsAreStillThere()` | the texts that were repaired are still the repaired ones |
-| `testTheMessagesDoNotHoldTheMarksOfALineBreak()` | a message holds a real line break, not the two characters `\n` and `\t` |
-| `testTheSchemeOfEveryLanguageHoldsTheEnglishNameAndTheEndonym()` | the scheme of every language holds the English name and the endonym |
+| `test_messages_are_translated_in_every_language()` | no English text is left in a message set (the exceptions of the file of the fixtures are allowed) |
+| `test_symbols_of_units_are_same_in_every_language()` | the symbols of the units are the tokens of the standard in every language |
+| `test_repairs_of_translations_are_still_there()` | the texts that were repaired are still the repaired ones |
+| `test_messages_do_not_hold_marks_of_a_line_break()` | a message holds a real line break, not the two characters `\n` and `\t` |
+| `test_scheme_of_every_language_holds_english_name_and_endonym()` | the scheme of every language holds the English name and the endonym |
 
 The rules of the translation live in the file of the fixtures of the test
 suite: `tests/unit/fixtures/translation_exceptions.json` (the technical values,

@@ -707,7 +707,7 @@ The class integrates with WackoWiki's diagnostic system:
 
 ## Version History
 
-- Supports PHP 8.0+ (uses match expressions, union types)
+- Supports PHP 8.4+ (uses match expressions, union types)
 - Follows RFC 9110 for HTTP header handling
 - Modern cookie security practices
 
