@@ -69,6 +69,34 @@ final class ActionMathMermaidTest extends ActionTestCase
 		self::assertLessThan($script, $settings, 'The settings of MathJax must come before its script.');
 	}
 
+	public function test_the_math_action_emits_the_settings_of_mathjax(): void
+	{
+		$this->request('math');
+
+		$footer = $this->engine->get_html_addition('footer');
+
+		// The settings of MathJax are JavaScript: a stray brace would make
+		// them a syntax error, window.MathJax would never be set and the
+		// delimiters of the wiki would fall back to the defaults of MathJax.
+		$settings = <<<'EOD'
+MathJax = {
+	options: {
+		enableMenu: false
+	},
+	tex: {
+		inlineMath: [ ["$","$"], ["\\(","\\)"] ],
+		displayMath: [ ["$$","$$"], ["\\[","\\]"] ],
+		processEscapes: true
+	},
+	svg: {
+		fontCache: "global"
+	}
+};
+EOD;
+
+		self::assertStringContainsString($settings, $footer);
+	}
+
 	public function test_the_mermaid_action_reaches_the_wiki_as_a_request(): void
 	{
 		// The CDN copies: the browser tries the mirrors in order and the
