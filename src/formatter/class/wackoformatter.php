@@ -50,6 +50,20 @@ class WackoFormatter
 	private const HEADER_REGEX =
 		'\n[ \t]*(?<hdr_delim>={2,7})(?![=])(?<hdr_text>[^\n]*?)(?<![=])(?<hdr_close>={2,7})(?![=])(?=[ \t]*(?:\r?\n|$))';
 
+	/**
+	 * The mark that stands in for an escaped region while the parser works.
+	 *
+	 * The regions that the first pass escapes leave the text and the mark
+	 * stands in for them (src/formatter/wacko.php): the parser runs on the
+	 * text without the regions and the regions are put back at the place of
+	 * their mark afterwards. The mark is a single Private Use Area code
+	 * point: every branch of LONG_REGEX builds its characters of \p{L},
+	 * \p{M}, \p{Nd}, [[:alnum:]] or explicit ASCII punctuation, therefore no
+	 * branch matches the mark, and the mark is a single character, therefore
+	 * no match can consume part of it and split the pair.
+	 */
+	public const ESCAPED_REGION_MARK = "\u{E000}";
+
 	public array $colors			= [
 		'blue',
 		'green',
@@ -88,8 +102,10 @@ class WackoFormatter
 
 		// interwiki link: "prefix:target"
 		// the target may contain a percent encoded text fragment ("#:~:text=hello%20world"),
-		// therefore the percent sign has to be allowed as well
-		$this->INTERWIKI_PATTERN = '[[:alnum:]]+:[' . $object::PATTERN['ALPHANUM_P'] . '\!\.][' . $object::PATTERN['ALPHANUM_P'] . '\.\~\!\$\&\'\(\)\*\+\,\;\=\:\@\?\#\%]';
+		// therefore the percent sign has to be allowed as well; the target contains no
+		// exclamation mark - "!!" is the delimiter of a cite and a literal exclamation
+		// mark in a target is written "%21"
+		$this->INTERWIKI_PATTERN = '[[:alnum:]]+:[' . $object::PATTERN['ALPHANUM_P'] . '\.][' . $object::PATTERN['ALPHANUM_P'] . '\.\~\$\&\'\(\)\*\+\,\;\=\:\@\?\#\%]';
 
 		$this->LONG_REGEX =
 			'/(' .
