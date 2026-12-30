@@ -75,6 +75,10 @@
     "C16": {
       "status": "decided",
       "choice": "Implement conversion behind a Wacko adapter first; evaluate a separate converter package only after the corpus is stable"
+    },
+    "C17": {
+      "status": "decided",
+      "choice": "Formatter fences: mermaid imports to %%(mermaid), math and mathjax import to %% (math); tex and latex remain highlighter languages; the clean export writes the mermaid and math fences"
     }
   },
   "cases": [
@@ -1116,6 +1120,86 @@
       },
       "config": [],
       "php_clean_markdown": "supported"
+    },
+    {
+      "id": "mermaid-fence",
+      "category": "code",
+      "wacko": "%%(mermaid)\nflowchart TD\n\tA[Start] --> B{Decision}\n\tB -->|Yes| C[OK]\n\tB -->|No| D[End]\n%%",
+      "markdown": "```mermaid\nflowchart TD\n\tA[Start] --> B{Decision}\n\tB -->|Yes| C[OK]\n\tB -->|No| D[End]\n```",
+      "clean_markdown": "```mermaid\nflowchart TD\n\tA[Start] --> B{Decision}\n\tB -->|Yes| C[OK]\n\tB -->|No| D[End]\n```",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "convert",
+        "expected": "%%(mermaid)\nflowchart TD\n\tA[Start] --> B{Decision}\n\tB -->|Yes| C[OK]\n\tB -->|No| D[End]\n%%",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "supported",
+        "markdown_to_wacko": "supported"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "math-fence",
+      "category": "code",
+      "wacko": "%%(math)\nx = {-b \\pm \\sqrt{b^2-4ac}} \\over 2a}\n%%",
+      "markdown": "```math\nx = {-b \\pm \\sqrt{b^2-4ac}} \\over 2a}\n```",
+      "clean_markdown": "```math\nx = {-b \\pm \\sqrt{b^2-4ac}} \\over 2a}\n```",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "convert",
+        "expected": "%%(math)\nx = {-b \\pm \\sqrt{b^2-4ac}} \\over 2a}\n%%",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "supported",
+        "markdown_to_wacko": "supported"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "mathjax-fence-alias",
+      "category": "code",
+      "wacko": "%%(math)\n\\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}\n%%",
+      "markdown": "```mathjax\n\\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}\n```",
+      "clean_markdown": "```math\n\\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}\n```",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "convert",
+        "expected": "%%(math)\n\\frac{-b \\pm \\sqrt{b^2-4ac}}{2a}\n%%",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "supported",
+        "markdown_to_wacko": "supported"
+      },
+      "config": [],
+      "php_clean_markdown": "supported"
+    },
+    {
+      "id": "latex-fence-remains-highlighter",
+      "category": "code",
+      "wacko": "%%(hl tex)\n\\textbf{bold}\n%%",
+      "markdown": "```tex\n\\textbf{bold}\n```",
+      "clean_markdown": "```tex\n\\textbf{bold}\n```",
+      "wacko_html": null,
+      "wacko_import": {
+        "status": "convert",
+        "expected": "%%(hl tex)\n\\textbf{bold}\n%%",
+        "diagnostics": []
+      },
+      "diagnostics": [],
+      "javascript": {
+        "wacko_to_markdown": "supported",
+        "markdown_to_wacko": "supported"
+      },
+      "config": [],
+      "php_clean_markdown": "pending"
     }
   ]
 }

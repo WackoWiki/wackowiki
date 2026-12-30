@@ -121,7 +121,23 @@ final class MarkdownConverter
 		{
 			$content = $match[2];
 
-			if (preg_match('/\bhl\s+([a-z][a-z\d+_-]*)/i', $match[1], $hl))
+			// The formatters of the wiki that a fence names directly:
+			// %%(mermaid) and %%(math) export as the mermaid and math
+			// fences of the ecosystem - 'math' is the standard fence of
+			// the math formatter (GitHub, GitLab, remark).
+			$options = preg_split('/\s+/', trim($match[1])) ?: [];
+			$name = mb_strtolower((string) ($options[0] ?? ''));
+
+			if ($name === 'mermaid' || $name === 'math')
+			{
+				$language = $name;
+
+				if (count($options) > 1)
+				{
+					$this->diagnose('highlighter-option-lost', 'info', 'plain-code-fence');
+				}
+			}
+			else if (preg_match('/\bhl\s+([a-z][a-z\d+_-]*)/i', $match[1], $hl))
 			{
 				$aliases = [
 					'php' => 'php', 'js' => 'javascript', 'javascript' => 'javascript',

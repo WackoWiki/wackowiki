@@ -130,8 +130,11 @@ final class MarkdownWackoConversionTest extends UnitTestCase
 			$states[$case['php_clean_markdown']]++;
 		}
 
-		self::assertSame(36, $states['supported']);
-		self::assertSame(0, $states['pending']);
+		// The latex case is pending on the PHP export: the clean export of
+		// the (hl tex) block is not reviewed there yet - the JavaScript
+		// side exports it, the PHP side does not.
+		self::assertSame(39, $states['supported']);
+		self::assertSame(1, $states['pending']);
 		self::assertSame(3, $states['not-applicable']);
 	}
 

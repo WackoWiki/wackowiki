@@ -336,16 +336,21 @@ function scanWackoCodeBlock(text, start) {
 /**
  * Extracts the language from the options of an opening fence.
  *
- * "(hl css wrapper=shade)" → "css"
+ * "(hl css wrapper=shade)" → "css"; a fence that names a formatter of the
+ * wiki directly - %%(mermaid), %%(math) - exports as the mermaid and math
+ * fences of the ecosystem.
  * @param {string} options
  * @returns {string}
  */
 function parseHighlightLanguage(options) {
   if (!options) return '';
   const parts = options.trim().split(/\s+/);
-  if (parts[0] && parts[0].toLowerCase() === 'hl' && parts[1]) {
-    if (parts[1].indexOf('=') === -1) return parts[1];
-  }
+  const name = (parts[0] || '').toLowerCase();
+
+  if (name === 'mermaid' || name === 'math') return name;
+
+  if (name === 'hl' && parts[1] && parts[1].indexOf('=') === -1) return parts[1];
+
   return '';
 }
 
@@ -1194,15 +1199,37 @@ function chooseWackoFence(content) {
 
 /**
  * Convert a Markdown fenced code block to a Wacko code block.
+ *
+ * A fence language can name a formatter of the wiki (mermaid, math -
+ * 'mathjax' is an alias of 'math', the standard fence of the ecosystem is
+ * 'math'): the fence carries the name of the formatter, not the name of a
+ * highlighter. 'tex' and 'latex' name the LaTeX highlighter, not the math
+ * formatter. Any other language becomes the (hl …) block of the wiki.
  * @param {string} content
  * @param {string} info info string of the fence (e.g. "js")
  * @returns {string}
  */
 function markdownCodeBlockToWacko(content, info) {
   const code = content.trim();
-  const language = (info || '').trim().split(/\s+/)[0] || '';
+  const language = ((info || '').trim().split(/\s+/)[0] || '').toLowerCase();
   const fence = chooseWackoFence(code);
-  const header = language ? `${fence}(hl ${language})` : fence;
+
+  let formatter = '';
+
+  if (language === 'mermaid') {
+    formatter = 'mermaid';
+  } else if (language === 'math' || language === 'mathjax') {
+    formatter = 'math';
+  }
+
+  let header = fence;
+
+  if (formatter !== '') {
+    header = `${fence}(${formatter})`;
+  } else if (language !== '') {
+    header = `${fence}(hl ${language})`;
+  }
+
   return `${header}\n${code}\n${fence}`;
 }
 

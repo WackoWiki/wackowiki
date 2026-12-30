@@ -256,33 +256,52 @@ final class MarkdownImporter
 
 	private function code_block(string $content, string $info): string
 	{
-		$language = '';
+		// The formatters of the wiki that a fence language names: the fence
+		// carries the name of the formatter, not the name of a highlighter.
+		// 'mathjax' is an alias of 'math' - the standard fence of the
+		// ecosystem (GitHub, GitLab, remark) is 'math'. 'tex' and 'latex'
+		// name the LaTeX highlighter, not the math formatter.
+		$formatters = ['mermaid' => 'mermaid', 'math' => 'math', 'mathjax' => 'math'];
+
+		$language	= '';
+		$formatter	= '';
 
 		if ($info !== '')
 		{
 			$parts = preg_split('/\s+/', $info) ?: [];
 			$name = mb_strtolower((string) array_shift($parts));
-			$aliases = [
-				'php' => 'php', 'js' => 'javascript', 'javascript' => 'javascript',
-				'css' => 'css', 'html' => 'html', 'sql' => 'sql',
-				'python' => 'python', 'bash' => 'bash', 'sh' => 'shell',
-				'text' => 'text',
-			];
 
-			if (isset($aliases[$name]))
+			if (isset($formatters[$name]))
 			{
-				$language = $aliases[$name];
+				$formatter = $formatters[$name];
+			}
+			else
+			{
+				$aliases = [
+					'php' => 'php', 'js' => 'javascript', 'javascript' => 'javascript',
+					'css' => 'css', 'html' => 'html', 'sql' => 'sql',
+					'python' => 'python', 'bash' => 'bash', 'sh' => 'shell',
+					'text' => 'text', 'tex' => 'tex', 'latex' => 'latex',
+				];
+
+				if (isset($aliases[$name]))
+				{
+					$language = $aliases[$name];
+				}
 			}
 
-			if ($language === '' || $parts)
+			if (($formatter === '' && $language === '') || $parts)
 			{
 				$this->diagnose('highlighter-option-lost', 'info', 'plain-code-fence');
 			}
 		}
 
 		$fence = str_repeat('%', max(2, $this->longest_run($content, '%') + 1));
+		$header = $formatter !== ''
+			? '(' . $formatter . ')'
+			: ($language !== '' ? '(hl ' . $language . ')' : '');
 
-		return $fence . ($language !== '' ? '(hl ' . $language . ')' : '') . "\n" . $content . "\n" . $fence;
+		return $fence . $header . "\n" . $content . "\n" . $fence;
 	}
 
 	/**
