@@ -14,19 +14,26 @@ $this->header_count		= 0;
 $this->section_count	= 0;
 
 $text	= preg_replace_callback($parser->PRE_REGEX, [&$parser, 'wacko_preprocess'], $text);
+
+// The escaped regions leave the text and a single mark stands in for them:
+// the parser runs on the text without the regions and the regions are put
+// back at the place of their mark afterwards (the rejoin below). The mark
+// is WackoFormatter::ESCAPED_REGION_MARK, a single Private Use Area code
+// point that no branch of the regex of the parser matches, therefore no
+// parse can split the mark and displace a region.
 $texts	= explode('<!--escaped-->', $text);
 $wtext	= $texts[0];
 
 for ($i = 2; $i < count($texts); $i = $i + 2)
 {
-	$wtext = $wtext . "\u{00FE}\u{00A6}" . $texts[$i];
+	$wtext = $wtext . WackoFormatter::ESCAPED_REGION_MARK . $texts[$i];
 }
 
 $wtext	= preg_replace_callback($parser->MIDDLE_REGEX, [&$parser, 'wacko_middleprocess'], $wtext);
 $wtext	= $parser->prepare_blockquotes($wtext);
 $wtext	= preg_replace_callback($parser->LONG_REGEX,   [&$parser, 'wacko_callback'],      $wtext);
 $wtext	= $parser->normalize_blockquotes($wtext);
-$wtexts	= explode("\u{00FE}\u{00A6}", $wtext);
+$wtexts	= explode(WackoFormatter::ESCAPED_REGION_MARK, $wtext);
 $text	= '';
 
 for ($i = 0; $i < count($wtexts); $i++)
