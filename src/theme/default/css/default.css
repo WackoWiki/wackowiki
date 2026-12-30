@@ -3291,3 +3291,40 @@ table.diff td {
 	border-color: #007acc;
 }
 
+/* === MERMAID DIAGRAMS IN THE DARK SCHEME === */
+/* Mermaid 13 reads its colours from the --mermaid-* custom properties
+   (output.cssVariables): a page re-themes a diagram by setting them - the
+   variables resolve when the browser paints, no re-render. The dark scheme
+   turns light only the parts that sit on the transparent page background:
+   the message text, the titles, the arrows, the lifelines and the edges of
+   the diagrams. The boxes of the diagrams (the nodes, the actor boxes, the
+   labels on their chips) keep their light colours - like the figures of a
+   printed page on a dark desk. The colours are the ink and the line of the
+   dark theme of Mermaid itself. */
+
+:root[data-theme="dark"] .mermaid-wrapper {
+	--mermaid-textColor: #e8e9f7;
+	--mermaid-signalTextColor: #e8e9f7;
+	--mermaid-titleColor: #e8e9f7;
+	--mermaid-signalColor: #8a8ff5;
+	--mermaid-actorLineColor: #8a8ff5;
+	--mermaid-lineColor: #8a8ff5;
+	--mermaid-arrowheadColor: #8a8ff5;
+	--mermaid-transitionColor: #8a8ff5;
+	--mermaid-transitionLabelColor: #e8e9f7;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) .mermaid-wrapper {
+		--mermaid-textColor: #e8e9f7;
+		--mermaid-signalTextColor: #e8e9f7;
+		--mermaid-titleColor: #e8e9f7;
+		--mermaid-signalColor: #8a8ff5;
+		--mermaid-actorLineColor: #8a8ff5;
+		--mermaid-lineColor: #8a8ff5;
+		--mermaid-arrowheadColor: #8a8ff5;
+		--mermaid-transitionColor: #8a8ff5;
+		--mermaid-transitionLabelColor: #e8e9f7;
+	}
+}
+

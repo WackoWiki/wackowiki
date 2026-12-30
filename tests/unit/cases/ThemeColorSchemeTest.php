@@ -75,6 +75,51 @@ final class ThemeColorSchemeTest extends UnitTestCase
 		}
 	}
 
+	public function test_the_dark_scheme_rethemes_the_mermaid_diagrams(): void
+	{
+		// Mermaid 13 reads its colours from the --mermaid-* custom properties
+		// (output.cssVariables): the dark scheme of the wiki re-themes the
+		// diagrams by setting them. Only the parts that sit on the transparent
+		// page background turn light - the message text, the titles, the
+		// arrows, the lifelines and the edges; the boxes keep their light
+		// colours.
+		$sheet = (string) file_get_contents(dirname(__DIR__, 3) . '/src/theme/default/css/default.css');
+
+		// The two faces of the colour scheme: the attribute of the visitor
+		// who chose a scheme and the query of the browser for the automatic
+		// mode. The twin of the query is guarded by the twin test of this
+		// class.
+		self::assertStringContainsString(
+			':root[data-theme="dark"] .mermaid-wrapper {',
+			$sheet,
+			'The dark attribute rule of the mermaid diagrams is not in the stylesheet.'
+		);
+
+		self::assertStringContainsString(
+			':root:not([data-theme="light"]) .mermaid-wrapper {',
+			$sheet,
+			'The dark query rule of the mermaid diagrams is not in the stylesheet.'
+		);
+
+		foreach ([
+			'--mermaid-textColor',
+			'--mermaid-signalTextColor',
+			'--mermaid-titleColor',
+			'--mermaid-signalColor',
+			'--mermaid-actorLineColor',
+			'--mermaid-lineColor',
+			'--mermaid-arrowheadColor',
+			'--mermaid-transitionColor',
+			'--mermaid-transitionLabelColor',
+		] as $hook) {
+			self::assertStringContainsString(
+				$hook . ':',
+				$sheet,
+				'The dark scheme does not set ' . $hook . ' of Mermaid.'
+			);
+		}
+	}
+
 	public function test_palette_of_panel_knows_every_colour_it_uses(): void
 	{
 		$backend = (string) file_get_contents(dirname(__DIR__, 3) . '/src/admin/style/backend.css');
