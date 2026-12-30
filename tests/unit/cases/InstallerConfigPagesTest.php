@@ -11,7 +11,8 @@ require_once dirname(__DIR__, 3) . '/src/setup/common.php';
  * The installer asks for the name of the site and for the database before
  * it writes anything. A page that does not ask for a value the wiki needs
  * breaks the installation later, so both pages are tested against the
- * installer itself.
+ * installer itself. The head of the pages is tested as well: the installer
+ * is always in the automatic colour scheme.
  */
 final class InstallerConfigPagesTest extends UnitTestCase
 {
@@ -129,6 +130,22 @@ final class InstallerConfigPagesTest extends UnitTestCase
 
 		self::assertStringNotContainsString('InnoDB (', $result['stdout']);
 		self::assertStringNotContainsString('utf8mb4 (', $result['stdout']);
+	}
+
+	/*\f
+	 * The page of the installer
+	 */
+
+	public function test_page_of_installer_uses_automatic_colour_scheme(): void
+	{
+		$result = $this->step('config-site');
+
+		self::assertSame('', $result['stderr'], 'The installer has written an error.');
+
+		// The installer has no session and no setting of the wiki: it is
+		// always in the automatic colour scheme and follows the browser.
+		// The stylesheet of the installer holds the dark face of it.
+		self::assertStringContainsString('data-theme="auto"', $result['stdout']);
 	}
 
 	/*\f

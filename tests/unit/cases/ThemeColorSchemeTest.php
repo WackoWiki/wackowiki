@@ -22,12 +22,16 @@ final class ThemeColorSchemeTest extends UnitTestCase
 	/**
 	 * The stylesheets of the wiki.
 	 *
+	 * The stylesheet of the installer speaks of the scheme as well: it is
+	 * always in the automatic mode, but it keeps the two faces of the wiki.
+	 *
 	 * @return list<string>
 	 */
 	private function stylesheets(): array
 	{
 		$files = glob(dirname(__DIR__, 3) . '/src/theme/default/css/*.css') ?: [];
 		$files = array_merge($files, glob(dirname(__DIR__, 3) . '/src/admin/style/*.css') ?: []);
+		$files = array_merge($files, glob(dirname(__DIR__, 3) . '/src/setup/css/*.css') ?: []);
 
 		sort($files);
 
@@ -51,11 +55,13 @@ final class ThemeColorSchemeTest extends UnitTestCase
 
 	public function test_stylesheets_tell_browser_their_scheme(): void
 	{
-		// The palette of the wiki and the palette of the panel tell the
-		// browser their scheme: the native widgets of the browser follow it.
+		// The palette of the wiki, the palette of the panel and the palette
+		// of the installer tell the browser their scheme: the native widgets
+		// of the browser follow it.
 		$palettes = [
 			dirname(__DIR__, 3) . '/src/theme/default/css/default.css',
 			dirname(__DIR__, 3) . '/src/admin/style/backend.css',
+			dirname(__DIR__, 3) . '/src/setup/css/installer.css',
 		];
 
 		foreach ($palettes as $file) {

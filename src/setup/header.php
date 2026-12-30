@@ -45,9 +45,13 @@ $title		= !empty($config['wacko_version']) ? _t('TitleUpdate') : _t('TitleInstal
 
 // HTTP header with right Charset settings
 header('Content-Type: text/html; charset=utf-8');
+
+// The installer has no session and no setting of the wiki: it is always in
+// the automatic colour scheme and follows the browser (the query
+// prefers-color-scheme), like the theme and the panel of the administration.
 ?>
 <!DOCTYPE html>
-<html dir="<?php echo _t('LangDir'); ?>" lang="<?php echo Ut::html($language); ?>">
+<html dir="<?php echo _t('LangDir'); ?>" lang="<?php echo Ut::html($language); ?>" data-theme="auto">
 	<head>
 		<meta charset="utf-8">
 		<title><?php echo $title . ': ' . WACKO_VERSION . ' - ' . _t($install_action); ?></title>

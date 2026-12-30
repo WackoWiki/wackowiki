@@ -2,11 +2,104 @@
    Wacko Wiki Installer Cascading Stylesheet
 
    Panel Theme v1.1 by Tann San 19.04.2008
+
+   The installer has no session and no setting of the wiki: it is always in
+   the automatic colour scheme and follows the browser. The dark palette is
+   written twice - once for the attribute and once for the query of the
+   browser - as the stylesheets of the theme and of the panel of the
+   administration are.
 */
 
 :root {
 	--ww-font-sans-serif: Verdana, Arial, Helvetica, sans-serif;
 	--ww-font-monospace: Consolas, Menlo, Monaco, "Lucida Console", "Liberation Mono", "DejaVu Sans Mono", "Bitstream Vera Sans Mono", "Courier New", monospace, sans-serif;
+
+	/* the native widgets of the browser follow the scheme of the visitor */
+	color-scheme: light dark;
+
+	/* the light palette (the default) */
+	--inst-bg: #FFF;
+	--inst-bg-alt: #f0f4f5;
+	--inst-bg-code: #f2f2f3;
+	--inst-bg-code-block: #eee;
+	--inst-bg-mark: #ffc;
+	--inst-text: #333;
+	--inst-text-strong: #000;
+	--inst-text-muted: #666;
+	--inst-text-faint: #ccc;
+	--inst-border: #ccc;
+	--inst-border-light: #ddd;
+	--inst-hr: #fff;
+	--inst-accent: #ff0000;
+	--inst-error: #c00;
+	--inst-success: #008000;
+	--inst-box-text: #073d69;
+	--inst-notice-bg: #ffffef;
+	--inst-notice-border: #dda;
+	--inst-warning-bg: #ffd;
+	--inst-warning-border: #fe6;
+	--inst-security-bg: #fbe6f2;
+	--inst-security-border: #d893a1;
+}
+
+:root[data-theme="light"] {
+	color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+	color-scheme: dark;
+
+	--inst-bg: #1e1e1e;
+	--inst-bg-alt: #252526;
+	--inst-bg-code: #2a2a2a;
+	--inst-bg-code-block: #2a2a2a;
+	--inst-bg-mark: #332;
+	--inst-text: #ddd;
+	--inst-text-strong: #e6e6e6;
+	--inst-text-muted: #aaa;
+	--inst-text-faint: #777;
+	--inst-border: #555;
+	--inst-border-light: #444;
+	--inst-hr: #1e1e1e;
+	--inst-accent: #ff6b6b;
+	--inst-error: #f87171;
+	--inst-success: #4ade80;
+	--inst-box-text: #8ab4d0;
+	--inst-notice-bg: #332b1e;
+	--inst-notice-border: #5a4a3a;
+	--inst-warning-bg: #33300f;
+	--inst-warning-border: #666600;
+	--inst-security-bg: #3a1f1f;
+	--inst-security-border: #8a5a63;
+}
+
+/* the automatic mode: the installer follows the browser when the visitor
+   has not chosen a scheme of their own */
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) {
+		--inst-bg: #1e1e1e;
+		--inst-bg-alt: #252526;
+		--inst-bg-code: #2a2a2a;
+		--inst-bg-code-block: #2a2a2a;
+		--inst-bg-mark: #332;
+		--inst-text: #ddd;
+		--inst-text-strong: #e6e6e6;
+		--inst-text-muted: #aaa;
+		--inst-text-faint: #777;
+		--inst-border: #555;
+		--inst-border-light: #444;
+		--inst-hr: #1e1e1e;
+		--inst-accent: #ff6b6b;
+		--inst-error: #f87171;
+		--inst-success: #4ade80;
+		--inst-box-text: #8ab4d0;
+		--inst-notice-bg: #332b1e;
+		--inst-notice-border: #5a4a3a;
+		--inst-warning-bg: #33300f;
+		--inst-warning-border: #666600;
+		--inst-security-bg: #3a1f1f;
+		--inst-security-border: #8a5a63;
+	}
 }
 
 html {
@@ -20,9 +113,9 @@ body {
 	width: 100%;
 	margin: 0;
 	padding: 0;
-	background: #FFF no-repeat scroll 0 0;
+	background: var(--inst-bg) no-repeat scroll 0 0;
 	font: normal 87.5% var(--ww-font-sans-serif);
-	color: #333;
+	color: var(--inst-text);
 	text-align: center;
 }
 
@@ -49,7 +142,7 @@ h1 {
 	margin: 0;
 	padding: 0;
 	font: normal normal normal 1.5rem var(--ww-font-sans-serif);
-	color: #333;
+	color: var(--inst-text);
 }
 [dir=rtl] h1 {
 	float: right;
@@ -64,7 +157,7 @@ h2,
 	margin: 20px 0 0 0;
 	padding: 0;
 	font: normal normal 900 0.875rem var(--ww-font-sans-serif);
-	color: #333;
+	color: var(--inst-text);
 }
 [dir=rtl] h2,
 [dir=rtl] .label_top {
@@ -75,7 +168,7 @@ h2,
 p {
 	width: 907px;
 	margin: 10px 43px;
-	color: #000;
+	color: var(--inst-text-strong);
 }
 
 pre {
@@ -84,16 +177,16 @@ pre {
 
 code {
 	font-size: 0.875rem;
-	background: #f2f2f3;
+	background: var(--inst-bg-code);
 }
 
 label {
 	font-size: 0.875rem;
-	color: #333;
+	color: var(--inst-text);
 }
 
 .white {
-	color: #666;
+	color: var(--inst-text-muted);
 }
 
 p.notop {
@@ -122,7 +215,7 @@ ul, ol, select {
 }
 
 ul.install_error {
-	color: #c00;
+	color: var(--inst-error);
 }
 
 li {
@@ -134,21 +227,21 @@ li {
 */
 hr {
 	display: none;
-	color: #fff;
-	background-color: #fff;
+	color: var(--inst-hr);
+	background-color: var(--inst-hr);
 }
 
 .fake_hr {
 	clear: both;
 	height: 1px;
-	border-top: 1px dashed #fff;
+	border-top: 1px dashed var(--inst-hr);
 	margin: 0;
 }
 
 .fake_hr_separator {
 	clear: both;
 	height: 1px;
-	border-top: 1px dashed #ddd;
+	border-top: 1px dashed var(--inst-border-light);
 	margin: 10px 43px;
 }
 
@@ -172,16 +265,16 @@ hr {
 	margin: 0 2px;
 }
 .menu li span {
-	color: #ccc;
+	color: var(--inst-text-faint);
 	margin: 0 4px 0 0;
 }
 
 .item {
-	color: #333;
+	color: var(--inst-text);
 }
 
 .current {
-	color: #ff0000;
+	color: var(--inst-accent);
 }
 
 /*
@@ -189,21 +282,21 @@ hr {
 */
 div#loginbox {
 	font-family: var(--ww-font-monospace);
-	color: #073d69;
+	color: var(--inst-box-text);
 	font-size: 0.875rem;
-	background-color: #f0f4f5;
+	background-color: var(--inst-bg-alt);
 	width:500px;
 	margin:50px auto;
 	padding: 30px;
-	border: 1px dotted #ccc;
+	border: 1px dotted var(--inst-border);
 }
 #loginbox code {
-	background: #ffc;
+	background: var(--inst-bg-mark);
 	border-radius: .2rem;
 	border: 1px solid transparent;
 	padding: 0 .1rem;
 }
-#loginbox label {color: #073d69;}
+#loginbox label {color: var(--inst-box-text);}
 
 /*
    Language Selection Specific
@@ -255,24 +348,24 @@ div#loginbox {
 }
 
 .notice {
-	border: 1px solid #dda;
-	background: #ffffef;
+	border: 1px solid var(--inst-notice-border);
+	background: var(--inst-notice-bg);
 }
 .notice::after {
 	content: url('../../image/info.svg') " ";
 }
 
 .warning {
-	border: 1px solid #fe6;
-	background: #ffd;
+	border: 1px solid var(--inst-warning-border);
+	background: var(--inst-warning-bg);
 }
 .warning::after {
 	content: url('../../image/important.svg') " ";
 }
 
 .security {
-	border: 1px solid #d893a1;
-	background: #fbe6f2;
+	border: 1px solid var(--inst-security-border);
+	background: var(--inst-security-bg);
 }
 .msg.security::after {
 	content: url('../../image/warning.svg') " ";
@@ -313,7 +406,7 @@ div#loginbox {
 	width: 300px;
 	font-size: 0.75rem;
 	font-weight: 900;
-	color: #666;
+	color: var(--inst-text-muted);
 }
 [dir=rtl] .indented_label {
 	left: unset;
@@ -337,8 +430,8 @@ div#loginbox {
    Write Config Specific
 */
 ul.attention {
-	border: 1px solid #d893a1;
-	background: #fbe6f2;
+	border: 1px solid var(--inst-security-border);
+	background: var(--inst-security-bg);
 	width: 907px;
 }
 
@@ -418,7 +511,7 @@ ul.attention {
 	width: 907px;
 	margin: 0;
 	padding: 10px;
-	background-color: #eee;
+	background-color: var(--inst-bg-code-block);
 	overflow-x: scroll;
 }
 [dir=rtl] .config_code {
@@ -427,6 +520,6 @@ ul.attention {
 }
 
 .version {
-	color: #008000;
+	color: var(--inst-success);
 	font-weight: bold;
 }
