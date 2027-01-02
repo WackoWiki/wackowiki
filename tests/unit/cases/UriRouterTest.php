@@ -185,6 +185,56 @@ final class UriRouterTest extends UnitTestCase
 		}
 	}
 
+	public function test_opensearch_is_served_from_xml_directory_with_default_age(): void
+	{
+		$route = $this->route('/xml/opensearch.xml');
+
+		self::assertSame('static', $route['route']);
+		self::assertSame('xml', $route['static_dir']);
+		// The opensearch document keeps the default static age; the feeds of
+		// the next rule are served without caching (age=0).
+		self::assertSame('30', $route['age']);
+	}
+
+	public function test_wikiedit_icon_variants_are_served_from_image_directory(): void
+	{
+		$uris = [
+			'image/wikiedit/light/edit.svg',
+			'image/wikiedit/dark/edit.svg',
+			'image/wikiedit/edit.svg',
+		];
+
+		foreach ($uris as $uri)
+		{
+			$route = $this->route('/' . $uri);
+
+			self::assertSame('static', $route['route'], $uri);
+			self::assertSame('image', $route['static_dir'], $uri);
+		}
+	}
+
+	public function test_js_asset_subdirectories_are_served_from_js_directory(): void
+	{
+		foreach (['editor', 'components', 'utils', 'lang', 'external'] as $dir)
+		{
+			$route = $this->route('/js/' . $dir . '/file.js');
+
+			self::assertSame('static', $route['route'], $dir);
+			self::assertSame('js', $route['static_dir'], $dir);
+		}
+	}
+
+	public function test_admin_style_and_setup_assets_carry_unlock_flag(): void
+	{
+		$admin	= $this->route('/admin/style/backend.css');
+		$setup	= $this->route('/setup/css/installer.css');
+
+		self::assertSame('1', $admin['unlock']);
+		self::assertSame('admin/style', $admin['static_dir']);
+		self::assertSame('1', $setup['unlock']);
+		self::assertSame('setup', $setup['static_dir']);
+	}
+
 	public function test_dot_segments_never_become_an_accepted_static_asset(): void
 	{
 		$payloads = [
