@@ -5,7 +5,7 @@
  *
  * @var Wacko                      $this
  * @var string                    $text
- * @var array<string, mixed>      $options
+ * @var array<string, mixed>|null $options
  */
 
 if (!defined('IN_WACKO'))
@@ -18,6 +18,9 @@ if ($text === '')
 	return;
 }
 
+// The secondary typography pass of Wacko::_format() passes the text without
+// formatter options; older untyped code accepted the missing variable as null.
+$options ??= [];
 $typo = new Typografica(Ut::text($this->db->base_path), $options);
 
 $options['lang'] ??= $this->page['page_lang'] ?? ($this->resync_page_lang ?? $this->user_lang);
