@@ -1,0 +1,374 @@
+{
+    "cases": [
+        {
+            "id": "inline-bold",
+            "source": "**bold**",
+            "context": [],
+            "expected": "<strong>bold</strong>\n"
+        },
+        {
+            "id": "inline-italic",
+            "source": "//italic//",
+            "context": [],
+            "expected": "<em>italic</em>\n"
+        },
+        {
+            "id": "inline-underline",
+            "source": "__underline__",
+            "context": [],
+            "expected": "<span class=\"underline\">underline</span>\n"
+        },
+        {
+            "id": "inline-small",
+            "source": "++small++",
+            "context": [],
+            "expected": "<small>small</small>\n"
+        },
+        {
+            "id": "inline-cite",
+            "source": "!!cite!!",
+            "context": [],
+            "expected": "<span class=\"cite\">cite</span>\n"
+        },
+        {
+            "id": "inline-mark",
+            "source": "??mark??",
+            "context": [],
+            "expected": "<mark>mark</mark>\n"
+        },
+        {
+            "id": "inline-subscript",
+            "source": ",,sub,,",
+            "context": [],
+            "expected": "<sub>sub</sub>\n"
+        },
+        {
+            "id": "inline-superscript",
+            "source": "^^super^^",
+            "context": [],
+            "expected": "<sup>super</sup>\n"
+        },
+        {
+            "id": "inline-strikethrough",
+            "source": "--strike--",
+            "context": [],
+            "expected": "<del>strike</del>\n"
+        },
+        {
+            "id": "plain-text",
+            "source": "plain text",
+            "context": [],
+            "expected": "plain text\n"
+        },
+        {
+            "id": "inline-code",
+            "source": "##**not bold**##",
+            "context": [],
+            "expected": "<code><!--notypo-->**not bold**<!--/notypo--></code>\n"
+        },
+        {
+            "id": "escaped-text",
+            "source": "\"\"**not bold**\"\"",
+            "context": [],
+            "expected": "<!--notypo-->**not bold**<!--/notypo-->\n"
+        },
+        {
+            "id": "escaped-action-in-cite",
+            "source": "Call:!!\"\"{{wanted [page=\"PageName\"]}}\"\"!!",
+            "context": [],
+            "expected": "Call:<span class=\"cite\"><!--notypo-->{{wanted [page=&quot;PageName&quot;]}}<!--/notypo--></span>\n"
+        },
+        {
+            "id": "escaped-text-after-colon",
+            "source": "Page:Text\"\"a\"\" b",
+            "context": [],
+            "expected": "<!--link:begin-->Page:Text ==Page:Text<!--link:end--><!--notypo-->a<!--/notypo--> b\n"
+        },
+        {
+            "id": "tilde-escapes-a-wiki-link",
+            "source": "~WikiLink",
+            "context": [],
+            "expected": "WikiLink\n"
+        },
+        {
+            "id": "wiki-link",
+            "source": "WikiLink",
+            "context": [],
+            "expected": "<!--link:begin-->WikiLink ==<!--link:end-->\n"
+        },
+        {
+            "id": "bracket-link",
+            "source": "[[WikiLink]]",
+            "context": [],
+            "expected": "<!--link:begin-->WikiLink ==WikiLink<!--link:end-->\n"
+        },
+        {
+            "id": "bracket-link-label",
+            "source": "[[Wiki Link|label text]]",
+            "context": [],
+            "expected": "<!--link:begin-->WikiLink ==label text<!--link:end-->\n"
+        },
+        {
+            "id": "parenthesis-link",
+            "source": "((WikiLink))",
+            "context": [],
+            "expected": "<!--link:begin-->WikiLink ==WikiLink<!--link:end-->\n"
+        },
+        {
+            "id": "url",
+            "source": "http://example.com/page",
+            "context": [],
+            "expected": "<!--link:begin-->http://example.com/page ==http://example.com/page<!--link:end-->\n"
+        },
+        {
+            "id": "url-trailing-punctuation",
+            "source": "http://example.com/page.",
+            "context": [],
+            "expected": "<!--link:begin-->http://example.com/page ==http://example.com/page<!--link:end-->.\n"
+        },
+        {
+            "id": "mail-address",
+            "source": "mailto:user@example.com",
+            "context": [],
+            "expected": "<!--link:begin-->mailto:user@example.com ==mailto:user@example.com<!--link:end-->\n"
+        },
+        {
+            "id": "interwiki-link",
+            "source": "wikipedia:Wiki",
+            "context": [],
+            "expected": "<!--link:begin-->wikipedia:Wiki ==wikipedia:Wiki<!--link:end-->\n"
+        },
+        {
+            "id": "cite-after-colon",
+            "source": "Call:!!text!!",
+            "context": [],
+            "expected": "Call:<span class=\"cite\">text</span>\n"
+        },
+        {
+            "id": "file-link",
+            "source": "file:pic.png",
+            "context": [],
+            "expected": "<!--link:begin-->file:pic.png ==<!--link:end-->\n"
+        },
+        {
+            "id": "raw-html-escaped",
+            "source": "<b>raw</b>",
+            "context": [],
+            "expected": "&lt;b&gt;raw&lt;/b&gt;\n"
+        },
+        {
+            "id": "raw-html-fence-escaped",
+            "source": "<#<b>raw</b>#>",
+            "context": [],
+            "expected": "&lt;#&lt;b&gt;raw&lt;/b&gt;#&gt;\n"
+        },
+        {
+            "id": "script-tag-escaped",
+            "source": "<script>alert(1)</script>",
+            "context": [],
+            "expected": "&lt;script&gt;alert(1)&lt;/script&gt;\n"
+        },
+        {
+            "id": "markup-characters-escaped",
+            "source": "a < b > c",
+            "context": [],
+            "expected": "a &lt; b &gt; c\n"
+        },
+        {
+            "id": "raw-html-allowed",
+            "source": "<#<b>raw</b>#>",
+            "context": {
+                "allow_rawhtml": true
+            },
+            "expected": "<!--notypo--><b>raw</b><!--/notypo-->\n"
+        },
+        {
+            "id": "heading-level-1",
+            "source": "== Header ==",
+            "context": [],
+            "expected": "<h1 id=\"h42-1\" class=\"heading\"> Header <a class=\"self-link\" href=\"#h42-1\"></a></h1>\n"
+        },
+        {
+            "id": "heading-level-3",
+            "source": "==== Deep ====",
+            "context": [],
+            "expected": "<h3 id=\"h42-1\" class=\"heading\"> Deep <a class=\"self-link\" href=\"#h42-1\"></a></h3>\n"
+        },
+        {
+            "id": "heading-level-6",
+            "source": "======= Deepest =======",
+            "context": [],
+            "expected": "<h6 id=\"h42-1\" class=\"heading\"> Deepest <a class=\"self-link\" href=\"#h42-1\"></a></h6>\n"
+        },
+        {
+            "id": "heading-anchor-numbered",
+            "source": "== One ==\n\n== Two ==",
+            "context": [],
+            "expected": "<h1 id=\"h42-1\" class=\"heading\"> One <a class=\"self-link\" href=\"#h42-1\"></a></h1>\n<h1 id=\"h42-2\" class=\"heading\"> Two <a class=\"self-link\" href=\"#h42-2\"></a></h1>\n"
+        },
+        {
+            "id": "heading-formatted-text",
+            "source": "== **bold** ==",
+            "context": [],
+            "expected": "<h1 id=\"h42-1\" class=\"heading\"> <strong>bold</strong> <a class=\"self-link\" href=\"#h42-1\"></a></h1>\n"
+        },
+        {
+            "id": "separator",
+            "source": "----",
+            "context": [],
+            "expected": "<hr>\n\n"
+        },
+        {
+            "id": "quoted-line",
+            "source": "\n> quoted",
+            "context": [],
+            "expected": "<div class=\"email1 email-odd\">&gt; quoted</div>\n"
+        },
+        {
+            "id": "colored-text",
+            "source": "!!(blue)blue text!!",
+            "context": [],
+            "expected": "<span class=\"cl-blue\">blue text</span>\n"
+        },
+        {
+            "id": "x11-color-rejected",
+            "source": "!!(aliceblue)blue text!!",
+            "context": [],
+            "expected": "<span class=\"cite\">(aliceblue)blue text</span>\n"
+        },
+        {
+            "id": "x11-color-allowed",
+            "source": "!!(aliceblue)blue text!!",
+            "context": {
+                "allow_x11colors": true
+            },
+            "expected": "<span class=\"cl-aliceblue\">blue text</span>\n"
+        },
+        {
+            "id": "wikilinks-disabled",
+            "source": "WikiLink",
+            "context": {
+                "disable_wikilinks": true
+            },
+            "expected": "WikiLink\n"
+        },
+        {
+            "id": "bracket-links-disabled",
+            "source": "[[WikiLink]]",
+            "context": {
+                "disable_bracketslinks": true
+            },
+            "expected": "[[<!--link:begin-->WikiLink ==<!--link:end-->]]\n"
+        },
+        {
+            "id": "legacy-inline-code",
+            "source": "##code##",
+            "context": {
+                "legacy_inline_code": true
+            },
+            "expected": "<code>code</code>\n"
+        },
+        {
+            "id": "colon-plain-page",
+            "source": "wikipedia:Wiki",
+            "context": [],
+            "expected": "<!--link:begin-->wikipedia:Wiki ==wikipedia:Wiki<!--link:end-->\n"
+        },
+        {
+            "id": "colon-fragment",
+            "source": "wikipedia:Main_Page#Section",
+            "context": [],
+            "expected": "<!--link:begin-->wikipedia:Main_Page#Section ==wikipedia:Main_Page#Section<!--link:end-->\n"
+        },
+        {
+            "id": "colon-text-fragment",
+            "source": "wikipedia:Foo#:~:text=hello%20world",
+            "context": [],
+            "expected": "<!--link:begin-->wikipedia:Foo#:~:text=hello%20world ==wikipedia:Foo<!--link:end-->\n"
+        },
+        {
+            "id": "colon-query",
+            "source": "Google:search?q=hello+world",
+            "context": [],
+            "expected": "<!--link:begin-->Google:search?q=hello+world ==Google:search?q=hello+world<!--link:end-->\n"
+        },
+        {
+            "id": "colon-identifier",
+            "source": "Worldcat:isbn:0123456789",
+            "context": [],
+            "expected": "<!--link:begin-->Worldcat:isbn:0123456789 ==Worldcat:isbn:0123456789<!--link:end-->\n"
+        },
+        {
+            "id": "colon-parenthesis",
+            "source": "wikipedia:Foo_(bar)",
+            "context": [],
+            "expected": "<!--link:begin-->wikipedia:Foo_(bar) ==wikipedia:Foo_(bar)<!--link:end-->\n"
+        },
+        {
+            "id": "colon-telephone",
+            "source": "tel:+123456",
+            "context": [],
+            "expected": "<!--link:begin-->tel:+123456 ==tel:+123456<!--link:end-->\n"
+        },
+        {
+            "id": "colon-position",
+            "source": "geo:52.52,13.40",
+            "context": [],
+            "expected": "<!--link:begin-->geo:52.52,13.40 ==geo:52.52,13.40<!--link:end-->\n"
+        },
+        {
+            "id": "quote-single",
+            "source": "<[outer]>",
+            "context": [],
+            "expected": "<blockquote>outer</blockquote>\n"
+        },
+        {
+            "id": "quote-boundary-breaks",
+            "source": "<[\nouter\n]>",
+            "context": [],
+            "expected": "<blockquote>outer</blockquote>\n"
+        },
+        {
+            "id": "quote-empty",
+            "source": "<[]>",
+            "context": [],
+            "expected": "<blockquote></blockquote>\n"
+        },
+        {
+            "id": "quote-unclosed",
+            "source": "<[outer",
+            "context": [],
+            "expected": "&lt;[outer\n"
+        },
+        {
+            "id": "quote-extra-closing",
+            "source": "outer]>",
+            "context": [],
+            "expected": "outer]&gt;\n"
+        },
+        {
+            "id": "quote-nested-two",
+            "source": "<[outer <[inner]> outer]>",
+            "context": [],
+            "expected": "<blockquote>outer <blockquote>inner</blockquote> outer</blockquote>\n"
+        },
+        {
+            "id": "quote-nested-three",
+            "source": "<[one <[two <[three]> two]> one]>",
+            "context": [],
+            "expected": "<blockquote>one <blockquote>two <blockquote>three</blockquote> two</blockquote> one</blockquote>\n"
+        },
+        {
+            "id": "quote-adjacent-nested",
+            "source": "<[outer <[first]> middle <[second]> outer]>",
+            "context": [],
+            "expected": "<blockquote>outer <blockquote>first</blockquote> middle <blockquote>second</blockquote> outer</blockquote>\n"
+        },
+        {
+            "id": "quote-inline-code-atomic",
+            "source": "<[outer <[##<[literal]>##]> outer]>",
+            "context": [],
+            "expected": "<blockquote>outer <blockquote><code><!--notypo-->&lt;[literal]&gt;<!--/notypo--></code></blockquote> outer</blockquote>\n"
+        }
+    ]
+}

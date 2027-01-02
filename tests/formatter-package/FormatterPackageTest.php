@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -374,5 +375,65 @@ final class FormatterPackageTest extends TestCase
 
 		self::assertStringContainsString('<p id="p' . $page_id . '-1" class="auto">text</p>', $output);
 		self::assertContains('current_time', $host->calls);
+	}
+
+	public static function corpus_cases(): iterable
+	{
+		foreach (self::corpus()['cases'] as $case)
+		{
+			yield $case['id'] => [$case['id']];
+		}
+	}
+
+	/**
+	 * The shared formatter corpus runs through the parser with a fake host.
+	 *
+	 * The expected outputs were produced by the engine-backed parser path, so
+	 * this gate also proves the fake host reproduces the wiki rendering for
+	 * the whole matrix without loading the wiki.
+	 */
+	#[DataProvider('corpus_cases')]
+	public function test_corpus_formats_without_wacko(string $id): void
+	{
+		$case			= self::corpus_case($id);
+		$args			= array_merge(['page_id' => 42, 'method' => 'show'], $case['context']);
+		$formatter	= new WackoFormatter(
+			new FormatterPackageTestHost(),
+			new FormatterContext(...$args)
+		);
+
+		self::assertSame($case['expected'], $formatter->format($case['source']), $id);
+		self::assertFalse(class_exists('Wacko', false));
+	}
+
+	/**
+	 * The shared formatter corpus.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function corpus(): array
+	{
+		return json_decode(
+			(string) file_get_contents(dirname(__DIR__, 2) . '/tests/unit/fixtures/wacko-formatter-corpus.json'),
+			true,
+			512,
+			JSON_THROW_ON_ERROR
+		);
+	}
+
+	/**
+	 * @return array<string, mixed>
+	 */
+	private static function corpus_case(string $id): array
+	{
+		foreach (self::corpus()['cases'] as $case)
+		{
+			if ($case['id'] === $id)
+			{
+				return $case;
+			}
+		}
+
+		throw new RuntimeException('Unknown corpus case: ' . $id);
 	}
 }
