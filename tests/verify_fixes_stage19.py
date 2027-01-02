@@ -25,8 +25,8 @@ FIXES = [
 	},
 	{
 		'name': 'unbalanced quote delimiters stay literal',
-		'file': 'src/formatter/wacko.php',
-		'fixed': '$wtext\t= $parser->prepare_blockquotes($wtext);\n',
+		'file': 'src/formatter/class/wackoformatter.php',
+		'fixed': '$wtext\t= $this->prepare_blockquotes($wtext);\n',
 		'broken': '',
 		'test': 'FormatterBlockquoteTest::test_an_unclosed_quote_is_literal_text',
 	},
@@ -39,38 +39,38 @@ FIXES = [
 	},
 	{
 		'name': 'generated quote markers and boundary breaks are normalized',
-		'file': 'src/formatter/wacko.php',
-		'fixed': '$wtext\t= $parser->normalize_blockquotes($wtext);\n',
+		'file': 'src/formatter/class/wackoformatter.php',
+		'fixed': '$wtext\t= $this->normalize_blockquotes($wtext);\n',
 		'broken': '',
 		'test': 'FormatterBlockquoteTest::test_single_quote_keeps_its_current_output',
 	},
 	{
 		'name': 'normalization runs before protected regions are reinserted',
-		'file': 'src/formatter/wacko.php',
-		'fixed': '''$wtext\t= $parser->normalize_blockquotes($wtext);
-$wtexts\t= explode(WackoFormatter::ESCAPED_REGION_MARK, $wtext);
-$text\t= '';
+		'file': 'src/formatter/class/wackoformatter.php',
+		'fixed': '''\t\t$wtext\t= $this->normalize_blockquotes($wtext);
+\t\t$wtexts\t= explode(self::ESCAPED_REGION_MARK, $wtext);
+\t\t$text\t= '';
 
-for ($i = 0; $i < count($wtexts); $i++)
-{
-\t$text = $text .
-\t\t\t$wtexts[$i] .
-\t\t\t($texts[2 * $i + 1]\t\t?? '');
-}
+\t\tfor ($i = 0; $i < count($wtexts); $i++)
+\t\t{
+\t\t\t$text = $text .
+\t\t\t\t\t$wtexts[$i] .
+\t\t\t\t\t($texts[2 * $i + 1]\t\t?? '');
+\t\t}
 
-$text\t= str_replace("\\u{2592}" . "<br>\\n", '', $text);''',
-		'broken': '''$wtexts\t= explode(WackoFormatter::ESCAPED_REGION_MARK, $wtext);
-$text\t= '';
+\t\t$text\t= str_replace("\\u{2592}" . "<br>\\n", '', $text);''',
+		'broken': '''\t\t$wtexts\t= explode(self::ESCAPED_REGION_MARK, $wtext);
+\t\t$text\t= '';
 
-for ($i = 0; $i < count($wtexts); $i++)
-{
-\t$text = $text .
-\t\t\t$wtexts[$i] .
-\t\t\t($texts[2 * $i + 1]\t\t?? '');
-}
+\t\tfor ($i = 0; $i < count($wtexts); $i++)
+\t\t{
+\t\t\t$text = $text .
+\t\t\t\t\t$wtexts[$i] .
+\t\t\t\t\t($texts[2 * $i + 1]\t\t?? '');
+\t\t}
 
-$text\t= $parser->normalize_blockquotes($text);
-$text\t= str_replace("\\u{2592}" . "<br>\\n", '', $text);''',
+\t\t$text\t= $this->normalize_blockquotes($text);
+\t\t$text\t= str_replace("\\u{2592}" . "<br>\\n", '', $text);''',
 		'test': 'FormatterBlockquoteTest::test_normalization_does_not_touch_raw_html',
 	},
 ]

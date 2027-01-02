@@ -10,9 +10,21 @@
 class WackoFormatter
 {
 	/**
-	 * The engine of the wiki.
+	 * The host of the formatter.
 	 */
-	public Wacko $object;
+	private FormatterHost $host;
+
+	/**
+	 * The explicit configuration and render context.
+	 */
+	private FormatterContext $context;
+
+	/**
+	 * The syntax patterns of the host.
+	 *
+	 * @var array<string, string>
+	 */
+	private array $patterns;
 
 	/**
 	 * The id of the page that is rendered (or the hash of a page that does
@@ -140,18 +152,21 @@ class WackoFormatter
 	/**
 	 * The constructor of the formatter.
 	 *
-	 * @param Wacko	$object	The engine of the wiki.
+	 * @param FormatterHost		$host		The host of the formatter.
+	 * @param FormatterContext	$context	The configuration and render context.
 	 */
-	function __construct(Wacko &$object)
+	function __construct(FormatterHost $host, FormatterContext $context)
 	{
-		$this->object = &$object;
+		$this->host		= $host;
+		$this->context	= $context;
+		$this->patterns	= $host->patterns();
 
 		// interwiki link: "prefix:target"
 		// the target may contain a percent encoded text fragment ("#:~:text=hello%20world"),
 		// therefore the percent sign has to be allowed as well; the target contains no
 		// exclamation mark - "!!" is the delimiter of a cite and a literal exclamation
 		// mark in a target is written "%21"
-		$this->INTERWIKI_PATTERN = '[[:alnum:]]+:[' . $object::PATTERN['ALPHANUM_P'] . '\.][' . $object::PATTERN['ALPHANUM_P'] . '\.\~\$\&\'\(\)\*\+\,\;\=\:\@\?\#\%]';
+		$this->INTERWIKI_PATTERN = '[[:alnum:]]+:[' . $this->patterns['ALPHANUM_P'] . '\.][' . $this->patterns['ALPHANUM_P'] . '\.\~\$\&\'\(\)\*\+\,\;\=\:\@\?\#\%]';
 
 		$this->LONG_REGEX =
 			'/(' .
@@ -162,7 +177,7 @@ class WackoFormatter
 			// definition  (?...?)
 			"\(\?(\S+?)([ \t]+([^\n]+?))?\?\)|" .
 			// bracket links [[tag description]] or ((tag description))
-			($this->object->db->disable_bracketslinks
+			($this->context->disable_bracketslinks
 				? ''
 				: "\[\[(\S+?)([ \t]+([^\n]+?))?\]\]|" .
 				  "\(\((\S+?)([ \t]+([^\n]+?))?\)\)|") .
@@ -174,18 +189,18 @@ class WackoFormatter
 			"\+\+\S\+\+|" .
 			"\+\+(\S[^\n]*?\S)\+\+|" .
 			// link ...://... or [mailto|xmpp]:...@...
-			"\b[[:alpha:]]+:\/\/" . $object::PATTERN['URI'] . "+|(mailto|xmpp)\:[[:alnum:]\-\_\.]+\@[[:alnum:]\-\_\.]+|" .
+			"\b[[:alpha:]]+:\/\/" . $this->patterns['URI'] . "+|(mailto|xmpp)\:[[:alnum:]\-\_\.]+\@[[:alnum:]\-\_\.]+|" .
 			// geo: | tel:
-			"(geo|tel)\:[" . $object::PATTERN['ALPHANUM_P'] . "\.\~\!\$\&\'\(\)\*\+\,\;\=\:\@\?\#]+|" .
+			"(geo|tel)\:[" . $this->patterns['ALPHANUM_P'] . "\.\~\!\$\&\'\(\)\*\+\,\;\=\:\@\?\#]+|" .
 			// highlighting  ??...??
 			"\?\?\S\?\?|" .
 			"\?\?(\S.*?\S)\?\?|" .
 			// \\\\...
-			"\\\\\\\\[" . $object::PATTERN['ALPHANUM_P'] . "\-\_\\\!\.]+|" .
+			"\\\\\\\\[" . $this->patterns['ALPHANUM_P'] . "\-\_\\\!\.]+|" .
 			// bold text **...**
 			"\*\*[^\n]*?\*\*|" .
 			// code ##...##
-			($this->object->db->legacy_inline_code
+			($this->context->legacy_inline_code
 				? "\#\#[^\n]*?\#\#|"
 				: '') .
 			// note !!...!!
@@ -231,22 +246,22 @@ class WackoFormatter
 			// list including multilevel
 			"\n(\t+|([ ]{2})+)(-|\*|([a-zA-Z]{1,3}|[ivIV]+|(\d{1,3}))[\.\)](\#\d{1,3})?)?|" .
 			// media links
-			"file:((\.\.|!)?\/)?[\p{L}\p{Nd}][\p{L}\p{Nd}\/\-\_\.]+\.(" . $object::PATTERN['AUDIO'] . '|' . $object::PATTERN['BITMAP'] . '|' . $object::PATTERN['DRAWING'] . '|' . $object::PATTERN['VIDEO'] . ")(\?[[:alnum:]\&]+)?|" .
+			"file:((\.\.|!)?\/)?[\p{L}\p{Nd}][\p{L}\p{Nd}\/\-\_\.]+\.(" . $this->patterns['AUDIO'] . '|' . $this->patterns['BITMAP'] . '|' . $this->patterns['DRAWING'] . '|' . $this->patterns['VIDEO'] . ")(\?[[:alnum:]\&]+)?|" .
 			// interwiki links
 			"\b" . $this->INTERWIKI_PATTERN . "+|" .
 			// disabled WikiNames
 			"~([^ \t\n]+)|" .
 			// wiki links (beside actions)
-			($this->object->db->disable_wikilinks
+			($this->context->disable_wikilinks
 				? ''
-				: "(~?)(?<=[^\." . $object::PATTERN['ALPHANUM_P'] . "]|^)(((\.\.|!)?\/)?" . $object::PATTERN['UPPER'] . $object::PATTERN['LOWER'] . "+" . $object::PATTERN['UPPERNUM'] . $object::PATTERN['ALPHANUM'] . "*)\b|") .
+				: "(~?)(?<=[^\." . $this->patterns['ALPHANUM_P'] . "]|^)(((\.\.|!)?\/)?" . $this->patterns['UPPER'] . $this->patterns['LOWER'] . "+" . $this->patterns['UPPERNUM'] . $this->patterns['ALPHANUM'] . "*)\b|") .
 			"\n)/usm";
 
 		$this->PRE_REGEX =
 			"/(" .
 			// raw HTML <#...#> — MUST be before ""..."" so empty
 			// attributes like class="" are not taken as escaped quotes
-			($this->object->db->allow_rawhtml
+			($this->context->allow_rawhtml
 				? '\<#.*?\#>|'
 				: '') .
 			// inline code ##...##
@@ -254,14 +269,14 @@ class WackoFormatter
 			// the opening run has a length of N (N >= 2), the closing run must
 			// be a maximal run of exactly N characters. Runs with fewer '#' are
 			// content, therefore a literal '##' is written '### ## ###'.
-			($this->object->db->legacy_inline_code
+			($this->context->legacy_inline_code
 				? ''
 				: '(?<!#)(?<code_delim>\#{2,})(?!#)[^\n]*?(?<!#)(?P=code_delim)(?!#)|') .
 			// formatter  %%...%% and ``...``
 			// The delimiter is a maximal run of the delimiter character, the
 			// closing run must have the same length. A run of a different
 			// length is content ("%%% ... %% ... %%%" shows the inner "%%").
-			($this->object->db->disable_formatters
+			($this->context->disable_formatters
 				? ''
 				: '(?<!`)(?<bt_fence>`{2,})(?!`).*?(?<!`)(?P=bt_fence)(?!`)|' .
 				  '(?<!%)(?<pct_fence>%{2,})(?!%).*?(?<!%)(?P=pct_fence)(?!%)|') .
@@ -282,6 +297,97 @@ class WackoFormatter
 			// escaped text
 			"<!--escaped-->.*?<!--escaped-->" .
 			")/usm";
+	}
+
+	/**
+	 * Format a text with the multi-pass pipeline of the wiki.
+	 *
+	 * The parser state lives on this object, the host supplies links,
+	 * highlighting, safe HTML, section counters and the footnote label.
+	 */
+	public function format(string $text): string
+	{
+		$text	= str_replace("\r", '', $text);
+		$text	= "\u{2592}\n" . $text . "\n";
+
+		$text	= preg_replace_callback($this->PRE_REGEX, [&$this, 'wacko_preprocess'], $text) ?? $text;
+
+		// The escaped regions leave the text and a single mark stands in for them:
+		// the parser runs on the text without the regions and the regions are put
+		// back at the place of their mark afterwards (the rejoin below). The mark
+		// is WackoFormatter::ESCAPED_REGION_MARK, a single Private Use Area code
+		// point that no branch of the regex of the parser matches, therefore no
+		// parse can split the mark and displace a region.
+		$texts	= explode('<!--escaped-->', $text);
+		$wtext	= $texts[0];
+
+		for ($i = 2; $i < count($texts); $i = $i + 2)
+		{
+			$wtext = $wtext . self::ESCAPED_REGION_MARK . $texts[$i];
+		}
+
+		$wtext	= preg_replace_callback($this->MIDDLE_REGEX, [&$this, 'wacko_middleprocess'], $wtext) ?? $wtext;
+		$wtext	= $this->prepare_blockquotes($wtext);
+		$wtext	= preg_replace_callback($this->LONG_REGEX,   [&$this, 'wacko_callback'],      $wtext) ?? $wtext;
+		$wtext	= $this->normalize_blockquotes($wtext);
+		$wtexts	= explode(self::ESCAPED_REGION_MARK, $wtext);
+		$text	= '';
+
+		for ($i = 0; $i < count($wtexts); $i++)
+		{
+			$text = $text .
+					$wtexts[$i] .
+					($texts[2 * $i + 1]		?? '');
+		}
+
+		$text	= str_replace("\u{2592}" . "<br>\n", '', $text);
+		$text	= str_replace("\u{2592}", '', $text);
+
+		// we're cutting the last <br>
+		$text	= preg_replace('/<br>$/u', '', $text) ?? $text;
+
+		// close all open tables
+		$opens	= preg_match_all('/<table/u', $text, $matches);
+		$closes	= preg_match_all('/<\/table/u', $text, $matches);
+
+		if (1 * $closes < 1 * $opens)
+		{
+			$text .= str_repeat('</table>', (1 * $opens - 1 * $closes));
+		}
+
+		// format footnote content
+		if (!empty($this->auto_fn['content']))
+		{
+			$footnotes = '';
+
+			foreach ($this->auto_fn['content'] as $fn_no => $fn)
+			{
+				// the content is wiki markup and is parsed again, it must therefore not be
+				// escaped here - the escaping is done by the parser (wacko_callback)
+				$footnote	 =	preg_replace_callback($this->LONG_REGEX, [&$this, 'wacko_callback'], $fn) ?? '';
+
+				// the number is used as attribute value and as text (it is restricted to
+				// "[\p{L}\d*†‡§‖¶]", the escaping is only a safety net)
+				$fn_no		=	Ut::html((string) $fn_no);
+
+				$footnotes	.=	'<dt>[<a title="footnote ' . $fn_no . ' ref" href="#footnote-' . $fn_no . '-ref">' . $fn_no . "</a>]</dt>\n" .
+									'<dd id="footnote-' . $fn_no . '">' . $footnote . "</dd>\n";
+			}
+
+			// write the footnotes
+			$text .=	'<br><br>' .
+						'<div class="layout-box" id="footnotes">
+						<p><span>' . $this->host->translate('Footnotes') . "</span></p>\n" .
+						"<dl>\n" .
+							$footnotes.
+						"</dl>\n" .
+					'</div>' .
+					'<br>';
+
+			$this->auto_fn['content'] = null;
+		}
+
+		return $text;
 	}
 
 	/**
@@ -347,7 +453,6 @@ class WackoFormatter
 		$formatter	= '';
 		$output		= '';
 		$thing		= (string) ($things[1] ?? '');
-		$wacko		= &$this->object;
 		$callback	= [&$this, 'wacko_preprocess'];
 
 		// escaped ~...
@@ -368,15 +473,15 @@ class WackoFormatter
 		// Matched in PRE_REGEX before ""..."" so class="" stays intact.
 		// Returned as <!--escaped--> so LONG_REGEX never sees the payload
 		// (no strikethrough on --notypo--, no wiki parse of inner **).
-		else if ($this->object->db->allow_rawhtml
+		else if ($this->context->allow_rawhtml
 			&& preg_match('/^<#(.*?)#>$/us', $thing, $matches))
 		{
 			$html = $matches[1];
 			$type = $this->classify_raw_html($html);
 
-			if (empty($this->object->db->disable_safehtml))
+			if (!$this->context->disable_safehtml)
 			{
-				$html = $this->object->format($html, 'safehtml');
+				$html = $this->host->format($html, 'safehtml');
 			}
 
 			if ($type === 'block')
@@ -399,7 +504,7 @@ class WackoFormatter
 				'<!--/notypo--><!--escaped-->';
 		}
 		// inline code ##...##
-		else if (!$this->object->db->legacy_inline_code
+		else if (!$this->context->legacy_inline_code
 			&& preg_match('/^(?<!#)(?<code_delim>\#{2,})(?!#)(?<code_content>[^\n]*?)(?<!#)(?P=code_delim)(?!#)$/us', $thing, $matches))
 		{
 			$content = $matches['code_content'];
@@ -483,7 +588,7 @@ class WackoFormatter
 			$code = ltrim($code, "\n\r\0");
 			$code = rtrim($code);
 
-			$result = $wacko->_format($code, 'highlight/' . $formatter, $params);
+			$result = $this->host->format($code, 'highlight/' . $formatter, $params);
 
 			// add wrapper
 			$wrapper_name = Ut::text($params['wrapper'] ?? '');
@@ -492,7 +597,7 @@ class WackoFormatter
 			{
 				$wrapper			= 'wrapper_' . $wrapper_name;
 				$params['wrapper']	= ''; // no recursion
-				$result				= $wacko->_format(trim($result), 'highlight/' . $wrapper, $params);
+				$result				= $this->host->format(trim($result), 'highlight/' . $wrapper, $params);
 			}
 
 			$output .= $result;
@@ -526,7 +631,6 @@ class WackoFormatter
 	function wacko_middleprocess(array $things): string
 	{
 		$thing		= (string) ($things[1] ?? '');
-		$wacko		= &$this->object;
 		$callback	= [&$this, 'wacko_callback'];
 
 		if (!empty($thing[0]) && $thing[0] == '~')
@@ -556,28 +660,18 @@ class WackoFormatter
 		$result		= '';
 		$li			= '';
 		$thing		= (string) ($things[1] ?? '');
-		$wacko		= & $this->object;
 		$callback	= [&$this, 'wacko_callback'];
 
 		// Resolve page_id for header anchors with explicit priority:
 		// 1. formatter_page_id: explicit override for compilation context
 		//    (comments being rendered outside the active page context, bulk resync)
 		// 2. page['page_id']: the currently active page (normal rendering)
-		if (isset($wacko->formatter_page_id))
+		if ($this->context->page_id !== null)
 		{
-			$this->page_id = $wacko->formatter_page_id;
-		}
-		else if (isset($wacko->page['page_id']))
-		{
-			$page_id = $wacko->page['page_id'];
-
-			if (is_int($page_id) || (is_string($page_id) && ctype_digit($page_id)))
-			{
-				$this->page_id = $page_id;
-			}
+			$this->page_id = $this->context->page_id;
 		}
 
-		if (!$this->page_id || $wacko->new_comment)
+		if (!$this->page_id || $this->context->new_comment)
 		{
 			// for new page or comment with not yet created db record
 			// temporary random hashid for paragrafica (toc, p)
@@ -701,7 +795,7 @@ class WackoFormatter
 			return '<span class="underline">' . preg_replace_callback($this->LONG_REGEX, $callback, $matches[1]) . '</span>';
 		}
 		// code
-		else if ($this->object->db->legacy_inline_code
+		else if ($this->context->legacy_inline_code
 			&& preg_match('/^\#\#(.*?)\#\#$/u', $thing, $matches))
 		{
 			// DEPRECATED - remove together with the compatibility flag:
@@ -719,7 +813,7 @@ class WackoFormatter
 			$this->br = true;
 
 			if (isset($matches[3])
-				&& $color = in_array($matches[3], ($wacko->db->allow_x11colors ? $this->x11_colors : $this->colors)) ? $matches[3] : '')
+				&& $color = in_array($matches[3], ($this->context->allow_x11colors ? $this->x11_colors : $this->colors)) ? $matches[3] : '')
 			{
 				return '<span class="cl-' . $color . '">' . preg_replace_callback($this->LONG_REGEX, $callback, $matches[4] ?? '') . '</span>';
 			}
@@ -732,7 +826,7 @@ class WackoFormatter
 			$this->br = true;
 
 			if (isset($matches[3])
-				&& $color = in_array($matches[3], ($wacko->db->allow_x11colors ? $this->x11_colors : $this->colors)) ? $matches[3] : '')
+				&& $color = in_array($matches[3], ($this->context->allow_x11colors ? $this->x11_colors : $this->colors)) ? $matches[3] : '')
 			{
 				return '<mark class="mark-' . $color . '">' . preg_replace_callback($this->LONG_REGEX, $callback, $matches[4] ?? '') . '</mark>';
 			}
@@ -740,7 +834,7 @@ class WackoFormatter
 			return '<mark>' . preg_replace_callback($this->LONG_REGEX, $callback, $matches[1]) . '</mark>';
 		}
 		// urls
-		else if (  preg_match('/^([[:alpha:]]+:\/\/' . $wacko::PATTERN['URI'] . '+?)([^[:alnum:]^\/\(\)\-\_\=]?)$/u', $thing, $matches)
+		else if (  preg_match('/^([[:alpha:]]+:\/\/' . $this->patterns['URI'] . '+?)([^[:alnum:]^\/\(\)\-\_\=]?)$/u', $thing, $matches)
 				|| preg_match('/^(mailto\:[[:alnum:]\-\_\.]+\@[[:alnum:]\-\.\_]+?|xmpp\:[[:alnum:]\-\_\.]+\@[[:alnum:]\-\.\_]+?)([^[:alnum:]^\/\-\_\=]?)$/u', $thing, $matches))
 		{
 			// trailing punctuation ("http://example.com...", "http://example.com).'") belongs
@@ -756,7 +850,7 @@ class WackoFormatter
 
 			$url = mb_strtolower($link);
 
-			if (preg_match('/^(https?|ftps?):\/\/([^\\s\"<>]+)\.((' . $wacko::PATTERN['AUDIO'] . ')|(' . $wacko::PATTERN['BITMAP'] . '|' . $wacko::PATTERN['DRAWING'] . ')|(' . $wacko::PATTERN['VIDEO'] . '))$/u', $url, $media))
+			if (preg_match('/^(https?|ftps?):\/\/([^\\s\"<>]+)\.((' . $this->patterns['AUDIO'] . ')|(' . $this->patterns['BITMAP'] . '|' . $this->patterns['DRAWING'] . ')|(' . $this->patterns['VIDEO'] . '))$/u', $url, $media))
 			{
 				// audio
 				if ($media[4])
@@ -781,21 +875,21 @@ class WackoFormatter
 
 				// the label is escaped here, because link() is called with $safe = true
 				// by PostWacko and does not escape it
-				return $wacko->pre_link($link, Ut::html($short)) . $punctuation;
+				return $this->host->pre_link($link, Ut::html($short)) . $punctuation;
 			}
 			else
 			{
-				return $wacko->pre_link($link, Ut::html($link)) . $punctuation;
+				return $this->host->pre_link($link, Ut::html($link)) . $punctuation;
 			}
 		}
-		else if (preg_match('/^((geo|tel)\:[' . $wacko::PATTERN['URI'] . '+?)([^[:alnum:]^\/\(\)\-\_\=]?)$/us', $thing, $matches))
+		else if (preg_match('/^((geo|tel)\:[' . $this->patterns['URI'] . '+?)([^[:alnum:]^\/\(\)\-\_\=]?)$/us', $thing, $matches))
 		{
 			[$link, $punctuation] = $this->split_url_punctuation($thing);
 
-			return $wacko->pre_link($link, Ut::html($link)) . $punctuation;
+			return $this->host->pre_link($link, Ut::html($link)) . $punctuation;
 		}
 		// lan path
-		else if (preg_match('/^\\\\\\\\([' . $wacko::PATTERN['ALPHANUM_P'] . '\\\!\.\-\_]+)$/u', $thing, $matches))
+		else if (preg_match('/^\\\\\\\\([' . $this->patterns['ALPHANUM_P'] . '\\\!\.\-\_]+)$/u', $thing, $matches))
 		{
 			return '<a href="file://///' . str_replace('\\', '/', $matches[1]) . '">\\\\' . $matches[1] . '</a>';
 		}
@@ -833,7 +927,7 @@ class WackoFormatter
 			$matches[1] = $matches['hdr_delim'];
 			$matches[2] = $matches['hdr_text'];
 			
-			return $this->headers($matches, $wacko, $callback);
+			return $this->headers($matches, $callback);
 		}
 		// separators
 		else if (preg_match('/^-{4,}$/u', $thing))
@@ -1001,7 +1095,7 @@ class WackoFormatter
 					#Diag::dbg('GOLD', ' ::forced:: ' . $thing . ' => ' . $url . ' -> ' . $text);
 					// the link text is user input and must not be interpreted as HTML
 					// (the link handler is called with $safe = true and does not escape it)
-					return $result . $wacko->pre_link($url, Ut::html($text));
+					return $result . $this->host->pre_link($url, Ut::html($text));
 				}
 			}
 
@@ -1152,7 +1246,7 @@ class WackoFormatter
 			return $result;
 		}
 		// media file links
-		else if (preg_match('/^file:((\.\.|!)?\/)?[\p{L}\p{Nd}][\p{L}\p{Nd}\/\-\_\.]+\.(' . $wacko::PATTERN['AUDIO'] . '|' . $wacko::PATTERN['BITMAP'] . '|' . $wacko::PATTERN['DRAWING'] . '|' . $wacko::PATTERN['VIDEO'] . ')(\?[[:alnum:]\&]+)?$/us', $thing, $matches))
+		else if (preg_match('/^file:((\.\.|!)?\/)?[\p{L}\p{Nd}][\p{L}\p{Nd}\/\-\_\.]+\.(' . $this->patterns['AUDIO'] . '|' . $this->patterns['BITMAP'] . '|' . $this->patterns['DRAWING'] . '|' . $this->patterns['VIDEO'] . ')(\?[[:alnum:]\&]+)?$/us', $thing, $matches))
 		{
 			$caption = 0;
 
@@ -1162,7 +1256,7 @@ class WackoFormatter
 			}
 
 			#Diag::dbg('GOLD', ' ::fileimg:: ' . $thing . ' => ' . $matches[1] . ' -> ' . $matches[2]);
-			return $wacko->pre_link($thing, '', true, $caption);
+			return $this->host->pre_link($thing, '', true, $caption);
 		}
 		// interwiki links
 		else if (preg_match('/^(' . $this->INTERWIKI_PATTERN . '+?)([^[:alnum:]^\/\(\)\-\_\=]?)$/us', $thing, $matches))
@@ -1180,18 +1274,18 @@ class WackoFormatter
 			}
 
 			// the target is passed unchanged, the link handler builds the URL from it
-			return $wacko->pre_link($link, Ut::html($label)) . $punctuation;
+			return $this->host->pre_link($link, Ut::html($label)) . $punctuation;
 		}
 		// wacko links!
-		else if ((!$wacko->noautolinks)
-			&& (preg_match('/^(((\.\.)|!)?\/?|~)?(' . $wacko::PATTERN['UPPER'] . $wacko::PATTERN['LOWER'] . '+' . $wacko::PATTERN['UPPERNUM'] . $wacko::PATTERN['ALPHANUM'] . '*)$/us', $thing, $matches)))
+		else if ((!$this->context->noautolinks)
+			&& (preg_match('/^(((\.\.)|!)?\/?|~)?(' . $this->patterns['UPPER'] . $this->patterns['LOWER'] . '+' . $this->patterns['UPPERNUM'] . $this->patterns['ALPHANUM'] . '*)$/us', $thing, $matches)))
 		{
 			if ($matches[1] == '~')
 			{
 				return $matches[4];
 			}
 
-			return $wacko->pre_link($thing);
+			return $this->host->pre_link($thing);
 		}
 
 		if (($thing[0] == '~') && ($thing[1] != '~'))
@@ -1548,7 +1642,6 @@ class WackoFormatter
 	 */
 	public function table_attr(string $string, string $tag = 'row'): ?array
 	{
-		$wacko		= & $this->object;
 
 		$attr		= [];
 		$class		= [];
@@ -1601,7 +1694,7 @@ class WackoFormatter
 
 			// [2] bgcolor
 			if (isset($params['bgcolor'])
-				&& in_array($params['bgcolor'], ($wacko->db->allow_x11colors ? $this->x11_colors : $this->colors)))
+				&& in_array($params['bgcolor'], ($this->context->allow_x11colors ? $this->x11_colors : $this->colors)))
 			{
 				$class[] = ' mark-' . $params['bgcolor'];
 			}
@@ -1739,27 +1832,23 @@ class WackoFormatter
 	 * The headers of a page.
 	 *
 	 * @param array<int|string, string>						$matches	The matches of the header.
-	 * @param Wacko											$wacko	The engine of the wiki.
 	 * @param callable(array<int|string, string|null>): string	$callback	The callback of the formatter.
 	 */
-	public function headers(array $matches, Wacko $wacko, callable $callback): string
+	public function headers(array $matches, callable $callback): string
 	{
 		$h_level	= substr_count($matches[1], '=') - 1;
 		$result		= $this->indent_close();
 		$this->br	= false;
-		$wacko->header_count++;
-		$header_id	= 'h' . (string) $this->page_id . '-' . $wacko->header_count;
+		$header_id	= 'h' . (string) $this->page_id . '-' . $this->host->next_header_number();
+		$section_edit = '';
 
-		if ($wacko->db->section_edit
+		if ($this->context->section_edit
 			&& $h_level > 1
-			&& !isset($_POST['preview'])
-			&& (in_array($wacko->method, ['addcomment', 'edit', 'show']) || $wacko->db->ap_mode))
+			&& !$this->context->preview
+			&& (in_array($this->context->method, ['addcomment', 'edit', 'show'], true) || $this->context->ap_mode))
 		{
-			$wacko->section_count++;
-			$section_tag = Ut::text($wacko->section_tag
-							?? (isset($wacko->page['comment_on_id']) && $wacko->page['comment_on_id']
-								? $wacko->page['tag']
-								: ''));
+			$section_count	= $this->host->next_section_number();
+			$section_tag	= Ut::text($this->context->section_tag ?? '');
 
 			// non-static section edit link via action
 			$section_edit =
@@ -1768,7 +1857,7 @@ class WackoFormatter
 					($section_tag
 						? 'page=' . '/' . $section_tag . ' '
 						: '') .
-						'section=' . $wacko->section_count .
+						'section=' . $section_count .
 				'<!--action:end--><!--/notypo-->';
 		}
 
@@ -1777,7 +1866,7 @@ class WackoFormatter
 				preg_replace_callback($this->LONG_REGEX, $callback, $matches[2]) .
 				'<a class="self-link" href="#' . $header_id . '"></a>' .
 
-				($section_edit ?? '') .
+				$section_edit .
 
 			'</h' . $h_level . '>';
 	}
