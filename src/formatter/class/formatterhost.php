@@ -42,4 +42,9 @@ interface FormatterHost
 	 * Take the next number of an editable section of the rendered page.
 	 */
 	public function next_section_number(): int;
+
+	/**
+	 * The current timestamp of the host.
+	 */
+	public function current_time(): int;
 }

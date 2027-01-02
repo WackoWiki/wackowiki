@@ -368,7 +368,7 @@ class WackoFormatter
 
 				// the number is used as attribute value and as text (it is restricted to
 				// "[\p{L}\d*†‡§‖¶]", the escaping is only a safety net)
-				$fn_no		=	Ut::html((string) $fn_no);
+				$fn_no		=	FormatterText::html((string) $fn_no);
 
 				$footnotes	.=	'<dt>[<a title="footnote ' . $fn_no . ' ref" href="#footnote-' . $fn_no . '-ref">' . $fn_no . "</a>]</dt>\n" .
 									'<dd id="footnote-' . $fn_no . '">' . $footnote . "</dd>\n";
@@ -500,7 +500,7 @@ class WackoFormatter
 		{
 			return
 				'<!--escaped--><!--notypo-->' .
-					str_replace("\n", '<br>', Ut::html($matches[1])) .
+					str_replace("\n", '<br>', FormatterText::html($matches[1])) .
 				'<!--/notypo--><!--escaped-->';
 		}
 		// inline code ##...##
@@ -520,7 +520,7 @@ class WackoFormatter
 
 			return
 				'<!--escaped-->' .
-				'<code><!--notypo-->' . Ut::html($content) . '<!--/notypo--></code>' .
+				'<code><!--notypo-->' . FormatterText::html($content) . '<!--/notypo--></code>' .
 				'<!--escaped-->';
 		}
 		// formatter text  %%...%% and ``...``
@@ -591,7 +591,7 @@ class WackoFormatter
 			$result = $this->host->format($code, 'highlight/' . $formatter, $params);
 
 			// add wrapper
-			$wrapper_name = Ut::text($params['wrapper'] ?? '');
+			$wrapper_name = FormatterText::text($params['wrapper'] ?? '');
 
 			if ($wrapper_name !== '' && $wrapper_name != 'none')
 			{
@@ -675,7 +675,7 @@ class WackoFormatter
 		{
 			// for new page or comment with not yet created db record
 			// temporary random hashid for paragrafica (toc, p)
-			$this->page_id = substr((string) hash('crc32', (string) time()), 0, 5);
+			$this->page_id = substr((string) hash('crc32', (string) $this->host->current_time()), 0, 5);
 		}
 
 		// convert HTML thingies
@@ -845,7 +845,7 @@ class WackoFormatter
 			// an URL with an invalid host (e.g. "http://example..com") is no link at all
 			if (!$this->is_valid_url($link))
 			{
-					return Ut::html($thing);
+					return FormatterText::html($thing);
 			}
 
 			$url = mb_strtolower($link);
@@ -855,17 +855,17 @@ class WackoFormatter
 				// audio
 				if ($media[4])
 				{
-					return '<audio src="' . Ut::html($link) . '" controls></audio>' . $punctuation;
+					return '<audio src="' . FormatterText::html($link) . '" controls></audio>' . $punctuation;
 				}
 				// image
 				if ($media[5])
 				{
-					return '<img src="' . Ut::html($link) . '">' . $punctuation;
+					return '<img src="' . FormatterText::html($link) . '">' . $punctuation;
 				}
 				// video
 				if ($media[6])
 				{
-					return '<video src="' . Ut::html($link) . '" controls></video>' . $punctuation;
+					return '<video src="' . FormatterText::html($link) . '" controls></video>' . $punctuation;
 				}
 			}
 			// shorten url name if too long
@@ -875,18 +875,18 @@ class WackoFormatter
 
 				// the label is escaped here, because link() is called with $safe = true
 				// by PostWacko and does not escape it
-				return $this->host->pre_link($link, Ut::html($short)) . $punctuation;
+				return $this->host->pre_link($link, FormatterText::html($short)) . $punctuation;
 			}
 			else
 			{
-				return $this->host->pre_link($link, Ut::html($link)) . $punctuation;
+				return $this->host->pre_link($link, FormatterText::html($link)) . $punctuation;
 			}
 		}
 		else if (preg_match('/^((geo|tel)\:[' . $this->patterns['URI'] . '+?)([^[:alnum:]^\/\(\)\-\_\=]?)$/us', $thing, $matches))
 		{
 			[$link, $punctuation] = $this->split_url_punctuation($thing);
 
-			return $this->host->pre_link($link, Ut::html($link)) . $punctuation;
+			return $this->host->pre_link($link, FormatterText::html($link)) . $punctuation;
 		}
 		// lan path
 		else if (preg_match('/^\\\\\\\\([' . $this->patterns['ALPHANUM_P'] . '\\\!\.\-\_]+)$/u', $thing, $matches))
@@ -898,7 +898,7 @@ class WackoFormatter
 		{
 			return
 				'<div class="email' . strlen($matches[1]) . ' email-' . (strlen($matches[1]) % 2 ? 'odd' : 'even') . '">' .
-					Ut::html($matches[1]) . preg_replace_callback($this->LONG_REGEX, $callback, $matches[2]) .
+					FormatterText::html($matches[1]) . preg_replace_callback($this->LONG_REGEX, $callback, $matches[2]) .
 				'</div>';
 		}
 		// blockquote
@@ -973,7 +973,7 @@ class WackoFormatter
 				$text = preg_replace('/<!--markup:1:[\w]+-->|__|\[\[|\(\(/u', '', $text);
 
 				// the defined term is user input and must not be interpreted as HTML
-				return '<dfn title="' . Ut::html($text) . '">' . Ut::html($def) . '</dfn>';
+				return '<dfn title="' . FormatterText::html($text) . '">' . FormatterText::html($def) . '</dfn>';
 			}
 
 			return '';
@@ -1009,7 +1009,7 @@ class WackoFormatter
 					}
 					else
 					{
-						$aname	= Ut::html(mb_substr($url, 1));
+						$aname	= FormatterText::html(mb_substr($url, 1));
 						$sup	= 0;
 					}
 
@@ -1021,7 +1021,7 @@ class WackoFormatter
 					return
 						($sup ? '<sup>' : '') .
 							// the link text is user input and must not be interpreted as HTML
-							'<a href="#o' . $aname . '" id="' . $aname . '">' . Ut::html($text) . '</a>' .
+							'<a href="#o' . $aname . '" id="' . $aname . '">' . FormatterText::html($text) . '</a>' .
 						($sup ? '</sup>' : '');
 				}
 				// footnote [[#*]], [[#**]], [[#1]], [[#2]]
@@ -1040,7 +1040,7 @@ class WackoFormatter
 					}
 					else
 					{
-						$ahref	= Ut::html($anchor);
+						$ahref	= FormatterText::html($anchor);
 						$sup	= 0;
 					}
 
@@ -1052,7 +1052,7 @@ class WackoFormatter
 					return
 						($sup ? '<sup>' : '') .
 							// the link text is user input and must not be interpreted as HTML
-							'<a href="#' . $ahref . '" id="o' . $ahref . '">' . Ut::html($text) . '</a>' .
+							'<a href="#' . $ahref . '" id="o' . $ahref . '">' . FormatterText::html($text) . '</a>' .
 						($sup ? '</sup>' : '');
 				}
 				// auto-generated footnote [[^ footnote here]]
@@ -1095,7 +1095,7 @@ class WackoFormatter
 					#Diag::dbg('GOLD', ' ::forced:: ' . $thing . ' => ' . $url . ' -> ' . $text);
 					// the link text is user input and must not be interpreted as HTML
 					// (the link handler is called with $safe = true and does not escape it)
-					return $result . $this->host->pre_link($url, Ut::html($text));
+					return $result . $this->host->pre_link($url, FormatterText::html($text));
 				}
 			}
 
@@ -1274,7 +1274,7 @@ class WackoFormatter
 			}
 
 			// the target is passed unchanged, the link handler builds the URL from it
-			return $this->host->pre_link($link, Ut::html($label)) . $punctuation;
+			return $this->host->pre_link($link, FormatterText::html($label)) . $punctuation;
 		}
 		// wacko links!
 		else if ((!$this->context->noautolinks)
@@ -1299,7 +1299,7 @@ class WackoFormatter
 		}
 
 		// if we reach this point, it must have been an accident.
-		return Ut::html($thing);
+		return FormatterText::html($thing);
 	}
 
 	/**
@@ -1818,7 +1818,7 @@ class WackoFormatter
 
 		// the denominator is restricted to "[\p{L}\d*†‡§‖¶]" (see above), escape it
 		// nevertheless for the HTML output
-		$fn	= Ut::html((string) $fn_count);
+		$fn	= FormatterText::html((string) $fn_count);
 
 		return
 			'<sup class="footnote">' .
@@ -1848,7 +1848,7 @@ class WackoFormatter
 			&& (in_array($this->context->method, ['addcomment', 'edit', 'show'], true) || $this->context->ap_mode))
 		{
 			$section_count	= $this->host->next_section_number();
-			$section_tag	= Ut::text($this->context->section_tag ?? '');
+			$section_tag	= FormatterText::text($this->context->section_tag ?? '');
 
 			// non-static section edit link via action
 			$section_edit =

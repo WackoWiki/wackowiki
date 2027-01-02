@@ -10,6 +10,16 @@ https://wackowiki.org/doc/Dev/Projects/Typografica
 
 class Paragrafica
 {
+	/**
+	 * The legacy numeric markers of an included page and a paragraph in the
+	 * table of contents.
+	 *
+	 * The values are the contract shared with the WackoWiki table of contents;
+	 * the package owns them because it must not read the constants of a host.
+	 */
+	public const TOC_INCLUDE	= '99999';
+	public const TOC_PARAGRAPH	= '77777';
+
 	public string $ignore		= '/(<!--notypo-->.*?<!--\/notypo-->|<blockquote\b[^>]*>.*?<\/blockquote>)/usi'; // regex to be ignored
 	// paragpaph is a chicken-feed like this: <t->text, text, just text<-t>
 	/**
@@ -209,7 +219,7 @@ class Paragrafica
 
 		if ($page_id === '')
 		{
-			$page_id = substr(hash('crc32', (string) time()), 0, 5);
+			$page_id = substr(hash('crc32', (string) $this->host->current_time()), 0, 5);
 		}
 
 		// 1. insert terminators appropriately
@@ -408,7 +418,7 @@ class Paragrafica
 				$this->toc[] = [
 					$this->host->unwrap_link(trim($matches[7], '"')),
 					'(include)',
-					(string) IS_INCLUDE
+					self::TOC_INCLUDE
 				];
 			}
 		}
@@ -420,7 +430,7 @@ class Paragrafica
 				$this->toc[] = [
 					$matches[6],
 					'(p)',
-					(string) IS_PARAGRAPH
+					self::TOC_PARAGRAPH
 				];
 			}
 			else

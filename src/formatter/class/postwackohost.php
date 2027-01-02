@@ -29,4 +29,11 @@ interface PostWackoHost
 	 * @param bool					$link_tracking	Whether the links of the action are tracked.
 	 */
 	public function action(string $action, array $params = [], bool $link_tracking = false): string;
+
+	/**
+	 * The actions that are allowed in the diff view.
+	 *
+	 * @return list<string>
+	 */
+	public function diff_actions(): array;
 }

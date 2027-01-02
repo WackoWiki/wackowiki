@@ -68,24 +68,165 @@ FIXES = [
 	},
 	{
 		'name': 'escaped regions are reinserted at their place',
-		'file': 'src/formatter/wacko.php',
-		'fixed': "\t$wtext = $wtext . WackoFormatter::ESCAPED_REGION_MARK . $texts[$i];",
-		'broken': "\t$wtext = $wtext . \"\\u{00FE}\\u{00A6}\" . $texts[$i];",
+		'file': 'src/formatter/class/wackoformatter.php',
+		'fixed': "$wtext = $wtext . self::ESCAPED_REGION_MARK . $texts[$i];",
+		'broken': "$wtext = $wtext . \"\\u{00FE}\\u{00A6}\" . $texts[$i];",
 		'test': 'WackoFormatterTest::test_an_escaped_action_in_a_cite_after_a_colon',
 	},
 	{
 		'name': 'an interwiki target does not contain the cite delimiters',
 		'file': 'src/formatter/class/wackoformatter.php',
-		'fixed': "PATTERN['ALPHANUM_P'] . '\\.][' . $object::PATTERN['ALPHANUM_P'] . '\\.\\~\\$",
-		'broken': "PATTERN['ALPHANUM_P'] . '\\!\\.][' . $object::PATTERN['ALPHANUM_P'] . '\\.\\~\\!\\$",
+		'fixed': "'\\.][' . $this->patterns['ALPHANUM_P'] . '\\.\\~\\$",
+		'broken': "'\\!\\.][' . $this->patterns['ALPHANUM_P'] . '\\.\\~\\!\\$",
 		'test': 'WackoFormatterTest::test_a_cite_after_a_colon_is_not_an_interwiki_link',
+	},
+	{
+		'name': 'the formatter accepts a host instead of the wiki engine',
+		'file': 'src/formatter/class/wackoformatter.php',
+		'fixed': 'function __construct(FormatterHost $host, FormatterContext $context)',
+		'broken': 'function __construct(Wacko $host, FormatterContext $context)',
+		'test': 'FormatterHostBoundaryTest::test_formatter_has_no_engine_type_dependency',
+	},
+	{
+		'name': 'media links reach the host callback with their caption flag',
+		'file': 'src/formatter/class/wackoformatter.php',
+		'fixed': "return $this->host->pre_link($thing, '', true, $caption);",
+		'broken': "return $this->host->pre_link($thing);",
+		'test': 'FormatterHostBoundaryTest::test_host_receives_safe_html_highlight_media_and_footnote_callbacks',
+	},
+	{
+		'name': 'the footnote label is translated by the host',
+		'file': 'src/formatter/class/wackoformatter.php',
+		'fixed': "$this->host->translate('Footnotes')",
+		'broken': "'Footnotes'",
+		'test': 'FormatterHostBoundaryTest::test_host_receives_safe_html_highlight_media_and_footnote_callbacks',
+	},
+	{
+		'name': 'the formatter adapter reads the section edit flag of the engine',
+		'file': 'src/formatter/class/wackoformatterhost.php',
+		'fixed': 'section_edit: (bool) $wacko->db->section_edit,',
+		'broken': 'section_edit: false,',
+		'test': 'FormatterHostBoundaryTest::test_wacko_host_supplies_engine_context_and_counters',
+	},
+	{
+		'name': 'heading counters stay on the host',
+		'file': 'src/formatter/class/wackoformatterhost.php',
+		'fixed': 'return ++$this->wacko->header_count;',
+		'broken': 'return 1;',
+		'test': 'FormatterHostBoundaryTest::test_wacko_host_supplies_engine_context_and_counters',
+	},
+	{
+		'name': 'paragraphs accept a host instead of the wiki engine',
+		'file': 'src/formatter/class/paragrafica.php',
+		'fixed': 'function __construct(ParagraficaHost $host)',
+		'broken': 'function __construct(Wacko $host)',
+		'test': 'FormatterHostBoundaryTest::test_remaining_formatters_have_no_engine_type_dependency',
+	},
+	{
+		'name': 'preformatter accepts a host instead of the wiki engine',
+		'file': 'src/formatter/class/pre_wacko.php',
+		'fixed': 'function __construct(PreFormatterHost $host)',
+		'broken': 'function __construct(Wacko $host)',
+		'test': 'FormatterHostBoundaryTest::test_remaining_formatters_have_no_engine_type_dependency',
+	},
+	{
+		'name': 'post processor accepts a host instead of the wiki engine',
+		'file': 'src/formatter/class/post_wacko.php',
+		'fixed': 'function __construct(PostWackoHost $host, array &$options)',
+		'broken': 'function __construct(Wacko $host, array &$options)',
+		'test': 'FormatterHostBoundaryTest::test_remaining_formatters_have_no_engine_type_dependency',
+	},
+	{
+		'name': 'typography receives the base path as a string',
+		'file': 'src/formatter/class/typografica.php',
+		'fixed': 'function __construct(string $base_path, array &$options)',
+		'broken': 'function __construct(Wacko $base_path, array &$options)',
+		'test': 'FormatterHostBoundaryTest::test_remaining_formatters_have_no_engine_type_dependency',
+	},
+	{
+		'name': 'typography keeps the base path of the wiki',
+		'file': 'src/formatter/class/typografica.php',
+		'fixed': "'<img src=\"' . $base_path . $this->indent1;",
+		'broken': "'<img src=\"' . $this->indent1;",
+		'test': 'FormatterHostBoundaryTest::test_typografica_uses_explicit_base_path_without_engine',
+	},
+	{
+		'name': 'paragraph host keeps the id of the rendered page',
+		'file': 'src/formatter/class/wackoformatterhost.php',
+		'fixed': "return Ut::text(\n\t\t\t$this->wacko->formatter_page_id\n\t\t\t\t?? ($this->wacko->page['page_id'] ?? '')\n\t\t);",
+		'broken': "return '';",
+		'test': 'FormatterHostBoundaryTest::test_wacko_host_supplies_engine_context_and_counters',
+	},
+	{
+		'name': 'preformatter expands the user macro through the host',
+		'file': 'src/formatter/class/pre_wacko.php',
+		'fixed': '$user_name = $this->host->user_name();',
+		'broken': "$user_name = 'nobody';",
+		'test': 'FormatterHostBoundaryTest::test_preformatter_resolves_macros_through_host',
+	},
+	{
+		'name': 'the live typography pass accepts missing formatter options',
+		'file': 'src/formatter/typografica.php',
+		'fixed': '$options ??= [];',
+		'broken': '// The formatter options are not normalized.',
+		'test': 'FormatterHostBoundaryTest::test_typografica_live_pass_accepts_missing_formatter_options',
+	},
+	{
+		'name': 'the paragraph clock comes from the host',
+		'file': 'src/formatter/class/paragrafica.php',
+		'fixed': '$this->host->current_time()',
+		'broken': 'time()',
+		'test': 'FormatterHostBoundaryTest::test_paragrafica_uses_host_clock_for_a_new_page',
+	},
+	{
+		'name': 'the parser clock comes from the host',
+		'file': 'src/formatter/class/wackoformatter.php',
+		'fixed': '$this->host->current_time()',
+		'broken': 'time()',
+		'test': 'FormatterHostBoundaryTest::test_wacko_formatter_uses_host_clock_for_a_new_page',
+	},
+	{
+		'name': 'the preformatter clock comes from the host',
+		'file': 'src/formatter/class/pre_wacko.php',
+		'fixed': '$this->host->current_time()',
+		'broken': 'time()',
+		'test': 'FormatterHostBoundaryTest::test_preformatter_resolves_macros_through_host',
+	},
+	{
+		'name': 'the diff actions come from the host',
+		'file': 'src/formatter/class/post_wacko.php',
+		'fixed': '$this->host->diff_actions()',
+		'broken': "explode(', ', ACTION4DIFF)",
+		'test': 'FormatterHostBoundaryTest::test_post_wacko_reads_diff_actions_from_host',
+	},
+	{
+		'name': 'the parser escapes with the package helper',
+		'file': 'src/formatter/class/wackoformatter.php',
+		'fixed': 'FormatterText::html($content)',
+		'broken': 'Ut::html($content)',
+		'config': 'phpunit-formatter.xml.dist',
+		'test': 'FormatterPackageTest::test_full_pipeline_runs_with_a_fake_host',
+	},
+	{
+		'name': 'the table of contents markers are owned by the package',
+		'file': 'src/formatter/class/paragrafica.php',
+		'fixed': 'self::TOC_INCLUDE',
+		'broken': '(string) IS_INCLUDE',
+		'config': 'phpunit-formatter.xml.dist',
+		'test': 'FormatterPackageTest::test_paragrafica_resolves_included_toc_entries_through_the_host',
 	},
 ]
 
 
-def run_test(test: str) -> tuple:
+def run_test(test: str, config: str = '') -> tuple:
+	command = [str(PHPUNIT)]
+
+	if config:
+		command += ['-c', config]
+
+	command += ['--filter', test]
 	result = subprocess.run(
-		[str(PHPUNIT), '--filter', test], cwd=ROOT,
+		command, cwd=ROOT,
 		stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
 		text=True, errors='replace', timeout=900,
 	)
@@ -104,7 +245,7 @@ def verify(fix: dict) -> bool:
 	path.write_text(original.replace(fix['fixed'], fix['broken'], 1), encoding='utf-8')
 
 	try:
-		code, output = run_test(fix['test'])
+		code, output = run_test(fix['test'], fix.get('config', ''))
 	finally:
 		path.write_text(original, encoding='utf-8')
 

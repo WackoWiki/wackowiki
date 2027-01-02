@@ -13,12 +13,20 @@ if (!defined('ACTION4DIFF'))
 
 require_once dirname(__DIR__, 3) . '/src/formatter/class/post_wacko.php';
 
-final class post_wacko_probe_engine
+final class post_wacko_probe_engine implements PostWackoHost
 {
 	public array $calls = [];
 
-	public function link($tag, $title = '', $text = '', $summary = '', $track = true, $safe = true): string
-	{
+	public function link(
+		string $tag,
+		string $method = '',
+		string $text = '',
+		string $title = '',
+		bool $track = true,
+		bool $safe = false,
+		bool $anchor_link = true,
+		bool $meta_direct = true
+	): string {
 		$this->calls[] = [
 			'kind' => 'link',
 			'tag' => $tag,
@@ -37,7 +45,7 @@ final class post_wacko_probe_engine
 			. '<ignore></ignore></a>';
 	}
 
-	public function action(string $action, array $params = []): string
+	public function action(string $action, array $params = [], bool $link_tracking = false): string
 	{
 		$this->calls[] = [
 			'kind' => 'action',
@@ -54,6 +62,14 @@ final class post_wacko_probe_engine
 			. '<!--notypo-->'
 			. '<!--link:begin-->Nested==No<!--link:end-->'
 			. '<!--/notypo--></span>';
+	}
+
+	/**
+	 * @return list<string>
+	 */
+	public function diff_actions(): array
+	{
+		return explode(', ', ACTION4DIFF);
 	}
 }
 

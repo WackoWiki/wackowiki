@@ -98,12 +98,12 @@ class PreFormatter
 						return sprintf(
 							$this->host->name_date_macro(),
 							'((user:' . $user_name . ' ' . $user_name . '))',
-							$this->host->format_date(time(), $this->host->date_time_pattern())
+							$this->host->format_date($this->host->current_time(), $this->host->date_time_pattern())
 							);
 					}
 					if ($thing === '::+::')
 					{
-						return $this->host->format_date(time(), $this->host->date_time_pattern());
+						return $this->host->format_date($this->host->current_time(), $this->host->date_time_pattern());
 					}
 				}
 				break;

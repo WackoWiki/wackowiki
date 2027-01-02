@@ -17,4 +17,9 @@ interface ParagraficaHost
 	 * Resolve the target of a link against the context of the page.
 	 */
 	public function unwrap_link(string $tag): string;
+
+	/**
+	 * The current timestamp of the host.
+	 */
+	public function current_time(): int;
 }

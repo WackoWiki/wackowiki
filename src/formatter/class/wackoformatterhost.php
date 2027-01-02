@@ -96,6 +96,14 @@ final class WackoFormatterHost implements FormatterHost, ParagraficaHost, PostWa
 	}
 
 	/**
+	 * The current timestamp of the host.
+	 */
+	public function current_time(): int
+	{
+		return time();
+	}
+
+	/**
 	 * The id of the page that the paragraphs are built for.
 	 */
 	public function page_id(): string
@@ -179,5 +187,15 @@ final class WackoFormatterHost implements FormatterHost, ParagraficaHost, PostWa
 	public function action(string $action, array $params = [], bool $link_tracking = false): string
 	{
 		return $this->wacko->action($action, $params, $link_tracking);
+	}
+
+	/**
+	 * The actions that are allowed in the diff view.
+	 *
+	 * @return list<string>
+	 */
+	public function diff_actions(): array
+	{
+		return explode(', ', ACTION4DIFF);
 	}
 }

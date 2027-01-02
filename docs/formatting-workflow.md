@@ -68,8 +68,8 @@ The `PreFormatter` class uses regex patterns to identify and process four types 
 ### Workflow
 
 ```php
-// 1. Instantiate PreFormatter with current context
-$parser = new PreFormatter($this);
+// 1. Instantiate PreFormatter with the formatter host
+$parser = new PreFormatter(new WackoFormatterHost($this));
 
 // 2. Apply regex to find all macro/marker patterns
 $text = preg_replace_callback($parser->PRE_REGEX, [&$parser, 'precallback'], $text);
@@ -247,7 +247,8 @@ Depending on settings:
 ### Workflow
 
 ```php
-$typo = new Typografica($this, $options);
+$options ??= []; // the secondary pass of _format() passes no options
+$typo = new Typografica(Ut::text($this->db->base_path), $options);
 $text = $typo->correct($text);
 ```
 
@@ -347,7 +348,7 @@ After paragraph insertion, `Paragrafica` builds a TOC by:
 ### Workflow
 
 ```php
-$para = new Paragrafica($this);
+$para = new Paragrafica(new WackoFormatterHost($this));
 $result = $para->correct($text);
 $this->set_toc_array($para->toc);  // Store TOC for later
 ```
@@ -416,7 +417,7 @@ The `PostWacko::postcallback()` method handles three types of constructs:
 - Extracts URL and description
 - URL-encodes spaces → `%20`
 - Cleans description (removes formatter markup)
-- Calls `$wacko->link()` to generate proper `<a>` tag
+- Calls `$host->link()` to generate proper `<a>` tag
 - Returns generated link HTML
 
 **Example:**
@@ -431,7 +432,7 @@ The `PostWacko::postcallback()` method handles three types of constructs:
 
 **Processing:**
 - Extracts link target and image source
-- Calls `$wacko->link()` twice:
+- Calls `$host->link()` twice:
   - First on link target to get URL
   - Then on image source to get image tag
 - Wraps image tag in `<a>` pointing to link target
@@ -450,7 +451,7 @@ The `PostWacko::postcallback()` method handles three types of constructs:
 - Extracts action name and parameters
 - Parses parameters (handles quoted values and unquoted values)
 - Checks if action is in whitelist (via `ACTION4DIFF` constant)
-- Calls `$wacko->action()` to execute the action
+- Calls `$host->action()` to execute the action
 - Returns generated content (or placeholder if action not allowed)
 
 **Parameter Parsing:**
@@ -485,7 +486,7 @@ if (isset($options['post_wacko']))
 }
 
 // In post_wacko.php
-$parser = new PostWacko($this, $options);
+$parser = new PostWacko(new WackoFormatterHost($this), $options);
 $text = preg_replace_callback(
     '/(<!--link:begin-->...<!--link:end-->|' .
     '<!--imglink:begin-->...<!--imglink:end-->|' .

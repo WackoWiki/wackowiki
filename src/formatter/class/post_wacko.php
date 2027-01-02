@@ -83,7 +83,7 @@ class PostWacko
 	{
 		$this->host		= $host;
 		$this->options	= &$options;
-		$this->action	= array_flip(explode(', ', ACTION4DIFF)); // O(1) lookup
+		$this->action	= array_flip($this->host->diff_actions()); // O(1) lookup
 	}
 
 	/**
@@ -181,7 +181,7 @@ class PostWacko
 			else if (isset($this->options['diff']))
 			{
 				// the action is not allowed in the diff view, show it as text
-				return '{{' . Ut::html($matches[1]) . '}}';
+				return '{{' . FormatterText::html($matches[1]) . '}}';
 			}
 			else
 			{

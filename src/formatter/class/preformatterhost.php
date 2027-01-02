@@ -29,4 +29,9 @@ interface PreFormatterHost
 	 * Format a UNIX timestamp with a pattern of the wiki.
 	 */
 	public function format_date(int $time, string $pattern): string;
+
+	/**
+	 * The current timestamp of the host.
+	 */
+	public function current_time(): int;
 }
