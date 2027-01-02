@@ -24,6 +24,12 @@ User Input
 Final HTML Output
 ```
 
+The formatter classes run without the wiki - they take host contracts (and an
+explicit base path for typography) instead of the engine, and a standalone gate
+runs the parser against a shared corpus of Wacko markup with `Wacko` unloaded.
+The package boundary, the host contracts and the corpus are documented in
+[formatter-package.md](formatter-package.md).
+
 ---
 
 ## Stage 1: Pre-Wacko (Macro Resolution)
@@ -134,7 +140,7 @@ The `WackoFormatter` class is the most complex component. It:
 ```
 **bold** → <strong>bold</strong>
 //italic// → <em>italic</em>
-= Header = → <h1>Header</h1>
+== Header == → <h1>Header</h1>
 [[link]] → <!--link:begin-->link==link<!--link:end-->
 {{action}} → <!--action:begin-->action<!--action:end-->
 ```
@@ -372,7 +378,7 @@ formatter, highlighter and optional wrapper.
 
 This is not an independent pass over HTML produced by Paragrafica.
 `WackoFormatter::wacko_preprocess()` recognizes a fenced container and calls
-`Wacko::_format()` with `highlight/<formatter>` and, when requested,
+the host's `format()` callback with `highlight/<formatter>` and, when requested,
 `highlight/wrapper_<name>`. The resulting HTML is protected as an escaped
 region before the main Wacko callback pass resumes.
 
@@ -450,7 +456,7 @@ The `PostWacko::postcallback()` method handles three types of constructs:
 **Processing:**
 - Extracts action name and parameters
 - Parses parameters (handles quoted values and unquoted values)
-- Checks if action is in whitelist (via `ACTION4DIFF` constant)
+- Checks if action is in the diff-view whitelist (the host's `diff_actions()`)
 - Calls `$host->action()` to execute the action
 - Returns generated content (or placeholder if action not allowed)
 
@@ -482,24 +488,15 @@ If `$options['strip_marker']` is true:
 if (isset($options['post_wacko']))
 {
     $options['strip_marker'] = true;
-    include Ut::join_path(FORMATTER_DIR, 'post_wacko.php');
+    return include Ut::file_path(FORMATTER_DIR, 'post_wacko.php');
 }
 
-// In post_wacko.php
+// In post_wacko.php: the wrapper builds the parser and returns its result.
+// PostWacko::format() resolves the link, image and action markers with
+// postcallback() and strips the temporary markers when asked.
+$options['strip_marker'] ??= false;
 $parser = new PostWacko(new WackoFormatterHost($this), $options);
-$text = preg_replace_callback(
-    '/(<!--link:begin-->...<!--link:end-->|' .
-    '<!--imglink:begin-->...<!--imglink:end-->|' .
-    '<!--action:begin-->...<!--action:end-->)/usm',
-    [&$parser, 'postcallback'],
-    $text
-);
-
-// Optionally strip temporary markers
-if ($options['strip_marker'])
-{
-    $text = str_replace(['<!--noinclude-->', '<!--/noinclude-->', ...], '', $text);
-}
+return $parser->format($text, (bool) $options['strip_marker']);
 ```
 
 ### Key Points
@@ -536,7 +533,7 @@ This is a **bold** paragraph with [[a link]].
 
 ### After Wacko Formatter
 ```
-<h2 id="h12345-1" class="heading">My Header<a class="self-link" href="#h12345-1"></a></h2>
+<h1 id="h12345-1" class="heading">My Header<a class="self-link" href="#h12345-1"></a></h1>
 
 This is a <strong>bold</strong> paragraph with <!--link:begin-->a link==a link<!--link:end-->.
 
@@ -545,7 +542,7 @@ This is a <strong>bold</strong> paragraph with <!--link:begin-->a link==a link<!
 
 ### After Typografica
 ```
-<h2 id="h12345-1" class="heading">My Header<a class="self-link" href="#h12345-1"></a></h2>
+<h1 id="h12345-1" class="heading">My Header<a class="self-link" href="#h12345-1"></a></h1>
 
 This is a <strong>bold</strong> paragraph with <!--link:begin-->a link==a link<!--link:end-->.
 
@@ -555,7 +552,7 @@ This is a <strong>bold</strong> paragraph with <!--link:begin-->a link==a link<!
 
 ### After Paragrafica
 ```
-<h2 id="h12345-1" class="heading">My Header<a class="self-link" href="#h12345-1"></a></h2>
+<h1 id="h12345-1" class="heading">My Header<a class="self-link" href="#h12345-1"></a></h1>
 
 <p id="p12345-1" class="auto">This is a <strong>bold</strong> paragraph with <!--link:begin-->a link==a link<!--link:end-->.</p>
 
@@ -564,7 +561,7 @@ This is a <strong>bold</strong> paragraph with <!--link:begin-->a link==a link<!
 
 ### After Post-Wacko
 ```
-<h2 id="h12345-1" class="heading">My Header<a class="self-link" href="#h12345-1"></a></h2>
+<h1 id="h12345-1" class="heading">My Header<a class="self-link" href="#h12345-1"></a></h1>
 
 <p id="p12345-1" class="auto">This is a <strong>bold</strong> paragraph with <a href="/a link" class="link">a link</a>.</p>
 
