@@ -82,15 +82,17 @@ the wiki rendering across the whole matrix without loading the wiki.
 The corpus covers the parser contract: inline formatting, the wiki, bracket,
 parenthesis, URL, mail, interwiki and file links, headings and their anchors,
 escaped and protected regions, the raw-HTML policy, colors, separators, quoted
-lines, balanced and nested block quotations, malformed quotes, and the
-`word:colon` target shapes. A case may carry a `context` object that overrides
-the `FormatterContext` flags, for example `allow_rawhtml` or `disable_wikilinks`.
+lines, unordered and ordered lists (nested levels and markup inside items),
+tables (several rows, markup inside cells and both closing forms), balanced and
+nested block quotations, malformed quotes, and the `word:colon` target shapes.
+A case may carry a `context` object that overrides the `FormatterContext`
+flags, for example `allow_rawhtml` or `disable_wikilinks`.
 
 Not in the corpus yet, because they depend on host callbacks the reference host
 renders differently or on passes beyond the parser: the highlight and safe-html
-formatters, footnotes, media, lists, tables and the `post_wacko`/`paragrafica`
-interactions. They are the natural next extensions and stay covered by the
-wiki's own tests until then.
+formatters, footnotes, media and the `post_wacko`/`paragrafica` interactions.
+They are the natural next extensions and stay covered by the wiki's own tests
+until then.
 
 To extend the corpus, run a new source through the engine-backed parser path
 (`src/formatter/wacko.php` with a page id of 42 and the method `show`) and
@@ -106,7 +108,7 @@ src/vendor/bin/phpunit -c phpunit-formatter.xml.dist
 
 `tests/formatter-package/bootstrap.php` loads only the eleven package class
 files. It does not load the WackoWiki test bootstrap or the engine. The package
-gate has **70 tests / 254 assertions**: the boot leaves `Wacko`, `Ut` and
+gate has **79 tests / 272 assertions**: the boot leaves `Wacko`, `Ut` and
 `WackoFormatterHost` unloaded and the wiki constants undefined; a source guard
 scans every package class for engine, utility, superglobal and constant
 dependencies; the autoloader registration is checked without loading it; the
@@ -114,7 +116,7 @@ escaping contract of `FormatterText` and the table-of-contents markers of
 `Paragrafica` are pinned; the full pipeline runs end to end with a fake host
 and matches the expected markup and table of contents; the host clock and the
 diff-view action whitelist are exercised through the host; and the shared
-corpus runs its 60 engine-verified cases through the parser with a fake host,
+corpus runs its 69 engine-verified cases through the parser with a fake host,
 each one also asserting that `Wacko` stays unloaded.
 
 The main WackoWiki suite and the engine-backed formatter tests still run

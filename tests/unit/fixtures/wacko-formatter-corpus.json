@@ -369,6 +369,60 @@
             "source": "<[outer <[##<[literal]>##]> outer]>",
             "context": [],
             "expected": "<blockquote>outer <blockquote><code><!--notypo-->&lt;[literal]&gt;<!--/notypo--></code></blockquote> outer</blockquote>\n"
+        },
+        {
+            "id": "list-ul-star",
+            "source": "  * one\n  * two",
+            "context": [],
+            "expected": "<ul class=\"text-secondary\"><li> one\n</li>\n<li> two</li></ul>\n\n"
+        },
+        {
+            "id": "list-ol-paren",
+            "source": "  1) one\n  2) two",
+            "context": [],
+            "expected": "<ol type=\"1\" class=\"text-secondary\"><li> one\n</li>\n<li> two</li></ol>\n\n"
+        },
+        {
+            "id": "list-ol-roman",
+            "source": "  i) one\n  ii) two",
+            "context": [],
+            "expected": "<ol type=\"i\" class=\"text-secondary\"><li> one\n</li>\n<li> two</li></ol>\n\n"
+        },
+        {
+            "id": "list-nested",
+            "source": "  * one\n    * two\n  * three",
+            "context": [],
+            "expected": "<ul class=\"text-secondary\"><li> one\n<ul class=\"text-secondary\"><li> two\n</li></ul>\n</li>\n<li> three</li></ul>\n\n"
+        },
+        {
+            "id": "list-item-markup",
+            "source": "  * **bold** and //italic//",
+            "context": [],
+            "expected": "<ul class=\"text-secondary\"><li> <strong>bold</strong> and <em>italic</em></li></ul>\n\n"
+        },
+        {
+            "id": "table-simple",
+            "source": "#||\n|| one | two ||\n|#",
+            "context": [],
+            "expected": "<table class=\"dtable\">\n\t<tr>\n\t\t<td> one </td>\n\t\t<td> two </td>\n\t</tr>\n</table>\n"
+        },
+        {
+            "id": "table-two-rows",
+            "source": "#||\n|| one | two ||\n|| three | four ||\n|#",
+            "context": [],
+            "expected": "<table class=\"dtable\">\n\t<tr>\n\t\t<td> one </td>\n\t\t<td> two </td>\n\t</tr>\n\t<tr>\n\t\t<td> three </td>\n\t\t<td> four </td>\n\t</tr>\n</table>\n"
+        },
+        {
+            "id": "table-cell-markup",
+            "source": "#||\n|| **bold** | //em// ||\n|#",
+            "context": [],
+            "expected": "<table class=\"dtable\">\n\t<tr>\n\t\t<td> <strong>bold</strong> </td>\n\t\t<td> <em>em</em> </td>\n\t</tr>\n</table>\n"
+        },
+        {
+            "id": "table-close-alt",
+            "source": "#||\n|| one | two ||\n||#",
+            "context": [],
+            "expected": "<table class=\"dtable\">\n\t<tr>\n\t\t<td> one </td>\n\t\t<td> two </td>\n\t</tr>\n</table>\n"
         }
     ]
 }
