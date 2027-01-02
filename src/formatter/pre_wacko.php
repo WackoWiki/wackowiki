@@ -13,7 +13,7 @@ if (!defined('IN_WACKO'))
 	exit;
 }
 
-$parser	= new PreFormatter($this);
+$parser	= new PreFormatter(new WackoFormatterHost($this));
 $text	= preg_replace_callback($parser->PRE_REGEX, [&$parser, 'precallback'], $text);
 
 // The result is returned, it is not written into the output buffer of the

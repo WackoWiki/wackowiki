@@ -15,7 +15,7 @@ if (!defined('IN_WACKO'))
 
 $options['strip_marker'] ??= false;
 
-$parser = new PostWacko($this, $options);
+$parser = new PostWacko(new WackoFormatterHost($this), $options);
 
 // The result is returned, it is not written into the output buffer of the
 // engine: a string that is already in memory must not be copied a second

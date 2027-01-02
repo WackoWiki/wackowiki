@@ -7,19 +7,17 @@
 class PreFormatter
 {
 	/**
-	 * The engine of the wiki.
-	 *
-	 * @var Wacko
+	 * The host of the formatter.
 	 */
-	public $object;
+	private PreFormatterHost $host;
 	public string $PRE_REGEX;
 
 	/**
-	 * @param Wacko	$object	The engine of the wiki.
+	 * @param PreFormatterHost	$host	The host of the formatter.
 	 */
-	function __construct(&$object)
+	function __construct(PreFormatterHost $host)
 	{
-		$this->object		= &$object;
+		$this->host		= $host;
 		$this->PRE_REGEX	=
 		'/(' .
 		// formatter  %%...%% and ``...``  (atomic groups to avoid backtracking)
@@ -28,7 +26,7 @@ class PreFormatter
 		// escaped  ""...""
 		'(?>\"\".*?\"\")|' .
 		// inline code ##...##
-		($this->config('legacy_inline_code')
+		($host->legacy_inline_code()
 			? '(?>\#\#[^\n]*?\#\#)|'
 			: '(?<!#)(?<code_delim>\#{2,})(?!#)[^\n]*?(?<!#)(?P=code_delim)(?!#)|') .
 		// macro  ::...::
@@ -45,7 +43,6 @@ class PreFormatter
 	 */
 	function precallback(array $things): string
 	{
-		$wacko = &$this->object;
 		$thing = $things[1];
 		$first = $thing[0] ?? '';
 
@@ -87,23 +84,26 @@ class PreFormatter
 					$len = strlen($thing);
 					if ($len === 5 && $thing === ':::::')
 					{
-						return '((user:' . $wacko->get_user_name() . ' ' . $wacko->get_user_name() . ')):';
+						$user_name = $this->host->user_name();
+						return '((user:' . $user_name . ' ' . $user_name . ')):';
 					}
 					if ($len === 4 && $thing === '::::')
 					{
-						return '((user:' . $wacko->get_user_name() . ' ' . $wacko->get_user_name() . '))';
+						$user_name = $this->host->user_name();
+						return '((user:' . $user_name . ' ' . $user_name . '))';
 					}
 					if ($thing === '::@::')
 					{
+						$user_name = $this->host->user_name();
 						return sprintf(
-							Ut::text($this->config('name_date_macro')),
-							'((user:' . $wacko->get_user_name() . ' ' . $wacko->get_user_name() . '))',
-							$wacko->date_format(time(), $wacko->db->date_format . ' ' . $wacko->db->time_format)
+							$this->host->name_date_macro(),
+							'((user:' . $user_name . ' ' . $user_name . '))',
+							$this->host->format_date(time(), $this->host->date_time_pattern())
 							);
 					}
 					if ($thing === '::+::')
 					{
-						return $wacko->date_format(time(), $wacko->db->date_format . ' ' . $wacko->db->time_format);
+						return $this->host->format_date(time(), $this->host->date_time_pattern());
 					}
 				}
 				break;
@@ -111,21 +111,6 @@ class PreFormatter
 
 		// fallback – should never happen, but keep original
 		return $thing;
-	}
-
-	/**
-	 * The value of a key of the configuration of the wiki.
-	 *
-	 * The keys of the configuration that the list of the properties of the
-	 * settings of the wiki does not hold are read by their name.
-	 *
-	 * @param string	$key	The name of the key.
-	 *
-	 * @return mixed		The value of the key.
-	 */
-	private function config(string $key): mixed
-	{
-		return $this->object->db->{$key};
 	}
 }
 

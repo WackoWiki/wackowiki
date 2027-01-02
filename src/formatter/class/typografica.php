@@ -15,14 +15,7 @@ class Typografica
 	 *
 	 * @var array<string, mixed>
 	 */
-	private $options;
-
-	/**
-	 * The engine of the wiki.
-	 *
-	 * @var Wacko
-	 */
-	public $wacko;
+	private array $options;
 	public bool $skip_tags	= true;
 	public string $indent1	= 'image/spacer.png" width=25 height=1 border=0 alt="">'; // <->
 	public string $indent2	= 'image/spacer.png" width=50 height=1 border=0 alt="">'; // <-->
@@ -107,15 +100,14 @@ class Typografica
 	];
 
 	/**
-	 * @param Wacko				$wacko	The engine of the wiki.
+	 * @param string				$base_path	The base path of the wiki.
 	 * @param array<string, mixed>	$options	The options of the formatter.
 	 */
-	function __construct(&$wacko, &$options)
+	function __construct(string $base_path, array &$options)
 	{
 		$this->options	= &$options;
-		$this->wacko	= &$wacko;
-		$this->indent1	= '<img src="' . $wacko->db->base_path . $this->indent1;
-		$this->indent2	= '<img src="' . $wacko->db->base_path . $this->indent2;
+		$this->indent1	= '<img src="' . $base_path . $this->indent1;
+		$this->indent2	= '<img src="' . $base_path . $this->indent2;
 	}
 
 	///////////////////////////////////////////////////////////////////////////////////////////////////////////

@@ -13,11 +13,9 @@ class Paragrafica
 	public string $ignore		= '/(<!--notypo-->.*?<!--\/notypo-->|<blockquote\b[^>]*>.*?<\/blockquote>)/usi'; // regex to be ignored
 	// paragpaph is a chicken-feed like this: <t->text, text, just text<-t>
 	/**
-	 * The engine of the wiki.
-	 *
-	 * @var Wacko
+	 * The host of the formatter.
 	 */
-	public $wacko;
+	private ParagraficaHost $host;
 
 	/**
 	 * The table of the contents of the page.
@@ -169,11 +167,11 @@ class Paragrafica
 	public string $postfix		= '</p>' . "\n";
 
 	/**
-	 * @param Wacko	$wacko	The engine of the wiki.
+	 * @param ParagraficaHost	$host	The host of the formatter.
 	 */
-	function __construct(&$wacko)
+	function __construct(ParagraficaHost $host)
 	{
-		$this->wacko = &$wacko;
+		$this->host = $host;
 	}
 
 	/**
@@ -207,10 +205,7 @@ class Paragrafica
 		// -1. remove t-prefix;
 		$what = str_replace($this->mark_prefix, '', $what);
 
-		$page_id = Ut::text(
-			$this->wacko->formatter_page_id
-				?? ($this->wacko->page['page_id'] ?? '')
-		);
+		$page_id = $this->host->page_id();
 
 		if ($page_id === '')
 		{
@@ -411,7 +406,7 @@ class Paragrafica
 			if ($matches[8] == '')
 			{
 				$this->toc[] = [
-					$this->wacko->unwrap_link(trim($matches[7], '"')),
+					$this->host->unwrap_link(trim($matches[7], '"')),
 					'(include)',
 					(string) IS_INCLUDE
 				];

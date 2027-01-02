@@ -18,7 +18,7 @@ if ($text === '')
 	return;
 }
 
-$typo = new Typografica($this, $options);
+$typo = new Typografica(Ut::text($this->db->base_path), $options);
 
 $options['lang'] ??= $this->page['page_lang'] ?? ($this->resync_page_lang ?? $this->user_lang);
 

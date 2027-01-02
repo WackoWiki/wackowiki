@@ -7,11 +7,9 @@
 class PostWacko
 {
 	/**
-	 * The engine of the wiki.
-	 *
-	 * @var Wacko
+	 * The host of the formatter.
 	 */
-	public $object;
+	private PostWackoHost $host;
 
 	/**
 	 * The actions that are allowed in the diff view.
@@ -25,7 +23,7 @@ class PostWacko
 	 *
 	 * @var array<int|string, mixed>
 	 */
-	private $options;
+	private array $options;
 
 	/**
 	 * The pattern of the markers of the wiki.
@@ -78,12 +76,12 @@ class PostWacko
 	}
 
 	/**
-	 * @param Wacko					$object	The engine of the wiki.
+	 * @param PostWackoHost				$host		The host of the formatter.
 	 * @param array<int|string, mixed>	$options	The options of the formatter.
 	 */
-	function __construct(&$object, &$options)
+	function __construct(PostWackoHost $host, array &$options)
 	{
-		$this->object	= &$object;
+		$this->host		= $host;
 		$this->options	= &$options;
 		$this->action	= array_flip(explode(', ', ACTION4DIFF)); // O(1) lookup
 	}
@@ -100,8 +98,6 @@ class PostWacko
 		$matches	= [];
 		$thing		= $things[1];
 
-		$wacko		= &$this->object;
-
 		// forced links ((link link == desc desc))
 		if (preg_match('/^<!--link:begin-->([^\n]+)==([^\n]*)<!--link:end-->$/u', $thing, $matches))
 		{
@@ -112,7 +108,7 @@ class PostWacko
 				$url	= str_replace(' ', '%20', trim($url));
 				$text	= trim(preg_replace(self::$markerPattern, '', $text) ?? '');
 
-				return $wacko->link($url, '', $text, '', true, true);
+				return $this->host->link($url, '', $text, '', true, true);
 			}
 			else
 			{
@@ -128,7 +124,7 @@ class PostWacko
 			if ($url)
 			{
 				$url	= str_replace(' ', '', $url);
-				$href	= $wacko->link($url, '', '', '', true, true);
+				$href	= $this->host->link($url, '', '', '', true, true);
 
 				// Extract href from the generated anchor
 				if (preg_match('/href="([^"]+)"/', $href, $m))
@@ -142,7 +138,7 @@ class PostWacko
 
 				$img	= str_replace(' ', '', $img);
 				$img	= trim(preg_replace(self::$markerPattern, '', $img) ?? '');
-				$img	= $wacko->link($img, '', '', '', true, true);
+				$img	= $this->host->link($img, '', '', '', true, true);
 
 				return '<a href="' . $href . '">' . $img . '</a>';
 			}
@@ -180,7 +176,7 @@ class PostWacko
 
 			if ($action && (!isset($this->options['diff']) || isset($this->action[mb_strtolower($action)])))
 			{
-				return $wacko->action($action, $params);
+				return $this->host->action($action, $params);
 			}
 			else if (isset($this->options['diff']))
 			{

@@ -8,7 +8,7 @@
  * and sections remain on the engine because the actions of the wiki read
  * them after the body is compiled.
  */
-final class WackoFormatterHost implements FormatterHost
+final class WackoFormatterHost implements FormatterHost, ParagraficaHost, PostWackoHost, PreFormatterHost
 {
 	public function __construct(private Wacko $wacko)
 	{
@@ -93,5 +93,91 @@ final class WackoFormatterHost implements FormatterHost
 	public function next_section_number(): int
 	{
 		return ++$this->wacko->section_count;
+	}
+
+	/**
+	 * The id of the page that the paragraphs are built for.
+	 */
+	public function page_id(): string
+	{
+		return Ut::text(
+			$this->wacko->formatter_page_id
+				?? ($this->wacko->page['page_id'] ?? '')
+		);
+	}
+
+	/**
+	 * Resolve the target of a link against the context of the page.
+	 */
+	public function unwrap_link(string $tag): string
+	{
+		return $this->wacko->unwrap_link($tag);
+	}
+
+	/**
+	 * Whether inline code uses the legacy single-delimiter syntax.
+	 */
+	public function legacy_inline_code(): bool
+	{
+		return (bool) $this->wacko->db->legacy_inline_code;
+	}
+
+	/**
+	 * The template of the macro that combines a user and a date.
+	 */
+	public function name_date_macro(): string
+	{
+		return Ut::text($this->wacko->db->name_date_macro);
+	}
+
+	/**
+	 * The name of the user that the user macro expands to.
+	 */
+	public function user_name(): string
+	{
+		return Ut::text($this->wacko->get_user_name());
+	}
+
+	/**
+	 * The date and time pattern of the wiki.
+	 */
+	public function date_time_pattern(): string
+	{
+		return Ut::text($this->wacko->db->date_format) . ' ' . Ut::text($this->wacko->db->time_format);
+	}
+
+	/**
+	 * Format a UNIX timestamp with a pattern of the wiki.
+	 */
+	public function format_date(int $time, string $pattern): string
+	{
+		return $this->wacko->date_format($time, $pattern);
+	}
+
+	/**
+	 * Build a link of the wiki.
+	 */
+	public function link(
+		string $tag,
+		string $method = '',
+		string $text = '',
+		string $title = '',
+		bool $track = true,
+		bool $safe = false,
+		bool $anchor_link = true,
+		bool $meta_direct = true
+	): string {
+		return $this->wacko->link($tag, $method, $text, $title, $track, $safe, $anchor_link, $meta_direct);
+	}
+
+	/**
+	 * Execute an action of the wiki.
+	 *
+	 * @param array<string, mixed>	$params			The parameters of the action.
+	 * @param bool					$link_tracking	Whether the links of the action are tracked.
+	 */
+	public function action(string $action, array $params = [], bool $link_tracking = false): string
+	{
+		return $this->wacko->action($action, $params, $link_tracking);
 	}
 }

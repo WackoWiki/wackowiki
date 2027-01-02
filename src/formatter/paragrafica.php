@@ -24,7 +24,7 @@ if ($text === '')
 	return;
 }
 
-$para	= new Paragrafica($this);
+$para	= new Paragrafica(new WackoFormatterHost($this));
 $result	= $para->correct($text);
 $this->set_toc_array($para->toc);
 

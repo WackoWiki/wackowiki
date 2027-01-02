@@ -61,7 +61,7 @@ class Wacko
 	 * A locally customized wrapper must retain the legacy include path; the
 	 * direct class fast path is valid only for the packaged implementation.
 	 */
-	private const POST_WACKO_FORMATTER_SHA256 = '3ef8008ae6b2c57b72934d8cc2183f2b2e1242d35d3961db52fc2d65778bfc3a';
+	private const POST_WACKO_FORMATTER_SHA256 = 'cb5e17725561aeb851a9b74da295f3338629fab70e43e216c486aec7fe1e461e';
 
 	/**
 	 * The rights of the page of the request.
@@ -8047,7 +8047,7 @@ class Wacko
 			&& !$this->legacy_method_overridden('include_buffered')
 			&& $this->canonical_post_wacko_formatter())
 		{
-			$parser = new PostWacko($this, $options);
+			$parser = new PostWacko(new WackoFormatterHost($this), $options);
 
 			return $parser->format(
 				$text,
